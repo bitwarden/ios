@@ -58,6 +58,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// An SDK flag that allows creating ML-DSA passkeys.
     static let mlDsaPasskeys = FeatureFlag(rawValue: "ml-dsa-passkeys")
 
+    /// Flag to enable/disable the mobile attachment improvements (e.g. renaming an attachment when uploading it).
+    static let mobileAttachmentUpdates = FeatureFlag(rawValue: "pm-34224-mobile-attachment-updates")
+
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
 
@@ -127,6 +130,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fillAssistTargetingRules,
             .manageDevices,
             .mlDsaPasskeys,
+            .mobileAttachmentUpdates,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
