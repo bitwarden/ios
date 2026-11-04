@@ -477,10 +477,6 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
                 }
                 .accessibilityLabel(Localizations.download)
             }
-            .contentShape(Rectangle())
-            .onTapGesture {
-                store.send(.attachmentTapped(attachment))
-            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("CipherAttachment")
