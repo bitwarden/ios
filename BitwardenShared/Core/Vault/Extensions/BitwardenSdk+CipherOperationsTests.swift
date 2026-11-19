@@ -477,4 +477,13 @@ struct BitwardenSdkCipherOperationsTests { // swiftlint:disable:this type_body_l
             try await ciphersClient.updateCipherCollections(id: "1", collectionIds: [])
         }
     }
+
+    // MARK: Tests - FileUploadType
+
+    /// `FileUploadType(_:)` maps the SDK's attachment file upload type.
+    @Test
+    func fileUploadType_init() {
+        #expect(FileUploadType(AttachmentFileUploadType.azure) == .azure)
+        #expect(FileUploadType(AttachmentFileUploadType.direct) == .direct)
+    }
 } // swiftlint:disable:this file_length
