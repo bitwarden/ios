@@ -858,6 +858,10 @@ extension DefaultVaultRepository: VaultRepository {
         guard let downloadedUrl = try await cipherService.downloadAttachment(withId: attachmentId, cipherId: cipherId)
         else { return nil }
 
+        // The downloaded file is still encrypted. Remove it once the attachment has been decrypted, or if
+        // anything fails along the way, since the cleanup of downloaded attachments doesn't cover it.
+        defer { removeTemporaryDownload(at: downloadedUrl) }
+
         // Create a temporary location to write the decrypted data to.
         let storageUrl = FileManager.default.attachmentsUrl(for: userId)
 
@@ -871,9 +875,6 @@ extension DefaultVaultRepository: VaultRepository {
             encryptedFilePath: downloadedUrl.path,
             decryptedFilePath: temporaryUrl.path,
         )
-
-        // Remove the encrypted file.
-        try FileManager.default.removeItem(at: downloadedUrl)
 
         // The file must not outlive its account. If the account was logged out, deleted, or switched
         // while the attachment was downloading, its attachments were already removed, so remove this
