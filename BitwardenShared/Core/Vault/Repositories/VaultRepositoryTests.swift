@@ -947,6 +947,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             downloadUrl.path,
         )
         XCTAssertEqual(resultUrl?.lastPathComponent, "sillyGoose.txt")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
     }
 
     /// `downloadAttachment(_:cipher:)` throws an error and removes the attachments of the account if the
@@ -988,6 +989,31 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         }
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentsUrl.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
+    }
+
+    /// `downloadAttachment(_:cipher:)` throws the error and removes the encrypted download if the attachment
+    /// can't be decrypted, so that the encrypted file isn't left in the temporary directory.
+    func test_downloadAttachment_decryptFails_removesEncryptedDownload() async throws {
+        stateService.activeAccount = .fixture()
+        let downloadUrl = FileManager.default.temporaryDirectory.appendingPathComponent("sadGoose.txt")
+        try Data("🪿".utf8).write(to: downloadUrl)
+        cipherService.downloadAttachmentResult = .success(downloadUrl)
+        clientService.mockVault.clientAttachments.decryptFileThrowableError = BitwardenTestError.example
+
+        let attachment = AttachmentView.fixture(fileName: "sadGoose.txt")
+        let cipherView = CipherView.fixture(attachments: [attachment], id: "2")
+        let cipher = Cipher.fixture(
+            attachments: [Attachment(attachmentView: attachment)],
+            id: "2",
+            key: "new key",
+        )
+        cipherService.fetchCipherResult = .success(cipher)
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            _ = try await subject.downloadAttachment(attachment, cipher: cipherView)
+        }
+
         XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
     }
 
