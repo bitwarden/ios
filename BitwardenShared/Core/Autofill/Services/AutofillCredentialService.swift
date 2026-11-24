@@ -348,7 +348,7 @@ class DefaultAutofillCredentialService {
     ///
     /// - Parameter userId: The ID of the user whose ciphers and device auth key should be added to the identity store.
     ///
-    private func replaceAllIdentities(userId: String) async { // swiftlint:disable:this function_body_length
+    private func replaceAllIdentities(userId: String) async {
         guard await identityStore.state().isEnabled else { return }
 
         do {
@@ -359,7 +359,6 @@ class DefaultAutofillCredentialService {
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
-            let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
@@ -368,7 +367,6 @@ class DefaultAutofillCredentialService {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
                         accountHasPremium: accountHasPremium,
-                        excludeDesktopAppURIs: excludeDesktopAppURIs,
                     )
                     identities.append(contentsOf: newIdentities)
                 }
@@ -396,11 +394,8 @@ class DefaultAutofillCredentialService {
                     "[AutofillCredentialService] Replaced \(identities.count) credential identities\(deviceAuthKeyFlightRecorderInfo)",
                 )
             } else {
-                let identities = decryptedCiphers.compactMap { cipher in
-                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(
-                        from: cipher,
-                        excludeDesktopAppURIs: excludeDesktopAppURIs,
-                    )
+                let identities = decryptedCiphers.flatMap { cipher in
+                    credentialIdentityFactory.createPasswordCredentialIdentities(from: cipher)
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
                 await flightRecorder.log(
@@ -670,7 +665,6 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,
-            excludeDesktopAppURIs: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
         )
         identities.append(contentsOf: newIdentities)
 
