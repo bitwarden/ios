@@ -7,17 +7,13 @@ import TestHelpers
 class MockCredentialIdentityFactory: CredentialIdentityFactory {
     var createCredentialIdentitiesMocker = InvocationMockerWithThrowingResult<CipherView, [CredentialIdentity]>()
         .throwing(BitwardenTestError.example)
-    // swiftlint:disable:next identifier_name
-    var tryCreatePasswordCredentialIdentityResult: ASPasswordCredentialIdentity?
-    var excludeDesktopAppURIs: Bool?
+    var createPasswordCredentialIdentitiesResult = [ASPasswordCredentialIdentity]()
 
     @available(iOS 17.0, *)
     func createCredentialIdentities(
         from cipher: BitwardenSdk.CipherView,
         accountHasPremium: Bool,
-        excludeDesktopAppURIs: Bool,
     ) async -> [any ASCredentialIdentity] {
-        self.excludeDesktopAppURIs = excludeDesktopAppURIs
         do {
             return try createCredentialIdentitiesMocker.invoke(param: cipher)
                 .compactMap(\.asCredentialIdentity)
@@ -26,11 +22,7 @@ class MockCredentialIdentityFactory: CredentialIdentityFactory {
         }
     }
 
-    func tryCreatePasswordCredentialIdentity(
-        from cipher: BitwardenSdk.CipherView,
-        excludeDesktopAppURIs: Bool,
-    ) -> ASPasswordCredentialIdentity? {
-        self.excludeDesktopAppURIs = excludeDesktopAppURIs
-        return tryCreatePasswordCredentialIdentityResult
+    func createPasswordCredentialIdentities(from cipher: BitwardenSdk.CipherView) -> [ASPasswordCredentialIdentity] {
+        createPasswordCredentialIdentitiesResult
     }
 }
