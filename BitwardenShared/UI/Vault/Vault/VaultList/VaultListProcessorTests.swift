@@ -70,7 +70,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         changeKdfService = MockChangeKdfService()
         configService = MockConfigService()
         coordinator = MockCoordinator()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         eventService = MockEventService()
         flightRecorder = MockFlightRecorder()
