@@ -244,6 +244,22 @@ class ImportItemsProcessorTests: BitwardenTestCase {
         XCTAssertEqual(coordinator.routes.last, .importItemsFileSelection(route: .jsonFile))
     }
 
+    /// When the Processor receives a `.importItemsTapped` action with Proton Authenticator selected, it
+    /// navigates to the any-file picker and imports the selected file as a Proton Authenticator export.
+    @MainActor
+    func test_receive_importItemsTapped_protonAuthenticator() async throws {
+        subject.state.fileFormat = .protonAuthenticatorJson
+        subject.receive(.importItemsTapped)
+        XCTAssertEqual(coordinator.routes.last, .importItemsFileSelection(route: .file))
+
+        let data = "Test Data".data(using: .utf8)!
+        subject.fileSelectionCompleted(fileName: "Filename", data: data)
+
+        try await waitForAsync { self.subject.state.toast != nil }
+        XCTAssertEqual(importItemsService.importItemsFormat, .protonAuthenticatorJson)
+        XCTAssertEqual(importItemsService.importItemsData, data)
+    }
+
     /// When the Processor receives a `.importItemsTapped` action and a `nil` route, it sends the event
     @MainActor
     func test_receive_importItemsTapped_qrScan() async throws {
