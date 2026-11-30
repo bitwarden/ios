@@ -64,12 +64,33 @@ class StringTests: BitwardenTestCase {
         XCTAssertEqual("localhost:8080".httpsNormalized(), "https://localhost:8080")
     }
 
+    /// `httpsNormalized()` adds HTTPS prefix to a host followed by a port, since the port isn't a
+    /// scheme.
+    func test_httpsNormalized_addsHttpsPrefixWithPort() {
+        XCTAssertEqual("localhost:8080/path".httpsNormalized(), "https://localhost:8080/path")
+        XCTAssertEqual("example.com:8443/login?x=1".httpsNormalized(), "https://example.com:8443/login?x=1")
+        XCTAssertEqual("example.com:8443#section".httpsNormalized(), "https://example.com:8443#section")
+        XCTAssertEqual("192.168.1.10:8000".httpsNormalized(), "https://192.168.1.10:8000")
+        XCTAssertEqual(
+            "example.com:8080/redirect?to=https://other.com".httpsNormalized(),
+            "https://example.com:8080/redirect?to=https://other.com",
+        )
+    }
+
     /// `httpsNormalized()` preserves a non-web scheme, such as an app URI.
     func test_httpsNormalized_preservesNonWebScheme() {
         XCTAssertEqual("iosapp://com.example.app".httpsNormalized(), "iosapp://com.example.app")
         XCTAssertEqual("androidapp://com.example.app".httpsNormalized(), "androidapp://com.example.app")
         XCTAssertEqual("ssh://server.example.com/".httpsNormalized(), "ssh://server.example.com")
         XCTAssertEqual("com.example+app.v-1://path".httpsNormalized(), "com.example+app.v-1://path")
+    }
+
+    /// `httpsNormalized()` preserves a scheme that isn't followed by `//`, including one followed by
+    /// digits that aren't a port.
+    func test_httpsNormalized_preservesSchemeWithoutSlashes() {
+        XCTAssertEqual("urn:isbn:0451450523".httpsNormalized(), "urn:isbn:0451450523")
+        XCTAssertEqual("tel:+15551234567".httpsNormalized(), "tel:+15551234567")
+        XCTAssertEqual("tel:5551234567".httpsNormalized(), "tel:5551234567")
     }
 
     /// `httpsNormalized()` preserves a scheme in uppercase.
