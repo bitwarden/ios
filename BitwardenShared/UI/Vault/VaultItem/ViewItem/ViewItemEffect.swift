@@ -1,3 +1,5 @@
+import BitwardenSdk
+
 // MARK: - ViewItemEffect
 
 /// Effects that can be processed by a `ViewItemProcessor`.
