@@ -506,6 +506,16 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
         XCTAssertTrue(subject.matchingFuzzyDomains.isEmpty)
     }
 
+    /// `prepare(uri:)` sets matching/fuzzy domains as empty when the URI has a non-web scheme, so it
+    /// isn't matched to logins by its domain.
+    func test_prepare_matchDomainNonWebScheme() async {
+        for uri in ["myapp://bank.com", "ssh://server.bank.com", "mailto:admin@bank.com"] {
+            await subject.prepare(uri: uri)
+            XCTAssertTrue(subject.matchingDomains.isEmpty, "On \(uri)")
+            XCTAssertTrue(subject.matchingFuzzyDomains.isEmpty, "On \(uri)")
+        }
+    }
+
     /// `prepare(uri:)` sets the domains matching the equivalent domains.
     func test_prepare_matchDomainEquivalentDomains() async {
         settingsService.fetchEquivalentDomainsResult = .success([

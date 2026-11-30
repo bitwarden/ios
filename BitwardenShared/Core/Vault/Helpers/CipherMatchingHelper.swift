@@ -190,7 +190,16 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     private func getMatchingDomains(matchUri: String) async -> (matching: Set<String>, fuzzyMatching: Set<String>) {
         let matchURL = URL(string: matchUri)
         let isApp = matchURL?.isApp ?? false
-        let matchDomain = isApp ? matchURL?.domain : matchURL?.sanitized.domain
+        // A URI with a non-web scheme (e.g. `myapp://bank.com`) isn't matched by its domain, the same
+        // as a login URI with a non-web scheme in `checkForCipherDomainMatch`.
+        let sanitizedMatchURL = matchURL?.sanitized
+        let matchDomain: String? = if isApp {
+            matchURL?.domain
+        } else if sanitizedMatchURL?.hasHTTPScheme == true {
+            sanitizedMatchURL?.domain
+        } else {
+            nil
+        }
 
         guard let matchDomain else {
             return ([], [])
