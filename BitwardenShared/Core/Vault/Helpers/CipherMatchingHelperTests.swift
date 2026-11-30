@@ -150,6 +150,7 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
             "iosapp://google.com",
             "androidapp://accounts.google.com",
             "ssh://server.google.com",
+            "mailto:admin@google.com",
         ]
 
         for uri in loginUrisToFail {
