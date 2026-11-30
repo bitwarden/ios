@@ -14,6 +14,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
     // MARK: Properties
 
     var authRepository: MockAuthRepository!
+    var billingRepository: MockBillingRepository!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<VaultRoute, AuthAction>!
     var environmentService: MockEnvironmentService!
@@ -30,6 +31,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         super.setUp()
 
         authRepository = MockAuthRepository()
+        billingRepository = MockBillingRepository()
         configService = MockConfigService()
         coordinator = MockCoordinator()
         environmentService = MockEnvironmentService()
@@ -44,6 +46,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             masterPasswordRepromptHelper: masterPasswordRepromptHelper,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingRepository: billingRepository,
                 configService: configService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
@@ -58,6 +61,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         super.tearDown()
 
         authRepository = nil
+        billingRepository = nil
         configService = nil
         coordinator = nil
         environmentService = nil
@@ -190,6 +194,32 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(toastToDisplay, Toast(title: Localizations.itemMovedToArchive))
     }
 
+    /// `showMoreOptionsAlert()` shows the archive unavailable alert with the "Explore Premium" action
+    /// when the archive action is tapped and the in-app upgrade is available.
+    @MainActor
+    func test_showMoreOptionsAlert_archiveUnavailable_inAppUpgradeAvailable() async throws {
+        stateService.activeAccount = Account.fixture()
+        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        vaultRepository.fetchCipherResult = .success(CipherView.loginFixture(archivedDate: nil, deletedDate: nil))
+        let item = try XCTUnwrap(VaultListItem(cipherListView: .fixture()))
+
+        await subject.showMoreOptionsAlert(
+            for: item,
+            delegate: nil,
+            handleDisplayToast: { _ in },
+            handleNavigateToPremiumUpgrade: {},
+            handleOpenURL: { _ in },
+        )
+
+        let optionsAlert = try XCTUnwrap(coordinator.alertShown.last)
+        try await optionsAlert.tapAction(title: Localizations.archive)
+
+        let archiveUnavailableAlert = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(archiveUnavailableAlert.title, Localizations.premiumSubscriptionRequired)
+        XCTAssertEqual(archiveUnavailableAlert.alertActions[0].title, Localizations.explorePremium)
+    }
+
     /// `showMoreOptionsAlert()` shows archive option and calls `handleMoreOptionsAction` with
     /// `.archive` when the archive action is tapped but it's unavailable so it displays an alert
     /// and invokes the Premium upgrade navigation callback.
@@ -197,6 +227,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
     func test_showMoreOptionsAlert_archiveUnavailable_invokesPremiumUpgradeCallback() async throws {
         let account = Account.fixture()
         stateService.activeAccount = account
+        billingRepository.isInAppUpgradeAvailableReturnValue = false
         vaultRepository.doesActiveAccountHavePremiumResult = false
 
         let cipherView = CipherView.loginFixture(archivedDate: nil, deletedDate: nil)
@@ -305,12 +336,12 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         // Copy number copies the card's number.
         let copyNumberAction = try XCTUnwrap(alert.alertActions[2])
         await copyNumberAction.handler?(copyNumberAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "123456789")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123456789")
 
         // Copy security code copies the card's security code.
         let copyCodeAction = try XCTUnwrap(alert.alertActions[3])
         await copyCodeAction.handler?(copyCodeAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "123")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123")
     }
 
     /// `showMoreOptionsAlert()` and press `copyPassword` presents master password re-prompt alert.
@@ -354,8 +385,8 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         // Copy username copies the username.
         let copyUsernameAction = try XCTUnwrap(alert.alertActions[2])
         await copyUsernameAction.handler?(copyUsernameAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "username")
-        pasteboardService.copiedString = nil
+        XCTAssertEqual(pasteboardService.copyReceivedString, "username")
+        pasteboardService.copyReceivedString = nil
 
         // Copy password copies the user's password.
         let copyPasswordAction = try XCTUnwrap(alert.alertActions[3])
@@ -365,9 +396,9 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(masterPasswordRepromptHelper.repromptForMasterPasswordCipherView, loginWithData)
 
         // Validate string is copied only if master password reprompt completes successfully.
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
         await masterPasswordRepromptHelper.repromptForMasterPasswordCompletion?()
-        XCTAssertEqual(pasteboardService.copiedString, "secretPassword")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "secretPassword")
     }
 
     /// `showMoreOptionsAlert()` and press `copyTotp` presents master password re-prompt
@@ -411,9 +442,9 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(masterPasswordRepromptHelper.repromptForMasterPasswordCipherView, cipherView)
 
         // Validate string is copied only if master password reprompt completes successfully.
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
         await masterPasswordRepromptHelper.repromptForMasterPasswordCompletion?()
-        XCTAssertEqual(pasteboardService.copiedString, "123321")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123321")
         XCTAssertEqual(
             toastToDisplay,
             Toast(title: Localizations.valueHasBeenCopied(Localizations.verificationCodeTotp)),
@@ -457,7 +488,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         let optionsAlert = try XCTUnwrap(coordinator.alertShown.last)
         try await optionsAlert.tapAction(title: Localizations.copyTotp)
 
-        XCTAssertEqual(pasteboardService.copiedString, "123321")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123321")
         XCTAssertEqual(
             toastToDisplay,
             Toast(title: Localizations.valueHasBeenCopied(Localizations.verificationCodeTotp)),
@@ -774,17 +805,17 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         // Copy username copies the username.
         let copyUsernameAction = try XCTUnwrap(alert.alertActions[2])
         await copyUsernameAction.handler?(copyUsernameAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "username")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "username")
 
         // Copy password copies the user's username.
         let copyPasswordAction = try XCTUnwrap(alert.alertActions[3])
         await copyPasswordAction.handler?(copyPasswordAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "password")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "password")
 
         // Copy TOTP copies the user's TOTP code.
         let copyTotpAction = try XCTUnwrap(alert.alertActions[4])
         await copyTotpAction.handler?(copyPasswordAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "123321")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123321")
 
         // Launch action set's the url to open.
         let launchAction = try XCTUnwrap(alert.alertActions[5])
@@ -894,7 +925,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         // Copy copies the items notes.
         let copyNoteAction = try XCTUnwrap(alert.alertActions[2])
         await copyNoteAction.handler?(copyNoteAction, [])
-        XCTAssertEqual(pasteboardService.copiedString, "Test Note")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "Test Note")
     }
 
     /// `showMoreOptionsAlert()` does not show the password re-prompt alert when the cipher fetched is `nil`.
@@ -1072,7 +1103,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             handleOpenURL: { _ in },
         )
 
-        XCTAssertEqual(pasteboardService.copiedString, "username")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "username")
     }
 
     /// `performMoreOptionsAction(_:for:...)` with `.copyPassword` presents the master password
@@ -1095,10 +1126,10 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
         )
 
         XCTAssertEqual(masterPasswordRepromptHelper.repromptForMasterPasswordCipherView, cipherView)
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
 
         await masterPasswordRepromptHelper.repromptForMasterPasswordCompletion?()
-        XCTAssertEqual(pasteboardService.copiedString, "secretPassword")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "secretPassword")
     }
 
     /// `performMoreOptionsAction(_:for:...)` with `.copyPassword` does nothing if the cipher has no password.
@@ -1118,7 +1149,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             handleOpenURL: { _ in },
         )
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `performMoreOptionsAction(_:for:...)` with `.copyTotp` generates and copies the TOTP code.
@@ -1144,7 +1175,7 @@ class VaultItemMoreOptionsHelperTests: BitwardenTestCase { // swiftlint:disable:
             handleOpenURL: { _ in },
         )
 
-        XCTAssertEqual(pasteboardService.copiedString, "123321")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123321")
     }
 
     /// `performMoreOptionsAction(_:for:...)` with `.launch` opens the cipher's URI.

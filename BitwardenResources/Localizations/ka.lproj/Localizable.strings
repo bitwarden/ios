@@ -339,11 +339,11 @@
 "ShareAll" = "ყველას გაზიარება";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ორგანიზაციაში გადატანა";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "გამოსატანი ორგანიზაციები არ არის.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "აირჩიეთ ორგანიზაცია, რომელშიც გსურთ ამ ჩანაწერის გადატანა. ორგანიზაციაში გადატანა გადასცემს ჩანაწერის საკუთრებას ამ ორგანიზაციას. გადატანის შემდეგ, თქვენ აღარ იქნებით ამ ჩანაწერის პირდაპირი მფლობელი.";
@@ -451,9 +451,10 @@
 "HideEmail" = "ჩემი ელ. ფოსტის მისამართის დამალვა მიმღებებისგან";
 "SendOptionsPolicyInEffect" = "ერთი ან მეტი ორგანიზაციის პოლიტიკა გავლენას ახდენს თქვენს Send ვარიანტებზე.";
 "SendFilePremiumRequired" = "უფასო ანგარიშები შემოიფარგლება მხოლოდ ტექსტის გაზიარებით. Send-თან ფაილების გამოსაყენებლად საჭიროა Premium წევრობა.";
-"SendFileEmailVerificationRequired" = "Send-თან ფაილების გამოსაყენებლად, უნდა დაადასტუროთ თქვენი ელ. ფოსტა. თქვენი ელ. ფოსტის დადასტურება შეგიძლიათ ვებ-სეიფში.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Due to an enterprise policy, you can only create %1$@ Sends.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
 "OrganizationPolicyRestriction" = "Organization policy restriction";
 "TextSendsAreNotAllowedDescriptionLong" = "Text Sends are not allowed for your organization and this Send will automatically expire at the set deletion date.";
 "ThisSendIsNotCompliantDescriptionLong" = "This Send is not compliant with your organization's Send policy and will automatically expire at the set deletion date.";
@@ -849,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "შესაძლოა, დაგჭირდეთ მოწყობილობის პაროლის ან ბიომეტრიის ჩართვა.";
 "StartImportCXFDescriptionLong" = "შემოიტანეთ პაროლები, passkeys, საკრედიტო ბარათები და ნებისმიერი პირადი იდენტიფიკაციის ინფორმაცია სხვა პაროლების მენეჯერიდან.\n\nთქვენი მონაცემები **არ** წაიშლება თქვენი წინა პროვაიდერისგან.";
 "ImportPasswords" = "პაროლების იმპორტი";
-"ImportingEllipsis" = "შემოტანა...";
+"ImportingEllipsis" = "შემოტანა…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "დარწმუნებული ხართ, რომ გსურთ იმპორტის პროცესის გაუქმება?";
 "ImportFailed" = "იმპორტი ვერ მოხერხდა";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "ყველა თქვენი პაროლის იმპორტისას წარმოიშვა პრობლემა.\n\nმონაცემები არ წაშლილა.";
@@ -981,8 +982,6 @@
 "DefaultSaveOption" = "ნაგულისხმევი შენახვის ვარიანტი";
 "DownloadTheBitwardenApp" = "Bitwarden-ის აპლიკაციის ჩამოტვირთვა";
 "EnsureItsValidJsonAndTryAgain" = "დარწმუნდით, რომ ის მოქმედი JSON-ია და სცადეთ ხელახლა.";
-"ExportItemsConfirmationTitle" = "ჩანაწერების ექსპორტის დადასტურება";
-"ExportItemsWarning" = "ეს ექსპორტი შეიცავს თქვენს ჩანაწერების მონაცემებს დაშიფრვის გარეშე. არ უნდა შეინახოთ ან გაგზავნოთ ექსპორტირებული ფაილი არაუსაფრთხო არხებით (მაგ. ელ. ფოსტა). წაშალეთ იგი გამოყენების შემდეგ დაუყოვნებლივ.";
 "FileCouldNotBeProcessed" = "ფაილის დამუშავება ვერ მოხერხდა";
 "GetVerificationCodesForAllYourAccounts" = "მიიღეთ დადასტურების კოდები ყველა თქვენი ანგარიშისთვის, რომლებიც იყენებენ 2-საფეხურიან ვერიფიკაციას.";
 "Help" = "დახმარება";
@@ -1302,3 +1301,10 @@
 "SyncUnsuccessful" = "სინქრონიზაცია წარუმატებელია";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "ჩვენ ვერ დავასინქრონეთ თქვენი სეიფი სერვერთან. თქვენს სეიფში შესაძლოა არ აისახოს უახლესი ცვლილებები. შეგიძლიათ ახლავე სცადოთ ხელახლა ან ის ავტომატურად სინქრონიზდება მოგვიანებით.";
 "TextToShareRequired" = "Text to share (required)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Included in this report";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"ConfirmExport" = "ექსპორტის დადასტურება";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "თქვენი უსაფრთხოებისთვის, არ გააზიაროთ ან გაგზავნოთ ეს ფაილი არაუსაფრთხო არხებით (მაგ. ელ. ფოსტა) და წაშალეთ იგი გამოყენების შემდეგ.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";

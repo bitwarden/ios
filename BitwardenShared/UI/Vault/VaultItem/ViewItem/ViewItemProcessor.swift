@@ -228,9 +228,17 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
             guard let passwordHistory = state.passwordHistory else { return }
             coordinator.navigate(to: .passwordHistory(passwordHistory))
         case .premiumSubscriptionRequiredTapped:
-            coordinator.showAlert(.totpPremiumRequired { [weak self] in
-                await self?.navigateToPremiumUpgrade()
-            })
+            Task {
+                let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+                coordinator.showAlert(
+                    .totpPremiumRequired(
+                        isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                        action: { [weak self] in
+                            await self?.navigateToPremiumUpgrade()
+                        },
+                    ),
+                )
+            }
         case let .sshKeyItemAction(sshKeyAction):
             handleSSHKeyAction(sshKeyAction)
         case let .toastShown(newValue):
@@ -767,9 +775,8 @@ private extension ViewItemProcessor {
 // MARK: - CipherItemOperationDelegate
 
 extension ViewItemProcessor: CipherItemOperationDelegate {
-    func itemAdded(type: CipherType) -> Bool {
-        state.toast = Toast(title: type.savedToastTitle)
-        return true
+    func didFinishAddingItem(id: String, type: CipherType) {
+        coordinator.navigate(to: .viewItem(id: id, toastTitle: type.savedToastTitle), context: delegate)
     }
 
     func itemArchived() {

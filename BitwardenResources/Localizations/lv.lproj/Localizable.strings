@@ -136,7 +136,7 @@
 "ItemUpdated" = "Vienums atjaunināts.";
 "Submitting" = "Iesniedz…";
 "Syncing" = "Vienādo…";
-"SyncingLogins" = "Sinhronizē pieteikšanās vienumus...";
+"SyncingLogins" = "Sinhronizē pieteikšanās vienumus…";
 "SyncingComplete" = "Sinhronizēšana pabeigta";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Divpakāpju pieteikšanās";
@@ -339,11 +339,11 @@
 "ShareAll" = "Kopīgot visu";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Pārvietot uz apvienību";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Nav glabātavu, ko uzskaitīt.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Nav apvienību, ko parādīt";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Jāizvēlas glabātava, uz kuru ir vēlēšanās pārvietot šo vienumu. Pārvietošana uz citu glabātavu nodod vienuma īpašumtiesības tai apvienībai. Tiklīdz vienums būs pārvietots, Tu vairs nebūsi šī vienuma tiešais īpašnieks.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Izvēlies apvienību, uz kuru pārvietot šo vienumu. Pārvietošana nodod šī vienuma piederību apvienībai. Tu vairs nebūsi šī vienuma tiešais īpašnieks pēc tā pārvietošanas.";
@@ -451,9 +451,10 @@
 "HideEmail" = "Slēpt e-pasta adresi no saņēmējiem.";
 "SendOptionsPolicyInEffect" = "Viens vai vairāki apvienības nosacījumi ietekmē Send iespējas.";
 "SendFilePremiumRequired" = "Ar bezmaksas kontu ir iespējams kopīgot tikai tekstu. Ir nepieciešama Premium dalība, lai Send izmantotu datnes.";
-"SendFileEmailVerificationRequired" = "Ir jāapliecina sava e-pasta adrese, lai izmantotu datnes ar Send. E-pasta edresi var apliecināt tīmekļa glabātavā.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Due to an enterprise policy, you can only create %1$@ Sends.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
 "OrganizationPolicyRestriction" = "Apvienības pamatnostādņu ierobežojums";
 "TextSendsAreNotAllowedDescriptionLong" = "Apvienībā nav atļauti teksta “Send”, un šis “Send” automātiski beigsies iestatītajā izdzēšanas datumā.";
 "ThisSendIsNotCompliantDescriptionLong" = "This Send is not compliant with your organization's Send policy and will automatically expire at the set deletion date.";
@@ -849,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Var būt nepieciešams iespējot ierīces piekļuves kodu vai biometriju.";
 "StartImportCXFDescriptionLong" = "Paroļu, piekļuves atslēgu, kredītkaršu un jebkādas personīgās identitātes informācijas ievietošana no cita paroļu pārvaldnieka.\n\nIepriekšējā nodrošinātāja dati **netiks** izdzēsti.";
 "ImportPasswords" = "Ievietot paroles";
-"ImportingEllipsis" = "Ievieto...";
+"ImportingEllipsis" = "Ievieto…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Vai tiešām atcelt ievietošanu?";
 "ImportFailed" = "Ievietošana neizdevās";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Bija sarežģījums ar visu paroļu ievietošanu.\n\nNekādi dati netika izdzēsti.";
@@ -981,8 +982,6 @@
 "DefaultSaveOption" = "Noklusējuma saglabāšanas iespēja";
 "DownloadTheBitwardenApp" = "Lejupielādēt Bitwarden lietotni";
 "EnsureItsValidJsonAndTryAgain" = "Jānodrošina, ka tas ir derīgs JSON un jāmēģina vēlreiz.";
-"ExportItemsConfirmationTitle" = "Apstiprināt vienumu izgūšanu";
-"ExportItemsWarning" = "Šī izguve satur vienuma datus nešifrētā veidā. Izgūto datni nevajadzētu glabāt vai sūtīt nedrošos veidos (piemēram, e-pastā). Tā ir jāizdzēš uzreiz pēc izmantošanas.";
 "FileCouldNotBeProcessed" = "Datni nevarēja apstrādāt";
 "GetVerificationCodesForAllYourAccounts" = "Iegūsti apliecināšanas kodus visiem saviem kontiem, kuros ir izmantota divpakāpju apliecināšana!";
 "Help" = "Palīdzība";
@@ -1049,7 +1048,7 @@
 "DefaultX" = "Noklusējums (%1$@)";
 "UpdateYourEncryptionSettings" = "Atjaunini savus šifrēšanas iestatījumus";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "Jaunie ieteicamie šifrēšanas iestatījumi uzlabos Tava konta drošību. Jāievada sava galvenā parole, lai atjauninātu tagad.";
-"Updating" = "Atjaunina...";
+"Updating" = "Atjaunina…";
 "EncryptionSettingsUpdated" = "Šifrēšanas iestatījumi ir atjaunināti";
 "IntroducingArchive" = "Iepazīstinām ar arhīvu";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Turi vienumus, kas šobrīd nav nepieciešami, drošībā, bet ārpus redzesloka!";
@@ -1302,3 +1301,10 @@
 "SyncUnsuccessful" = "Vienādošana nesekmīga";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Mēs nevarējām vienādot glabātavu ar serveri. Glabātava var neatspoguļot jaunākās izmaiņas. Var vēlreiz mēģināt tagad, vai arī tā vēlāk tiks automātiski vienādota.";
 "TextToShareRequired" = "Text to share (required)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Included in this report";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"ConfirmExport" = "Apstiprināt izgūšanu";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Šī izguve satur glabātavas datus nešifrētā veidā. Izgūto datni nevajadzētu glabāt vai sūtīt nedrošos veidos (piemēram, e-pastā). Tā ir jāizdzēš uzreiz pēc izmantošanas.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";

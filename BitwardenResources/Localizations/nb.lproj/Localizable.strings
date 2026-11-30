@@ -16,7 +16,7 @@
 "UseThisUsername" = "Use this username";
 "Delete" = "Slett";
 "DeleteAll" = "Delete all";
-"Deleting" = "Sletter...";
+"Deleting" = "Sletter…";
 "DoYouReallyWantToDelete" = "Vil du virkelig slette den? Dette kan ikke angres på.";
 "Edit" = "Rediger";
 "EditFolder" = "Rediger mappe";
@@ -59,7 +59,7 @@
 "Save" = "Lagre";
 /* Action to move a vault item to another vault; used as a button label, menu item, and screen title. */
 "Move" = "Flytt";
-"Saving" = "Lagrer...";
+"Saving" = "Lagrer…";
 "Settings" = "Innstillinger";
 "ShowNextCode" = "Show next code";
 "ItemDeleted" = "Elementet har blitt slettet.";
@@ -90,7 +90,7 @@
 "Close" = "Lukk";
 "Continue" = "Fortsett";
 "CreateAccount" = "Opprett konto";
-"CreatingAccount" = "Lager konto...";
+"CreatingAccount" = "Lager konto…";
 "EditItem" = "Rediger elementet";
 "EnableAutomaticSyncing" = "Aktiver automatisk synkronisering";
 "EnterEmailForHint" = "Skriv inn kontoens e-postadresse for å motta hint om hovedpassordet ditt.";
@@ -113,7 +113,7 @@
 "Lock" = "Lås";
 "Immediately" = "Umiddelbart";
 "VaultTimeoutLogOutConfirmation" = "Dersom du logger ut vil all tilgang til hvelvet fjernes og du må autentisere online etter tidsavbruddet. Er du sikker på at du vil bruke denne innstillingen?";
-"LoggingIn" = "Logger inn...";
+"LoggingIn" = "Logger inn…";
 "LogInToBitwarden" = "Logg inn på Bitwarden";
 "MasterPasswordConfirmationValMessage" = "Passordbekreftelsen er ikke riktig.";
 "TheMasterPasswordIsThePasswordYouUseToAccessYourVault" = "Hovedpassordet er det passordet du bruker for å få tilgang til hvelvet ditt.";
@@ -135,8 +135,8 @@
 "Security" = "Sikkerhet";
 "ItemUpdated" = "Element oppdatert.";
 "Submitting" = "Sender inn…";
-"Syncing" = "Synkroniserer...";
-"SyncingLogins" = "Syncing logins...";
+"Syncing" = "Synkroniserer…";
+"SyncingLogins" = "Syncing logins…";
 "SyncingComplete" = "Synkronisering fullført.";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "2-trinnsinnlogging";
@@ -315,7 +315,7 @@
 "Identities" = "Identiteter";
 "Logins" = "Innlogginger";
 "SecureNotes" = "Sikre notater";
-"CheckingPassword" = "Sjekker passord...";
+"CheckingPassword" = "Sjekker passord…";
 "CheckPassword" = "Sjekk om passordet har blitt eksponert.";
 "PasswordSafe" = "Dette passordet ble ikke funnet i noen kjente datalekkasjer. Det bør være trygt å bruke.";
 "IdentityName" = "Identitetsnavn";
@@ -339,11 +339,11 @@
 "ShareAll" = "Share all";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Flytt til organisasjon";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Ingen hvelv å liste.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Det er ingen organisasjoner å vise.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Velg et hvelv du ønsker å flytte dette elementet til. Flytting til et annet hvelv overfører eierskapet av elementet til den organisasjonen. Du vil ikke lenger være direkte eier av dette elementet etter at det er flyttet.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Velg en organisasjon som du ønsker å flytte dette elementet til. Flytting til en organisasjon overfører eierskap til den aktuelle organisasjonen. Du vil ikke lenger være eier av dette elementet etter det er flyttet.";
@@ -396,7 +396,7 @@
 "SoftDeleting" = "Sender til papirkurv…";
 "ItemSoftDeleted" = "Elementet ble sendt til papirkurven.";
 "Restore" = "Gjenopprett";
-"Restoring" = "Gjenoppretter ...";
+"Restoring" = "Gjenoppretter …";
 "ItemRestored" = "Elementet har blitt gjenopprettet.";
 "Trash" = "Papirkurv";
 "DoYouReallyWantToPermanentlyDeleteCipher" = "Vil du virkelig slette denne permanent? Dette kan ikke angres.";
@@ -451,9 +451,10 @@
 "HideEmail" = "Skjul min e-postadresse fra mottakere.";
 "SendOptionsPolicyInEffect" = "En eller flere av organisasjons vilkår påvirker generatorinnstillingene dine.";
 "SendFilePremiumRequired" = "Gratiskontoer kan kun dele tekst. Et premiummedlemskap kreves for å bruke filer med Send.";
-"SendFileEmailVerificationRequired" = "Du må bekrefte e-posten din for å bruke filer med Send. Du kan bekrefte e-postadressen din i netthvelvet.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Due to an enterprise policy, you can only create %1$@ Sends.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
 "OrganizationPolicyRestriction" = "Organization policy restriction";
 "TextSendsAreNotAllowedDescriptionLong" = "Text Sends are not allowed for your organization and this Send will automatically expire at the set deletion date.";
 "ThisSendIsNotCompliantDescriptionLong" = "This Send is not compliant with your organization's Send policy and will automatically expire at the set deletion date.";
@@ -981,8 +982,6 @@
 "DefaultSaveOption" = "Default save option";
 "DownloadTheBitwardenApp" = "Last ned Bitwarden-appen";
 "EnsureItsValidJsonAndTryAgain" = "Kontroller at det er gyldig JSON og prøv på nytt.";
-"ExportItemsConfirmationTitle" = "Bekreft eksport av elementer";
-"ExportItemsWarning" = "Denne eksporten inneholder elementdataene dine i et ukryptert format. Du bør ikke lagre eller sende den eksporterte filen over usikre kanaler (som e-post). Slett den umiddelbart etter at du er ferdig med å bruke den.";
 "FileCouldNotBeProcessed" = "Filen kunne ikke behandles";
 "GetVerificationCodesForAllYourAccounts" = "Få verifiseringskoder for alle kontoene dine som bruker totrinnsbekreftelse.";
 "Help" = "Hjelp";
@@ -1049,7 +1048,7 @@
 "DefaultX" = "Standard (%1$@)";
 "UpdateYourEncryptionSettings" = "Update your encryption settings";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "The new recommended encryption settings will improve your account security. Enter your master password to update now.";
-"Updating" = "Oppdaterer...";
+"Updating" = "Oppdaterer…";
 "EncryptionSettingsUpdated" = "Encryption settings updated";
 "IntroducingArchive" = "Presenterer Arkiv";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Hold elementer du ikke trenger akkurat nå trygge, men utenfor syne.";
@@ -1302,3 +1301,10 @@
 "SyncUnsuccessful" = "Synkronisering mislyktes";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Vi kunne ikke synkronisere hvelvet ditt med serveren. Hvelvet ditt gjenspeiler kanskje ikke de siste endringene. Du kan prøve igjen nå, eller så synkroniseres det automatisk senere.";
 "TextToShareRequired" = "Text to share (required)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Included in this report";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"ConfirmExport" = "Bekreft eksport";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Denne eksporten inneholder hvelvdataene dine i et ukryptert format. Du bør ikke lagre eller sende den eksporterte filen over usikre kanaler (for eksempel e-post). Slett den umiddelbart etter at du er ferdig med å bruke den.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
