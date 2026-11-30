@@ -23,9 +23,12 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func addAccount(_ account: Account) async
 
-    /// Clears the pins stored on device and in memory.
+    /// Clears the pins stored on device and in memory for a user.
     ///
-    func clearPins() async throws
+    /// - Parameter userId: The user ID of the user whose pins should be cleared. Defaults to the
+    ///     active user if `nil`.
+    ///
+    func clearPins(userId: String?) async throws
 
     /// Deletes the current active account.
     ///
@@ -318,6 +321,19 @@ protocol StateService: AnyObject, DebugStateService {
     /// - Returns: The password generation options for the user ID.
     ///
     func getPasswordGenerationOptions(userId: String?) async throws -> PasswordGenerationOptions?
+
+    /// Gets the user's account setup onboarding state on this device. This is set to `true` when the user
+    /// logs in or creates an account on this device and no value is stored yet, and to `false` once the
+    /// account setup onboarding has been evaluated. It isn't cleared on logout, so onboarding is only shown
+    /// once per account per device.
+    ///
+    /// - Parameter userId: The user ID associated with the pending account setup onboarding.
+    /// - Returns: `true` if account setup onboarding is pending for the user, `false` if it has already been
+    ///     evaluated, or `nil` if the user hasn't logged in on this device since this value was introduced.
+    ///     This includes existing users who were already logged in before updating; they're marked as
+    ///     pending on their next login.
+    ///
+    func getPendingAccountSetupOnboarding(userId: String?) async throws -> Bool?
 
     /// Gets the pending actions from `AppIntent`s.
     /// - Returns: The pending actions to execute.
@@ -735,6 +751,18 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func setPasswordGenerationOptions(_ options: PasswordGenerationOptions?, userId: String?) async throws
 
+    /// Sets the user's account setup onboarding state on this device. This is set to `true` when the user
+    /// logs in or creates an account on this device and no value is stored yet, and to `false` once the
+    /// account setup onboarding has been evaluated. It isn't cleared on logout, so onboarding is only shown
+    /// once per account per device.
+    ///
+    /// - Parameters:
+    ///   - isPending: `true` if account setup onboarding is pending for the user, `false` if it has already
+    ///     been evaluated, or `nil` to remove the value.
+    ///   - userId: The user ID associated with the pending account setup onboarding.
+    ///
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String?) async throws
+
     /// Sets the pending actions from `AppIntent`s.
     /// - Parameter actions: Actions pending to be executed.
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async
@@ -922,6 +950,12 @@ extension StateService {
         }
         actions.append(action)
         await setPendingAppIntentActions(actions: actions)
+    }
+
+    /// Clears the pins stored on device and in memory for the active user.
+    ///
+    func clearPins() async throws {
+        try await clearPins(userId: nil)
     }
 
     /// Returns whether the active account has access to Premium features, either personally or via
@@ -1545,6 +1579,12 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     /// A subject containing the app theme.
     private var appThemeSubject: CurrentValueSubject<AppTheme, Never>
 
+    /// A subject containing the time the user last dismissed the vault's autofill action card.
+    private var autofillActionCardDismissedSubject: CurrentValueSubject<Date?, Never>
+
+    /// A subject containing whether the user opted out of the vault's autofill action card.
+    private var autofillActionCardOptedOutSubject: CurrentValueSubject<Bool, Never>
+
     /// A subject containing the connect to watch value.
     private var connectToWatchByUserIdSubject = CurrentValueSubject<[String: Bool], Never>([:])
 
@@ -1606,6 +1646,8 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         self.userSessionKeychainRepository = userSessionKeychainRepository
 
         appThemeSubject = CurrentValueSubject(AppTheme(appSettingsStore.appTheme))
+        autofillActionCardDismissedSubject = CurrentValueSubject(appSettingsStore.autofillActionCardDismissedDate())
+        autofillActionCardOptedOutSubject = CurrentValueSubject(appSettingsStore.autofillActionCardOptedOut())
         showWebIconsSubject = CurrentValueSubject(!appSettingsStore.disableWebIcons)
 
         Task {
@@ -1625,8 +1667,8 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         state.activeUserId = account.profile.userId
     }
 
-    func clearPins() async throws {
-        let userId = try getActiveAccountUserId()
+    func clearPins(userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
         accountVolatileData[userId]?.pinProtectedUserKey = nil
         appSettingsStore.setEncryptedPin(nil, userId: userId)
         appSettingsStore.setPinProtectedUserKey(key: nil, userId: userId)
@@ -1869,6 +1911,11 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return appSettingsStore.passwordGenerationOptions(userId: userId)
     }
 
+    func getPendingAccountSetupOnboarding(userId: String?) async throws -> Bool? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.pendingAccountSetupOnboarding(userId: userId)
+    }
+
     func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
         appSettingsStore.pendingAppIntentActions
     }
@@ -2000,6 +2047,11 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setPasswordGenerationOptions(nil, userId: knownUserId)
         appSettingsStore.setUserKeyId(nil, userId: knownUserId)
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
+
+        if userInitiated {
+            appSettingsStore.setPlanBadgeDismissed(false, userId: knownUserId)
+            appSettingsStore.setPreviousPersonalPremium(nil, userId: knownUserId)
+        }
 
         // Reset the organization user notification banner dismissal so the banner can reappear on the next
         // login. A user-initiated (hard) logout always clears it; a soft logout (e.g. a vault-timeout logout)
@@ -2250,6 +2302,11 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     func setPasswordGenerationOptions(_ options: PasswordGenerationOptions?, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setPasswordGenerationOptions(options, userId: userId)
+    }
+
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPendingAccountSetupOnboarding(isPending, userId: userId)
     }
 
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async {
@@ -2521,6 +2578,18 @@ struct AccountVolatileData {
 // MARK: BillingStateService
 
 extension DefaultStateService: BillingStateService {
+    // MARK: Plan Badge
+
+    func getPlanBadgeDismissed(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.planBadgeDismissed(userId: userId)
+    }
+
+    func setPlanBadgeDismissed(_ dismissed: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPlanBadgeDismissed(dismissed, userId: userId)
+    }
+
     // MARK: Premium Upgrade Banner
 
     func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
@@ -2554,6 +2623,30 @@ extension DefaultStateService: BillingStateService {
     func setPremiumUpgradePending(_ pending: Bool, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setPremiumUpgradePending(pending, userId: userId)
+    }
+
+    // MARK: Previous Personal Premium
+
+    func getPreviousPersonalPremium(userId: String?) async throws -> Bool? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.previousPersonalPremium(userId: userId)
+    }
+
+    func setPreviousPersonalPremium(_ previousPersonalPremium: Bool?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPreviousPersonalPremium(previousPersonalPremium, userId: userId)
+    }
+
+    // MARK: Subscription
+
+    func getHasPersonalSubscription(userId: String?) async throws -> Bool? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.hasPersonalSubscription(userId: userId)
+    }
+
+    func setHasPersonalSubscription(_ hasPersonalSubscription: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setHasPersonalSubscription(hasPersonalSubscription, userId: userId)
     }
 
     // MARK: Subscription Attention Card
@@ -2652,6 +2745,11 @@ extension DefaultStateService {
         let userId = try getActiveAccountUserId()
         await clearAccountMasterPasswordUnlockData(userId: userId)
     }
+
+    func markAccountSetupOnboardingPendingForActiveAccount() async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
+    }
 }
 
 // MARK: User Session
@@ -2734,8 +2832,26 @@ extension DefaultStateService: UserSessionStateService {
 // MARK: Autofill
 
 extension DefaultStateService: AutofillStateService {
+    func autofillActionCardDismissedDatePublisher() async -> AnyPublisher<Date?, Never> {
+        autofillActionCardDismissedSubject.eraseToAnyPublisher()
+    }
+
+    func autofillActionCardOptedOutPublisher() async -> AnyPublisher<Bool, Never> {
+        autofillActionCardOptedOutSubject.eraseToAnyPublisher()
+    }
+
     func getLastRequestToTurnOnCredentialProvider() async -> Date? {
         appSettingsStore.lastRequestToTurnOnCredentialProvider()
+    }
+
+    func setAutofillActionCardDismissedDate(_ date: Date?) async {
+        appSettingsStore.setAutofillActionCardDismissedDate(date)
+        autofillActionCardDismissedSubject.send(date)
+    }
+
+    func setAutofillActionCardOptedOut(_ optedOut: Bool) async {
+        appSettingsStore.setAutofillActionCardOptedOut(optedOut)
+        autofillActionCardOptedOutSubject.send(optedOut)
     }
 
     func setLastRequestToTurnOnCredentialProvider(_ date: Date?) async {
@@ -2770,12 +2886,6 @@ extension DefaultStateService: SdkStateBridgeStateService {
 
     func setEphemeralPinEnvelope(_ envelope: String?, userId: String) async {
         accountVolatileData[userId, default: AccountVolatileData()].pinProtectedUserKey = envelope
-
-        // Remove any legacy pin protected user key, mirroring `setPinKeys`. Guarded on non-nil so a
-        // routine in-memory clear doesn't wipe a still-valid persistent legacy PIN.
-        if envelope != nil {
-            appSettingsStore.setPinProtectedUserKey(key: nil, userId: userId)
-        }
     }
 
     // MARK: Kdf Config

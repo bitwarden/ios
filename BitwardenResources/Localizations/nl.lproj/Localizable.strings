@@ -136,7 +136,7 @@
 "ItemUpdated" = "Item bijgewerkt";
 "Submitting" = "Indienen…";
 "Syncing" = "Synchroniseren…";
-"SyncingLogins" = "Inloggegevens synchroniseren...";
+"SyncingLogins" = "Inloggegevens synchroniseren…";
 "SyncingComplete" = "Synchronisatie voltooid";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Tweestapsaanmelding";
@@ -310,7 +310,7 @@
 "NoEmailAddressesEntered" = "Geen e-mailadressen ingevoerd";
 "EnterAtLeastOneValidEmailToShareSend" = "Voer ten minste één geldig e-mailadres in om deze Send te delen.";
 "OneOrMoreEmailAddressesIncorrect" = "Een of meer e-mailadressen zijn onjuist. Controleer en probeer het opnieuw.";
-"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Only include the following domains: %1$@. Please review and try again.";
+"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Voeg alleen de volgende domeinen toe: %1$@. Controleer en probeer het opnieuw.";
 "Cards" = "Kaarten";
 "Identities" = "Identiteiten";
 "Logins" = "Logins";
@@ -339,11 +339,11 @@
 "ShareAll" = "Alles delen";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Naar organisatie verplaatsen";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Geen kluizen om weer te geven.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Geen organisaties om weer te geven.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Kies een kluis waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Kies een organisatie waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "Ongeldig wachtwoord";
 "MasterPasswordPolicyValidationMessage" = "Het wachtwoord voldoet niet aan de organisatievereisten. Controleer het beleid en probeer het opnieuw.";
 "Loading" = "Laden";
-"LoadingSubscription" = "Abonnement laden...";
+"LoadingSubscription" = "Abonnement laden…";
 "AcceptPoliciesError" = "Algemene voorwaarden en privacybeleid zijn nog niet erkend.";
 "PrivacyPolicy" = "Privacybeleid";
 "PersonalOwnershipPolicyInEffect" = "Een organisatiebeleid heeft invloed op je eigendomsopties.";
@@ -451,9 +451,10 @@
 "HideEmail" = "Verberg mijn e-mailadres voor ontvangers";
 "SendOptionsPolicyInEffect" = "Een of meer organisatiebeleidseisen heeft invloed op de mogelijkheden van je Send.";
 "SendFilePremiumRequired" = "Met een gratis account kun je alleen tekst delen. Voor het delen van bestanden heb je een Premium-abonnement nodig.";
-"SendFileEmailVerificationRequired" = "Je moet je e-mailadres verifiëren om bestanden met Send te kunnen gebruiken.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Als gevolg van een ondernemingsbeleid kunt je slechts %1$@ Sends aanmaken.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Als gevolg van een ondernemingsbeleid kunt je alleen bestands-Sends aanmaken.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Als gevolg van een ondernemingsbeleid kunt je alleen tekst-Sends aanmaken.";
 "OrganizationPolicyRestriction" = "Beperking van het organisatiebeleid";
 "TextSendsAreNotAllowedDescriptionLong" = "Tekst-Sends zijn niet in overeenstemming met het Send-beleid van je organisatie en deze Send vervalt automatisch op de aangegeven datum van verwijdering.";
 "ThisSendIsNotCompliantDescriptionLong" = "Deze Send is niet in overeenstemming met het Send-beleid van je organisatie en vervalt automatisch op de aangegeven datum van verwijdering.";
@@ -849,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Je moet mogelijk apparaattoegangscode of biometrie inschakelen.";
 "StartImportCXFDescriptionLong" = "Importeer wachtwoorden, passkeys, creditcards en persoonlijke identiteitsgegevens van een andere wachtwoordmanager.\n\nJe gegevens worden **niet** verwijderd bij je vorige provider.";
 "ImportPasswords" = "Wachtwoorden importeren";
-"ImportingEllipsis" = "Importeren...";
+"ImportingEllipsis" = "Importeren…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Weet u zeker dat je het importproces wilt annuleren?";
 "ImportFailed" = "Importeren is mislukt";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Er ging iets mis bij het importeren van al je wachtwoorden.\n\nEr zijn geen gegevens verwijderd.";
@@ -981,8 +982,6 @@
 "DefaultSaveOption" = "Standaard opslaan optie";
 "DownloadTheBitwardenApp" = "Bitwarden-app downloaden";
 "EnsureItsValidJsonAndTryAgain" = "Zorg ervoor dat het geldige JSON is en probeer het opnieuw.";
-"ExportItemsConfirmationTitle" = "Items exporteren bevestigen";
-"ExportItemsWarning" = "Deze export bevat je itemgegevens in een niet-versleutelde indeling. Je moet het geëxporteerde bestand niet opslaan of versturen via onbeveiligde kanalen (zoals e-mail). Verwijder het onmiddellijk nadat je het hebt gebruikt.";
 "FileCouldNotBeProcessed" = "Bestand kon niet worden verwerkt";
 "GetVerificationCodesForAllYourAccounts" = "Ontvang verificatiecodes voor al je accounts met behulp van tweestapsverificatie.";
 "Help" = "Help";
@@ -1049,7 +1048,7 @@
 "DefaultX" = "Standaard (%1$@)";
 "UpdateYourEncryptionSettings" = "Je versleutelingsinstellingen bijwerken";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "De nieuwe aanbevolen versleutelingsinstellingen verbeteren de beveiliging van je account. Voer je hoofdwachtwoord in om nu bij te werken.";
-"Updating" = "Bijwerken...";
+"Updating" = "Bijwerken…";
 "EncryptionSettingsUpdated" = "Versleutelingsinstellingen bijgewerkt";
 "IntroducingArchive" = "Kennismaken met archiven";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Houd voorwerpen die je nu niet nodig hebt veilig, maar uit zicht.";
@@ -1302,3 +1301,10 @@
 "SyncUnsuccessful" = "Synchronisatie mislukt";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "We konden je kluis niet met de server synchroniseren. Je kluis geeft mogelijk niet je laatste wijzigingen weer. Je kunt het opnieuw proberen of het zal later automatisch worden gesynchroniseerd.";
 "TextToShareRequired" = "Tekst om te delen (verplicht)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Inbegrepen in dit rapport";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Alleen lokaal opgeslagen codes op dit apparaat worden geëxporteerd. Gesynchroniseerde codes worden niet meegenomen.";
+"ConfirmExport" = "Export bevestigen";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Deze export bevat jouw kluisgegevens in een niet-versleutelde opmaak. Je moet het geëxporteerde bestand niet opslaan of verzenden over onbeveiligde kanalen (zoals e-mail). Verwijder het exportbestand direct na gebruik.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Login aanmaken";

@@ -136,7 +136,7 @@
 "ItemUpdated" = "Elemento guardado";
 "Submitting" = "Enviando…";
 "Syncing" = "Sincronizando…";
-"SyncingLogins" = "Sincronizando inicios de sesión...";
+"SyncingLogins" = "Sincronizando inicios de sesión…";
 "SyncingComplete" = "Sincronización completada";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Autenticación en dos pasos";
@@ -339,11 +339,11 @@
 "ShareAll" = "Compartir todo";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Mover a la Organización";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "No cajas fuertes que mostrar.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "No hay organizaciones que listar.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Elige la caja fuerte a la que deseas trasladar este elemento. Al trasladarlo a otra caja fuerte, la titularidad del elemento pasa a esa organización. Una vez trasladado, ya no serás el titular directo de este elemento.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Elige una organización a la que deseas mover este objeto. Mover a una organización transfiere la propiedad del objeto a esa organización. Ya no serás el dueño directo de este objeto una vez que haya sido movido.";
@@ -451,9 +451,10 @@
 "HideEmail" = "Ocultar mi dirección de correo electrónico a los destinatarios.";
 "SendOptionsPolicyInEffect" = "Una o más políticas de organización están afectando sus opciones del Send.";
 "SendFilePremiumRequired" = "Las cuentas gratuitas están restringidas a compartir texto solamente. Se requiere una membresía premium para usar archivos con Send.";
-"SendFileEmailVerificationRequired" = "Debes verificar tu correo electrónico para usar archivos con el Send. Puedes verificar tu correo electrónico en la caja fuerte web.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Debido a una política de la empresa, solo puedes crear %1$@ envíos.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
 "OrganizationPolicyRestriction" = "Restricción de la política de la organización";
 "TextSendsAreNotAllowedDescriptionLong" = "No se permiten los envíos de mensajes de texto en tu organización y este envío caducará automáticamente en la fecha de eliminación establecida.";
 "ThisSendIsNotCompliantDescriptionLong" = "Este envío no cumple con la política de envíos de tu organización y caducará automáticamente en la fecha de eliminación establecida.";
@@ -489,8 +490,8 @@
 "YourAccountHasBeenPermanentlyDeleted" = "Tu cuenta ha sido eliminada permanentemente";
 "InvalidVerificationCode" = "Código de verificación no válido.";
 "SendCode" = "Enviar código";
-"SendingCode" = "Enviando código...";
-"Verifying" = "Verificando...";
+"SendingCode" = "Enviando código…";
+"Verifying" = "Verificando…";
 "ResendCode" = "Reenviar código";
 "EnterTheVerificationCodeThatWasSentToYourEmail" = "Introduce el código de verificación enviado a tu correo electrónico";
 "SubmitCrashLogs" = "Enviar registros de fallos";
@@ -850,7 +851,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Es posible que necesites activar el código de acceso del dispositivo o la biometría.";
 "StartImportCXFDescriptionLong" = "Importa contraseñas, claves de acceso, tarjetas de crédito y cualquier información de identidad personal desde otro gestor de contraseñas.\n\nTus datos **no** se eliminarán de tu proveedor anterior.";
 "ImportPasswords" = "Importar contraseñas";
-"ImportingEllipsis" = "Importando...";
+"ImportingEllipsis" = "Importando…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "¿Estás seguro de que quieres cancelar el proceso de importación?";
 "ImportFailed" = "Error en la importación";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Hubo un problema al importar todas tus contraseñas.\n\nNo se eliminaron datos.";
@@ -982,8 +983,6 @@
 "DefaultSaveOption" = "Ajuste de guardado por defecto";
 "DownloadTheBitwardenApp" = "Descarga la aplicación Bitwarden";
 "EnsureItsValidJsonAndTryAgain" = "Asegúrate de que sea un JSON válido e inténtalo de nuevo.";
-"ExportItemsConfirmationTitle" = "Confirmar exportación de elementos";
-"ExportItemsWarning" = "Esta exportación contiene los datos del elemento en un formato sin cifrar. No debes almacenar ni enviar el archivo exportado a través de canales no seguros (como el correo electrónico). Elimínalo inmediatamente después de que hayas terminado de usarlo.";
 "FileCouldNotBeProcessed" = "No se ha podido leer el archivo";
 "GetVerificationCodesForAllYourAccounts" = "Obtén códigos de verificación para todas tus cuentas utilizando la verificación en 2 pasos.";
 "Help" = "Ayuda";
@@ -1303,3 +1302,10 @@
 "SyncUnsuccessful" = "Sincronización fallida";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "No pudimos sincronizar tu caja fuerte con el servidor. Es posible que tu caja fuerte no refleje tus últimos cambios. Puedes intentarlo de nuevo ahora o se sincronizará automáticamente más tarde.";
 "TextToShareRequired" = "Text to share (required)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Included in this report";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"ConfirmExport" = "Confirmar exportación";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Ésta exportación contiene sus datos de la caja fuerte en un formato no cifrado. No debería almacenar o enviar el archivo exportado por canales no seguros (como el correo electrónico). Elimínelo inmediatamente cuando termine de utilizarlo.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";

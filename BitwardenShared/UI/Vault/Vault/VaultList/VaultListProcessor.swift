@@ -139,7 +139,7 @@ final class VaultListProcessor: StateProcessor<
             state.shouldShowUpgradedToPremiumActionCard = false
             await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case let .itemPressed(item):
-            handleItemTapped(item)
+            await handleItemTapped(item)
         case let .morePressed(item):
             await morePressed(item: item)
         case let .profileSwitcher(profileEffect):
@@ -420,7 +420,7 @@ extension VaultListProcessor {
     ///
     /// - Parameter item: The `VaultListItem` that was tapped.
     ///
-    private func handleItemTapped(_ item: VaultListItem) {
+    private func handleItemTapped(_ item: VaultListItem) async {
         switch item.itemType {
         case let .cipher(cipherListView, _):
             if cipherListView.isDecryptionFailure, let cipherId = cipherListView.id {
@@ -432,12 +432,16 @@ extension VaultListProcessor {
             }
         case let .group(group, count):
             if !state.hasPremium, group == .archive, count == 0 {
+                let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
                 coordinator.showAlert(
-                    Alert.archiveUnavailable(action: { [weak self] in
-                        Task { [weak self] in
-                            await self?.navigateToPremiumUpgrade()
-                        }
-                    }),
+                    Alert.archiveUnavailable(
+                        isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                        action: { [weak self] in
+                            Task { [weak self] in
+                                await self?.navigateToPremiumUpgrade()
+                            }
+                        },
+                    ),
                 )
                 return
             }
@@ -556,7 +560,7 @@ extension VaultListProcessor {
             return
         }
         state.shouldShowPremiumUpgradeActionCard =
-            await services.billingRepository.isInAppUpgradeAvailable()
+            await services.billingRepository.isPremiumUpgradeBannerAvailable()
     }
 
     /// Refreshes the vault's contents.
@@ -859,6 +863,7 @@ extension VaultListProcessor {
         for await _ in services.syncService.syncCompletePublisher() {
             await loadItemTypesUserCanCreate()
             await refreshPremiumActionCards()
+            state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
         }
     }
 
@@ -942,9 +947,11 @@ extension VaultListProcessor: AddEditFolderDelegate {
 // MARK: - CipherItemOperationDelegate
 
 extension VaultListProcessor: CipherItemOperationDelegate {
-    func itemAdded(type: CipherType) -> Bool {
-        state.toast = Toast(title: type.savedToastTitle)
-        return true
+    func didFinishAddingItem(id: String, type: CipherType) {
+        coordinator.navigate(
+            to: .viewItem(id: id, masterPasswordRepromptCheckCompleted: true, toastTitle: type.savedToastTitle),
+            context: self,
+        )
     }
 
     func itemArchived() {

@@ -54,6 +54,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                     version: "2024.6.0",
                 ),
             ))
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = true
         credentialIdentityStore = MockCredentialIdentityStore()
         environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
@@ -138,6 +139,64 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `callbackUrlScheme` has the expected value.
     func test_callbackUrlScheme() {
         XCTAssertEqual(subject.callbackUrlScheme, "bitwarden")
+    }
+
+    /// `checkMasterPasswordPolicyAfterUnlock(email:masterPassword:)` falls back to
+    /// `PolicyService.getMasterPasswordPolicyOptions()` when there's no cached SSO/TDE policy for
+    /// the account (e.g. a non-SSO login, or an ordinary vault-timeout re-lock).
+    func test_checkMasterPasswordPolicyAfterUnlock_noCachedPolicy_fallsBackToPolicyService() async throws {
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        policyService.getMasterPasswordPolicyOptionsResult = .success(
+            MasterPasswordPolicyOptions(
+                minComplexity: 2,
+                minLength: 8,
+                requireUpper: true,
+                requireLower: false,
+                requireNumbers: true,
+                requireSpecial: false,
+                enforceOnLogin: true,
+            ),
+        )
+        stateService.activeAccount = .fixture()
+
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertEqual(
+            stateService.forcePasswordResetReason["1"],
+            .weakMasterPasswordOnLogin,
+        )
+    }
+
+    /// `checkMasterPasswordPolicyAfterUnlock(email:masterPassword:)` ignores (and clears) a
+    /// cached SSO/TDE policy that belongs to a different account, so a stale policy from one
+    /// account's login can never be misapplied to a later unlock for a different account.
+    func test_checkMasterPasswordPolicyAfterUnlock_cachedPolicyForDifferentAccount_isIgnored() async throws {
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        client.result = .httpSuccess(testData: .identityTokenWithMasterPasswordPolicy)
+
+        // Cache a policy for "user@bitwarden.com" via an SSO login.
+        _ = try await subject.loginWithSingleSignOn(code: "super_cool_secret_code", email: "user@bitwarden.com")
+
+        // Consume it for a different account.
+        stateService.activeAccount = .fixture(profile: .fixture(email: "other@bitwarden.com", userId: "2"))
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "other@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertNil(stateService.forcePasswordResetReason["2"])
+
+        // The cache should also have been cleared, even for the original account.
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "13512467-9cfe-43b0-969f-07534084764b"))
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+        XCTAssertNil(stateService.forcePasswordResetReason["13512467-9cfe-43b0-969f-07534084764b"])
     }
 
     /// `checkPendingLoginRequest(withId:)` returns the result of the API request.
@@ -383,6 +442,33 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         }
     }
 
+    /// `init()` subscribes to `stateService.activeAccountIdPublisher()` and clears the cached
+    /// SSO/TDE master password policy whenever the active account changes, so a policy captured
+    /// during one account's SSO/TDE login can't leak into a later unlock if the user switches
+    /// accounts (or logs out) without unlocking first.
+    func test_init_activeAccountChange_clearsCachedSsoMasterPasswordPolicy() async throws {
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        client.result = .httpSuccess(testData: .identityTokenWithMasterPasswordPolicy)
+
+        // Cache a policy for "user@bitwarden.com" via an SSO login.
+        _ = try await subject.loginWithSingleSignOn(code: "super_cool_secret_code", email: "user@bitwarden.com")
+        XCTAssertNotNil(subject.ssoMasterPasswordPolicy)
+
+        // Simulate switching the active account away and back without unlocking.
+        stateService.activeIdSubject.send("2")
+        try await waitForAsync { self.subject.ssoMasterPasswordPolicy == nil }
+
+        // The cached policy should have been cleared by the account switch, so no reset is
+        // required even though the email matches the account the policy was cached for.
+        stateService.activeAccount = .fixture()
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+        XCTAssertNil(stateService.forcePasswordResetReason["1"])
+    }
+
     /// `initiateLoginWithDevice(email:)` calls the sdk method and returns a fingerprint.
     func test_initiateLoginWithDevice() async throws {
         // Set up the mock data.
@@ -442,6 +528,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             loginRequestId: "1",
         )
         XCTAssertEqual(client.requests.last?.body, try tokenRequest.encode())
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         assertGetConfig()
     }
 
@@ -504,6 +591,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertNil(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"])
         XCTAssertNil(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"])
         XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         XCTAssertTrue(stateService.masterPasswordHashes.isEmpty)
         XCTAssertEqual(
             keychainRepository.setAccessTokenReceivedArguments?.value,
@@ -626,6 +714,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         XCTAssertTrue(stateService.masterPasswordHashes.isEmpty)
         XCTAssertEqual(
             keychainRepository.setAccessTokenReceivedArguments?.value,
@@ -649,7 +738,6 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         ]
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        credentialIdentityStore.state.mockIsEnabled = true
         stateService.accountSetupAutofillError = BitwardenTestError.example
         stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
@@ -668,9 +756,9 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
     }
 
-    /// `loginWithMasterPassword(_:username:)` logs the user in with the password for
-    /// a newly created account and sets their autofill account setup progress to complete if
-    /// autofill is already enabled.
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs the user in with the password for
+    /// a newly created account and sets the autofill account setup progress to complete if autofill
+    /// is already enabled.
     @MainActor
     func test_loginWithMasterPassword_isNewAccount_autofillEnabled() async throws {
         client.results = [
@@ -683,7 +771,6 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
-        // Attempt to login.
         try await subject.loginWithMasterPassword(
             "Password1234!",
             username: "email@example.com",
@@ -693,6 +780,35 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .complete)
         XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs the user in with the password for
+    /// a newly created account and sets the account setup progress, without marking onboarding as
+    /// pending if account setup onboarding on sign-in is disabled.
+    @MainActor
+    func test_loginWithMasterPassword_isNewAccount_onboardingOnSignInDisabled() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = false
+        credentialIdentityStore.state.mockIsEnabled = false
+        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: true,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
     }
 
     /// `loginWithMasterPassword(_:username:)` logs in with the password updates AccountProfile's
@@ -748,6 +864,86 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         assertGetConfig()
     }
 
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` doesn't mark account setup onboarding as
+    /// pending if it has already been shown for the account on this device.
+    @MainActor
+    func test_loginWithMasterPassword_accountSetupOnboardingAlreadyShown() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        stateService.pendingAccountSetupOnboarding["13512467-9cfe-43b0-969f-07534084764b"] = false
+        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": false])
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` doesn't mark account setup onboarding as
+    /// pending if account setup onboarding on sign-in is disabled.
+    @MainActor
+    func test_loginWithMasterPassword_onboardingOnSignInDisabled() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = false
+        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
+        XCTAssertNil(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"])
+        XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs an error but still logs the user in if
+    /// setting the pending account setup onboarding marker fails.
+    @MainActor
+    func test_loginWithMasterPassword_pendingAccountSetupOnboardingError() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        stateService.setPendingAccountSetupOnboardingError = BitwardenTestError.example
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
+        XCTAssertEqual(
+            keychainRepository.setRefreshTokenReceivedArguments?.value,
+            IdentityTokenResponseModel.fixture().refreshToken,
+        )
+        assertGetConfig()
+    }
+
     /// `loginWithMasterPassword(_:username:)` handles a two-factor auth error.
     func test_loginWithMasterPassword_twoFactorError() async throws {
         // Set up the mock data.
@@ -784,6 +980,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         // Verify the results.
         let cachedToken = await stateService.getTwoFactorToken(email: "email@example.com")
         XCTAssertNil(cachedToken)
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
     }
 
     /// `loginWithSingleSignOn(code:email:)` returns the device key unlock method if the user
@@ -889,7 +1086,62 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         )
 
         XCTAssertEqual(unlockMethod, .masterPassword(.fixtureAccountLogin()))
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         assertGetConfig()
+    }
+
+    /// `loginWithSingleSignOn(code:email:)` caches the master password policy from the identity
+    /// token response, and `checkMasterPasswordPolicyAfterUnlock(email:masterPassword:)` applies
+    /// it once the vault is unlocked with the master password.
+    func test_loginSingleSignOn_masterPasswordPolicy_appliesOnUnlock() async throws {
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        client.result = .httpSuccess(testData: .identityTokenWithMasterPasswordPolicy)
+
+        let unlockMethod = try await subject.loginWithSingleSignOn(
+            code: "super_cool_secret_code",
+            email: "user@bitwarden.com",
+        )
+        guard case let .masterPassword(account) = unlockMethod else {
+            return XCTFail("Expected the masterPassword unlock method.")
+        }
+        stateService.activeAccount = account
+
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertEqual(
+            stateService.forcePasswordResetReason[account.profile.userId],
+            .weakMasterPasswordOnLogin,
+        )
+    }
+
+    /// `loginWithSingleSignOn(code:email:)` caches the master password policy from the identity
+    /// token response even when the response leads to the TDE `requireDecryptionOptions` flow, so
+    /// it can still be applied later if the user chooses to approve with their master password.
+    func test_loginSingleSignOn_masterPasswordPolicy_capturedForTrustedDeviceApproval() async throws {
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        trustDeviceService.isDeviceTrustedResult = .success(false)
+        client.result = .httpSuccess(testData: .identityTokenTrustedDeviceWithMPPolicy)
+
+        await assertAsyncThrows(error: AuthError.requireDecryptionOptions) {
+            _ = try await subject.loginWithSingleSignOn(code: "super_cool_secret_code", email: "user@bitwarden.com")
+        }
+
+        // Simulate the user choosing "approve with master password" on the decryption options screen.
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "13512467-9cfe-43b0-969f-07534084764b"))
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertEqual(
+            stateService.forcePasswordResetReason["13512467-9cfe-43b0-969f-07534084764b"],
+            .weakMasterPasswordOnLogin,
+        )
     }
 
     /// `loginWithTwoFactorCode(email:code:method:remember:)` uses the cached request but with two factor
@@ -926,6 +1178,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                 isNewAccount: false,
             )
         }
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
 
         // Login with the two-factor code.
         let unlockMethod = try await subject.loginWithTwoFactorCode(
@@ -938,6 +1191,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         // Verify the results.
         let cachedToken = await stateService.getTwoFactorToken(email: "email@example.com")
         XCTAssertNotNil(cachedToken)
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
 
         XCTAssertEqual(stateService.accountsAdded, [.fixtureAccountLogin()])
         XCTAssertEqual(
@@ -958,6 +1212,99 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
         XCTAssertEqual(unlockMethod, .masterPassword(.fixtureAccountLogin()))
         assertGetConfig()
+    }
+
+    /// `loginWithTwoFactorCode(email:code:method:remember:)` caches the master password policy
+    /// from the final identity token response for an SSO login that also required two-factor
+    /// authentication, since the pre-2FA `loginWithSingleSignOn` attempt threw before it could
+    /// cache anything.
+    func test_loginWithTwoFactorCode_ssoMasterPasswordPolicy_appliesOnUnlock() async throws {
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        client.results = [
+            .httpFailure(
+                statusCode: 400,
+                headers: [:],
+                data: APITestData.identityTokenTwoFactorError.data,
+            ),
+            .httpSuccess(testData: .identityTokenWithMasterPasswordPolicy),
+        ]
+
+        await assertAsyncThrows(
+            error: IdentityTokenRequestError.twoFactorRequired(AuthMethodsData.fixture(), nil, "exampleToken"),
+        ) {
+            _ = try await subject.loginWithSingleSignOn(code: "super_cool_secret_code", email: "user@bitwarden.com")
+        }
+
+        let unlockMethod = try await subject.loginWithTwoFactorCode(
+            email: "user@bitwarden.com",
+            code: "just_a_lil_code",
+            method: .email,
+            remember: false,
+        )
+        guard case let .masterPassword(account) = unlockMethod else {
+            return XCTFail("Expected the masterPassword unlock method.")
+        }
+        stateService.activeAccount = account
+
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertEqual(
+            stateService.forcePasswordResetReason[account.profile.userId],
+            .weakMasterPasswordOnLogin,
+        )
+    }
+
+    /// `loginWithTwoFactorCode(email:code:method:remember:)` does not cache a master password
+    /// policy for a plain (non-SSO) password + two-factor login, since that flow already checks
+    /// the policy via `preAuthForcePasswordResetReason`. Caching it here too would cause it to be
+    /// redundantly re-checked once the vault is unlocked.
+    func test_loginWithTwoFactorCode_passwordLogin_doesNotCacheMasterPasswordPolicy() async throws {
+        // No local policy is available, so any policy applied would have to come from the
+        // (incorrectly) cached SSO policy.
+        policyService.getMasterPasswordPolicyOptionsResult = .success(nil)
+        clientService.mockAuth.satisfiesPolicyReturnValue = false
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpFailure(
+                statusCode: 400,
+                headers: [:],
+                data: APITestData.identityTokenTwoFactorError.data,
+            ),
+            .httpSuccess(testData: .identityTokenWithMasterPasswordPolicy),
+        ]
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+
+        await assertAsyncThrows(
+            error: IdentityTokenRequestError.twoFactorRequired(AuthMethodsData.fixture(), nil, "exampleToken"),
+        ) {
+            try await subject.loginWithMasterPassword(
+                "Password1234!",
+                username: "user@bitwarden.com",
+                isNewAccount: false,
+            )
+        }
+
+        let unlockMethod = try await subject.loginWithTwoFactorCode(
+            email: "user@bitwarden.com",
+            code: "just_a_lil_code",
+            method: .email,
+            remember: false,
+        )
+        guard case let .masterPassword(account) = unlockMethod else {
+            return XCTFail("Expected the masterPassword unlock method.")
+        }
+        stateService.activeAccount = account
+
+        try await subject.checkMasterPasswordPolicyAfterUnlock(
+            email: "user@bitwarden.com",
+            masterPassword: "weak password",
+        )
+
+        XCTAssertNil(stateService.forcePasswordResetReason[account.profile.userId])
     }
 
     /// `loginWithTwoFactorCode(email:code:method:remember:)` uses the cached request
