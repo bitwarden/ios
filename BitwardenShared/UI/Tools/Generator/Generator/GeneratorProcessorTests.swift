@@ -281,6 +281,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     func test_generateUsername_error() {
         subject.state.generatorType = .username
         subject.state.usernameState.usernameGeneratorType = .plusAddressedEmail
+        subject.state.usernameState.email = "user@bitwarden.com"
 
         struct UsernameGeneratorError: Error, Equatable {}
         generatorRepository.usernameResult = .failure(UsernameGeneratorError())
@@ -318,6 +319,21 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         waitFor { !coordinator.alertShown.isEmpty }
         XCTAssertEqual(coordinator.alertShown, [.validationFieldRequired(fieldName: "API key")])
+        XCTAssertEqual(subject.state.generatedValue, "-")
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+    }
+
+    /// `receive(_:)` with `.refreshGeneratedValue` shows a required field alert if the required
+    /// plus-addressed email field is empty.
+    @MainActor
+    func test_receive_refreshGeneratedValue_username_plusAddressedMissingEmail() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.usernameGeneratorType = .plusAddressedEmail
+
+        subject.receive(.refreshGeneratedValue)
+
+        waitFor { !coordinator.alertShown.isEmpty }
+        XCTAssertEqual(coordinator.alertShown, [.validationFieldRequired(fieldName: "Email")])
         XCTAssertEqual(subject.state.generatedValue, "-")
         XCTAssertNil(generatorRepository.usernameGeneratorRequest)
     }

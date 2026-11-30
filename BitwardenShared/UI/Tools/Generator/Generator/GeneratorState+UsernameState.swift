@@ -151,8 +151,9 @@ extension GeneratorState.UsernameState {
         switch usernameGeneratorType {
         case .catchAllEmail:
             domain.isEmpty ? Localizations.domainName : nil
-        case .plusAddressedEmail,
-             .randomWord:
+        case .plusAddressedEmail:
+            email.isEmpty ? Localizations.email : nil
+        case .randomWord:
             nil
         case .forwardedEmail:
             switch forwardedEmailService {

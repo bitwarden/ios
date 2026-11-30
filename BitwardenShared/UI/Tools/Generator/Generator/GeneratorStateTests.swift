@@ -595,6 +595,8 @@ class GeneratorStateTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertTrue(subject.canGenerateUsername)
 
         subject.usernameGeneratorType = .plusAddressedEmail
+        XCTAssertFalse(subject.canGenerateUsername)
+        subject.email = "user@bitwarden.com"
         XCTAssertTrue(subject.canGenerateUsername)
 
         subject.usernameGeneratorType = .randomWord
@@ -649,6 +651,8 @@ class GeneratorStateTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertNil(subject.missingRequiredFieldName)
 
         subject.usernameGeneratorType = .plusAddressedEmail
+        XCTAssertEqual(subject.missingRequiredFieldName, Localizations.email)
+        subject.email = "user@bitwarden.com"
         XCTAssertNil(subject.missingRequiredFieldName)
 
         subject.usernameGeneratorType = .randomWord
