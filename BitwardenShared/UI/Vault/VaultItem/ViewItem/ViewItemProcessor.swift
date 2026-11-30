@@ -2,6 +2,7 @@ import BitwardenKit
 import BitwardenResources
 @preconcurrency import BitwardenSdk
 import Foundation
+import UIKit
 
 // MARK: - ViewItemProcessor
 
@@ -65,6 +66,9 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
 
     /// Whether the `vfo1-foundation` feature flag is enabled.
     private var isVfo1FoundationFeatureFlagEnabled = false
+
+    /// The IDs of the attachments an image preview has been attempted for, so each is only loaded once.
+    private var attemptedAttachmentImageIds = Set<String>()
 
     /// The ID of the item being viewed.
     private let itemId: String
@@ -150,6 +154,8 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
             } else {
                 await showPermanentDeleteConfirmation(cipherState.cipher)
             }
+        case let .loadAttachmentImage(attachment):
+            await loadAttachmentImage(attachment)
         case .toggleDisplayMultipleCollections:
             toggleDisplayMultipleCollections()
         case .totpCodeExpired:
@@ -380,6 +386,30 @@ private extension ViewItemProcessor {
         Task {
             let hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
             coordinator.navigate(to: .editItem(cipher, hasPremium), context: self)
+        }
+    }
+
+    /// Downloads and decodes an image attachment so it can be previewed in the view. Failures are
+    /// logged and leave the attachment without a preview; it can still be downloaded.
+    ///
+    /// - Parameter attachment: The attachment to load the image for.
+    ///
+    private func loadAttachmentImage(_ attachment: AttachmentView) async {
+        guard attachment.isPreviewableImage,
+              let attachmentId = attachment.id,
+              case let .data(cipherState) = state.loadingState,
+              attemptedAttachmentImageIds.insert(attachmentId).inserted else { return }
+
+        do {
+            guard let url = try await services.vaultRepository.downloadAttachment(
+                attachment,
+                cipher: cipherState.cipher,
+            ) else { return }
+
+            let data = try Data(contentsOf: url)
+            state.attachmentImages[attachmentId] = UIImage(data: data)
+        } catch {
+            services.errorReporter.log(error: error)
         }
     }
 

@@ -2,6 +2,7 @@ import BitwardenKit
 import BitwardenResources
 import BitwardenSdk
 import SwiftUI
+import UIKit
 
 // MARK: - ViewItemDetailsView
 
@@ -25,6 +26,9 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
 
     /// The `TimeProvider` used to calculate TOTP expiration.
     var timeProvider: any TimeProvider
+
+    /// The decoded images of the item's image attachments, keyed by attachment ID.
+    var attachmentImages: [String: UIImage]
 
     // MARK: View
 
@@ -52,7 +56,14 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
             SectionView(Localizations.attachments, contentSpacing: 8) {
                 ContentBlock {
                     ForEach(attachments) { attachment in
-                        attachmentRow(attachment, hasDivider: attachment != attachments.last)
+                        VStack(spacing: 0) {
+                            attachmentRow(attachment, hasDivider: attachment != attachments.last)
+                            attachmentImage(attachment)
+                        }
+                        .task(id: attachment.id) {
+                            // The list is lazy, so images are only loaded once they scroll into view.
+                            await store.perform(.loadAttachmentImage(attachment))
+                        }
                     }
                 }
             }
@@ -465,6 +476,23 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
     }
 
     // MARK: Private methods
+
+    /// The preview of an image attachment, once it has loaded.
+    ///
+    /// - Parameter attachment: The attachment to display the image for.
+    ///
+    @ViewBuilder
+    private func attachmentImage(_ attachment: AttachmentView) -> some View {
+        if let id = attachment.id, let image = attachmentImages[id] {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: 320)
+                .padding(12)
+                .accessibilityLabel(attachment.fileName ?? "")
+                .accessibilityIdentifier("CipherAttachmentImage")
+        }
+    }
 
     /// A row to display an existing attachment.
     ///
