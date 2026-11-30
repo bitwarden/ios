@@ -339,11 +339,11 @@
 "ShareAll" = "Deli vse";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Premakni v organizacijo";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Ni trezorjev za prikaz.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ni organizacij za prikazat.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Izberi trezor, v katerega želiš premakniti ta element. Premik v trezor prenese lastništvo elementa na to organizacijo. Ko je element premaknjen, ne boš več njegov neposredni lastnik.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Izberite organizacijo, v katero želite premakniti ta predmet. S premikom v organizacijo se lastništvo predmeta prenese na to organizacijo. Ko bo predmet premaknjen, ne boste več neposredni lastnik tega predmeta.";
@@ -451,9 +451,10 @@
 "HideEmail" = "Skrij moj e-poštni naslov od prejemnikov.";
 "SendOptionsPolicyInEffect" = "Ena ali več pravilnikov organizacije vpliva na vaše možnosti pošiljanja.";
 "SendFilePremiumRequired" = "Brezplačni računi so omejeni samo na besedilne pošiljke. Za uporabo datotečnih pošiljk je potrebno članstvo Premium.";
-"SendFileEmailVerificationRequired" = "Če želite uporabljati datotečne pošiljke, morate potrditi svoj e-naslov. To lahko storite v trezorju na spletu.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Zaradi pravil podjetja lahko ustvariš le %1$@ pošiljke.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
 "OrganizationPolicyRestriction" = "Omejitev v skladu s politiko organizacije";
 "TextSendsAreNotAllowedDescriptionLong" = "Ta Pošiljka ni dovoljena za tvojo organizacijo in bo samodejno prenehala veljati na predviden datum izbrisa.";
 "ThisSendIsNotCompliantDescriptionLong" = "Ta Pošiljka ni v skladu s politiko pošiljanja tvoje organizacije in bo samodejno prenehala veljati na predviden datum izbrisa.";
@@ -981,8 +982,6 @@
 "DefaultSaveOption" = "Privzeta možnost shranjevanja";
 "DownloadTheBitwardenApp" = "Prenesite aplikacijo Bitwarden";
 "EnsureItsValidJsonAndTryAgain" = "Prepričajte se, da je veljaven JSON, in poskusite znova.";
-"ExportItemsConfirmationTitle" = "Potrdi izvoz predmetov";
-"ExportItemsWarning" = "Ta izvoz vsebuje podatke vaših predmetov v nešifrirani obliki. Izvožene datoteke ne shranjujte in ne pošiljajte prek nezavarovanih kanalov (kot je e-pošta). Po uporabi jo takoj izbrišite.";
 "FileCouldNotBeProcessed" = "Datoteke ni bilo mogoče obdelati";
 "GetVerificationCodesForAllYourAccounts" = "Pridobite verifikacijske kode za vse svoje račune z dvostopenjskim preverjanjem.";
 "Help" = "Pomoč";
@@ -1302,3 +1301,10 @@
 "SyncUnsuccessful" = "Sinhronizacija neuspešna";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Vašega trezorja ni bilo mogoče sinhronizirati s strežnikom. Vaš trezor morda ne odraža vaših zadnjih sprememb. Lahko poskusite znova zdaj ali pa se bo sinhronizacija izvedla samodejno kasneje.";
 "TextToShareRequired" = "Besedilo za deljenje (obvezno)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "Included in this report";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"ConfirmExport" = "Potrdi izvoz";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Za svojo varnost te datoteke ne delite in ne pošiljajte prek nezavarovanih kanalov (kot je e-pošta), po uporabi pa jo izbrišite.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";

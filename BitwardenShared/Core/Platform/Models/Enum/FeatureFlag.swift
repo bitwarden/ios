@@ -21,6 +21,17 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// A feature flag to enable/disable V2 account encryption for TDE.
     static let accountEncryptionV2TDE = FeatureFlag(rawValue: "pm-27279-v2-registration-tde-jit")
 
+    /// A feature flag to enable/disable showing account setup onboarding after signing in, in
+    /// addition to after creating an account. When enabled, each onboarding step is only shown if
+    /// what it sets up is currently off, and the unlock step only offers biometric unlock.
+    static let accountSetupOnboardingOnSignIn = FeatureFlag(
+        rawValue: "pm-44455-account-setup-onboarding-on-sign-in",
+    )
+
+    /// Flag to enable/disable the autofill action card, which is shown whenever autofill is off and
+    /// helps the user turn it back on.
+    static let autofillOffActionCard = FeatureFlag(rawValue: "pm-42672-autofill-off-banner")
+
     /// A feature flag to enable/disable scanning a card to autocomplete its details in add/edit cipher.
     static let cardScanner = FeatureFlag(rawValue: "pm-34171-card-scanner")
 
@@ -43,9 +54,6 @@ extension FeatureFlag: @retroactive CaseIterable {
 
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
-
-    /// Flag to enable/disable migration from My Vault Items to My Items.
-    static let migrateMyVaultToMyItems = FeatureFlag(rawValue: "pm-20558-migrate-myvault-to-myitems")
 
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
@@ -85,6 +93,8 @@ extension FeatureFlag: @retroactive CaseIterable {
             .accountEncryptionV2KeyConnector,
             .accountEncryptionV2PasswordRegistration,
             .accountEncryptionV2TDE,
+            .accountSetupOnboardingOnSignIn,
+            .autofillOffActionCard,
             .cardScanner,
             .debugDisableSelfHostPremiumCheck,
             .deviceAuthKey,
@@ -92,7 +102,6 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fedrampGovRegion,
             .fillAssistTargetingRules,
             .manageDevices,
-            .migrateMyVaultToMyItems,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,

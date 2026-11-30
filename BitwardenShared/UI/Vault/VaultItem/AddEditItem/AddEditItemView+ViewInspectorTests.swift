@@ -200,15 +200,14 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .masterPasswordRePromptChanged(true))
     }
 
-    /// The master password re-prompt info button is independently reachable by VoiceOver and is
-    /// announced as an external link.
+    /// The master password re-prompt info button's image has an accessibility label, which names
+    /// the custom accessibility action exposed on the toggle.
     @MainActor
     func test_masterPasswordRePromptToggle_infoButton_accessibility() throws {
         processor.state.isAdditionalOptionsExpanded = true
-        let button = try subject.inspect().find(
-            buttonWithAccessibilityLabel: Localizations.masterPasswordRePromptHelp,
-        )
-        try XCTAssertEqual(button.accessibilityHint().string(), Localizations.externalLink)
+        XCTAssertNoThrow(try subject.inspect().find(ViewType.Image.self) { image in
+            try image.accessibilityLabel().string() == Localizations.masterPasswordRePromptHelp
+        })
     }
 
     /// Updating the name text field dispatches the `.nameChanged()` action.
@@ -294,12 +293,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Tapping the save button performs the `.savePressed` effect when adding a new cipher.
     @MainActor
     func test_saveButton_tapAdd() async throws {
-        guard #unavailable(iOS 26) else {
-            // TODO: PM-26079 Remove when toolbar AsyncButton is used.
-            throw XCTSkip("Remove this when the toolbar save button gets updated to use AsyncButton.")
-        }
-
-        let button = try subject.inspect().find(asyncButton: Localizations.save)
+        let button = try subject.inspect().findSaveToolbarButton()
         try await button.tap()
 
         XCTAssertEqual(processor.effects.last, .savePressed)
@@ -308,13 +302,8 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Tapping the save button performs the `.savePressed` effect when editing an existing cipher.
     @MainActor
     func test_saveButton_tapEdit() async throws {
-        guard #unavailable(iOS 26) else {
-            // TODO: PM-26079 Remove when toolbar AsyncButton is used.
-            throw XCTSkip("Remove this when the toolbar save button gets updated to use AsyncButton.")
-        }
-
         processor.state = CipherItemState(existing: .fixture(), hasPremium: false)!
-        let button = try subject.inspect().find(asyncButton: Localizations.save)
+        let button = try subject.inspect().findSaveToolbarButton()
         try await button.tap()
 
         XCTAssertEqual(processor.effects.last, .savePressed)
