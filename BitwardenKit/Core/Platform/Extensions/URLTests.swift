@@ -7,12 +7,14 @@ class URLTests: BitwardenTestCase {
 
     /// `hasHTTPScheme` returns `true` when the URL has an `http` or `https` scheme in any case,
     /// `false` otherwise.
-    func test_hasHTTPScheme() {
+    func test_hasHTTPScheme_isTrue() {
         XCTAssertTrue(URL(string: "https://example.com")?.hasHTTPScheme == true)
         XCTAssertTrue(URL(string: "http://example.com")?.hasHTTPScheme == true)
         XCTAssertTrue(URL(string: "HTTPS://example.com")?.hasHTTPScheme == true)
         XCTAssertTrue(URL(string: "Http://example.com")?.hasHTTPScheme == true)
+    }
 
+    func test_hasHTTPScheme_isFalse() {
         XCTAssertFalse(URL(string: "example.com")?.hasHTTPScheme == true)
         XCTAssertFalse(URL(string: "iosapp://com.example.app")?.hasHTTPScheme == true)
         XCTAssertFalse(URL(string: "ssh://server.example.com")?.hasHTTPScheme == true)
