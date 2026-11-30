@@ -87,6 +87,15 @@ class LoginUriViewTests: BitwardenTestCase {
         }
     }
 
+    /// `credentialServiceIdentifier` is a `.domain` identifier with the host for a URI without a
+    /// scheme that has `://` later in the string, such as in a query parameter.
+    func test_credentialServiceIdentifier_domainWithSchemeInQuery() throws {
+        let subject = LoginUriView.fixture(uri: "www.example.com/login?next=https://other.com", match: nil)
+        let serviceIdentifier = try XCTUnwrap(subject.credentialServiceIdentifier)
+        XCTAssertEqual(serviceIdentifier.identifier, "www.example.com")
+        XCTAssertEqual(serviceIdentifier.type, .domain)
+    }
+
     /// `credentialServiceIdentifier` normalizes an exact match URI with `httpsNormalized()`, adding
     /// an `https://` scheme if it doesn't have one and removing a trailing slash and surrounding
     /// whitespace.
@@ -114,12 +123,14 @@ class LoginUriViewTests: BitwardenTestCase {
         XCTAssertNil(LoginUriView.fixture(uri: "https://example.com", match: .never).credentialServiceIdentifier)
     }
 
-    /// `credentialServiceIdentifier` is a `.URL` identifier with the URI unchanged for a non-web URI,
-    /// or a URI matched by prefix or regular expression.
+    /// `credentialServiceIdentifier` is a `.URL` identifier with the URI unchanged for a non-web URI
+    /// (including a scheme without `//`, e.g. `mailto:`), or a URI matched by prefix or regular
+    /// expression.
     func test_credentialServiceIdentifier_url() throws {
         let cases: [(String, BitwardenSdk.UriMatchType?)] = [
             ("iosapp://com.example.app", nil),
             ("ssh://server.example.com", .domain),
+            ("mailto:admin@google.com", nil),
             ("example.com/path", .startsWith),
             ("^https://example\\.com", .regularExpression),
         ]
