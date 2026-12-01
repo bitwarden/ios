@@ -1379,14 +1379,14 @@ extension DefaultAuthRepository: AuthRepository {
         )
 
         let authenticationData = MasterPasswordAuthenticationDataRequestModel(
-            kdf: account.kdf,
+            kdf: masterPasswordUnlock.kdf,
             masterPasswordAuthenticationHash: updatePasswordResponse.passwordHash,
-            salt: account.profile.email,
+            salt: masterPasswordUnlock.salt,
         )
         let unlockData = MasterPasswordUnlockDataRequestModel(
-            kdf: account.kdf,
+            kdf: masterPasswordUnlock.kdf,
             masterKeyWrappedUserKey: updatePasswordResponse.newKey,
-            salt: account.profile.email,
+            salt: masterPasswordUnlock.salt,
         )
 
         switch reason {
