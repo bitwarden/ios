@@ -10,6 +10,9 @@ struct SendListState: Sendable {
     /// The info URL to open.
     var infoUrl: URL?
 
+    /// Whether the Send access type is enforced by policy, which hides the remove password option.
+    var isAccessTypeEnforcedByPolicy = false
+
     /// Is the view searching.
     var isSearching: Bool = false
 

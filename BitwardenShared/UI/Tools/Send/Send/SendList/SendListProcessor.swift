@@ -202,6 +202,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     ///
     private func loadData() async {
         let policyOptions = await services.policyService.getSendPolicyOptions()
+        state.isAccessTypeEnforcedByPolicy = policyOptions.enforcedAccessType != nil
         state.isSendDisabled = policyOptions.isSendDisabled
         state.restrictedSendType = policyOptions.enforcedSendType
     }
