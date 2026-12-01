@@ -136,7 +136,7 @@
 "ItemUpdated" = "Το στοιχείο αποθηκεύτηκε";
 "Submitting" = "Υποβολή…";
 "Syncing" = "Συγχρονισμός…";
-"SyncingLogins" = "Συγχρονισμός συνδέσεων…";
+"SyncingLogins" = "Συγχρονισμός συνδέσεων...";
 "SyncingComplete" = "Ο συγχρονισμός ολοκληρώθηκε";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Σύνδεση δύο βημάτων";
@@ -339,11 +339,11 @@
 "ShareAll" = "Κοινή χρήση όλων";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Μετακίνηση στον Οργανισμό";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Δεν υπάρχουν οργανισμοί προς εμφάνιση.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Επιλέξτε έναν οργανισμό στον οποίο θέλετε να μετακινήσετε αυτό το στοιχείο. Η μετακίνηση σε έναν οργανισμό μεταβιβάζει την ιδιοκτησία του στοιχείου σε αυτό τον οργανισμό. Δεν θα είστε πλέον ο άμεσος ιδιοκτήτης αυτού του στοιχείου μόλις το μετακινήσετε.";
@@ -434,7 +434,7 @@
 "CurrentAccessCount" = "Τρέχων Αριθμός Πρόσβασης";
 "RemovePassword" = "Αφαίρεση κωδικού πρόσβασης";
 "AreYouSureRemoveSendPassword" = "Είστε βέβαιοι ότι θέλετε να καταργήσετε τον κωδικό πρόσβασης;";
-"RemovingSendPassword" = "Αφαίρεση κωδικού…";
+"RemovingSendPassword" = "Αφαίρεση κωδικού...";
 "SendPasswordRemoved" = "Ο κωδικός πρόσβασης αφαιρέθηκε";
 "CopyLink" = "Αντιγραφή συνδέσμου";
 "ShareLink" = "Κοινοποίηση συνδέσμου";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Ίσως χρειαστεί να ενεργοποιήσετε τον κωδικό πρόσβασης συσκευής ή τα βιομετρικά στοιχεία.";
 "StartImportCXFDescriptionLong" = "Εισαγωγή κωδικών πρόσβασης, κλειδιών πρόσβασης, πιστωτικών καρτών και τυχόν πληροφοριών προσωπικής ταυτότητας από άλλον διαχειριστή κωδικών πρόσβασης.\n\nΤα δεδομένα σας **δεν** θα διαγραφούν από τον προηγούμενο πάροχο.";
 "ImportPasswords" = "Εισαγωγή κωδικών πρόσβασης";
-"ImportingEllipsis" = "Εισαγωγή…";
+"ImportingEllipsis" = "Εισαγωγή...";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Είστε βέβαιοι ότι θέλετε να ακυρώσετε τη διαδικασία εισαγωγής;";
 "ImportFailed" = "Αποτυχία εισαγωγής";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Παρουσιάστηκε πρόβλημα κατά την εισαγωγή όλων των κωδικών πρόσβασής σας.\n\nΔεν διαγράφηκαν δεδομένα.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Η αρχειοθέτηση αντικειμένων είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Η προσθήκη συνημμένων είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
 "UpgradeToPremium" = "Αναβάθμιση σε Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Αυτό το αντικείμενο είναι αρχειοθετημένο.";
 "YourPremiumSubscriptionEnded" = "Η συνδρομή σας Premium έληξε";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Για να ανακτήσετε την πρόσβαση στο αρχείο σας, επανεκκινήστε τη συνδρομή σας Premium. Αν επεξεργαστείτε λεπτομέρειες για ένα αρχειοθετημένο αντικείμενο πριν από την επανεκκίνηση, θα μετακινηθεί πίσω στο θησαυροφυλάκιό σας.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Αυτή η εξαγωγή περιέχει τα δεδομένα σε αποκρυπτογραφημένη μορφή. Δεν πρέπει να αποθηκεύετε ή να στείλετε το εξαγόμενο αρχείο μέσω μη ασφαλών τρόπων (όπως μέσω ηλ. ταχυδρομείου). Διαγράψτε το αμέσως μόλις τελειώσετε με τη χρήση του.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -339,11 +339,11 @@
 "ShareAll" = "Distribuie tot";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Mutare la organizație";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Nicio organizație de afișat.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Alegeți o organizație la care doriți să mutați acest articol. Mutarea într-o organizație, transferă proprietatea asupra articolului către organizația respectivă. Nu veți mai fi proprietarul direct al acestui articol odată ce a fost mutat.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arhivarea elementelor este o funcție Premium. Planul tău actual nu include acces la această funcție.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Adăugarea de atașamente este o funcție Premium. Planul tău actual nu include acces la această funcție.";
 "UpgradeToPremium" = "Actualizează la Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Acest element este arhivat.";
 "YourPremiumSubscriptionEnded" = "Abonamentul tău Premium s-a încheiat";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Pentru a recăpăta accesul la arhivă, reia abonamentul Premium. Dacă editezi detaliile unui element arhivat înainte de reluare, acesta va fi mutat înapoi în seiful tău.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Acest export conține datele dvs. din seif în format necriptat. Nu ar trebui să stocați sau să trimiteți fișierul pe canale nesecurizate (cum ar fi e-mail). Ștergeți-l imediat după ce nu îl mai folosiți.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -339,11 +339,11 @@
 "ShareAll" = "Deli vse";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Premakni v organizacijo";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Ni trezorjev za prikaz.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ni organizacij za prikazat.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Izberi trezor, v katerega želiš premakniti ta element. Premik v trezor prenese lastništvo elementa na to organizacijo. Ko je element premaknjen, ne boš več njegov neposredni lastnik.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Izberite organizacijo, v katero želite premakniti ta predmet. S premikom v organizacijo se lastništvo predmeta prenese na to organizacijo. Ko bo predmet premaknjen, ne boste več neposredni lastnik tega predmeta.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arhiviranje predmetov je funkcija Premium. Vaš trenutni paket ne vključuje dostopa do te funkcije.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Dodajanje priponk je funkcija Premium. Vaš trenutni paket ne vključuje dostopa do te funkcije.";
 "UpgradeToPremium" = "Nadgradi na Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Ta predmet je arhiviran.";
 "YourPremiumSubscriptionEnded" = "Vaša naročnina Premium se je končala";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Za ponovno pridobitev dostopa do arhiva znova zaženite naročnino Premium. Če uredite podrobnosti arhiviranega predmeta pred ponovnim zagonom, bo premaknjen nazaj v vaš trezor.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Za svojo varnost te datoteke ne delite in ne pošiljajte prek nezavarovanih kanalov (kot je e-pošta), po uporabi pa jo izbrišite.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

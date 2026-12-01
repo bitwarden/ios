@@ -340,11 +340,11 @@
 "ShareAll" = "ಎಲ್ಲವನ್ನೂ ಹಂಚಿಕೊಳ್ಳಿ";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ಸಂಸ್ಥೆಗೆ ಸರಿಸು";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "ಪಟ್ಟಿ ಮಾಡಲು ವಾಲ್ಟ್ಗಳಿಲ್ಲ.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "ಪಟ್ಟಿ ಮಾಡಲು ಯಾವುದೇ ಸಂಸ್ಥೆಗಳು ಇಲ್ಲ.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "ಈ ಐಟಂ ಅನ್ನು ಸರಿಸಲು ನೀವು ಬಯಸುವ ವಾಲ್ಟ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಇನ್ನೊಂದು ವಾಲ್ಟ್ಗೆ ಸರಿಸುವುದು ಐಟಂನ ಮಾಲೀಕತ್ವವನ್ನು ಆ ಸಂಸ್ಥೆಗೆ ವರ್ಗಾಯಿಸುತ್ತದೆ. ಐಟಂ ಅನ್ನು ಸರಿಸಿದ ನಂತರ ನೀವು ಇನ್ನು ಮುಂದೆ ಅದರ ನೇರ ಮಾಲೀಕರಾಗಿರುವುದಿಲ್ಲ.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "ಈ ಐಟಂ ಅನ್ನು ಸರಿಸಲು ನೀವು ಬಯಸುವ ಸಂಸ್ಥೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸಂಸ್ಥೆಗೆ ಸರಿಸುವುದು ಐಟಂನ ಮಾಲೀಕತ್ವವನ್ನು ಆ ಸಂಸ್ಥೆಗೆ ವರ್ಗಾಯಿಸುತ್ತದೆ. ಐಟಂ ಅನ್ನು ಸರಿಸಿದ ನಂತರ ನೀವು ಇನ್ನು ಮುಂದೆ ಅದರ ನೇರ ಮಾಲೀಕರಾಗಿರುವುದಿಲ್ಲ.";
@@ -1086,6 +1086,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ಐಟಂಗಳನ್ನು ಆರ್ಕೈವ್ ಮಾಡುವುದು ಪ್ರೀಮಿಯಂ ವೈಶಿಷ್ಟ್ಯವಾಗಿದೆ. ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಯೋಜನೆಯು ಈ ವೈಶಿಷ್ಟ್ಯಕ್ಕೆ ಪ್ರವೇಶವನ್ನು ಒಳಗೊಂಡಿಲ್ಲ.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "ಲಗತ್ತುಗಳನ್ನು ಸೇರಿಸುವುದು ಪ್ರೀಮಿಯಂ ವೈಶಿಷ್ಟ್ಯವಾಗಿದೆ. ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಯೋಜನೆಯು ಈ ವೈಶಿಷ್ಟ್ಯಕ್ಕೆ ಪ್ರವೇಶವನ್ನು ಒಳಗೊಂಡಿಲ್ಲ.";
 "UpgradeToPremium" = "ಪ್ರೀಮಿಯಂಗೆ ಅಪ್ಗ್ರೇಡ್ ಮಾಡಿ";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ಈ ಐಟಂ ಅನ್ನು ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ.";
 "YourPremiumSubscriptionEnded" = "ನಿಮ್ಮ ಪ್ರೀಮಿಯಂ ಚಂದಾದಾರಿಕೆ ಕೊನೆಗೊಂಡಿದೆ";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "ನಿಮ್ಮ ಆರ್ಕೈವ್ಗೆ ಪ್ರವೇಶವನ್ನು ಮರಳಿ ಪಡೆಯಲು, ನಿಮ್ಮ ಪ್ರೀಮಿಯಂ ಚಂದಾದಾರಿಕೆಯನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ. ಮರುಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ನೀವು ಆರ್ಕೈವ್ ಮಾಡಿದ ಐಟಂಗಾಗಿ ವಿವರಗಳನ್ನು ಸಂಪಾದಿಸಿದರೆ, ಅದನ್ನು ನಿಮ್ಮ ವಾಲ್ಟ್ಗೆ ಮತ್ತೆ ಸರಿಸಲಾಗುತ್ತದೆ.";
@@ -1309,3 +1310,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "ಈ ರಫ್ತು ನಿಮ್ಮ ವಾಲ್ಟ್ ಡೇಟಾವನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡದ ಸ್ವರೂಪದಲ್ಲಿ ಒಳಗೊಂಡಿದೆ. ನೀವು ರಫ್ತು ಮಾಡಿದ ಫೈಲ್ ಅನ್ನು ಅಸುರಕ್ಷಿತ ಚಾನಲ್‌ಗಳಲ್ಲಿ (ಇಮೇಲ್ ನಂತಹ) ಸಂಗ್ರಹಿಸಬಾರದು ಅಥವಾ ಕಳುಹಿಸಬಾರದು. ನೀವು ಅದನ್ನು ಬಳಸಿದ ನಂತರ ಅದನ್ನು ಅಳಿಸಿ.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

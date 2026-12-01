@@ -339,11 +339,11 @@
 "ShareAll" = "ସବୁ ବାଣ୍ଟନ୍ତୁ";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତର";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "ତାଲିକା କରିବାକୁ କୌଣସି ତିଜୋରି ନାହିଁ।";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "ତାଲିକା କରିବାକୁ କୌଣସି ସଂଗଠନ ନାହିଁ।";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "ଆପଣ ଏହି ଆଇଟମ୍‌କୁ ଯେଉଁ ତିଜୋରିକୁ ସ୍ଥାନାନ୍ତର କରିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ଅନ୍ୟ ତିଜୋରିକୁ ସ୍ଥାନାନ୍ତର କଲେ ଆଇଟମର ମାଲିକାନା ସେହି ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତରିତ ହୁଏ। ଏକଥା ସ୍ଥାନାନ୍ତରିତ ହେବା ପରେ ଆପଣ ଏହାର ସିଧାସଳଖ ମାଲିକ ହେବେ ନାହିଁ।";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "ଆପଣ ଏହି ଆଇଟମ୍‌କୁ ଯେଉଁ ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତର କରିବାକୁ ଚାହୁଁଛନ୍ତି ତାହା ବାଛନ୍ତୁ। ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତର କଲେ ଆଇଟମର ମାଲିକାନା ସେହି ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତରିତ ହୁଏ। ଏକଥା ସ୍ଥାନାନ୍ତରିତ ହେବା ପରେ ଆପଣ ଏହାର ସିଧାସଳଖ ମାଲିକ ହେବେ ନାହିଁ।";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ଆଇଟମ୍ archive କରିବା ଏକ Premium ବୈଶିଷ୍ଟ୍ୟ। ଆପଣଙ୍କ ବର୍ତ୍ତମାନ ଯୋଜନାରେ ଏହି ବୈଶିଷ୍ଟ୍ୟର ପ୍ରବେଶ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ।";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "ସଂଲଗ୍ନ ଯୋଡ଼ିବା ଏକ Premium ବୈଶିଷ୍ଟ୍ୟ। ଆପଣଙ୍କ ବର୍ତ୍ତମାନ ଯୋଜନାରେ ଏହି ବୈଶିଷ୍ଟ୍ୟର ପ୍ରବେଶ ଅନ୍ତର୍ଭୁକ୍ତ ନୁହେଁ।";
 "UpgradeToPremium" = "Premium କୁ ଅପଗ୍ରେଡ୍";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ଏହି ଆଇଟମ୍ archived।";
 "YourPremiumSubscriptionEnded" = "ଆପଣଙ୍କ Premium ସବସ୍କ୍ରିପସନ୍ ଶେଷ";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "ଆପଣଙ୍କ archive ର ପ୍ରବେଶ ପୁନଃପ୍ରାପ୍ତ କରିବାକୁ, ଆପଣଙ୍କ Premium ସବସ୍କ୍ରିପସନ୍ ପୁନଃଆରମ୍ଭ। ଯଦି ଆପଣ ପୁନଃଆରମ୍ଭ ପୂର୍ବରୁ ଏକ archived ଆଇଟମର ବିବରଣୀ ସମ୍ପାଦନ କରନ୍ତି, ତେବେ ଏହା ଆପଣଙ୍କ ତିଜୋରିକୁ ଫେରିଯିବ।";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "ଆପଣଙ୍କ ସୁରକ୍ଷା ପାଇଁ, ଏହି ଫାଇଲ୍‌କୁ ଅସୁରକ୍ଷିତ ଚ୍ୟାନେଲ୍ (ଯେପରିକି ଇମେଲ) ମାଧ୍ୟମରେ ବାଣ୍ଟନ୍ତୁ ନାହିଁ କିମ୍ବା ପଠାନ୍ତୁ ନାହିଁ, ଏବଂ ବ୍ୟବହାର ସମାପ୍ତ ହେଲେ ଏହାକୁ ଲିଭାଇ ଦିଅନ୍ତୁ।";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

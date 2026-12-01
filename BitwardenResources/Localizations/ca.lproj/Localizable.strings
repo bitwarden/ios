@@ -339,11 +339,11 @@
 "ShareAll" = "Compartir-ho tot";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Desplaça a l'organització";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No hi ha cofres per llistar.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "No hi ha cap organització per llistar.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Tria un cofre al qual vulguis moure aquest element. Moure a un altre cofre transfereix la propietat de l'element a aquesta organització. Ja no seràs el propietari directe d'aquest element un cop s'hagi mogut.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Trieu una organització a la qual vulgueu desplaçar aquest element. El trasllat a una organització transfereix la propietat de l'element a aquesta organització. Ja no sereu el propietari directe d'aquest element una vegada s'haja mogut.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Potser has d'activar el codi de desbloqueig del dispositiu o els biomètrics.";
 "StartImportCXFDescriptionLong" = "Importa contrasenyes, claus d'accés, targetes de crèdit i qualsevol informació d'identitat personal d'un altre gestor de contrasenyes.\n\nLes teves dades **no** s'eliminaran del teu proveïdor anterior.";
 "ImportPasswords" = "Importa contrasenyes";
-"ImportingEllipsis" = "S'està important…";
+"ImportingEllipsis" = "S'està important...";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Estàs segur que vols cancel·lar el procés d'importació?";
 "ImportFailed" = "La importació ha fallat";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Hi ha hagut un problema en importar totes les teves contrasenyes.\n\nNo s'ha eliminat cap dada.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arxivar elements és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Afegir fitxers adjunts és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
 "UpgradeToPremium" = "Actualitza a Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Aquest element està arxivat.";
 "YourPremiumSubscriptionEnded" = "La teva subscripció Premium ha finalitzat";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Per recuperar l'accés al teu arxiu, reinicia la teva subscripció Premium. Si edites els detalls d'un element arxivat abans de reiniciar, es mourà de nou al teu cofre.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Aquesta exportació conté les dades de la vostra caixa forta en un format no xifrat. No hauríeu d'emmagatzemar o enviar el fitxer exportat a través de canals no segurs (com ara el correu electrònic). Elimineu-lo immediatament després d'haver acabat d'usar-lo.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
