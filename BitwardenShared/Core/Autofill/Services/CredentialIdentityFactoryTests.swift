@@ -619,31 +619,6 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `createPasswordCredentialIdentities(from:)` keeps a `.domain` and a `.URL` service identifier
-    /// for the same site, since they're different service identifiers.
-    func test_createPasswordCredentialIdentities_sameSiteDifferentTypes() {
-        let cipher = CipherView.fixture(
-            login: .fixture(
-                password: "1234",
-                uris: [
-                    .fixture(uri: "https://example.com", match: .domain),
-                    .fixture(uri: "https://example.com", match: .exact),
-                ],
-                username: "test",
-            ),
-        )
-        let passwordIdentities = subject.createPasswordCredentialIdentities(from: cipher)
-
-        XCTAssertEqual(
-            passwordIdentities.map(\.serviceIdentifier.identifier),
-            ["example.com", "https://example.com"],
-        )
-        XCTAssertEqual(
-            passwordIdentities.map(\.serviceIdentifier.type),
-            [.domain, .URL],
-        )
-    }
-
     /// `createPasswordCredentialIdentities(from:)` uses the login URI unchanged as a `.URL`
     /// service identifier when the login URI has match `startsWith`.
     func test_createPasswordCredentialIdentities_startsWithMatch() throws {
@@ -659,6 +634,36 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = try XCTUnwrap(subject.createPasswordCredentialIdentities(from: cipher).first)
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "https://www.example.com/account")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
+    }
+
+    /// `createPasswordCredentialIdentities(from:)` skips a service identifier whose host is a subdomain
+    /// of another `.domain` service identifier, since the system matches a domain's subdomains and
+    /// would list the login once for each identifier.
+    func test_createPasswordCredentialIdentities_subdomainCoveredByDomain() {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "www.saucelabs.com", match: .domain),
+                    .fixture(uri: "saucelabs.com", match: .domain),
+                    .fixture(uri: "https://login.saucelabs.com", match: .host),
+                    .fixture(uri: "https://www.saucelabs.com/login", match: .exact),
+                    .fixture(uri: "iosapp://com.saucelabs.app", match: nil),
+                    .fixture(uri: "other.com", match: .domain),
+                ],
+                username: "test",
+            ),
+        )
+        let passwordIdentities = subject.createPasswordCredentialIdentities(from: cipher)
+
+        XCTAssertEqual(
+            passwordIdentities.map(\.serviceIdentifier.identifier),
+            ["saucelabs.com", "iosapp://com.saucelabs.app", "other.com"],
+        )
+        XCTAssertEqual(
+            passwordIdentities.map(\.serviceIdentifier.type),
+            [.domain, .URL, .domain],
+        )
     }
 
     /// `createPasswordCredentialIdentities(from:)` returns the password credential from the cipher.
@@ -749,6 +754,26 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let passwordIdentity = try XCTUnwrap(subject.createPasswordCredentialIdentities(from: cipher).first)
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "localhost")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
+    }
+
+    /// `createPasswordCredentialIdentities(from:)` skips a `.URL` service identifier whose host is
+    /// covered by a `.domain` service identifier for the same site.
+    func test_createPasswordCredentialIdentities_urlCoveredByDomain() {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "https://example.com", match: .domain),
+                    .fixture(uri: "https://example.com/login", match: .exact),
+                    .fixture(uri: "https://example.com/account", match: .startsWith),
+                ],
+                username: "test",
+            ),
+        )
+        let passwordIdentities = subject.createPasswordCredentialIdentities(from: cipher)
+
+        XCTAssertEqual(passwordIdentities.map(\.serviceIdentifier.identifier), ["example.com"])
+        XCTAssertEqual(passwordIdentities.map(\.serviceIdentifier.type), [.domain])
     }
 
     /// `createPasswordCredentialIdentities(from:)` returns no identities when login username is empty.

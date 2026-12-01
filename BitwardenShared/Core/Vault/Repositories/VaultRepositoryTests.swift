@@ -937,6 +937,42 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertNil(result)
     }
 
+    /// `existingLogin(matchingUri:username:password:)` matches a login whose URI is matched by domain
+    /// to a request for a subdomain, since the system matches the login's identity on subdomains, but
+    /// not to a request for the parent domain.
+    func test_existingLogin_domainMatchSubdomain() async {
+        let match = Cipher.fixture(
+            id: "1",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "saucelabs.com", match: .domain)], username: "user"),
+        )
+        prepareExistingLoginCiphers([match])
+
+        var result = await subject.existingLogin(
+            matchingUri: "https://www.saucelabs.com",
+            username: "user",
+            password: "pass",
+        )
+        XCTAssertEqual(result, CipherView(cipher: match))
+
+        prepareExistingLoginCiphers([
+            .fixture(
+                id: "2",
+                login: .fixture(
+                    password: "pass",
+                    uris: [.fixture(uri: "www.webtests.dev", match: .domain)],
+                    username: "user",
+                ),
+            ),
+        ])
+
+        result = await subject.existingLogin(
+            matchingUri: "https://webtests.dev",
+            username: "user",
+            password: "pass",
+        )
+        XCTAssertNil(result)
+    }
+
     /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose URI is matched
     /// exactly to a request with a different path.
     func test_existingLogin_exactMatchDifferentPath() async {
