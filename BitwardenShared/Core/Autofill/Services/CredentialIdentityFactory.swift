@@ -84,14 +84,21 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
     ///
     /// URIs that map to the same service identifier (e.g. `https://example.com` and
     /// `https://example.com/login`, which are both registered as the `example.com` domain) are only
-    /// included once.
+    /// included once. An identifier whose host is already covered by another `.domain` identifier
+    /// (e.g. `www.example.com` or `https://example.com/login` when `example.com` is registered) is
+    /// skipped, since the system would otherwise list the login once for each matching identifier.
     ///
     /// - Parameter cipher: The cipher to get the service identifiers from.
     /// - Returns: The unique service identifiers, in the order of the login's URIs.
     ///
     private func createServiceIdentifiers(of cipher: CipherView) -> [ASCredentialServiceIdentifier] {
+        let allServiceIdentifiers = cipher.login?.uris?.compactMap(\.credentialServiceIdentifier) ?? []
+        let domainServiceIdentifiers = allServiceIdentifiers.filter { $0.type == .domain }
+
         var serviceIdentifiers = [ASCredentialServiceIdentifier]()
-        for serviceIdentifier in cipher.login?.uris?.compactMap(\.credentialServiceIdentifier) ?? [] {
+        for serviceIdentifier in allServiceIdentifiers {
+            guard !isCovered(serviceIdentifier, byAnyOf: domainServiceIdentifiers) else { continue }
+
             let isDuplicate = serviceIdentifiers.contains { existing in
                 existing.type == serviceIdentifier.type && existing.identifier == serviceIdentifier.identifier
             }
@@ -100,5 +107,35 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
             }
         }
         return serviceIdentifiers
+    }
+
+    /// Returns whether a service identifier's host is covered by a different `.domain` identifier.
+    ///
+    /// - Parameters:
+    ///   - serviceIdentifier: The service identifier to check.
+    ///   - domainServiceIdentifiers: The login's `.domain` service identifiers.
+    /// - Returns: `true` if another `.domain` identifier covers the service identifier's host, so the
+    ///   service identifier doesn't need to be registered.
+    ///
+    private func isCovered(
+        _ serviceIdentifier: ASCredentialServiceIdentifier,
+        byAnyOf domainServiceIdentifiers: [ASCredentialServiceIdentifier],
+    ) -> Bool {
+        let host: String? = switch serviceIdentifier.type {
+        case .domain:
+            serviceIdentifier.identifier
+        case .URL:
+            serviceIdentifier.identifier.httpHost
+        default:
+            nil
+        }
+        guard let host else { return false }
+
+        return domainServiceIdentifiers.contains { domainServiceIdentifier in
+            // An identifier doesn't cover itself. Identical identifiers are skipped as duplicates.
+            let isSameIdentifier = domainServiceIdentifier.type == serviceIdentifier.type
+                && domainServiceIdentifier.identifier == serviceIdentifier.identifier
+            return !isSameIdentifier && domainServiceIdentifier.covers(host: host)
+        }
     }
 }
