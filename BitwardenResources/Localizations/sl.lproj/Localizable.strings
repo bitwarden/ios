@@ -339,11 +339,11 @@
 "ShareAll" = "Deli vse";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Premakni v organizacijo";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Ni trezorjev za prikaz.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ni organizacij za prikazat.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Izberi trezor, v katerega želiš premakniti ta element. Premik v trezor prenese lastništvo elementa na to organizacijo. Ko je element premaknjen, ne boš več njegov neposredni lastnik.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Izberite organizacijo, v katero želite premakniti ta predmet. S premikom v organizacijo se lastništvo predmeta prenese na to organizacijo. Ko bo predmet premaknjen, ne boste več neposredni lastnik tega predmeta.";

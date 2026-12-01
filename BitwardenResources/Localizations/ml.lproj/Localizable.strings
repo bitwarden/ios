@@ -339,11 +339,11 @@
 "ShareAll" = "എല്ലാം പങ്കിടുക";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "സംഘടനയിലേക്ക് മാറ്റുക";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "ലിസ്റ്റ് ചെയ്യാൻ വോൾട്ടുകളൊന്നുമില്ല.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "പ്രദർശിപ്പിക്കാൻ സംഘടനകൾ  ഒന്നും ഇല്ല.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "ഈ ഇനം മാറ്റാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്ന ഒരു വോൾട്ട് തിരഞ്ഞെടുക്കുക. മറ്റൊരു വോൾട്ടിലേക്ക് മാറ്റുന്നത് ഇനത്തിന്റെ ഉടമസ്ഥാവകാശം ആ സംഘടനയിലേക്ക് കൈമാറുന്നു. ഇനം മാറ്റിയ ശേഷം നിങ്ങൾ ഇനത്തിന്റെ നേരിട്ടുള്ള ഉടമയായിരിക്കില്ല.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "ഈ ഇനം മാറ്റാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്ന ഒരു സംഘടന തിരഞ്ഞെടുക്കുക. ഒരു സംഘടനയിലേക്ക് മാറ്റുന്നത് ഇനത്തിന്റെ ഉടമസ്ഥാവകാശം ആ സംഘടനയിലേക്ക് കൈമാറുന്നു. ഇനം മാറ്റിയ ശേഷം നിങ്ങൾ ഇനത്തിന്റെ നേരിട്ടുള്ള ഉടമയായിരിക്കില്ല.";

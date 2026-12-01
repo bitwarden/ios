@@ -101,11 +101,16 @@ struct OTPAuthModel: Equatable {
         let issuer = queryItems.first { $0.name == "issuer" }?.value
         let period = queryItems.first { $0.name == "period" }?.value.flatMap(Int.init) ?? 30
 
-        let accountName: String? = if let issuer {
-            // Remove the leading slash and trailing colon as well
-            String(urlComponents.path.dropFirst(issuer.count + 2))
+        // The label is the path without its leading slash.
+        let label = String(urlComponents.path.dropFirst())
+        let accountName: String? = if let issuer, label.hasPrefix("\(issuer):") {
+            // The label starts with the issuer, so remove it and its trailing colon.
+            String(label.dropFirst(issuer.count + 1))
+        } else if issuer != nil, let colonIndex = label.firstIndex(of: ":") {
+            // The label's issuer doesn't match the issuer parameter, so the account name follows the first colon.
+            String(label[label.index(after: colonIndex)...])
         } else {
-            String(urlComponents.path.dropFirst())
+            label
         }
 
         self.init(

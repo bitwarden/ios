@@ -20,7 +20,7 @@ packages:
     exactVersion: 13.2.0
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
-    exactVersion: 1.19.4
+    exactVersion: 1.19.7
   ViewInspector:
     url: https://github.com/nalexn/ViewInspector
     exactVersion: 0.10.5

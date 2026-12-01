@@ -339,11 +339,11 @@
 "ShareAll" = "Partekatu dena";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Mugitu erakundera";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ez dago erakunderik erakusteko.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Aukeratu elementu hau zein erakundetara eraman nahi duzun. Erakunde batera pasatzeak elementuaren jabetza erakunde horretara transferitzen du. Zu ez zara elementu honen jabe zuzena izango mugitzen duzunean.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Baliteke gailuaren pasakodea edo biometria gaitzea behar izatea.";
 "StartImportCXFDescriptionLong" = "Inportatu pasahitzak, pasagiltzak, kreditu-txartelak eta edozein identitate pertsonaleko informazioa beste pasahitz-kudeatzaile batetik.\n\nZure datuak **ez** dira ezabatuko zure aurreko hornitzailetik.";
 "ImportPasswords" = "Inportatu pasahitzak";
-"ImportingEllipsis" = "Inportatzen...";
+"ImportingEllipsis" = "Inportatzen…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Ziur zaude inportazio-prozesua bertan behera utzi nahi duzula?";
 "ImportFailed" = "Inportazioak huts egin du";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Arazo bat egon da zure pasahitz guztiak inportatzean.\n\nEz da daturik ezabatu.";
