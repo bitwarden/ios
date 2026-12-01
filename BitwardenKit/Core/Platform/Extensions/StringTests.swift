@@ -49,7 +49,7 @@ class StringTests: BitwardenTestCase {
 
     /// `httpHost` returns the lowercased host of an `http` or `https` URI, treating a URI without a
     /// scheme as `https`.
-    func test_httpHost() {
+    func test_httpHost_returnsLowercasedHost() {
         XCTAssertEqual("https://www.example.com/login".httpHost, "www.example.com")
         XCTAssertEqual(" HTTP://WWW.Example.com:8080/login ".httpHost, "www.example.com")
         XCTAssertEqual("www.example.com".httpHost, "www.example.com")
