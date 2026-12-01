@@ -40,15 +40,12 @@ struct LoginDecryptionOptionsView: View {
     private var rememberThisDeviceToggle: some View {
         BitwardenToggle(
             Localizations.rememberThisDevice,
+            footer: Localizations.turnOffUsingPublicDevice,
             isOn: store.binding(
                 get: \.isRememberDeviceToggleOn,
                 send: LoginDecryptionOptionsAction.toggleRememberDevice,
             ),
-        ) {
-            Text(Localizations.turnOffUsingPublicDevice)
-                .foregroundColor(Color(asset: SharedAsset.Colors.textSecondary))
-                .styleGuide(.footnote)
-        }
+        )
         .accessibilityIdentifier("RememberThisDeviceToggle")
         .contentBlock()
     }
