@@ -339,11 +339,11 @@
 "ShareAll" = "แชร์ทั้งหมด";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ย้ายไปองค์กร";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "ไม่มีคลังข้อมูลที่จะแสดง";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "ไม่มีองค์กรที่จะแสดง";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "เลือกคลังข้อมูลที่คุณต้องการย้ายรายการนี้ไป การย้ายไปยังคลังข้อมูลอื่นจะโอนความเป็นเจ้าของรายการไปยังองค์กรนั้น คุณจะไม่ใช่เจ้าของโดยตรงของรายการนี้อีกต่อไปเมื่อถูกย้ายแล้ว";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "เลือกองค์กรที่คุณต้องการย้ายรายการนี้ไป การย้ายไปองค์กรจะเป็นการโอนสิทธิ์ความเป็นเจ้าของรายการไปยังองค์กรนั้น คุณจะไม่ใช่เจ้าของโดยตรงของรายการนี้อีกต่อไปหลังจากย้ายแล้ว";

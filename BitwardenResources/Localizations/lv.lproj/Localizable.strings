@@ -136,7 +136,7 @@
 "ItemUpdated" = "Vienums atjaunināts.";
 "Submitting" = "Iesniedz…";
 "Syncing" = "Vienādo…";
-"SyncingLogins" = "Sinhronizē pieteikšanās vienumus...";
+"SyncingLogins" = "Sinhronizē pieteikšanās vienumus…";
 "SyncingComplete" = "Sinhronizēšana pabeigta";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Divpakāpju pieteikšanās";
@@ -339,11 +339,11 @@
 "ShareAll" = "Kopīgot visu";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Pārvietot uz apvienību";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Nav glabātavu, ko uzskaitīt.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Nav apvienību, ko parādīt";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Jāizvēlas glabātava, uz kuru ir vēlēšanās pārvietot šo vienumu. Pārvietošana uz citu glabātavu nodod vienuma īpašumtiesības tai apvienībai. Tiklīdz vienums būs pārvietots, Tu vairs nebūsi šī vienuma tiešais īpašnieks.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Izvēlies apvienību, uz kuru pārvietot šo vienumu. Pārvietošana nodod šī vienuma piederību apvienībai. Tu vairs nebūsi šī vienuma tiešais īpašnieks pēc tā pārvietošanas.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Var būt nepieciešams iespējot ierīces piekļuves kodu vai biometriju.";
 "StartImportCXFDescriptionLong" = "Paroļu, piekļuves atslēgu, kredītkaršu un jebkādas personīgās identitātes informācijas ievietošana no cita paroļu pārvaldnieka.\n\nIepriekšējā nodrošinātāja dati **netiks** izdzēsti.";
 "ImportPasswords" = "Ievietot paroles";
-"ImportingEllipsis" = "Ievieto...";
+"ImportingEllipsis" = "Ievieto…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Vai tiešām atcelt ievietošanu?";
 "ImportFailed" = "Ievietošana neizdevās";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Bija sarežģījums ar visu paroļu ievietošanu.\n\nNekādi dati netika izdzēsti.";
@@ -1048,7 +1048,7 @@
 "DefaultX" = "Noklusējums (%1$@)";
 "UpdateYourEncryptionSettings" = "Atjaunini savus šifrēšanas iestatījumus";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "Jaunie ieteicamie šifrēšanas iestatījumi uzlabos Tava konta drošību. Jāievada sava galvenā parole, lai atjauninātu tagad.";
-"Updating" = "Atjaunina...";
+"Updating" = "Atjaunina…";
 "EncryptionSettingsUpdated" = "Šifrēšanas iestatījumi ir atjaunināti";
 "IntroducingArchive" = "Iepazīstinām ar arhīvu";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Turi vienumus, kas šobrīd nav nepieciešami, drošībā, bet ārpus redzesloka!";

@@ -339,11 +339,11 @@
 "ShareAll" = "सबै साझेदारी गर्नुहोस्";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "संगठनमा सार्नुहोस्";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "सूचीकरण गर्न कुनै भल्टहरू छैनन्।";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "सूचीकरण गर्न कुनै संगठनहरू छैनन्।";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "तपाईं यो वस्तु सार्न चाहनुहुने भल्ट छान्नुहोस्। अर्को भल्टमा सार्दा वस्तुको स्वामित्व त्यो संगठनमा स्थानान्तरण हुन्छ। सारिएपछि तपाईं यस वस्तुको प्रत्यक्ष मालिक हुनुहुने छैन।";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "तपाईं यो वस्तु सार्न चाहनुहुने संगठन छान्नुहोस्। संगठनमा सार्दा वस्तुको स्वामित्व त्यो संगठनमा स्थानान्तरण हुन्छ। सारिएपछि तपाईं यस वस्तुको प्रत्यक्ष मालिक हुनुहुने छैन।";
