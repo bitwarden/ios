@@ -15,6 +15,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     // MARK: Properties
 
     var accountAPIService: AccountAPIService!
+    var appContextHelper: MockAppContextHelper!
     var appIDSettingsStore: MockAppIDSettingsStore!
     var authAPIService: AuthAPIService!
     var client: MockHTTPClient!
@@ -36,6 +37,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         super.setUp()
 
         client = MockHTTPClient()
+        appContextHelper = MockAppContextHelper()
         appIDSettingsStore = MockAppIDSettingsStore()
         let appIDService = AppIDService(appIDSettingsStore: appIDSettingsStore)
         accountAPIService = APIService(appIDService: appIDService, client: client)
@@ -71,6 +73,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
         subject = DefaultAuthService(
             accountAPIService: accountAPIService,
+            appContextHelper: appContextHelper,
             appIDService: appIDService,
             authAPIService: authAPIService,
             clientService: clientService,
@@ -90,6 +93,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         try await super.tearDown()
 
         accountAPIService = nil
+        appContextHelper = nil
         appIDSettingsStore = nil
         authAPIService = nil
         client = nil
@@ -294,6 +298,22 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         } else {
             XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
         }
+    }
+
+    /// `generateSingleSignOnUrl(from:)` uses the `bitwarden://` custom scheme `redirect_uri` for
+    /// Cloud users when running in an app extension, since extensions lack the Associated Domains
+    /// that the HTTPS callback requires.
+    func test_generateSingleSignOnUrl_appExtensionUsesCustomScheme() async throws {
+        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
+        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
+        appContextHelper.appContext = .appExtension
+        environmentService.region = .unitedStates
+
+        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
+
+        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "redirect_uri" }?.value
+        XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
     }
 
     /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
@@ -530,6 +550,40 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(client.requests.last?.body, try tokenRequest.encode())
         XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         assertGetConfig()
+    }
+
+    /// `loginWithDevice(_:email:)` sends the `bitwarden` deeplink scheme for Cloud users when
+    /// running in an app extension, and `https` in the main app on iOS 17.4+.
+    func test_loginWithDevice_deeplinkScheme_appExtension() async throws {
+        environmentService.region = .unitedStates
+        clientService.mockAuth.newAuthRequestReturnValue = .init(
+            privateKey: "",
+            publicKey: "",
+            fingerprint: "fingerprint",
+            accessCode: "accessCode",
+        )
+        let mainAppScheme = if #available(iOS 17.4, *) { "https" } else { "bitwarden" }
+
+        for (appContext, expectedScheme) in [(AppContext.appExtension, "bitwarden"), (.mainApp, mainAppScheme)] {
+            client.results = [
+                .httpSuccess(testData: .authRequestSuccess),
+                .httpSuccess(testData: .identityTokenSuccess),
+            ]
+            appContextHelper.appContext = appContext
+            _ = try await subject.initiateLoginWithDevice(
+                email: "email@example.com",
+                type: AuthRequestType.authenticateAndUnlock,
+            )
+
+            _ = try await subject.loginWithDevice(.fixture(), email: "email@example.com")
+
+            let body = try XCTUnwrap(client.requests.last?.body)
+            let bodyString = try XCTUnwrap(String(data: body, encoding: .utf8))
+            XCTAssertTrue(
+                bodyString.contains("deeplinkScheme=\(expectedScheme)"),
+                "Expected deeplinkScheme=\(expectedScheme) for \(appContext)",
+            )
+        }
     }
 
     /// `loginWithDevice(_:email:)` throws an error if there's no cached data.
