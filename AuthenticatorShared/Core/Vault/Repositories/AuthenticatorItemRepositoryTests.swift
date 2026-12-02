@@ -767,10 +767,10 @@ class AuthenticatorItemRepositoryTests: BitwardenTestCase { // swiftlint:disable
         XCTAssertEqual(foundItems?.map(\.id), ["1"])
     }
 
-    /// `searchItemListPublisher()` matches an otpauth item shared from the Password Manager app with
-    /// no issuer by its account name.
+    /// `searchItemListPublisher()` matches an item shared from the Password Manager app by its
+    /// account name.
     @MainActor
-    func test_searchItemListPublisher_sharedOtpAuthNoIssuer_matchesAccountName() async throws {
+    func test_searchItemListPublisher_sharedItem_matchesAccountName() async throws {
         application.canOpenUrlResponse = true
         sharedItemService.syncOn = true
         let sharedItem = AuthenticatorBridgeItemDataView.fixture(
@@ -778,7 +778,8 @@ class AuthenticatorItemRepositoryTests: BitwardenTestCase { // swiftlint:disable
             accountEmail: "shared@example.com",
             id: "shared-1",
             name: "Shared",
-            totpKey: "otpauth://totp/sharedaccount?secret=JBSWY3DPEHPK3PXP",
+            totpKey: "JBSWY3DPEHPK3PXP",
+            username: "sharedaccount",
         )
         sharedItemService.storedItems = ["userId": [sharedItem]]
         let codeModel = TOTPCodeModel(
