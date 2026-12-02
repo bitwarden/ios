@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ჩანაწერების არქივირება არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "დანართების დამატება არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.";
 "UpgradeToPremium" = "Premium-ზე განახლება";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ეს ჩანაწერი არქივირებულია.";
 "YourPremiumSubscriptionEnded" = "თქვენი Premium გამოწერა დასრულდა";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "თქვენს არქივზე წვდომის აღსადგენად, ხელახლა დაიწყეთ თქვენი Premium გამოწერა. თუ არქივირებული ჩანაწერის დეტალებს გაასწორებთ ხელახლა დაწყებამდე, ის დაბრუნდება თქვენს სეიფში.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "თქვენი უსაფრთხოებისთვის, არ გააზიაროთ ან გაგზავნოთ ეს ფაილი არაუსაფრთხო არხებით (მაგ. ელ. ფოსტა) და წაშალეთ იგი გამოყენების შემდეგ.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

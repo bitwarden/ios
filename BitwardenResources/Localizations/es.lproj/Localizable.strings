@@ -1086,6 +1086,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "El archivado de elementos es una funcionalidad Premium. Tu plan actual no incluye acceso a esta función.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Añadir adjuntos es una función Premium. Tu plan actual no incluye acceso a esta función.";
 "UpgradeToPremium" = "Mejorar a premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Este elemento está archivado.";
 "YourPremiumSubscriptionEnded" = "Tu suscripción Premium ha finalizado";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para volver a acceder a tu archivo, reinicia tu suscripción Premium. Si editas los detalles de un elemento archivado antes de reiniciar, se volverá a mover a tu caja fuerte.";
@@ -1309,3 +1310,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Ésta exportación contiene sus datos de la caja fuerte en un formato no cifrado. No debería almacenar o enviar el archivo exportado por canales no seguros (como el correo electrónico). Elimínelo inmediatamente cuando termine de utilizarlo.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

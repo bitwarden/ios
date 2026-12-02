@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "वस्तुहरू अभिलेख गर्नु Premium सुविधा हो। तपाईंको हालको योजनाले यो सुविधामा पहुँच समावेश गर्दैन।";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "संलग्न थप्नु Premium सुविधा हो। तपाईंको हालको योजनाले यो सुविधामा पहुँच समावेश गर्दैन।";
 "UpgradeToPremium" = "Premium मा स्तरोन्नति गर्नुहोस्";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "यो वस्तु अभिलेख गरिएको छ।";
 "YourPremiumSubscriptionEnded" = "तपाईंको Premium सदस्यता समाप्त भयो";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "आफ्नो अभिलेखमा पहुँच पुन: प्राप्त गर्न, आफ्नो Premium सदस्यता पुन: सुरु गर्नुहोस्। यदि तपाईंले पुन: सुरु गर्नु अघि अभिलेख गरिएको वस्तुको विवरण सम्पादन गर्नुभयो भने, यसलाई तपाईंको भल्टमा फिर्ता सारिनेछ।";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "आफ्नो सुरक्षाको लागि, यो फाइल असुरक्षित च्यानलहरू (जस्तै इमेल) मा साझेदारी वा पठाउनुहोस् न, र प्रयोग सकिएपछि यसलाई मेटाउनुहोस्।";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

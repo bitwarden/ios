@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Mengarsipkan item adalah fitur Premium. Paket Anda saat ini tidak termasuk akses ke fitur ini.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Menambahkan lampiran adalah fitur Premium. Paket Anda saat ini tidak mencakup akses ke fitur ini.";
 "UpgradeToPremium" = "Tingkatkan ke premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Item ini diarsipkan.";
 "YourPremiumSubscriptionEnded" = "Langganan Premium Anda telah berakhir";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Untuk memulihkan akses ke arsip, aktifkan kembali langganan Premium Anda. Jika Anda mengedit detail untuk item yang diarsipkan sebelum berlangganan, item tersebut akan dipindahkan kembali ke brankas Anda.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Ekspor ini berisi data vault Anda dalam format yang tidak dienkripsi. Anda tidak boleh menyimpan atau mengirim file yang diekspor melalui saluran yang tidak aman (seperti emel). Hapus segera setelah Anda selesai menggunakannya.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Buat login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

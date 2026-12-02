@@ -29,6 +29,24 @@ class OTPAuthModelTests: BitwardenTestCase {
         XCTAssertEqual(subject.secret, "JBSWY3DPEHPK3PXP")
     }
 
+    /// `init` parses the account name after the first colon when the label's issuer differs from the issuer parameter
+    func test_init_issuerMismatch_accountWithColon() {
+        let key = "otpauth://totp/8bit:person@bitwarden.com?secret=JBSWY3DPEHPK3PXP&issuer=Bitwarden"
+        guard let subject = OTPAuthModel(otpAuthUri: key)
+        else { XCTFail("Unable to parse auth model!"); return }
+        XCTAssertEqual(subject.accountName, "person@bitwarden.com")
+        XCTAssertEqual(subject.issuer, "Bitwarden")
+    }
+
+    /// `init` keeps the whole label as the account name when the issuer parameter is set but the label has no colon
+    func test_init_issuerMismatch_noColon() {
+        let key = "otpauth://totp/person@bitwarden.com?secret=JBSWY3DPEHPK3PXP&issuer=Example"
+        guard let subject = OTPAuthModel(otpAuthUri: key)
+        else { XCTFail("Unable to parse auth model!"); return }
+        XCTAssertEqual(subject.accountName, "person@bitwarden.com")
+        XCTAssertEqual(subject.issuer, "Example")
+    }
+
     /// `init` chooses the issuer parameter if it differs from the label
     func test_init_issuerParameter() {
         let key = "otpauth://totp/8bit:person@bitwarden.com?secret=JBSWY3DPEHPK3PXP&issuer=Bitwarden"

@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Kayıtları arşivlemek bir Premium özelliğidir. Mevcut planınız bu özelliği içermiyor.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Ek ekleme özelliği Premium plana özeldir. Mevcut planın bu özelliğe erişim sağlamamaktadır.";
 "UpgradeToPremium" = "Premium’a yükselt";
+"ExplorePremium" = "Premium'u keşfet";
 "ThisItemIsArchived" = "Bu kayıt arşivlendi.";
 "YourPremiumSubscriptionEnded" = "Premium aboneliğiniz sona erdi";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Arşivinize yeniden erişebilmek için Premium aboneliğinizi yeniden başlatın. Yeniden başlatmadan önce arşivlenmiş bir kaydın ayrıntılarını düzenlerseniz kayıt tekrar kasanıza taşınır.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Dışa aktarılan dosyadaki verileriniz şifrelenmemiş olacak. Bu dosyayı güvensiz yöntemlerle (örn. e-posta) göndermemeli ve saklamamalısınız. İşiniz bittikten sonra dosyayı hemen silin.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Hesap oluştur";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

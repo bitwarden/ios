@@ -8,7 +8,7 @@
 "Copy" = "Copiar";
 "CopyLicenseNumber" = "Copiar número da CNH";
 "CopyPassportNumber" = "Copiar número do passaporte";
-"CopyPassphrase" = "Copy passphrase";
+"CopyPassphrase" = "Copiar frase secreta";
 "CopyPassword" = "Copiar senha";
 "CopyUsername" = "Copiar nome de usuário";
 "UseThisPassphrase" = "Usar esta frase secreta";
@@ -452,9 +452,9 @@
 "SendOptionsPolicyInEffect" = "Uma ou mais políticas da organização estão afetando as suas opções de Send.";
 "SendFilePremiumRequired" = "Contas gratuitas só podem compartilhar texto. É necessário um plano Premium para usar arquivos com o Send.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Devido a uma política empresarial, você só pode criar Sends de arquivo.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Devido a uma política empresarial, você só pode criar Sends de texto.";
 "OrganizationPolicyRestriction" = "Restrição de políticas da organização";
 "TextSendsAreNotAllowedDescriptionLong" = "Sends de texto não são permitidos na sua organização e este Send expirará automaticamente na data de apagamento configurada.";
 "ThisSendIsNotCompliantDescriptionLong" = "Este Send não está em conformidade com a política de Send de sua organização e irá expirar automaticamente na data de apagamento configurada.";
@@ -501,8 +501,8 @@
 "SpecialCharacters" = "Caracteres especiais (!@#$%^&*)";
 "PasswordIsVisibleTapToHide" = "A senha está visível, toque para ocultar.";
 "PasswordIsNotVisibleTapToShow" = "A senha não está visível, toque para mostrar.";
-"FieldValueIsVisibleTapToHide" = "%1$@ is visible, tap to hide.";
-"FieldValueIsNotVisibleTapToShow" = "%1$@ is not visible, tap to show.";
+"FieldValueIsVisibleTapToHide" = "%1$@ está visível, toque para ocultar.";
+"FieldValueIsNotVisibleTapToShow" = "%1$@ não está visível, toque para mostrar.";
 "FilterByVault" = "Filtrar itens por cofre";
 "AllVaults" = "Todos os cofres";
 "Vaults" = "Cofres";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "O arquivamento de itens é um recurso do Premium. O seu plano atual não inclui o acesso a este recurso.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "A adição de anexos é um recurso Premium. O seu plano atual não inclui acesso a este recurso.";
 "UpgradeToPremium" = "Fazer upgrade para o Premium";
+"ExplorePremium" = "Explorar o Premium";
 "ThisItemIsArchived" = "Este item está arquivado.";
 "YourPremiumSubscriptionEnded" = "Sua assinatura Premium terminou";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para recuperar o seu acesso ao seu arquivo, retoma sua assinatura Premium. Se editar detalhes de um item arquivado antes de retomar, ele será movido de volta para o seu cofre.";
@@ -1096,7 +1097,7 @@
 "AnyoneWithTheLink" = "Qualquer pessoa com o link";
 "AnyoneWithThisLinkCanViewThisSend" = "Qualquer um com este link pode ver este Send.";
 "AfterSharingThisSendLinkDescriptionLong" = "Após compartilhar este link de Send, os destinatários precisarão verificar seus e-mails com um código para visualizar este Send.";
-"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Individuals will need to enter this password to view this Send";
+"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "As pessoas precisarão digitar esta senha para visualizar este Send";
 "SpecificPeople" = "Pessoas específicas";
 "WhoCanView" = "Quem pode visualizar";
 "SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "O compartilhamento com pessoas específicas é um recurso do Premium. O seu plano atual não inclui acesso a este recurso.";
@@ -1275,11 +1276,11 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "Limpar %1$@";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "Toque duas vezes para ativar o seletor";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "Toque duas vezes para fechar o seletor";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
-"FutureDatesUnavailable" = "Future dates unavailable";
+"FutureDatesUnavailable" = "Datas futuras indisponíveis";
 "PremiumRequiredTOTPDescriptionLong" = "A chave do autenticador (TOTP) é um recurso do Premium. O seu plano atual não inclui o acesso a este recurso.";
 /* Toast shown after a login item is saved. */
 "LoginSaved" = "Credencial salva";
@@ -1300,11 +1301,15 @@
 "NotNow" = "Agora não";
 "SyncUnsuccessful" = "Falha ao sincronizar";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Não foi possível sincronizar seu cofre com o servidor. O seu cofre pode não refletir as últimas alterações. Você pode tentar novamente agora ou será sincronizado automaticamente mais tarde.";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "Texto para compartilhar (obrigatório)";
 /* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"IncludedInThisReport" = "Incluído neste relatório";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Apenas os códigos armazenados localmente neste dispositivo serão exportados. Códigos sincronizados não estão incluídos.";
 "ConfirmExport" = "Confirmar exportação";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Para sua segurança, não compartilhe ou envie este arquivo por canais inseguros (como e-mail), e apague-o quando terminar.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Criar login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

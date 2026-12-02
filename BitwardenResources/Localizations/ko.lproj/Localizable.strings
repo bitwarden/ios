@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "항목 보관은 프리미엄 기능입니다. 현재 요금제에는 이 기능에 대한 액세스가 포함되어 있지 않습니다.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "첨부 파일 추가는 프리미엄 기능입니다. 현재 요금제에는 이 기능에 대한 액세스가 포함되어 있지 않습니다.";
 "UpgradeToPremium" = "프리미엄으로 업그레이드";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "이 항목은 보관되었습니다.";
 "YourPremiumSubscriptionEnded" = "프리미엄 구독이 끝났습니다";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "아카이브에 다시 액세스하려면 프리미엄 구독을 다시 시작하세요. 다시 시작하기 전에 보관된 항목의 세부 정보를 편집하면 보관함으로 다시 이동됩니다.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "내보내기는 보관함 데이터가 암호화되지 않은 형식으로 포함됩니다. 내보낸 파일을 안전하지 않은 채널(예: 이메일)을 통해 저장하거나 보내지 마십시오. 사용이 끝난 후에는 즉시 삭제하십시오.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

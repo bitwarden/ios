@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Kohteiden arkistointi on Premium-ominaisuus. Nykyinen suunnitelmasi ei sisällä pääsyä tähän ominaisuuteen.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Liitteiden lisääminen on Premium-ominaisuus. Nykyinen suunnitelmasi ei sisällä pääsyä tähän ominaisuuteen.";
 "UpgradeToPremium" = "Päivitä Premiumiin";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Tämä kohde on arkistoitu.";
 "YourPremiumSubscriptionEnded" = "Premium-tilauksesi päättyi";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Saadaksesi pääsyn arkistoosi takaisin, käynnistä Premium-tilauksesi uudelleen. Jos muokkaat arkistoidun kohteen tietoja ennen uudelleenkäynnistystä, se siirretään takaisin holviisi.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Tämä vienti sisältää holvisi tiedot salaamattomassa muodossa. Sinun ei tulisi säilyttää tai lähettää vietyä tiedostoa suojaamattomien kanavien (kuten sähköpostin) välityksellä. Poista se välittömästi kun sille ei enää ole käyttöä.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
