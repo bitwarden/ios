@@ -45,8 +45,8 @@ struct LoginDecryptionOptionsView: View {
                 get: \.isRememberDeviceToggleOn,
                 send: LoginDecryptionOptionsAction.toggleRememberDevice,
             ),
+            accessibilityIdentifier: "RememberThisDeviceToggle",
         )
-        .accessibilityIdentifier("RememberThisDeviceToggle")
         .contentBlock()
     }
 
