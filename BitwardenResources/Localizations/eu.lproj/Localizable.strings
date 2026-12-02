@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Baliteke gailuaren pasakodea edo biometria gaitzea behar izatea.";
 "StartImportCXFDescriptionLong" = "Inportatu pasahitzak, pasagiltzak, kreditu-txartelak eta edozein identitate pertsonaleko informazioa beste pasahitz-kudeatzaile batetik.\n\nZure datuak **ez** dira ezabatuko zure aurreko hornitzailetik.";
 "ImportPasswords" = "Inportatu pasahitzak";
-"ImportingEllipsis" = "Inportatzen...";
+"ImportingEllipsis" = "Inportatzen…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Ziur zaude inportazio-prozesua bertan behera utzi nahi duzula?";
 "ImportFailed" = "Inportazioak huts egin du";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Arazo bat egon da zure pasahitz guztiak inportatzean.\n\nEz da daturik ezabatu.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Elementuak artxibatzea Premium ezaugarria da. Zure uneko planak ez du ezaugarri honetarako sarbiderik.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Eranskinak gehitzea Premium ezaugarria da. Zure uneko planak ez du ezaugarri honetarako sarbiderik.";
 "UpgradeToPremium" = "Bertsio-berritu Premium-era";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Elementu hau artxibatuta dago.";
 "YourPremiumSubscriptionEnded" = "Zure Premium harpidetza amaitu da";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Zure artxiborako sarbidea berreskuratzeko, berrabiarazi zure Premium harpidetza. Berrabiarazi aurretik artxibatutako elementu baten xehetasunak editatzen badituzu, zure kutxara itzuliko da.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Esportazio honek kutxa gotorraren datuak zifratu gabeko formatuan biltzen ditu. Ez zenuke gorde edo kanal ez-seguruetaik (emaila, adibidez) bidali behar. Erabili eta berehala ezabatu.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

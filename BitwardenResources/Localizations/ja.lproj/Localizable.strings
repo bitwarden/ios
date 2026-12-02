@@ -136,7 +136,7 @@
 "ItemUpdated" = "アイテムを更新しました。";
 "Submitting" = "送信中…";
 "Syncing" = "同期中…";
-"SyncingLogins" = "ログインを同期...";
+"SyncingLogins" = "ログインを同期…";
 "SyncingComplete" = "同期が完了しました。";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "2段階認証";
@@ -327,7 +327,7 @@
 "MoveDown" = "下へ";
 "MoveUp" = "上へ";
 /* Empty state message on the Collections screen shown when a user has no collections. */
-"NoCollectionsToList" = "表示するコレクションがありません";
+"NoCollectionsToList" = "表示するコレクションがありません。";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "表示できる共有フォルダーがありません。";
 "MovedItemToOrg" = "%1$@ を %2$@ に移動しました。";
@@ -346,7 +346,7 @@
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "このアイテムを移動する保管庫を選択してください。別の保管庫に移動すると、アイテムの所有権はその組織に移ります。移動した後、あなたはこのアイテムの直接の所有者ではなくなります。";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "このアイテムを移動する組織を選択してください。組織に移動すると、アイテムの所有権がその組織に移行します。 このアイテムが移動された後、あなたはこのアイテムの直接の所有者にはなりません。";
+"MoveToOrgDesc" = "このアイテムを移動する組織を選択してください。組織に移動すると、アイテムの所有権はその組織に移ります。移動した後、あなたはこのアイテムの直接の所有者ではなくなります。";
 "NumberOfWords" = "単語数";
 "Passphrase" = "パスフレーズ";
 "WordSeparator" = "単語の区切り";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "無効なパスワード";
 "MasterPasswordPolicyValidationMessage" = "パスワードが組織の要件を満たしていません。ポリシー情報を確認して、もう一度やり直してください。";
 "Loading" = "読み込み中";
-"LoadingSubscription" = "サブスクリプションを読み込み中...";
+"LoadingSubscription" = "サブスクリプションを読み込み中…";
 "AcceptPoliciesError" = "利用規約とプライバシーポリシーが確認されていません。";
 "PrivacyPolicy" = "プライバシーポリシー";
 "PersonalOwnershipPolicyInEffect" = "組織のポリシーが所有者のオプションに影響を与えています。";
@@ -914,7 +914,7 @@
 "CollectionX" = "コレクション %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "共有フォルダー: %1$@";
-"FolderX" = "フォルダー: %1$@";
+"FolderX" = "フォルダー %1$@";
 "MyFolderX" = "マイフォルダー: %1$@";
 "ItemXOfY" = "アイテム %1$@ / %2$@";
 "ViewRecordedLogs" = "記録されたログを表示";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "アイテムのアーカイブはプレミアム機能です。現在のプランではこの機能にはアクセスできません。";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "添付ファイルはプレミアム機能です。現在のプランにはこの機能へのアクセス権が含まれていません。";
 "UpgradeToPremium" = "プレミアムにアップグレード";
+"ExplorePremium" = "プレミアムの詳細";
 "ThisItemIsArchived" = "このアイテムはアーカイブされています。";
 "YourPremiumSubscriptionEnded" = "プレミアムサブスクリプションが終了しました";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "アーカイブへのアクセスを回復するには、プレミアム サブスクリプションを再開してください。再開前にアーカイブされたアイテムの詳細を編集した場合、そのアイテムは保管庫に戻されます。";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "このエクスポートデータは暗号化されていない形式の保管庫データを含んでいます。メールなどのセキュリティ保護されていない方法で共有したり保管したりしないでください。使用した後はすぐに削除してください。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "ログイン情報の作成";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "生体認証を設定すると保管庫にすばやくアクセスし、ログイン情報を自動入力できます。設定で追加のロック解除方法を設定できます。";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

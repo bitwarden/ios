@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Efallai y bydd angen i chi alluogi cyfrinair dyfais neu fiometreg.";
 "StartImportCXFDescriptionLong" = "Mewnforio cyfrineiriau, passkeys, cardiau credyd, ac unrhyw wybodaeth hunaniaeth bersonol o reolwr cyfrineiriau arall.\n\nNi fydd eich data yn cael ei **ddileu** gan eich darparwr blaenorol.";
 "ImportPasswords" = "Mewnforio cyfrineiriau";
-"ImportingEllipsis" = "Yn mewnforio...";
+"ImportingEllipsis" = "Yn mewnforio…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Ydych chi'n siŵr eich bod am ganslo'r broses fewnforio?";
 "ImportFailed" = "Mewnforio wedi methu";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Cafwyd problem wrth fewnforio'ch holl gyfrineiriau.\n\nNi ddilëwyd unrhyw ddata.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Mae archifo eitemau yn nodwedd Premiwm. Nid yw'ch cynllun presennol yn cynnwys mynediad i'r nodwedd hon.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Mae ychwanegu atodiadau yn nodwedd Premiwm. Nid yw'ch cynllun presennol yn cynnwys mynediad i'r nodwedd hon.";
 "UpgradeToPremium" = "Uwchraddio i Premiwm";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Mae'r eitem hon wedi'i harchifo.";
 "YourPremiumSubscriptionEnded" = "Daeth eich tanysgrifiad Premiwm i ben";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "I adennill mynediad i'ch archif, ailgychwynnwch eich tanysgrifiad Premiwm. Os byddwch yn golygu manylion ar gyfer eitem archif cyn ailgychwyn, caiff ei symud yn ôl i'ch cwpwrdd.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Er eich diogelwch, peidiwch â rhannu nac anfon y ffeil hon dros sianeli anniogel (fel e-bost), a dilewch hi pan fyddwch wedi gorffen.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

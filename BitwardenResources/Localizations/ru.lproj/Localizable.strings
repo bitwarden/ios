@@ -136,7 +136,7 @@
 "ItemUpdated" = "Элемент сохранен";
 "Submitting" = "Отправка…";
 "Syncing" = "Синхронизация…";
-"SyncingLogins" = "Синхронизация логинов...";
+"SyncingLogins" = "Синхронизация логинов…";
 "SyncingComplete" = "Синхронизация выполнена";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Двухэтапная аутентификация";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "Неверный пароль";
 "MasterPasswordPolicyValidationMessage" = "Пароль не соответствует требованиям организации. Пожалуйста, проверьте информацию о политике и попробуйте еще раз.";
 "Loading" = "Загрузка";
-"LoadingSubscription" = "Загрузка подписки...";
+"LoadingSubscription" = "Загрузка подписки…";
 "AcceptPoliciesError" = "Условия предоставления услуг и Политика конфиденциальности не были подтверждены.";
 "PrivacyPolicy" = "Политика конфиденциальности";
 "PersonalOwnershipPolicyInEffect" = "Политика организации влияет на ваши варианты владения.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Архивирование элементов является Премиум функцией. Она не входит в ваш текущий тарифный план.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Добавление вложений - это функция, доступная только в плане Премиум. Она не входит в ваш текущий тарифный план.";
 "UpgradeToPremium" = "Обновить до Премиум";
+"ExplorePremium" = "Познакомиться с Премиум";
 "ThisItemIsArchived" = "Этот элемент архивирован.";
 "YourPremiumSubscriptionEnded" = "Ваша подписка Премиум закончилась";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Чтобы восстановить доступ к своему архиву, подключите подписку Премиум повторно. Если вы измените сведения об архивированном элементе перед переподключением, он будет перемещен обратно в ваше хранилище.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "В целях безопасности не передавайте и не отправляйте этот файл по незащищенным каналам (например, по электронной почте) и удалите его после использования.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Создать логин";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте биометрическую аутентификацию, чтобы быстро получать доступ к своему хранилищу и автоматически заполнять логины. Перейдите в Настройки, чтобы ознакомиться с дополнительными вариантами разблокировки.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Название Send";

@@ -136,7 +136,7 @@
 "ItemUpdated" = "Element gemt";
 "Submitting" = "Indsender…";
 "Syncing" = "Synkroniserer…";
-"SyncingLogins" = "Synker logins...";
+"SyncingLogins" = "Synker logins…";
 "SyncingComplete" = "Synkronisering fuldført.";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "To-trins login";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Enhedens adgangskode eller biometri skal muligvis aktiveres.";
 "StartImportCXFDescriptionLong" = "Importér adgangskoder, adgangsnøgler, betalingskort og alle personlige identitetsoplysninger fra en anden adgangskodehåndtering.\n\nData slettes ** ikke** fra/hos den tidligere udbyder.";
 "ImportPasswords" = "Importér adgangskoder";
-"ImportingEllipsis" = "Importerer...";
+"ImportingEllipsis" = "Importerer…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Sikker på, at importprocessen skal afbrydes?";
 "ImportFailed" = "Import mislykkedes";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Der opstod et problem ved import af alle adgangskoderne.\n\nIngen data blev slettet.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arkivering af elementer er en Premium-funktion. Din nuværende plan inkluderer ikke adgang til denne funktion.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Tilføjelse af vedhæftede filer er en Premium-funktion. Din nuværende plan inkluderer ikke adgang til denne funktion.";
 "UpgradeToPremium" = "Opgrader til Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Dette element er arkiveret.";
 "YourPremiumSubscriptionEnded" = "Dit Premium-abonnement sluttede";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "For at få adgang til dit arkiv igen skal du genstarte dit Premium-abonnement. Hvis du redigerer detaljer for et arkiveret element, før du genstarter, vil det blive flyttet tilbage til din vault.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Denne eksport indeholder dine boksdata i en ukrypteret form. Du bør ikke gemme eller sende den eksporterede fil via usikre kanaler (f.eks. e-mail). Slet den straks efter at du er færdig med at bruge den.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -115,9 +115,15 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
     private func loadPremiumStatus() async {
         state.hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
         if !state.hasPremium {
-            coordinator.showAlert(.attachmentsUnavailable {
-                await self.navigateToPremiumUpgrade()
-            })
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            coordinator.showAlert(
+                .attachmentsUnavailable(
+                    isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                    action: {
+                        await self.navigateToPremiumUpgrade()
+                    },
+                ),
+            )
         }
     }
 
@@ -170,7 +176,7 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
             state.cipher = updatedCipherView
             state.fileName = nil
             state.fileData = nil
-            state.toast = Toast(title: Localizations.attachementAdded)
+            state.toast = Toast(title: Localizations.attachmentAdded)
         } catch let error as InputValidationError {
             coordinator.showAlert(.inputValidationAlert(error: error))
         } catch {

@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "您可能需要启用设备通行代码或生物识别。";
 "StartImportCXFDescriptionLong" = "从其他密码管理器导入密码、通行密钥、信用卡以及任何个人身份信息。\n\n您的数据**不会**从之前的提供程序中删除。";
 "ImportPasswords" = "导入密码";
-"ImportingEllipsis" = "正在导入...";
+"ImportingEllipsis" = "正在导入…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "确定要取消导入过程吗？";
 "ImportFailed" = "导入失败";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "导入您的所有密码时出现问题。\n\n未删除任何数据。";
@@ -946,8 +946,8 @@
 "ViewTextSend" = "查看文本 Send";
 "DeleteSend" = "删除 Send";
 "FlightRecorderOn" = "Flight Recorder 已开启";
-"FlightRecorderWillBeActiveUntilDescriptionLong" = "Flight Recorder 将持续激活至 %1$@ %2$@。现在返回设置以将其停用。";
-"GoToSettings" = "前往设置";
+"FlightRecorderWillBeActiveUntilDescriptionLong" = "Flight Recorder 将持续活动至 %1$@ %2$@。现在返回设置以将其停用。";
+"GoToSettings" = "前往「设置」";
 "SiriAndShortcutsAccess" = "Siri & 快捷指令访问权限";
 "EnableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents" = "启用以允许此 App 使用 App Intent 响应 Siri 和快捷指令。";
 "ThereIsNoActiveAccount" = "没有活动的账户。";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "归档项目是高级版功能。您的当前方案不包含对此功能的访问权限。";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "添加附件是高级版功能。您的当前方案不包含对此功能的访问权限。";
 "UpgradeToPremium" = "升级到高级版";
+"ExplorePremium" = "探索高级版";
 "ThisItemIsArchived" = "此项目已归档。";
 "YourPremiumSubscriptionEnded" = "您的高级版订阅已结束";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "要重新获取归档内容的访问权限，请重启您的高级版订阅。如果您在重启前编辑了某个已归档项目的详细信息，它将被移回您的密码库中。";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "为了您的安全，请不要通过不安全的渠道（例如电子邮件）分享或发送此文件，并在使用完后将其删除。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "创建登录";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "设置生物识别以快速访问您的密码库以及自动填充您的登录。前往「设置」获取更多解锁选项。";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

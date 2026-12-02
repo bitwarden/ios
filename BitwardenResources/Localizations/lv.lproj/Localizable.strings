@@ -136,7 +136,7 @@
 "ItemUpdated" = "Vienums atjaunināts.";
 "Submitting" = "Iesniedz…";
 "Syncing" = "Vienādo…";
-"SyncingLogins" = "Sinhronizē pieteikšanās vienumus...";
+"SyncingLogins" = "Sinhronizē pieteikšanās vienumus…";
 "SyncingComplete" = "Sinhronizēšana pabeigta";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Divpakāpju pieteikšanās";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Var būt nepieciešams iespējot ierīces piekļuves kodu vai biometriju.";
 "StartImportCXFDescriptionLong" = "Paroļu, piekļuves atslēgu, kredītkaršu un jebkādas personīgās identitātes informācijas ievietošana no cita paroļu pārvaldnieka.\n\nIepriekšējā nodrošinātāja dati **netiks** izdzēsti.";
 "ImportPasswords" = "Ievietot paroles";
-"ImportingEllipsis" = "Ievieto...";
+"ImportingEllipsis" = "Ievieto…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Vai tiešām atcelt ievietošanu?";
 "ImportFailed" = "Ievietošana neizdevās";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Bija sarežģījums ar visu paroļu ievietošanu.\n\nNekādi dati netika izdzēsti.";
@@ -1048,7 +1048,7 @@
 "DefaultX" = "Noklusējums (%1$@)";
 "UpdateYourEncryptionSettings" = "Atjaunini savus šifrēšanas iestatījumus";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "Jaunie ieteicamie šifrēšanas iestatījumi uzlabos Tava konta drošību. Jāievada sava galvenā parole, lai atjauninātu tagad.";
-"Updating" = "Atjaunina...";
+"Updating" = "Atjaunina…";
 "EncryptionSettingsUpdated" = "Šifrēšanas iestatījumi ir atjaunināti";
 "IntroducingArchive" = "Iepazīstinām ar arhīvu";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Turi vienumus, kas šobrīd nav nepieciešami, drošībā, bet ārpus redzesloka!";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Vienumu ievietošana arhīvā ir Premium iespēja. Pašreizējais plāns neiekļauj piekļuvi tai.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Pielikumu pievienošana ir Premium iespēja. Pašreizējais plāns neiekļauj piekļuvi tai.";
 "UpgradeToPremium" = "Uzlabot uz Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Šis vienums ir ievietots arhīvā.";
 "YourPremiumSubscriptionEnded" = "Tavs Premium abonements beidzās";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Lai atgūtu piekļuvi savam arhīvam, jāatsāk Premium abonements. Ja pirms atsākšanas tiks labota arhivēta vienuma informācija, tas tiks pārvietots atpakaļ uz glabātavu.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Šī izguve satur glabātavas datus nešifrētā veidā. Izgūto datni nevajadzētu glabāt vai sūtīt nedrošos veidos (piemēram, e-pastā). Tā ir jāizdzēš uzreiz pēc izmantošanas.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

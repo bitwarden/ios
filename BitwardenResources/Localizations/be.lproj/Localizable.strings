@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Магчыма, вам трэба ўключыць код-пароль прылады або біяметрыю.";
 "StartImportCXFDescriptionLong" = "Імпартуйце паролі, ключы доступу, крэдытныя карты і любыя асабістыя ідэнтыфікацыйныя даныя з іншага мэнэджара пароляў.\n\nВашы даныя **не будуць** выдалены ад вашага папярэдняга правайдэра.";
 "ImportPasswords" = "Імпартаваць паролі";
-"ImportingEllipsis" = "Імпартаванне...";
+"ImportingEllipsis" = "Імпартаванне…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Вы ўпэўнены, што хочаце адмяніць працэс імпарту?";
 "ImportFailed" = "Імпарт не ўдаўся";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Узнікла праблема пры імпарце ўсіх вашых пароляў.\n\nНіякія даныя не былі выдалены.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Архіваванне элементаў — гэта функцыя Premium. Ваш бягучы план не ўключае доступ да гэтай функцыі.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Даданне ўкладанняў — гэта функцыя Premium. Ваш бягучы тарыф не ўключае доступ да гэтай функцыі.";
 "UpgradeToPremium" = "Абнавіць да Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Гэты элемент у архіве.";
 "YourPremiumSubscriptionEnded" = "Ваша падпіска Premium скончылася";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Каб аднавіць доступ да архіва, аднавіце падпіску Premium. Калі вы адрэдагуеце даныя архіўнага элемента да аднаўлення, ён будзе перамешчаны назад у сховішча.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Пры экспартаванні файл утрымлівае даныя вашага сховішча ў незашыфраваным фармаце. Яго не варта захоўваць або адпраўляць па неабароненых каналах (напрыклад, па электроннай пошце). Выдаліце яго адразу пасля выкарыстання.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

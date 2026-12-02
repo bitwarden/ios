@@ -136,7 +136,7 @@
 "ItemUpdated" = "Item bijgewerkt";
 "Submitting" = "Indienen…";
 "Syncing" = "Synchroniseren…";
-"SyncingLogins" = "Inloggegevens synchroniseren...";
+"SyncingLogins" = "Inloggegevens synchroniseren…";
 "SyncingComplete" = "Synchronisatie voltooid";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Tweestapsaanmelding";
@@ -263,7 +263,7 @@
 "IconsUrl" = "Pictogrammenserver-URL";
 "AutofillWithBitwarden" = "Automatisch invullen met Bitwarden";
 /* Section header and screen title for viewing/managing a cipher's collections. */
-"Collections" = "Verzamelingen";
+"Collections" = "Collecties";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Gedeelde mappen";
 /* Empty state message shown when a collection has no items. */
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "Ongeldig wachtwoord";
 "MasterPasswordPolicyValidationMessage" = "Het wachtwoord voldoet niet aan de organisatievereisten. Controleer het beleid en probeer het opnieuw.";
 "Loading" = "Laden";
-"LoadingSubscription" = "Abonnement laden...";
+"LoadingSubscription" = "Abonnement laden…";
 "AcceptPoliciesError" = "Algemene voorwaarden en privacybeleid zijn nog niet erkend.";
 "PrivacyPolicy" = "Privacybeleid";
 "PersonalOwnershipPolicyInEffect" = "Een organisatiebeleid heeft invloed op je eigendomsopties.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Je moet mogelijk apparaattoegangscode of biometrie inschakelen.";
 "StartImportCXFDescriptionLong" = "Importeer wachtwoorden, passkeys, creditcards en persoonlijke identiteitsgegevens van een andere wachtwoordmanager.\n\nJe gegevens worden **niet** verwijderd bij je vorige provider.";
 "ImportPasswords" = "Wachtwoorden importeren";
-"ImportingEllipsis" = "Importeren...";
+"ImportingEllipsis" = "Importeren…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Weet u zeker dat je het importproces wilt annuleren?";
 "ImportFailed" = "Importeren is mislukt";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Er ging iets mis bij het importeren van al je wachtwoorden.\n\nEr zijn geen gegevens verwijderd.";
@@ -1048,7 +1048,7 @@
 "DefaultX" = "Standaard (%1$@)";
 "UpdateYourEncryptionSettings" = "Je versleutelingsinstellingen bijwerken";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "De nieuwe aanbevolen versleutelingsinstellingen verbeteren de beveiliging van je account. Voer je hoofdwachtwoord in om nu bij te werken.";
-"Updating" = "Bijwerken...";
+"Updating" = "Bijwerken…";
 "EncryptionSettingsUpdated" = "Versleutelingsinstellingen bijgewerkt";
 "IntroducingArchive" = "Kennismaken met archiven";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Houd voorwerpen die je nu niet nodig hebt veilig, maar uit zicht.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Het archiveren van items is een Premium-functie. Toegang tot deze functie is niet inbegrepen in je huidige abonnement.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Bijlagen toevoegen is een Premium-functionaliteit. Toegang tot deze functionaliteit is niet inbegrepen in je huidige abonnement.";
 "UpgradeToPremium" = "Naar Premium upgraden";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Dit item is gearchiveerd.";
 "YourPremiumSubscriptionEnded" = "Je Premium-abonnement is afgelopen";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Herstart je Premium-abonnement om toegang tot je archief te krijgen. Als je de details wijzigt voor een gearchiveerd item voor het opnieuw opstarten, zal het terug naar je kluis worden verplaatst.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Deze export bevat jouw kluisgegevens in een niet-versleutelde opmaak. Je moet het geëxporteerde bestand niet opslaan of verzenden over onbeveiligde kanalen (zoals e-mail). Verwijder het exportbestand direct na gebruik.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Login aanmaken";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Stel biometrie in om snel toegang te krijgen tot je kluis en je inloggegevens automatisch in te vullen. Ga naar Instellingen voor extra ontgrendelopties.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Naam Send";
