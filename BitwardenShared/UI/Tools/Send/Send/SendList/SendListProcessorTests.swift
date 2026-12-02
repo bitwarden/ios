@@ -129,6 +129,25 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(coordinator.routes.last, .addItem(type: .text))
     }
 
+    /// `perform(_:)` with `loadData` sets whether the Send access type is enforced by policy.
+    @MainActor
+    func test_perform_loadData_accessTypeEnforcedByPolicy() async {
+        await subject.perform(.loadData)
+        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = .anyoneWithPassword
+        await subject.perform(.loadData)
+        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = .specificPeople
+        await subject.perform(.loadData)
+        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = nil
+        await subject.perform(.loadData)
+        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
+    }
+
     /// `perform(_:)` with `loadData` loads the policy data for the view.
     @MainActor
     func test_perform_loadData_policies() async {
@@ -310,6 +329,18 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.sendDeleted))
     }
 
+    /// `perform(_:)` with `sendListItemRow(removePassword())` does nothing when the Send access type
+    /// is enforced by policy.
+    @MainActor
+    func test_perform_sendListItemRow_removePassword_accessTypeEnforcedByPolicy() async {
+        subject.state.sendPolicyOptions.enforcedAccessType = .anyoneWithPassword
+
+        await subject.perform(.sendListItemRow(.removePassword(.fixture(id: "SEND_ID"))))
+
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertNil(sendRepository.removePasswordFromSendSendView)
+    }
+
     /// `perform(_:)` with `sendListItemRow(removePassword())` uses the send repository to remove
     /// the password from a send.
     @MainActor
@@ -461,7 +492,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     /// when the user is restricted to a single Send type.
     @MainActor
     func test_perform_streamSendList_restrictedSendType() throws {
-        subject.state.restrictedSendType = .file
+        subject.state.sendPolicyOptions.enforcedSendType = .file
         sendRepository.sendListSubject.send([
             SendListSection(id: "AllSends", items: [], name: "All sends"),
         ])
