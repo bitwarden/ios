@@ -4,7 +4,7 @@ import BitwardenKit
 import Networking
 
 extension APIService: ConfigAPIService {
-    func getConfig() async throws -> ConfigResponseModel {
+    func getConfig(isPreAuth: Bool) async throws -> ConfigResponseModel {
         try await apiUnauthenticatedService.send(ConfigRequest())
     }
 }

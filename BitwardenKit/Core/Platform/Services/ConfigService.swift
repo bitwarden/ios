@@ -361,7 +361,7 @@ public class DefaultConfigService: ConfigService {
         let userId = try? await stateService.getActiveAccountId()
 
         do {
-            let configResponse = try await configApiService.getConfig()
+            let configResponse = try await configApiService.getConfig(isPreAuth: isPreAuth)
             let serverConfig = ServerConfig(
                 date: timeProvider.presentTime,
                 responseModel: configResponse,
