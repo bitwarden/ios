@@ -567,7 +567,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             timeProvider: timeProvider,
         )
 
-        let environmentService = DefaultEnvironmentService(errorReporter: errorReporter, stateService: stateService)
+        let environmentService = DefaultEnvironmentService(
+            environmentStateService: stateService,
+            errorReporter: errorReporter,
+        )
         let collectionService = DefaultCollectionService(collectionDataStore: dataStore, stateService: stateService)
         let settingsService = DefaultSettingsService(settingsDataStore: dataStore, stateService: stateService)
         let tokenService = DefaultTokenService(

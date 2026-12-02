@@ -12,7 +12,7 @@ extension EnvironmentServiceTests {
     @Test
     func loadURLsForActiveAccount_gov() async {
         let urls = EnvironmentURLData.defaultGov
-        stateService.getEnvironmentURLsReturnValue = urls
+        environmentStateService.getEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
@@ -36,7 +36,7 @@ extension EnvironmentServiceTests {
                 == URL(string: "https://vault.bitwarden-gov.com/#/settings/security/two-factor"),
         )
         #expect(subject.webVaultURL == URL(string: "https://vault.bitwarden-gov.com"))
-        #expect(stateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
 
         #expect(errorReporter.region?.region == "Gov")
         #expect(errorReporter.region?.isPreAuth == false)
