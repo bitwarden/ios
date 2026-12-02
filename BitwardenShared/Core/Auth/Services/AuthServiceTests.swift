@@ -281,6 +281,22 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual("PASSWORD", result.1)
     }
 
+    /// `generateSingleSignOnUrl(from:)` uses the `bitwarden://` custom scheme `redirect_uri` for
+    /// Cloud users when running in an app extension, since extensions lack the Associated Domains
+    /// that the HTTPS callback requires.
+    func test_generateSingleSignOnUrl_appExtensionUsesCustomScheme() async throws {
+        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
+        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
+        appContextHelper.appContext = .appExtension
+        environmentService.region = .unitedStates
+
+        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
+
+        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "redirect_uri" }?.value
+        XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
+    }
+
     /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
     /// `redirect_uri` for Cloud (US) users on iOS 17.4+, and the `bitwarden://` custom scheme on
     /// earlier OS versions.
@@ -298,22 +314,6 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         } else {
             XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
         }
-    }
-
-    /// `generateSingleSignOnUrl(from:)` uses the `bitwarden://` custom scheme `redirect_uri` for
-    /// Cloud users when running in an app extension, since extensions lack the Associated Domains
-    /// that the HTTPS callback requires.
-    func test_generateSingleSignOnUrl_appExtensionUsesCustomScheme() async throws {
-        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
-        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
-        appContextHelper.appContext = .appExtension
-        environmentService.region = .unitedStates
-
-        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
-
-        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "redirect_uri" }?.value
-        XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
     }
 
     /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
