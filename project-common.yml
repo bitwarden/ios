@@ -14,7 +14,7 @@ include:
 packages:
   BitwardenSdk:
     url: https://github.com/bitwarden/sdk-swift
-    revision: c443845b6b23841323c6157469532709a2e70999 # 4.0.0-9892-e75f773
+    revision: 0e018353513cd03246c2a8fac76d75b077481fb9 # 4.0.0-9893-e88aa11
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     exactVersion: 12.14.0
