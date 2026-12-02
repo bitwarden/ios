@@ -136,7 +136,7 @@
 "ItemUpdated" = "Entrada gardada";
 "Submitting" = "Enviando…";
 "Syncing" = "Sincronizando…";
-"SyncingLogins" = "Sincronizando credenciais…";
+"SyncingLogins" = "Sincronizando credenciais...";
 "SyncingComplete" = "Sincronización completa";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Verificación en dous pasos";
@@ -339,11 +339,11 @@
 "ShareAll" = "Compartir todo";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Mover á organización";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Non hai cofres para listar.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Non hai organizacións que listar.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Escolle un cofre ao que queiras mover este elemento. Mover a outro cofre transfire a propiedade do elemento a esa organización. Xa non serás o propietario directo deste elemento unha vez movido.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Escolle a organización á que queres transferir esta entrada. Ó transferila, tamén transfires a súa propiedade á organización. Unha vez transferida, xa non serás o propietario directo desde elemento.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Pode que precises activar un método de bloqueo no dispositivo.";
 "StartImportCXFDescriptionLong" = "Importar contrasinais, Claves de acceso, tarxetas e calquera información persoal dende outro xestor de contrasinais.\n\nOs teus datos **non** se borrarán do teu provedor previo.";
 "ImportPasswords" = "Importar contrasinais";
-"ImportingEllipsis" = "Importando…";
+"ImportingEllipsis" = "Importando...";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Seguro que queres cancelar o proceso de importado?";
 "ImportFailed" = "Importación falida";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Houbo un problema ó importar os contrasinais.\n\nNon se eliminou ningún dato.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arquivar elementos é unha función Premium. O teu plan actual non inclúe acceso a esta función.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Engadir anexos é unha función Premium. O teu plan actual non inclúe acceso a esta función.";
 "UpgradeToPremium" = "Actualizar a Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Este elemento está arquivado.";
 "YourPremiumSubscriptionEnded" = "A túa subscrición Premium rematou";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para recuperar o acceso ao teu arquivo, reinicia a túa subscrición Premium. Se editas os detalles dun elemento arquivado antes de reinicialo, moverase de volta ao teu cofre.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Esta exportación contén os teus datos nun formato sen cifrar. Non deberías gardar ou enviar o arquivo por canais inseguros (como correo electrónico). Elimínao inmediatamente despois de finalizar o seu uso.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

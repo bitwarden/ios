@@ -339,11 +339,11 @@
 "ShareAll" = "ყველას გაზიარება";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ორგანიზაციაში გადატანა";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "გამოსატანი ორგანიზაციები არ არის.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "აირჩიეთ ორგანიზაცია, რომელშიც გსურთ ამ ჩანაწერის გადატანა. ორგანიზაციაში გადატანა გადასცემს ჩანაწერის საკუთრებას ამ ორგანიზაციას. გადატანის შემდეგ, თქვენ აღარ იქნებით ამ ჩანაწერის პირდაპირი მფლობელი.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "შესაძლოა, დაგჭირდეთ მოწყობილობის პაროლის ან ბიომეტრიის ჩართვა.";
 "StartImportCXFDescriptionLong" = "შემოიტანეთ პაროლები, passkeys, საკრედიტო ბარათები და ნებისმიერი პირადი იდენტიფიკაციის ინფორმაცია სხვა პაროლების მენეჯერიდან.\n\nთქვენი მონაცემები **არ** წაიშლება თქვენი წინა პროვაიდერისგან.";
 "ImportPasswords" = "პაროლების იმპორტი";
-"ImportingEllipsis" = "შემოტანა…";
+"ImportingEllipsis" = "შემოტანა...";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "დარწმუნებული ხართ, რომ გსურთ იმპორტის პროცესის გაუქმება?";
 "ImportFailed" = "იმპორტი ვერ მოხერხდა";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "ყველა თქვენი პაროლის იმპორტისას წარმოიშვა პრობლემა.\n\nმონაცემები არ წაშლილა.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ჩანაწერების არქივირება არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "დანართების დამატება არის Premium ფუნქცია. თქვენი მიმდინარე გეგმა არ მოიცავს ამ ფუნქციაზე წვდომას.";
 "UpgradeToPremium" = "Premium-ზე განახლება";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ეს ჩანაწერი არქივირებულია.";
 "YourPremiumSubscriptionEnded" = "თქვენი Premium გამოწერა დასრულდა";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "თქვენს არქივზე წვდომის აღსადგენად, ხელახლა დაიწყეთ თქვენი Premium გამოწერა. თუ არქივირებული ჩანაწერის დეტალებს გაასწორებთ ხელახლა დაწყებამდე, ის დაბრუნდება თქვენს სეიფში.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "თქვენი უსაფრთხოებისთვის, არ გააზიაროთ ან გაგზავნოთ ეს ფაილი არაუსაფრთხო არხებით (მაგ. ელ. ფოსტა) და წაშალეთ იგი გამოყენების შემდეგ.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -339,11 +339,11 @@
 "ShareAll" = "Баары менен бөлүшүү";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Уюмга өткөрүү";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Тизмеге алынуучу уюмдар жок.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Бул элементти өткөргүңүз келген уюмду тандаңыз. Уюмга өткөрүү элементтин ээлик укугун ошол уюмга берет. Элемент өткөрүлгөндөн кийин сиз анын түз ээси болбой каласыз.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Буюмдарды архивдөө Premium функциясы. Учурдагы планыңыз бул функцияга кирүү мүмкүнчүлүгүн камтыбайт.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Тиркемелерди кошуу - Premium функциясы. Учурдагы планыңыз бул функцияга кирүү мүмкүнчүлүгүн камтыбайт.";
 "UpgradeToPremium" = "Premium абонементине өтүү";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Бул буюм архивделген.";
 "YourPremiumSubscriptionEnded" = "Premium жазылууңуз аяктады";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Архивиңизге кирүү мүмкүнчүлүгүн калыбына келтирүү үчүн, Premium жазылууңузду кайра баштаңыз. Эгер кайра баштоодон мурун архивделген буюмдун чоо-жайын өзгөртсөңүз, ал сейфиңизге кайра жылдырылат.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Коопсуздугуңуз үчүн, бул файлды коопсуз эмес каналдар (мисалы, электрондук почта) аркылуу бөлүшпөңүз же жөнөтпөңүз жана колдонуп бүткөндөн кийин өчүрүңүз.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -136,7 +136,7 @@
 "ItemUpdated" = "Ставка ажурирана.";
 "Submitting" = "Постављање…";
 "Syncing" = "Синхронизација…";
-"SyncingLogins" = "Синхронизовање пријављивања…";
+"SyncingLogins" = "Синхронизовање пријављивања...";
 "SyncingComplete" = "Синхронизација је завршена.";
 "TouchID" = "Додирни ИД";
 "TwoStepLogin" = "Дво-коракна лозинка";
@@ -339,11 +339,11 @@
 "ShareAll" = "Подели све";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Премести у организацију";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Нема трезора за приказ.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ниједна организација у листу.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Изаберите трезор у који желите да преместите ову ставку. Премештање у други трезор преноси власништво над ставком на ту организацију. Више нећете бити директни власник ове ставке након што је премештена.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Изаберите организацију коју желите да преместите овај предмет. Прелазак на организацију преноси власништво над ставком у ту организацију. Више нећете бити директни власник ове ставке након што је премештена.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Можда ћете морати да омогућите шифру или биометрију уређаја.";
 "StartImportCXFDescriptionLong" = "Увезите лозинке, фразе, кредитне картице и сваки други вид идентификације из другог менаџера лозинки.\n\nВаши подаци **неће** бити обрисани из вашег ранијег провајдера.";
 "ImportPasswords" = "Увези лозинке";
-"ImportingEllipsis" = "Увожење…";
+"ImportingEllipsis" = "Увожење...";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Да ли заиста желите да прекинете процес увожења?";
 "ImportFailed" = "Увоз није успео";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Дошло је до проблема у увозу свих ваших лозинки.\n\nНиједан податак није избрисан.";
@@ -1048,7 +1048,7 @@
 "DefaultX" = "Подразумевано (%1$@)";
 "UpdateYourEncryptionSettings" = "Ажурирајте своје поставке за шифровање";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "Нова препоручена подешавања шифрирања побољшаће вашу сигурност налога. Унесите своју главну лозинку за ажурирање.";
-"Updating" = "Ажурирање…";
+"Updating" = "Ажурирање...";
 "EncryptionSettingsUpdated" = "Подешавања шифровања су ажурирани";
 "IntroducingArchive" = "Представљамо Архиву";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Држите ставке које вам тренутно нису потребне на сигурном, али ван видокруга.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arhiviranje stavki je Premium funkcija. Vaš trenutni plan ne uključuje pristup ovoj funkciji.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Додавање прилога је Премиум функција. Ваш тренутни план не укључује приступ овој функцији.";
 "UpgradeToPremium" = "Пређите на Премијум";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Ova stavka je arhivirana.";
 "YourPremiumSubscriptionEnded" = "Vaša Premium pretplata je istekla";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Da biste ponovo dobili pristup svojoj arhivi, ponovo pokrenite Premium pretplatu. Ako izmenite detalje arhivirane stavke pre ponovnog pokretanja, biće vraćena u vaš trezor.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Овај извоз садржи податке сефа у нешифрираном формату. Не би требало да чуваш или шаљеш извезену датотеку преко несигурних канала (као што је Е-пошта). Избриши датотеку одмах након што завршиш са коришћењем.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
