@@ -143,6 +143,11 @@ public struct BitwardenToggle<TitleContent: View, FooterContent: View>: View {
 
     /// Initialize a `BitwardenToggle` with footer content.
     ///
+    /// The footer content is displayed below a divider with horizontal padding only; it's
+    /// responsible for its own vertical padding. For a plain text footer, use
+    /// `init(_:footer:isOn:accessibilityIdentifier:)` instead, which applies the standard footer
+    /// styling and padding.
+    ///
     /// - Parameters:
     ///   - title: The title of the toggle.
     ///   - isOn: A binding for whether the toggle is on.
