@@ -145,7 +145,7 @@ public struct BitwardenToggle<TitleContent: View, FooterContent: View>: View {
     ///
     /// The footer content is displayed below a divider with horizontal padding only; it's
     /// responsible for its own vertical padding. For a plain text footer, use
-    /// `init(_:footer:isOn:accessibilityIdentifier:)` instead, which applies the standard footer
+    /// ``init(_:footer:isOn:accessibilityIdentifier:)`` instead, which applies the standard footer
     /// styling and padding.
     ///
     /// - Parameters:
