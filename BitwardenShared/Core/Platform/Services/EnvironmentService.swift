@@ -11,11 +11,11 @@ import OSLog
 class DefaultEnvironmentService: EnvironmentService {
     // MARK: Properties
 
+    /// The service used by the application to manage environment URL state.
+    let environmentStateService: EnvironmentStateService
+
     /// The service used by the application to report non-fatal errors.
     let errorReporter: ErrorReporter
-
-    /// The service used by the application to manage account state.
-    let stateService: StateService
 
     // MARK: Private Properties
 
@@ -49,13 +49,17 @@ class DefaultEnvironmentService: EnvironmentService {
     /// Initialize a `DefaultEnvironmentService`.
     ///
     /// - Parameters:
+    ///   - environmentStateService: The service used by the application to manage environment URL state.
     ///   - errorReporter: The service used by the application to report non-fatal errors
-    ///   - stateService: The service used by the application to manage account state.
     ///   - standardUserDefaults: The shared UserDefaults instance.
     ///
-    init(errorReporter: ErrorReporter, stateService: StateService, standardUserDefaults: UserDefaults = .standard) {
+    init(
+        environmentStateService: EnvironmentStateService,
+        errorReporter: ErrorReporter,
+        standardUserDefaults: UserDefaults = .standard,
+    ) {
+        self.environmentStateService = environmentStateService
         self.errorReporter = errorReporter
-        self.stateService = stateService
         self.standardUserDefaults = standardUserDefaults
 
         _environmentURLs = EnvironmentURLs(environmentURLData: .defaultUS)
@@ -64,17 +68,17 @@ class DefaultEnvironmentService: EnvironmentService {
     // MARK: EnvironmentService
 
     func getPreAuthURLs() async -> EnvironmentURLData? {
-        await stateService.getPreAuthEnvironmentURLs()
+        await environmentStateService.getPreAuthEnvironmentURLs()
     }
 
     func loadURLsForActiveAccount() async {
         let urls: EnvironmentURLData
         let managedSettingsURLs = managedSettingsURLs()
-        if let environmentURLs = try? await stateService.getEnvironmentURLs() {
+        if let environmentURLs = try? await environmentStateService.getEnvironmentURLs() {
             urls = environmentURLs
         } else if let managedSettingsURLs {
             urls = managedSettingsURLs
-        } else if let preAuthURLs = await stateService.getPreAuthEnvironmentURLs() {
+        } else if let preAuthURLs = await environmentStateService.getPreAuthEnvironmentURLs() {
             urls = preAuthURLs
         } else {
             urls = .defaultUS
@@ -91,7 +95,7 @@ class DefaultEnvironmentService: EnvironmentService {
     }
 
     func setPreAuthURLs(urls: EnvironmentURLData) async {
-        await stateService.setPreAuthEnvironmentURLs(urls)
+        await environmentStateService.setPreAuthEnvironmentURLs(urls)
         currentClientCertificateFingerprint = urls.clientCertificateFingerprint
         environmentURLs = EnvironmentURLs(environmentURLData: urls)
 

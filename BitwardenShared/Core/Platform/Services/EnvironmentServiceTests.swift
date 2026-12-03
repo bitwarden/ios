@@ -10,22 +10,22 @@ import Testing
 struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
+    let environmentStateService: MockEnvironmentStateService
     let errorReporter: MockErrorReporter
-    let stateService: MockStateService
     let standardUserDefaults: UserDefaults
     let subject: EnvironmentService
 
     // MARK: Setup & Teardown
 
     init() {
+        environmentStateService = MockEnvironmentStateService()
         errorReporter = MockErrorReporter()
-        stateService = MockStateService()
         standardUserDefaults = UserDefaults(suiteName: "test")!
         standardUserDefaults.removeObject(forKey: "com.apple.configuration.managed")
 
         subject = DefaultEnvironmentService(
+            environmentStateService: environmentStateService,
             errorReporter: errorReporter,
-            stateService: stateService,
             standardUserDefaults: standardUserDefaults,
         )
     }
@@ -75,7 +75,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     @Test
     func getPreAuthURLs() async {
         let urls = EnvironmentURLData(base: .example)
-        stateService.preAuthEnvironmentURLs = urls
+        environmentStateService.getPreAuthEnvironmentURLsReturnValue = urls
 
         let result = await subject.getPreAuthURLs()
 
@@ -86,12 +86,12 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     @Test
     func loadURLsForActiveAccount() async {
         let urls = EnvironmentURLData(base: .example)
-        let account = Account.fixture(settings: .fixture(environmentURLs: urls))
-        stateService.activeAccount = account
-        stateService.environmentURLs = [account.profile.userId: urls]
+        environmentStateService.getEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://example.com/api"))
         #expect(subject.baseURL == URL(string: "https://example.com"))
         #expect(subject.changeEmailURL == URL(string: "https://example.com/#/settings/account"))
@@ -109,7 +109,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
         #expect(subject.settingsURL == URL(string: "https://example.com/#/settings"))
         #expect(subject.setUpTwoFactorURL == URL(string: "https://example.com/#/settings/security/two-factor"))
         #expect(subject.webVaultURL == URL(string: "https://example.com"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
 
         #expect(errorReporter.region?.region == "Self-Hosted")
         #expect(errorReporter.region?.isPreAuth == false)
@@ -119,12 +119,12 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     @Test
     func loadURLsForActiveAccount_clientCertificateFingerprint() async {
         let urls = EnvironmentURLData(base: .example, clientCertificateFingerprint: "test-fingerprint")
-        let account = Account.fixture(settings: .fixture(environmentURLs: urls))
-        stateService.activeAccount = account
-        stateService.environmentURLs = [account.profile.userId: urls]
+        environmentStateService.getEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.clientCertificateFingerprint == "test-fingerprint")
     }
 
@@ -132,12 +132,12 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     @Test
     func loadURLsForActiveAccount_europe() async {
         let urls = EnvironmentURLData.defaultEU
-        let account = Account.fixture(settings: .fixture(environmentURLs: urls))
-        stateService.activeAccount = account
-        stateService.environmentURLs = [account.profile.userId: urls]
+        environmentStateService.getEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.eu"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.eu"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.eu/#/settings/account"))
@@ -158,7 +158,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
                 == URL(string: "https://vault.bitwarden.eu/#/settings/security/two-factor"),
         )
         #expect(subject.webVaultURL == URL(string: "https://vault.bitwarden.eu"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
 
         #expect(errorReporter.region?.region == "EU")
         #expect(errorReporter.region?.isPreAuth == false)
@@ -167,6 +167,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     /// `loadURLsForActiveAccount()` loads the managed config URLs.
     @Test
     func loadURLsForActiveAccount_managedConfig() async throws {
+        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
         standardUserDefaults.setValue(
             ["baseEnvironmentUrl": "https://vault.example.com"],
             forKey: "com.apple.configuration.managed",
@@ -174,6 +175,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         let urls = try EnvironmentURLData(base: #require(URL(string: "https://vault.example.com")))
         #expect(subject.apiURL == URL(string: "https://vault.example.com/api"))
         #expect(subject.baseURL == URL(string: "https://vault.example.com"))
@@ -195,16 +198,14 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
                 == URL(string: "https://vault.example.com/#/settings/security/two-factor"),
         )
         #expect(subject.webVaultURL == URL(string: "https://vault.example.com"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
     }
 
     /// `loadURLsForActiveAccount()` doesn't load the managed config URLs if there's an active
     /// account, but sets the pre-auth URLs to the managed config URLs.
     @Test
     func loadURLsForActiveAccount_managedConfigActiveAccount() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = account
-        stateService.environmentURLs[account.profile.userId] = .defaultUS
+        environmentStateService.getEnvironmentURLsReturnValue = .defaultUS
         standardUserDefaults.setValue(
             ["baseEnvironmentUrl": "https://vault.example.com"],
             forKey: "com.apple.configuration.managed",
@@ -212,6 +213,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.com/#/settings/account"))
@@ -234,15 +237,19 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
         #expect(subject.webVaultURL == URL(string: "https://vault.bitwarden.com"))
 
         let urls = try EnvironmentURLData(base: #require(URL(string: "https://vault.example.com")))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
     }
 
     /// `loadURLsForActiveAccount()` loads the default URLs if there's no active account
     /// and no preauth URLs.
     @Test
     func loadURLsForActiveAccount_noAccount() async {
+        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
+
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.com/#/settings/account"))
@@ -263,7 +270,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
                 == URL(string: "https://vault.bitwarden.com/#/settings/security/two-factor"),
         )
         #expect(subject.webVaultURL == URL(string: "https://vault.bitwarden.com"))
-        #expect(stateService.preAuthEnvironmentURLs == .defaultUS)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == .defaultUS)
 
         #expect(errorReporter.region?.region == "US")
         #expect(errorReporter.region?.isPreAuth == false)
@@ -273,11 +280,14 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     /// and there are preauth URLs.
     @Test
     func loadURLsForActiveAccount_preAuth() async {
+        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
         let urls = EnvironmentURLData(base: .example)
-        stateService.preAuthEnvironmentURLs = urls
+        environmentStateService.getPreAuthEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://example.com/api"))
         #expect(subject.baseURL == URL(string: "https://example.com"))
         #expect(subject.changeEmailURL == URL(string: "https://example.com/#/settings/account"))
@@ -295,7 +305,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
         #expect(subject.settingsURL == URL(string: "https://example.com/#/settings"))
         #expect(subject.setUpTwoFactorURL == URL(string: "https://example.com/#/settings/security/two-factor"))
         #expect(subject.webVaultURL == URL(string: "https://example.com"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
 
         #expect(errorReporter.region?.region == "Self-Hosted")
         #expect(errorReporter.region?.isPreAuth == false)
@@ -335,7 +345,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
         #expect(subject.settingsURL == URL(string: "https://example.com/#/settings"))
         #expect(subject.setUpTwoFactorURL == URL(string: "https://example.com/#/settings/security/two-factor"))
         #expect(subject.webVaultURL == URL(string: "https://example.com"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
         #expect(errorReporter.region?.region == "Self-Hosted")
         #expect(errorReporter.region?.isPreAuth == true)
     }
