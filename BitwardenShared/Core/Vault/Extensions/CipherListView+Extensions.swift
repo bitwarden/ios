@@ -123,6 +123,27 @@ extension CipherListView {
         return .none
     }
 
+    /// How closely the cipher's name matches a search query, used to list the item the user most
+    /// likely means first.
+    ///
+    /// - Parameter query: The preprocessed search query (lowercased and diacritic-folded).
+    ///
+    /// - Returns: `0` if the name is the query, `1` if it starts with the query, `2` if a word in it
+    ///   starts with the query, `3` if it contains the query elsewhere, `4` if it doesn't contain it.
+    ///
+    func searchNameRank(_ query: String) -> Int {
+        let name = name.lowercased().folding(options: .diacriticInsensitive, locale: .current)
+        if name == query { return 0 }
+        if name.hasPrefix(query) { return 1 }
+
+        // Character-aligned indices only, so a name with unusual Unicode can't produce an invalid index.
+        for index in name.indices.dropFirst() {
+            let previous = name[name.index(before: index)]
+            if !previous.isLetter, !previous.isNumber, name[index...].hasPrefix(query) { return 2 }
+        }
+        return name.contains(query) ? 3 : 4
+    }
+
     /// Whether the cipher passes the `.restrictItemTypes` policy based on the organizations restricted.
     ///
     /// - Parameters:

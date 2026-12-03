@@ -378,7 +378,21 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
             return self
         }
 
-        let matchingItems = preparedData.exactMatchItems + preparedData.fuzzyMatchItems
+        // List the item the user most likely means first: name matches ranked by how well the name
+        // matches the query, then matches on other fields, alphabetically within each rank.
+        let query = preparedData.searchText ?? ""
+        let rankedNameMatches = preparedData.exactMatchItems
+            .map { item -> (rank: Int, item: VaultListItem) in
+                guard case let .cipher(cipher, _) = item.itemType else { return (rank: 4, item: item) }
+                return (rank: cipher.searchNameRank(query), item: item)
+            }
+            .sorted { lhs, rhs in
+                guard lhs.rank == rhs.rank else { return lhs.rank < rhs.rank }
+                return lhs.item.sortValue.localizedStandardCompare(rhs.item.sortValue) == .orderedAscending
+            }
+            .map(\.item)
+        let matchingItems = rankedNameMatches
+            + preparedData.fuzzyMatchItems.sorted(using: VaultListItem.defaultSortDescriptor)
 
         var sectionID = "SearchResults"
         var sectionName = ""
@@ -391,7 +405,7 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
         vaultListData.sections.append(
             VaultListSection(
                 id: sectionID,
-                items: matchingItems.sorted(using: VaultListItem.defaultSortDescriptor),
+                items: matchingItems,
                 name: sectionName,
             ),
         )
@@ -563,6 +577,9 @@ struct VaultListPreparedData {
 
     /// Organization IDs with the `.restrictItemTypes` policy enabled.
     var restrictedOrganizationIds: [String] = []
+
+    /// The preprocessed search query (lowercased and diacritic-folded) the data was prepared for, if any.
+    var searchText: String?
 
     /// The count of items with TOTP codes in the vault.
     var totpItemsCount: Int = 0
