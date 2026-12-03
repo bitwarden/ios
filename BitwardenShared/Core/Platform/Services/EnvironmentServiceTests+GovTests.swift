@@ -1,4 +1,5 @@
 import BitwardenKit
+import BitwardenKitMocks
 import Foundation
 import Testing
 
@@ -16,6 +17,8 @@ extension EnvironmentServiceTests {
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden-gov.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden-gov.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden-gov.com/#/settings/account"))

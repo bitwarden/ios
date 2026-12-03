@@ -102,7 +102,8 @@ struct ClientCertificateServiceTests {
             ),
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
 
         try await subject.removeCertificate(fingerprint: fingerprint)
@@ -131,7 +132,8 @@ struct ClientCertificateServiceTests {
             ),
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
 
         try await subject.removeCertificate(userId: user1)
@@ -154,7 +156,8 @@ struct ClientCertificateServiceTests {
             ),
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
 
         try await subject.removeCertificate(userId: user1)
@@ -188,7 +191,8 @@ struct ClientCertificateServiceTests {
             ),
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
 
         try await subject.removeCertificate(userId: user1)
@@ -215,7 +219,8 @@ struct ClientCertificateServiceTests {
             ),
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         environmentStateService.getPreAuthEnvironmentURLsReturnValue = EnvironmentURLData(
             base: URL(string: "https://example.com"),

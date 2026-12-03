@@ -90,6 +90,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://example.com/api"))
         #expect(subject.baseURL == URL(string: "https://example.com"))
         #expect(subject.changeEmailURL == URL(string: "https://example.com/#/settings/account"))
@@ -121,6 +123,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.clientCertificateFingerprint == "test-fingerprint")
     }
 
@@ -132,6 +136,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.eu"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.eu"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.eu/#/settings/account"))
@@ -169,6 +175,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         let urls = try EnvironmentURLData(base: #require(URL(string: "https://vault.example.com")))
         #expect(subject.apiURL == URL(string: "https://vault.example.com/api"))
         #expect(subject.baseURL == URL(string: "https://vault.example.com"))
@@ -205,6 +213,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.com/#/settings/account"))
@@ -238,6 +248,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden.com/#/settings/account"))
@@ -274,6 +286,8 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://example.com/api"))
         #expect(subject.baseURL == URL(string: "https://example.com"))
         #expect(subject.changeEmailURL == URL(string: "https://example.com/#/settings/account"))

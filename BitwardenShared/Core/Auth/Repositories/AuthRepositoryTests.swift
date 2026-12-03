@@ -541,7 +541,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
         let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
@@ -570,7 +571,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
         let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         stateService.isAuthenticatedError = BitwardenTestError.example
         stateService.userIds = ["1"]
@@ -588,7 +590,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
         let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
@@ -607,7 +610,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             "2": .defaultEU,
         ]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         stateService.isAuthenticated["1"] = true
         stateService.isAuthenticated["2"] = true
@@ -629,7 +633,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
         let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
         environmentStateService.getEnvironmentURLsClosure = { userId in
-            userId.flatMap { environmentURLsByUserId[$0] }
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
         }
         stateService.isAuthenticated["1"] = false
         stateService.userIds = ["1"]
