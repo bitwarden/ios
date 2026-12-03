@@ -136,7 +136,7 @@
 "ItemUpdated" = "Kayıt kaydedildi";
 "Submitting" = "Gönderiliyor…";
 "Syncing" = "Eşitleniyor…";
-"SyncingLogins" = "Hesaplar eşitleniyor…";
+"SyncingLogins" = "Hesaplar eşitleniyor...";
 "SyncingComplete" = "Eşitleme tamamlandı";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "İki aşamalı giriş";
@@ -339,11 +339,11 @@
 "ShareAll" = "Tümünü paylaş";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Kuruluşa taşı";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Listelenecek kasa yok.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Listelenecek kuruluş yok.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Bu kaydı taşımak istediğiniz kasayı seçin. Başka bir kasaya taşımak, kaydın sahipliğini o kuruluşa devreder. Taşındıktan sonra bu kaydın doğrudan sahibi artık siz olmayacaksınız.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Bu kaydı taşımak istediğiniz kuruluşu seçin. Taşıdığınız kaydın sahipliği seçtiğiniz kuruluşa aktarılacak. Artık bu kaydın doğrudan sahibi olmayacaksınız.";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "Geçersiz parola";
 "MasterPasswordPolicyValidationMessage" = "Parolanız kuruluş gereksinimlerini karşılamıyor.  Lütfen parola politikasını kontrol edip yeniden deneyin.";
 "Loading" = "Yükleniyor";
-"LoadingSubscription" = "Abonelik yükleniyor…";
+"LoadingSubscription" = "Abonelik yükleniyor...";
 "AcceptPoliciesError" = "Hizmet Koşulları ve Gizlilik Politikası kabul edilmemiş.";
 "PrivacyPolicy" = "Gizlilik Politikası";
 "PersonalOwnershipPolicyInEffect" = "Bir kuruluş ilkesi sahiplik seçeneklerinizi etkiliyor.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Kayıtları arşivlemek bir Premium özelliğidir. Mevcut planınız bu özelliği içermiyor.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Ek ekleme özelliği Premium plana özeldir. Mevcut planın bu özelliğe erişim sağlamamaktadır.";
 "UpgradeToPremium" = "Premium’a yükselt";
+"ExplorePremium" = "Premium'u keşfet";
 "ThisItemIsArchived" = "Bu kayıt arşivlendi.";
 "YourPremiumSubscriptionEnded" = "Premium aboneliğiniz sona erdi";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Arşivinize yeniden erişebilmek için Premium aboneliğinizi yeniden başlatın. Yeniden başlatmadan önce arşivlenmiş bir kaydın ayrıntılarını düzenlerseniz kayıt tekrar kasanıza taşınır.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Dışa aktarılan dosyadaki verileriniz şifrelenmemiş olacak. Bu dosyayı güvensiz yöntemlerle (örn. e-posta) göndermemeli ve saklamamalısınız. İşiniz bittikten sonra dosyayı hemen silin.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Hesap oluştur";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

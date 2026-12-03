@@ -84,6 +84,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
                 }
                 coordinator.showAlert(alert)
             case let .removePassword(sendView):
+                guard !state.isAccessTypeEnforcedByPolicy else { return }
                 let alert = Alert.confirmationDestructive(
                     title: Localizations.areYouSureRemoveSendPassword,
                     destructiveTitle: Localizations.remove,
@@ -201,9 +202,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     /// Load any initial data for the view.
     ///
     private func loadData() async {
-        let policyOptions = await services.policyService.getSendPolicyOptions()
-        state.isSendDisabled = policyOptions.isSendDisabled
-        state.restrictedSendType = policyOptions.enforcedSendType
+        state.sendPolicyOptions = await services.policyService.getSendPolicyOptions()
     }
 
     /// Removes the password from the provided send.

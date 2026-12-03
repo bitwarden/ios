@@ -55,16 +55,13 @@ struct OtherSettingsView: View {
     private var allowSyncOnRefresh: some View {
         BitwardenToggle(
             Localizations.enableSyncOnRefresh,
+            footer: Localizations.enableSyncOnRefreshDescription,
             isOn: store.binding(
                 get: \.isAllowSyncOnRefreshToggleOn,
                 send: OtherSettingsAction.toggleAllowSyncOnRefresh,
             ),
             accessibilityIdentifier: "SyncOnRefreshSwitch",
-        ) {
-            Text(Localizations.enableSyncOnRefreshDescription)
-                .styleGuide(.footnote)
-                .foregroundColor(Color(asset: SharedAsset.Colors.textSecondary))
-        }
+        )
         .contentBlock()
     }
 
@@ -72,16 +69,13 @@ struct OtherSettingsView: View {
     private var allowUniversalClipboard: some View {
         BitwardenToggle(
             Localizations.allowUniversalClipboard,
+            footer: Localizations.useUniversalClipboardToCopyDescriptionLong,
             isOn: store.binding(
                 get: \.isAllowUniversalClipboardToggleOn,
                 send: OtherSettingsAction.toggleAllowUniversalClipboard,
             ),
             accessibilityIdentifier: "UniversalClipboardChooser",
-        ) {
-            Text(Localizations.useUniversalClipboardToCopyDescriptionLong)
-                .styleGuide(.footnote)
-                .foregroundColor(Color(asset: SharedAsset.Colors.textSecondary))
-        }
+        )
         .contentBlock()
     }
 
@@ -115,16 +109,13 @@ struct OtherSettingsView: View {
     private var siriAndShortcutsAccess: some View {
         BitwardenToggle(
             Localizations.siriAndShortcutsAccess,
+            footer: Localizations.enableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents,
             isOn: store.binding(
                 get: \.isSiriAndShortcutsAccessToggleOn,
                 send: OtherSettingsAction.toggleSiriAndShortcutsAccessToggleOn,
             ),
             accessibilityIdentifier: "SiriAndShortcutsAccessSwitch",
-        ) {
-            Text(Localizations.enableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents)
-                .styleGuide(.footnote)
-                .foregroundColor(Color(asset: SharedAsset.Colors.textSecondary))
-        }
+        )
         .contentBlock()
     }
 

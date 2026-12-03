@@ -25,7 +25,10 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
     enum GenerateValueBehavior {
         /// A new value should be generated and saved to the user's password history based on the
         /// `shouldSave` associated value (saving the value only applies to generated passwords).
-        case generateNewValue(shouldSave: Bool)
+        /// The `isUserInitiated` associated value is `true` only when the user explicitly asked for
+        /// a new value, such as by tapping the regenerate button. Generation that happens in response
+        /// to other changes, like editing a field or changing a setting, passes `false`.
+        case generateNewValue(isUserInitiated: Bool, shouldSave: Bool)
 
         /// The existing generated value should be saved without generating a new value. This is
         /// used to generate a new value as the length slider changes, but only save the last
@@ -89,7 +92,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
         switch effect {
         case .appeared:
             await reloadGeneratorOptions()
-            await generateValue(shouldSavePassword: true)
+            await generateValue(isUserInitiated: false, shouldSavePassword: true)
             await checkLearnGeneratorActionCardEligibility()
             state.shouldShowUpgradedToPremiumActionCard = await services.billingService
                 .shouldShowUpgradedToPremiumActionCard()
@@ -111,7 +114,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
 
     override func receive(_ action: GeneratorAction) { // swiftlint:disable:this function_body_length
         var generateValueBehavior: GenerateValueBehavior? = action.shouldGenerateNewValue
-            ? .generateNewValue(shouldSave: true)
+            ? .generateNewValue(isUserInitiated: false, shouldSave: true)
             : nil
 
         switch action {
@@ -140,8 +143,9 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
         case let .generatorTypeChanged(generatorType):
             state.generatorType = generatorType
         case .refreshGeneratedValue:
-            // Generating a new value happens below.
-            break
+            // Generating a new value happens below. Only alert about empty required fields when
+            // the user explicitly asked for a new value.
+            generateValueBehavior = .generateNewValue(isUserInitiated: true, shouldSave: true)
         case .showPasswordHistory:
             coordinator.navigate(to: .generatorHistory)
         case let .sliderEditingChanged(_, isEditing):
@@ -157,7 +161,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
             }
             state[keyPath: field.keyPath] = value
             if isEditingSlider {
-                generateValueBehavior = .generateNewValue(shouldSave: false)
+                generateValueBehavior = .generateNewValue(isUserInitiated: false, shouldSave: false)
             }
         case let .stepperValueChanged(field, value):
             state[keyPath: field.keyPath] = value
@@ -178,7 +182,9 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
 
             if let focusedKeyPath {
                 let shouldGenerateNewValue = state.shouldGenerateNewValueOnTextValueChanged(keyPath: focusedKeyPath)
-                generateValueBehavior = shouldGenerateNewValue ? .generateNewValue(shouldSave: true) : nil
+                generateValueBehavior = shouldGenerateNewValue
+                    ? .generateNewValue(isUserInitiated: false, shouldSave: true)
+                    : nil
             }
         case let .toastShown(newValue):
             state.toast = newValue
@@ -200,8 +206,11 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
             generateValueTask?.cancel()
             generateValueTask = Task {
                 switch generateValueBehavior {
-                case let .generateNewValue(shouldSave):
-                    await generateValue(shouldSavePassword: shouldSave)
+                case let .generateNewValue(isUserInitiated, shouldSave):
+                    await generateValue(
+                        isUserInitiated: isUserInitiated,
+                        shouldSavePassword: shouldSave,
+                    )
                 case .saveExistingValue:
                     await saveExistingGeneratedValue()
                 }
@@ -275,10 +284,16 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
 
     /// Generate a new username.
     ///
-    func generateUsername() async {
+    /// - Parameter isUserInitiated: Whether the user explicitly asked for a new username. If so,
+    ///     an alert naming the first empty required field is shown when a username can't be generated.
+    ///
+    func generateUsername(isUserInitiated: Bool = false) async {
         state.generatedValue = Constants.defaultGeneratedUsername
         do {
             guard let usernameGeneratorRequest = try state.usernameState.usernameGeneratorRequest() else {
+                if isUserInitiated, let fieldName = state.usernameState.missingRequiredFieldName {
+                    coordinator.showAlert(.validationFieldRequired(fieldName: fieldName))
+                }
                 return
             }
 
@@ -297,10 +312,13 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
 
     /// Generates a new value based on the current settings.
     ///
-    /// - Parameter shouldSavePassword: Whether a generated password should be saved. This is
+    /// - Parameters:
+    ///   - isUserInitiated: Whether the user explicitly asked for a new value. This is used to
+    ///     decide whether to alert about an empty required username field.
+    ///   - shouldSavePassword: Whether a generated password should be saved. This is
     ///     ignored if not generating a password.
     ///
-    func generateValue(shouldSavePassword: Bool) async {
+    func generateValue(isUserInitiated: Bool, shouldSavePassword: Bool) async {
         do {
             // Wait for the generator options to finish loading before generating a value.
             try await loadGeneratorOptionsTask?.value
@@ -324,7 +342,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
                     await generateUsername()
                 }
             case .username:
-                await generateUsername()
+                await generateUsername(isUserInitiated: isUserInitiated)
             }
         } catch {
             services.errorReporter.log(error: error)
