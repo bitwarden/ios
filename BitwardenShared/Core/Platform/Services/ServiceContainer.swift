@@ -847,6 +847,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
 
         let authService = DefaultAuthService(
             accountAPIService: apiService,
+            appContextHelper: appContextHelper,
             appIDService: appIDService,
             authAPIService: apiService,
             clientService: clientService,

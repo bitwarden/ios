@@ -290,7 +290,7 @@
 "StartsWith" = "يبدأ بـ";
 "MatchDetection" = "كشف المطابقة";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"Organization" = "المنظمة";
+"Organization" = "المؤسسة";
 "HoldYubikeyNearTop" = "اضغط على Yubikey بالقرب من الجزء العلوي من الجهاز.";
 "TryAgain" = "حاول مجددا";
 "YubiKeyInstructionIos" = "للمتابعة، استمر بالضغط على Yubikey NEO على ظهر الجهاز.";
@@ -339,11 +339,11 @@
 "ShareAll" = "مشاركة الكل";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "الانتقال إلى المنظمة";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "لا توجد منظمات لعرضها.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "اختر منظمة تود نقل هذا العنصر إليها. النقل إلى منظمة ينقل ملكية العنصر إليها. لن تعود المالك المباشر لهذا العنصر بمجرد نقله.";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "أرشفة العناصر ميزة في الباقة Premium. باقتك الحالية لا تتضمن الوصول إليها.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "إضافة المرفقات ميزة في الباقة Premium. باقتك الحالية لا تتضمن الوصول إليها.";
 "UpgradeToPremium" = "الترقية إلى النسخة المميزة";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "تم أرشفة هذا العنصر.";
 "YourPremiumSubscriptionEnded" = "انتهى اشتراكك في الباقة Premium";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "لاستعادة الوصول إلى الأرشيف الخاص بك، أعد تشغيل باقة Premium. إذا قمت بتعديل تفاصيل عنصر أرشيف قبل إعادة التشغيل، فسيتم نقله مرة أخرى إلى خزانك.";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "يحتوي هذا التصدير على بيانات خزنتك بتنسيق غير مشفر. لا يجب عليك تخزين أو إرسال الملف الذي تم تصديره عبر قنوات غير آمنة (مثل البريد الإلكتروني). احذفه مباشرة بعد انتهائك من استخدامه.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -136,7 +136,7 @@
 "ItemUpdated" = "項目已儲存";
 "Submitting" = "提交中…";
 "Syncing" = "正在同步…";
-"SyncingLogins" = "正在同步登入資訊…";
+"SyncingLogins" = "正在同步登入資訊...";
 "SyncingComplete" = "同步完成";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "兩步驟登入";
@@ -172,7 +172,7 @@
 "AddNewAttachment" = "新增附件";
 "Attachments" = "附件";
 "UnableToDownloadFile" = "無法下載檔案。";
-"Downloading" = "下載中…";
+"Downloading" = "下載中...";
 "AttachmentLargeWarning" = "這個附件大小為 %1$@ 。確定要下載至您的裝置嗎？";
 "AuthenticatorKey" = "驗證器金鑰";
 "VerificationCodeTotp" = "驗證碼 (TOTP)";
@@ -315,7 +315,7 @@
 "Identities" = "身分";
 "Logins" = "登入資料";
 "SecureNotes" = "安全筆記";
-"CheckingPassword" = "正在驗證…";
+"CheckingPassword" = "正在驗證...";
 "CheckPassword" = "檢查密碼是否已暴露。";
 "PasswordSafe" = "任何已知的外洩密碼資料庫中都沒有此密碼，它目前是安全的。";
 "IdentityName" = "身分名稱";
@@ -339,11 +339,11 @@
 "ShareAll" = "分享全部";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "移動至組織";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "沒有可列出的保管庫。";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "沒有可列出的組織。";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "選擇您要將此項目移至的保管庫。移至另一個保管庫後，此項目的擁有權將移轉給該組織。項目移動後，您將不再是此項目的直接擁有者。";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "選擇您希望將這個項目移動至哪個組織。項目的擁有權將會轉移至該組織。轉移之後，您將不再是此項目的直接擁有者。";
@@ -396,7 +396,7 @@
 "SoftDeleting" = "正在傳送至垃圾桶…";
 "ItemSoftDeleted" = "已將項目傳送至垃圾桶。";
 "Restore" = "還原";
-"Restoring" = "還原中…";
+"Restoring" = "還原中...";
 "ItemRestored" = "項目已還原";
 "Trash" = "垃圾桶";
 "DoYouReallyWantToPermanentlyDeleteCipher" = "您確定要永久刪除嗎？刪除後將無法復原。";
@@ -1086,6 +1086,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "封存項目為進階版功能。您目前的方案不包含此功能。";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "新增附件為 Premium 功能。您目前的方案不包含此功能。";
 "UpgradeToPremium" = "升級到 Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "此項目已被封存。";
 "YourPremiumSubscriptionEnded" = "您的進階版訂閱已到期";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "若要重新存取您的封存項目，請重新啟用進階版訂閱。若您在重新啟用前編輯封存項目的詳細資料，它將會被移回您的密碼庫。";
@@ -1309,3 +1310,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "此次匯出的密碼庫檔案為未加密格式。您不應將它存放或經由不安全的方式（例如電子郵件）傳送。用完後請立即將它刪除。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "建立登入項目";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

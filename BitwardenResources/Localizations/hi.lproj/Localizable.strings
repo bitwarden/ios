@@ -339,11 +339,11 @@
 "ShareAll" = "सभी साझा करें";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "संगठन में ले जाएँ";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "सूचीबद्ध करने के लिए कोई संगठन नहीं।";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "उस संगठन का चयन करें जिसमें आप इस आइटम को ले जाना चाहते हैं। किसी संगठन में ले जाने पर आइटम का स्वामित्व उस संगठन को स्थानांतरित हो जाता है। एक बार स्थानांतरित होने के बाद आप इस आइटम के प्रत्यक्ष स्वामी नहीं रहेंगे।";
@@ -1085,6 +1085,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "आइटम आर्काइव करना एक प्रीमियम सुविधा है। आपकी वर्तमान योजना में इस सुविधा तक पहुँच शामिल नहीं है।";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "अटैचमेंट जोड़ना एक प्रीमियम सुविधा है। आपकी वर्तमान योजना में इस सुविधा तक पहुँच शामिल नहीं है।";
 "UpgradeToPremium" = "प्रीमियम पर अपग्रेड करें";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "यह आइटम आर्काइव किया गया है।";
 "YourPremiumSubscriptionEnded" = "आपकी प्रीमियम सदस्यता समाप्त हो गई";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "अपने आर्काइव तक पहुँच पुनः प्राप्त करने के लिए, अपनी प्रीमियम सदस्यता पुनः प्रारंभ करें। यदि आप पुनः प्रारंभ करने से पहले किसी आर्काइव किए गए आइटम के विवरण संपादित करते हैं, तो इसे आपके वॉल्ट में वापस ले जाया जाएगा।";
@@ -1308,3 +1309,7 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "अपनी सुरक्षा के लिए, इस फ़ाइल को असुरक्षित चैनलों (जैसे ईमेल) पर साझा या भेजें नहीं, और समाप्त करने पर इसे हटा दें।";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
