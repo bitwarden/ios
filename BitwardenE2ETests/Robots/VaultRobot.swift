@@ -5,6 +5,12 @@ import XCTest
 /// The vault list, the first screen after logging in.
 ///
 final class VaultRobot: Robot {
+    // MARK: Type Properties
+
+    /// The system asks for notification permission once per install, so only the first login of
+    /// a run can show the prompt.
+    private static var notificationPromptHandled = false
+
     // MARK: Initialization
 
     /// Creates the robot once the vault is shown.
@@ -25,6 +31,26 @@ final class VaultRobot: Robot {
     }
 
     // MARK: Methods
+
+    /// Accepts the app's push notification explanation and the system permission prompt that
+    /// follow the first login on an install.
+    ///
+    @discardableResult
+    func allowNotifications() -> Self {
+        guard !Self.notificationPromptHandled else { return self }
+        Self.notificationPromptHandled = true
+        let explanation = app.alerts.buttons["OK, got it!"]
+        guard explanation.waitForExistence(timeout: E2ETimeouts.permissionPrompt) else { return self }
+        explanation.tap()
+        tap(NotificationBannerRobot.springboard.alerts.buttons["Allow"])
+        return self
+    }
+
+    /// Opens the account switcher.
+    ///
+    func openAccountSwitcher() {
+        tap(app.buttons["CurrentActiveAccount"])
+    }
 
     /// Opens the item with the given name.
     ///

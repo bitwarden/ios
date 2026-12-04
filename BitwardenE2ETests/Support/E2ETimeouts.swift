@@ -12,6 +12,12 @@ enum E2ETimeouts {
     /// and the first sync.
     static let login: TimeInterval = 60
 
+    /// How long to wait for the notification permission explanation after the vault appears.
+    static let permissionPrompt: TimeInterval = 3
+
+    /// How long to wait for a push notification to be delivered and shown.
+    static let pushNotification: TimeInterval = 30
+
     /// How long to wait for a screen to appear after a navigation.
     static let screen: TimeInterval = 15
 
