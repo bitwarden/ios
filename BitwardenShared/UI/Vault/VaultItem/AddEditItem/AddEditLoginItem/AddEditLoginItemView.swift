@@ -166,42 +166,11 @@ struct AddEditLoginItemView: View {
         SectionView(Localizations.autofillOptions, contentSpacing: 8) {
             ContentBlock {
                 ForEachIndexed(store.state.uris) { index, uriState in
-                    BitwardenTextField(
-                        title: Localizations.websiteURI,
-                        text: store.binding(
-                            get: { _ in uriState.uri },
-                            send: { AddEditItemAction.uriChanged($0, index: index) },
-                        ),
-                        accessibilityIdentifier: "LoginUriEntry",
-                    ) {
-                        Menu {
-                            Menu(Localizations.matchDetection) {
-                                Picker(Localizations.matchDetection, selection: store.binding(
-                                    get: { _ in uriState.matchType },
-                                    send: { .uriTypeChanged($0, index: index) },
-                                )) {
-                                    ForEach(store.state.uriMatchTypeOptions, id: \.hashValue) { option in
-                                        if option == DefaultableType<UriMatchType>.default {
-                                            Text(store.state.defaultUriMatchTypeOptionLabel).tag(option)
-                                        } else {
-                                            Text(option.localizedName).tag(option)
-                                        }
-                                    }
-                                }
-                            }
-                            Button(Localizations.remove, role: .destructive) {
-                                withAnimation {
-                                    store.send(.removeUriPressed(index: index))
-                                }
-                            }
-                        } label: {
-                            SharedAsset.Icons.cog24.swiftUIImage
-                                .imageStyle(.accessoryIcon24)
-                                .accessibilityLabel(Localizations.options)
-                        }
-                        .accessibilityIdentifier("LoginUriOptionsButton")
+                    if let desktopAppPairing = store.state.desktopAppPairing(for: uriState) {
+                        desktopAppField(desktopAppPairing, index: index)
+                    } else {
+                        uriField(uriState, index: index)
                     }
-                    .textFieldConfiguration(.url)
                 }
 
                 Button {
@@ -218,6 +187,10 @@ struct AddEditLoginItemView: View {
             }
             .guidedTourStep(.step3) { frame in
                 didRenderFrame?(.step3, frame)
+            }
+
+            if store.state.hasDisplayedDesktopAppUris {
+                DesktopAppAutofillFooter()
             }
         }
     }
@@ -243,6 +216,89 @@ struct AddEditLoginItemView: View {
         }
         .textFieldConfiguration(.username)
         .onSubmit { focusNextField($focusedField) }
+    }
+
+    // MARK: Private methods
+
+    /// A read-only field to display a desktop app URI, which pairs the login with an app on the
+    /// Bitwarden desktop app. The pairing can't be edited, only removed.
+    ///
+    /// - Parameters:
+    ///   - pairing: The desktop app pairing to display.
+    ///   - index: The index of the URI in the login's URIs.
+    ///
+    private func desktopAppField(_ pairing: UriState.DesktopAppPairing, index: Int) -> some View {
+        BitwardenTextValueField(
+            title: Localizations.desktopApp,
+            value: pairing.appName,
+            footer: pairing.message,
+            valueAccessibilityIdentifier: "LoginDesktopAppEntry",
+            textSelectionEnabled: false,
+        ) {
+            // Users who can only view the item can't remove a desktop app pairing.
+            if store.state.editView {
+                Button {
+                    withAnimation {
+                        store.send(.removeUriPressed(index: index))
+                    }
+                } label: {
+                    SharedAsset.Icons.minusCircle24.swiftUIImage
+                        .imageStyle(.accessoryIcon24)
+                        // Set on the image so it takes precedence over the accessory button
+                        // style's foreground color.
+                        .foregroundStyle(SharedAsset.Colors.danger.swiftUIColor)
+                }
+                .accessibilityLabel(Localizations.removeDesktopAppX(pairing.appName))
+                .accessibilityIdentifier("DesktopAppRemoveButton")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("DesktopAppRow")
+    }
+
+    /// A field to enter or edit a website URI, with a menu for its match detection and removing it.
+    ///
+    /// - Parameters:
+    ///   - uriState: The URI to display.
+    ///   - index: The index of the URI in the login's URIs.
+    ///
+    private func uriField(_ uriState: UriState, index: Int) -> some View {
+        BitwardenTextField(
+            title: Localizations.websiteURI,
+            text: store.binding(
+                get: { _ in uriState.uri },
+                send: { AddEditItemAction.uriChanged($0, index: index) },
+            ),
+            accessibilityIdentifier: "LoginUriEntry",
+        ) {
+            Menu {
+                Menu(Localizations.matchDetection) {
+                    Picker(Localizations.matchDetection, selection: store.binding(
+                        get: { _ in uriState.matchType },
+                        send: { .uriTypeChanged($0, index: index) },
+                    )) {
+                        ForEach(store.state.uriMatchTypeOptions, id: \.hashValue) { option in
+                            if option == DefaultableType<UriMatchType>.default {
+                                Text(store.state.defaultUriMatchTypeOptionLabel).tag(option)
+                            } else {
+                                Text(option.localizedName).tag(option)
+                            }
+                        }
+                    }
+                }
+                Button(Localizations.remove, role: .destructive) {
+                    withAnimation {
+                        store.send(.removeUriPressed(index: index))
+                    }
+                }
+            } label: {
+                SharedAsset.Icons.cog24.swiftUIImage
+                    .imageStyle(.accessoryIcon24)
+                    .accessibilityLabel(Localizations.options)
+            }
+            .accessibilityIdentifier("LoginUriOptionsButton")
+        }
+        .textFieldConfiguration(.url)
     }
 }
 

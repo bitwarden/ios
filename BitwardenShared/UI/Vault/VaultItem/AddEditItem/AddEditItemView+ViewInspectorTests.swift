@@ -121,6 +121,85 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.effects, [.showLearnNewLoginGuidedTour])
     }
 
+    /// With the windows-desktop-autotype-ga feature flag disabled, desktop app URIs are shown as
+    /// editable website URIs, without the desktop app autofill footer.
+    @MainActor
+    func test_desktopAppUri_flagDisabled() throws {
+        processor.state.loginState.uris = [
+            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+        ]
+
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
+        XCTAssertThrowsError(try subject.inspect().find(DesktopAppAutofillFooter.self))
+
+        let textField = try subject.inspect().find(bitwardenTextField: Localizations.websiteURI)
+        XCTAssertEqual(try textField.inputBinding().wrappedValue, DesktopAutotypePairingUri.fixtureUri)
+        try textField.inputBinding().wrappedValue = "https://example.com"
+        XCTAssertEqual(processor.dispatchedActions.last, .uriChanged("https://example.com", index: 0))
+    }
+
+    /// A desktop app URI is shown without a remove button when the user can only view the item.
+    @MainActor
+    func test_desktopAppUri_readOnly() throws {
+        processor.state.loginState.editView = false
+        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loginState.uris = [
+            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+        ]
+
+        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
+        XCTAssertThrowsError(
+            try subject.inspect().find(
+                buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
+            ),
+        )
+    }
+
+    /// A desktop app URI that isn't a valid pairing is shown as "Invalid app pairing" with a
+    /// message explaining how to fix it, and can be removed.
+    @MainActor
+    func test_desktopAppUri_invalidPairing() throws {
+        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loginState.uris = [
+            UriState(id: "desktop", uri: "desktopapp://autotype?version=2.0.0&data=abc"),
+        ]
+
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.invalidAppPairing))
+        XCTAssertNoThrow(try row.find(text: Localizations.thisPairingCantBeReadDescriptionLong))
+
+        let button = try row.find(
+            buttonWithAccessibilityLabel: Localizations.removeDesktopAppX(Localizations.invalidAppPairing),
+        )
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 0))
+    }
+
+    /// A desktop app URI is shown as a desktop app with a remove button, rather than as an editable
+    /// website with a match detection menu. Tapping the remove button dispatches the
+    /// `.removeUriPressed` action.
+    @MainActor
+    func test_desktopAppUriRemoveButton_tap() throws {
+        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loginState.uris = [
+            UriState(id: "website", uri: "https://example.com"),
+            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+        ]
+
+        XCTAssertNoThrow(try subject.inspect().find(DesktopAppAutofillFooter.self))
+        let desktopAppRows = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "DesktopAppRow"
+        }
+        XCTAssertEqual(desktopAppRows.count, 1)
+        XCTAssertNoThrow(try subject.inspect().find(button: Localizations.remove))
+
+        let button = try subject.inspect().find(
+            buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
+        )
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 1))
+    }
+
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.
     @MainActor
     func test_dismissButton_tap() throws {
