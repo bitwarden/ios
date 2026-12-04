@@ -1,3 +1,5 @@
+import BitwardenSdk
+
 // MARK: - ViewItemEffect
 
 /// Effects that can be processed by a `ViewItemProcessor`.
@@ -13,6 +15,9 @@ enum ViewItemEffect: Equatable {
 
     /// The delete option was pressed.
     case deletePressed
+
+    /// Loads the image of an image attachment so it can be previewed.
+    case loadAttachmentImage(AttachmentView)
 
     /// Toggles displaying one or multiple collections.
     case toggleDisplayMultipleCollections

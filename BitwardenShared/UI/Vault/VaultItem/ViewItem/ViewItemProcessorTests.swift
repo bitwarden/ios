@@ -625,6 +625,61 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         ))
     }
 
+    /// `perform(_:)` with `.loadAttachmentImage` downloads the attachment and stores the decoded image.
+    @MainActor
+    func test_perform_loadAttachmentImage() async throws {
+        let imageUrl = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).png")
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2))
+        try renderer.pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }.write(to: imageUrl)
+        defer { try? FileManager.default.removeItem(at: imageUrl) }
+
+        let attachment = AttachmentView.fixture(fileName: "photo.png", id: "attachment-1", size: "1234")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let cipherState = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        subject.state.loadingState = .data(cipherState)
+        vaultRepository.downloadAttachmentResult = .success(imageUrl)
+
+        await subject.perform(.loadAttachmentImage(attachment))
+
+        XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
+        XCTAssertNotNil(subject.state.attachmentImages["attachment-1"])
+    }
+
+    /// `perform(_:)` with `.loadAttachmentImage` doesn't download attachments that aren't previewable images.
+    @MainActor
+    func test_perform_loadAttachmentImage_notImage() async throws {
+        let attachment = AttachmentView.fixture(fileName: "notes.pdf", id: "attachment-1", size: "1234")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let cipherState = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        subject.state.loadingState = .data(cipherState)
+
+        await subject.perform(.loadAttachmentImage(attachment))
+
+        XCTAssertNil(vaultRepository.downloadAttachmentAttachment)
+        XCTAssertTrue(subject.state.attachmentImages.isEmpty)
+    }
+
+    /// `perform(_:)` with `.loadAttachmentImage` logs errors, doesn't retry and leaves no preview.
+    @MainActor
+    func test_perform_loadAttachmentImage_error() async throws {
+        let attachment = AttachmentView.fixture(fileName: "photo.png", id: "attachment-1", size: "1234")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let cipherState = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        subject.state.loadingState = .data(cipherState)
+        vaultRepository.downloadAttachmentResult = .failure(BitwardenTestError.example)
+
+        await subject.perform(.loadAttachmentImage(attachment))
+        vaultRepository.downloadAttachmentAttachment = nil
+        await subject.perform(.loadAttachmentImage(attachment))
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertNil(vaultRepository.downloadAttachmentAttachment)
+        XCTAssertTrue(subject.state.attachmentImages.isEmpty)
+    }
+
     /// `perform(_:)` with `.totpCodeExpired` updates the totp code.
     @MainActor
     func test_perform_totpCodeExpired() async throws {
