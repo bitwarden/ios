@@ -3,7 +3,12 @@ import BitwardenResources
 
 /// An enum describing the type of data contained in a cipher.
 ///
-public enum CipherType: Int, Codable, Sendable {
+/// - Note: This is only `Encodable`, for `CipherRequestModel.type`. Response models decode it
+///   through `@OpenEnumValue` so that a cipher type the app doesn't recognize doesn't fail decoding
+///   of the whole response. It's intentionally not `Decodable`, so a bare decode can't bring back
+///   the strict behavior.
+///
+public enum CipherType: Int, Encodable, Sendable {
     /// A login containing a username and password.
     case login = 1
 
