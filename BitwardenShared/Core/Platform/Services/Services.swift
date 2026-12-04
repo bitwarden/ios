@@ -16,6 +16,8 @@ typealias Services = HasAPIService
     & HasAuthService
     & HasAutofillCredentialService
     & HasAutofillPromptService
+    & HasBackgroundSessionCleanupService
+    & HasBackgroundTaskScheduler
     & HasBillingAPIService
     & HasBillingRepository
     & HasBillingService
@@ -159,6 +161,22 @@ protocol HasAutofillCredentialService {
 protocol HasAutofillPromptService {
     /// The service that tracks whether autofill is on and whether to prompt the user to turn it on.
     var autofillPromptService: AutofillPromptService { get }
+}
+
+/// Protocol for an object that provides a `BackgroundSessionCleanupService`.
+///
+protocol HasBackgroundSessionCleanupService {
+    /// The service used by the application to schedule and perform background cleanup of
+    /// expired `.userSessionKey` Keychain items.
+    var backgroundSessionCleanupService: BackgroundSessionCleanupService { get }
+}
+
+/// Protocol for an object that provides a `BackgroundTaskScheduler`.
+///
+protocol HasBackgroundTaskScheduler {
+    /// The scheduler used by the application to register and submit `BGTaskScheduler` requests,
+    /// if the app isn't running in an extension.
+    var backgroundTaskScheduler: BackgroundTaskScheduler? { get }
 }
 
 /// Protocol for an object that provides a `BillingAPIService`.
