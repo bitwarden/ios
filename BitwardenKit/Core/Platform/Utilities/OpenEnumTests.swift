@@ -169,6 +169,49 @@ struct OpenEnumTests {
         #expect(OpenEnum<Fruit>(rawValue: 5) == .unknown(5))
     }
 
+    /// `requireKnown(itemId:)` returns the known value.
+    @Test
+    func requireKnown_known() throws {
+        let subject = OpenEnum<Fruit>.known(.banana)
+        #expect(try subject.requireKnown(itemId: "1") == .banana)
+    }
+
+    /// `requireKnown(itemId:)` defaults the error's item ID to `nil`.
+    @Test
+    func requireKnown_noItemId() {
+        let subject = OpenEnum<Fruit>.unknown(23)
+        #expect(throws: UnknownEnumValueError(enumName: "Fruit", rawValue: "23")) {
+            try subject.requireKnown()
+        }
+    }
+
+    /// `requireKnown(itemId:)` can be called on an `@OpenEnumValue` projected value to require a
+    /// known value.
+    @Test
+    func requireKnown_openEnumValue() throws {
+        struct Item: Decodable {
+            let id: String
+            @OpenEnumValue var fruit: Fruit?
+        }
+
+        let known = try decode(Item.self, #"{"id": "1", "fruit": 2}"#)
+        #expect(try known.$fruit.requireKnown(itemId: known.id) == .banana)
+
+        let unknown = try decode(Item.self, #"{"id": "2", "fruit": 23}"#)
+        #expect(throws: UnknownEnumValueError(enumName: "Fruit", rawValue: "23", itemId: "2")) {
+            try unknown.$fruit.requireKnown(itemId: unknown.id)
+        }
+    }
+
+    /// `requireKnown(itemId:)` throws `UnknownEnumValueError` for an unrecognized raw value.
+    @Test
+    func requireKnown_unknown() {
+        let subject = OpenEnum<Color>.unknown("blue")
+        #expect(throws: UnknownEnumValueError(enumName: "Color", rawValue: "blue", itemId: "1")) {
+            try subject.requireKnown(itemId: "1")
+        }
+    }
+
     // MARK: Private
 
     private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
