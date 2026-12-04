@@ -98,8 +98,11 @@ struct CipherDetailsResponseModel: JSONResponse, Equatable {
     /// SSH key if the `type` is `.sshKey`.
     let sshKey: CipherSSHKeyModel?
 
-    /// The type of the cipher.
-    let type: CipherType
+    /// The type of the cipher, or `nil` if it isn't recognized by this version of the app. Decoded
+    /// via `OpenEnumValue` so that an unrecognized cipher type doesn't fail decoding of the
+    /// response and round-trips when persisted. A missing or `null` type still fails decoding. Use
+    /// `$type` to access the original raw value.
+    @OpenEnumValue var type: CipherType?
 
     /// Whether the password can be viewed.
     let viewPassword: Bool

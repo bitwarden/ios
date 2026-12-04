@@ -1,6 +1,7 @@
 // swiftlint:disable:this file_name
 // swiftlint:disable file_length
 
+import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
 import XCTest
@@ -31,16 +32,57 @@ class BitwardenSdkVaultBitwardenCipherTypeTests: BitwardenTestCase {
 class BitwardenSdkVaultCipherTests: BitwardenTestCase {
     // MARK: Tests
 
+    /// `init(cipherMiniResponseModel:collectionIds:originalCipher:)` throws an
+    /// `UnknownEnumValueError` for a `CipherMiniResponseModel` with an unrecognized type.
+    func test_init_fromCipherMiniResponseModel_unknownType() throws {
+        let json = """
+        {
+          "creationDate": "2023-08-10T08:33:45.3457421Z",
+          "id": "1",
+          "organizationUseTotp": false,
+          "revisionDate": "2023-08-10T08:33:45.3457421Z",
+          "type": 99
+        }
+        """
+        let responseModel = try CipherMiniResponseModel.decoder.decode(
+            CipherMiniResponseModel.self,
+            from: Data(json.utf8),
+        )
+
+        XCTAssertThrowsError(
+            try Cipher(cipherMiniResponseModel: responseModel, collectionIds: [], originalCipher: nil),
+        ) { error in
+            XCTAssertEqual(
+                error as? UnknownEnumValueError,
+                UnknownEnumValueError(enumName: "CipherType", rawValue: "99", itemId: "1"),
+            )
+        }
+    }
+
+    /// `init(responseModel:)` throws an `UnknownEnumValueError` for a `CipherDetailsResponseModel`
+    /// with an unrecognized type.
+    func test_init_fromCipherDetailsResponseModel_unknownType() {
+        var responseModel = CipherDetailsResponseModel.fixture(id: "1")
+        responseModel.$type = .unknown(99)
+
+        XCTAssertThrowsError(try Cipher(responseModel: responseModel)) { error in
+            XCTAssertEqual(
+                error as? UnknownEnumValueError,
+                UnknownEnumValueError(enumName: "CipherType", rawValue: "99", itemId: "1"),
+            )
+        }
+    }
+
     /// `init(responseModel:)` inits the correct Cipher from CipherDetailsResponseModel with `.sshKey` type.
-    func test_init_fromCipherDetailsResponseModelWithSSHKey() {
+    func test_init_fromCipherDetailsResponseModelWithSSHKey() throws {
         let responseModel = CipherDetailsResponseModel.fixture(
             id: "1",
             sshKey: .fixture(),
             type: .sshKey,
         )
-        let cipher = Cipher(responseModel: responseModel)
+        let cipher = try Cipher(responseModel: responseModel)
         XCTAssertEqual(cipher.id, responseModel.id)
-        XCTAssertEqual(Int(cipher.type.rawValue), responseModel.type.rawValue)
+        XCTAssertEqual(Int(cipher.type.rawValue), responseModel.type?.rawValue)
         XCTAssertEqual(cipher.sshKey?.publicKey, responseModel.sshKey?.publicKey)
         XCTAssertEqual(cipher.sshKey?.privateKey, responseModel.sshKey?.privateKey)
         XCTAssertEqual(cipher.sshKey?.fingerprint, responseModel.sshKey?.keyFingerprint)

@@ -1,3 +1,5 @@
+import BitwardenKit
+import BitwardenKitMocks
 import BitwardenSdk
 import TestHelpers
 import XCTest
@@ -12,6 +14,7 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
     var cipherAPIService: CipherAPIService!
     var cipherDataStore: MockCipherDataStore!
     var client: MockHTTPClient!
+    var errorReporter: MockErrorReporter!
     var fileAPIService: FileAPIService!
     var stateService: MockStateService!
     var subject: CipherService!
@@ -24,12 +27,14 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         client = MockHTTPClient()
         cipherAPIService = APIService(client: client)
         cipherDataStore = MockCipherDataStore()
+        errorReporter = MockErrorReporter()
         fileAPIService = APIService(client: client)
         stateService = MockStateService()
 
         subject = DefaultCipherService(
             cipherAPIService: cipherAPIService,
             cipherDataStore: cipherDataStore,
+            errorReporter: errorReporter,
             fileAPIService: fileAPIService,
             stateService: stateService,
         )
@@ -40,6 +45,7 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
 
         cipherDataStore = nil
         client = nil
+        errorReporter = nil
         fileAPIService = nil
         stateService = nil
         subject = nil
@@ -87,7 +93,7 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
             response: .success(body: APITestData.cipherResponse.data),
         )
         cipherResponse.collectionIds = Cipher.fixture().collectionIds
-        XCTAssertEqual(cipherDataStore.upsertCipherValue, Cipher(responseModel: cipherResponse))
+        XCTAssertEqual(cipherDataStore.upsertCipherValue, try Cipher(responseModel: cipherResponse))
         XCTAssertEqual(cipherDataStore.upsertCipherUserId, "1")
     }
 
@@ -260,8 +266,30 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
 
         try await subject.replaceCiphers(ciphers, userId: "1")
 
-        XCTAssertEqual(cipherDataStore.replaceCiphersValue, ciphers.map(Cipher.init))
+        XCTAssertEqual(cipherDataStore.replaceCiphersValue, try ciphers.map(Cipher.init(responseModel:)))
         XCTAssertEqual(cipherDataStore.replaceCiphersUserId, "1")
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `replaceCiphers(_:userId:)` skips a cipher with a type the app doesn't recognize and reports
+    /// it, while still replacing the persisted ciphers with the other ciphers.
+    func test_replaceCiphers_unknownType() async throws {
+        let knownCipher1 = CipherDetailsResponseModel.fixture(id: "1", name: "Cipher 1")
+        var unknownCipher = CipherDetailsResponseModel.fixture(id: "2", name: "Cipher 2")
+        unknownCipher.$type = .unknown(99)
+        let knownCipher2 = CipherDetailsResponseModel.fixture(id: "3", name: "Cipher 3", type: .card)
+
+        try await subject.replaceCiphers([knownCipher1, unknownCipher, knownCipher2], userId: "1")
+
+        XCTAssertEqual(
+            cipherDataStore.replaceCiphersValue,
+            try [Cipher(responseModel: knownCipher1), Cipher(responseModel: knownCipher2)],
+        )
+        XCTAssertEqual(cipherDataStore.replaceCiphersUserId, "1")
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [UnknownEnumValueError(enumName: "CipherType", rawValue: "99", itemId: "2")],
+        )
     }
 
     /// `restoreCipherWithServer(id:_:)` restores the cipher in the backend and local storage.
@@ -336,7 +364,7 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
             response: .success(body: APITestData.cipherResponse.data),
         )
         cipherResponse.collectionIds = ["1", "2"]
-        XCTAssertEqual(cipherDataStore.upsertCipherValue, Cipher(responseModel: cipherResponse))
+        XCTAssertEqual(cipherDataStore.upsertCipherValue, try Cipher(responseModel: cipherResponse))
         XCTAssertEqual(cipherDataStore.upsertCipherUserId, "1")
     }
 
@@ -377,7 +405,7 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
             response: .success(body: APITestData.cipherResponse.data),
         )
         cipherResponse.collectionIds = Cipher.fixture().collectionIds
-        XCTAssertEqual(cipherDataStore.upsertCipherValue, Cipher(responseModel: cipherResponse))
+        XCTAssertEqual(cipherDataStore.upsertCipherValue, try Cipher(responseModel: cipherResponse))
         XCTAssertEqual(cipherDataStore.upsertCipherUserId, "1")
     }
 
