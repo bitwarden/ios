@@ -900,6 +900,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     @MainActor
     func test_receive_refreshGeneratedValue_forwardedEmail() {
         subject.state.generatorType = .username
+        subject.state.generatedValue = ""
         subject.state.usernameState.usernameGeneratorType = .forwardedEmail
         subject.state.usernameState.forwardedEmailService = .addyIO
         subject.state.usernameState.addyIOAPIAccessToken = "TOKEN"
