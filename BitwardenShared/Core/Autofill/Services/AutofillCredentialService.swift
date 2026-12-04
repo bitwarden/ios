@@ -348,7 +348,7 @@ class DefaultAutofillCredentialService {
     ///
     /// - Parameter userId: The ID of the user whose ciphers and device auth key should be added to the identity store.
     ///
-    private func replaceAllIdentities(userId: String) async {
+    private func replaceAllIdentities(userId: String) async { // swiftlint:disable:this function_body_length
         guard await identityStore.state().isEnabled else { return }
 
         do {
@@ -359,6 +359,7 @@ class DefaultAutofillCredentialService {
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
+            let excludeDesktopAppUris: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
@@ -367,6 +368,7 @@ class DefaultAutofillCredentialService {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
                         accountHasPremium: accountHasPremium,
+                        excludeDesktopAppUris: excludeDesktopAppUris,
                     )
                     identities.append(contentsOf: newIdentities)
                 }
@@ -395,7 +397,10 @@ class DefaultAutofillCredentialService {
                 )
             } else {
                 let identities = decryptedCiphers.compactMap { cipher in
-                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: cipher)
+                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(
+                        from: cipher,
+                        excludeDesktopAppUris: excludeDesktopAppUris,
+                    )
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
                 await flightRecorder.log(
@@ -665,6 +670,7 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,
+            excludeDesktopAppUris: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
         )
         identities.append(contentsOf: newIdentities)
 

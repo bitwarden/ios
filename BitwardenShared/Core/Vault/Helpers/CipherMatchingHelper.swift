@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import Foundation
 
@@ -26,8 +27,15 @@ protocol CipherMatchingHelper { // sourcery: AutoMockable
 class DefaultCipherMatchingHelper: CipherMatchingHelper {
     // MARK: Properties
 
+    /// The service to get server-specified configuration and feature flags.
+    let configService: ConfigService
+
     /// The default URI match type to use when a login URI doesn't have one specified.
     var defaultMatchType: UriMatchType = .domain
+
+    /// Whether the login's desktop app URIs are skipped when matching, which is the case when the
+    /// `windows-desktop-autotype-ga` feature flag is enabled.
+    var excludeDesktopAppUris = false
 
     /// Domains exactly matching the URI.
     var matchingDomains: Set<String> = []
@@ -49,10 +57,12 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     /// Initialize a `CipherMatchingHelper`.
     ///
     /// - Parameters:
+    ///   - configService: The service to get server-specified configuration and feature flags.
     ///   - settingsService: The service used by the application to manage user settings.
     ///   - stateService: The service used by the application to manage account state.
     ///
-    init(settingsService: SettingsService, stateService: StateService) {
+    init(configService: ConfigService, settingsService: SettingsService, stateService: StateService) {
+        self.configService = configService
         self.settingsService = settingsService
         self.stateService = stateService
     }
@@ -69,7 +79,14 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
 
         var matchResult = CipherMatchResult.none
         for loginUri in loginUris {
-            guard let uri = loginUri.uri, !uri.isEmpty else { continue }
+            // Desktop app URIs pair the login with an app on the Bitwarden desktop app and aren't
+            // used to autofill on mobile.
+            guard let uri = loginUri.uri,
+                  !uri.isEmpty,
+                  !(excludeDesktopAppUris && DesktopAutotypePairingUri.isDesktopAppUri(uri))
+            else {
+                continue
+            }
             let uriMatchType = loginUri.match ?? BitwardenSdk.UriMatchType(type: defaultMatchType)
 
             switch uriMatchType {
@@ -114,6 +131,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     func prepare(uri: String) async {
         uriToMatch = uri
         defaultMatchType = await stateService.getDefaultUriMatchType()
+        excludeDesktopAppUris = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
         (matchingDomains, matchingFuzzyDomains) = await getMatchingDomains(matchUri: uri)
     }
 

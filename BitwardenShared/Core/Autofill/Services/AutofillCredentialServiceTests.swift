@@ -1297,6 +1297,30 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         )
     }
 
+    /// `syncIdentities(vaultLockStatus:)` excludes desktop app URIs when creating the identities if
+    /// the windows-desktop-autotype-ga feature flag is enabled.
+    func test_syncIdentities_windowsDesktopAutotypeGA_enabled() {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        cipherService.fetchAllCiphersResult = .success([.fixture(id: "1", login: .fixture())])
+
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
+        waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
+
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppUris, true)
+    }
+
+    /// `syncIdentities(vaultLockStatus:)` doesn't exclude desktop app URIs when creating the
+    /// identities if the windows-desktop-autotype-ga feature flag is disabled.
+    func test_syncIdentities_windowsDesktopAutotypeGA_disabled() {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
+        cipherService.fetchAllCiphersResult = .success([.fixture(id: "1", login: .fixture())])
+
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
+        waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
+
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppUris, false)
+    }
+
     /// `syncIdentities(vaultLockStatus:)` doesn't remove identities if the store's state is disabled.
     func test_syncIdentities_removeDisabled() async throws {
         identityStore.state.mockIsEnabled = false

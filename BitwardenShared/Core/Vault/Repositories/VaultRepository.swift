@@ -484,6 +484,7 @@ class DefaultVaultRepository {
         guard !logins.isEmpty else { return nil }
 
         let normalizedUri = uri.httpsNormalized()
+        let excludeDesktopAppUris: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
         // Use the lightweight list views to narrow down candidates before fully decrypting any cipher.
         let candidateIds = try await clientService.vault().ciphers()
@@ -497,7 +498,11 @@ class DefaultVaultRepository {
                 // compared with a default `https://` scheme and without a trailing slash, so a login
                 // saved as `www.example.com` matches a request for `https://www.example.com`.
                 let firstAutofillUri = cipherListView.type.loginListView?.uris?
-                    .first { $0.match != .never && $0.uri.isEmptyOrNil == false }?
+                    .first { loginUri in
+                        loginUri.match != .never
+                            && loginUri.uri.isEmptyOrNil == false
+                            && !(excludeDesktopAppUris && DesktopAutotypePairingUri.isDesktopAppUri(loginUri.uri))
+                    }?
                     .uri
                 // Usernames and passwords are compared byte for byte, since `String` equality treats
                 // canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.

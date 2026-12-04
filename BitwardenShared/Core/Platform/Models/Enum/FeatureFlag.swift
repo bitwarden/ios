@@ -96,6 +96,12 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Flag for the VFO1 terminology-alignment foundation work (vault/organization renames).
     static let vfo1Foundation = FeatureFlag(rawValue: "vfo1-foundation")
 
+    /// Flag for the Windows desktop Autotype GA release. On mobile, it enables support for the
+    /// desktop app URIs that pair logins with apps on the Bitwarden desktop app: they're shown as
+    /// desktop apps and never used to autofill. When disabled, desktop app URIs are handled like
+    /// any other URI, as they were before this support was added.
+    static let windowsDesktopAutotypeGA = FeatureFlag(rawValue: "windows-desktop-autotype-ga")
+
     public static var allCases: [FeatureFlag] {
         [
             .accountEncryptionV2JITPassword,
@@ -120,6 +126,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .sdkManagedPinUnlock,
             .sendControls,
             .vfo1Foundation,
+            .windowsDesktopAutotypeGA,
         ]
     }
 }

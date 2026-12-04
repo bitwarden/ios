@@ -25,8 +25,8 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
 
     // MARK: Tests
 
-    /// `createCredentialIdentities(from:)` creates the credential identities (one time code and password)
-    /// from the given cipher view.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` creates the
+    /// credential identities (one time code and password) from the given cipher view.
     func test_createCredentialIdentities_allIdentities() async throws {
         guard #available(iOS 18.0, *) else {
             throw XCTSkip("iOS 18.0 is required to run this test.")
@@ -46,7 +46,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             name: expectedName,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 2)
         let oneTimeCodeIdentity = try XCTUnwrap(identities[0] as? ASOneTimeCodeCredentialIdentity)
         let passwordIdentity = try XCTUnwrap(identities[1] as? ASPasswordCredentialIdentity)
@@ -68,8 +72,9 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
     }
 
-    /// `createCredentialIdentities(from:)` creates the credential identities (one time code and password)
-    /// from the given cipher view when some of the uris are nil, empty or have match `.never`.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` creates the
+    /// credential identities (one time code and password) from the given cipher view when some of
+    /// the uris are nil, empty or have match `.never`.
     func test_createCredentialIdentities_allIdentitiesWithSomeUnmatchingUris() async throws {
         guard #available(iOS 18.0, *) else {
             throw XCTSkip("iOS 18.0 is required to run this test.")
@@ -93,7 +98,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             name: expectedName,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 2)
         let oneTimeCodeIdentity = try XCTUnwrap(identities[0] as? ASOneTimeCodeCredentialIdentity)
         let passwordIdentity = try XCTUnwrap(identities[1] as? ASPasswordCredentialIdentity)
@@ -115,8 +124,8 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
     }
 
-    /// `createCredentialIdentities(from:)` returns no credentials if the cipher view uris
-    /// has match `.never`.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns no
+    /// credentials if the cipher view uris has match `.never`.
     func test_createCredentialIdentities_noCredentialsOnMatchNever() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -132,11 +141,16 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 totp: "1234",
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertTrue(identities.isEmpty)
     }
 
-    /// `createCredentialIdentities(from:)` returns no credentials if the cipher view has no uris
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns no
+    /// credentials if the cipher view has no uris
     func test_createCredentialIdentities_noUris() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -149,11 +163,16 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 totp: "1234",
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertTrue(identities.isEmpty)
     }
 
-    /// `createCredentialIdentities(from:)` returns no credentials if the cipher view is not login.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns no
+    /// credentials if the cipher view is not login.
     func test_createCredentialIdentities_notLogin() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -162,11 +181,15 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         let cipher = CipherView.fixture(
             card: .fixture(),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertTrue(identities.isEmpty)
     }
 
-    /// `createCredentialIdentities(from:)` creates only OTC credential identity
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` creates only OTC credential identity
     /// from the given cipher view when the cipher doesn't have username nor password..
     func test_createCredentialIdentities_otcIdentityWhenNoUsernameNorPassword() async throws {
         guard #available(iOS 18.0, *) else {
@@ -184,7 +207,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             name: expectedName,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 1)
         let oneTimeCodeIdentity = try XCTUnwrap(identities[0] as? ASOneTimeCodeCredentialIdentity)
 
@@ -197,8 +224,8 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(oneTimeCodeIdentity.recordIdentifier, cipher.id)
     }
 
-    /// `createCredentialIdentities(from:)` creates only password credential identity
-    /// from the given cipher view when there is no totp.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` creates only
+    /// password credential identity from the given cipher view when there is no totp.
     func test_createCredentialIdentities_passwordOnly() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -215,7 +242,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: expectedUsername,
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 1)
         let passwordIdentity = try XCTUnwrap(identities[0] as? ASPasswordCredentialIdentity)
 
@@ -228,7 +259,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
     }
 
-    /// `createCredentialIdentities(from:accountHasPremium:)` includes OTC identity when
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` includes OTC identity when
     /// the account is not Premium but the organization uses TOTP.
     func test_createCredentialIdentities_totpAuthorizedViaOrg() async throws {
         guard #available(iOS 18.0, *) else {
@@ -246,13 +277,17 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             organizationUseTotp: true,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: false)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: false,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 2)
         XCTAssertTrue(identities[0] is ASOneTimeCodeCredentialIdentity)
         XCTAssertTrue(identities[1] is ASPasswordCredentialIdentity)
     }
 
-    /// `createCredentialIdentities(from:accountHasPremium:)` includes OTC identity when
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` includes OTC identity when
     /// the account has Premium even if the organization does not use TOTP.
     func test_createCredentialIdentities_totpAuthorizedViaPremium() async throws {
         guard #available(iOS 18.0, *) else {
@@ -270,13 +305,17 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             organizationUseTotp: false,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 2)
         XCTAssertTrue(identities[0] is ASOneTimeCodeCredentialIdentity)
         XCTAssertTrue(identities[1] is ASPasswordCredentialIdentity)
     }
 
-    /// `createCredentialIdentities(from:accountHasPremium:)` returns only password identity when
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns only password identity when
     /// the account is not Premium and the organization does not use TOTP.
     func test_createCredentialIdentities_totpNotAuthorized() async throws {
         guard #available(iOS 17.0, *) else {
@@ -294,13 +333,17 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
             organizationUseTotp: false,
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: false)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: false,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 1)
         XCTAssertTrue(identities[0] is ASPasswordCredentialIdentity)
     }
 
-    /// `createCredentialIdentities(from:)` returns no credentials if the cipher view uris
-    /// are empty.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns no
+    /// credentials if the cipher view uris are empty.
     func test_createCredentialIdentities_uriEmpty() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -316,12 +359,16 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 totp: "1234",
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertTrue(identities.isEmpty)
     }
 
-    /// `createCredentialIdentities(from:)` returns no credentials if the cipher view uris
-    /// are `nil`.
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` returns no
+    /// credentials if the cipher view uris are `nil`.
     func test_createCredentialIdentities_uriNil() async throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("iOS 17.0 is required to run this test.")
@@ -337,11 +384,15 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 totp: "1234",
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertTrue(identities.isEmpty)
     }
 
-    /// `createCredentialIdentities(from:accountHasPremium:)` uses the host as a `.domain`
+    /// `createCredentialIdentities(from:accountHasPremium:excludeDesktopAppUris:)` uses the host as a `.domain`
     /// service identifier for both identities when the login URI doesn't have a scheme and uses
     /// the default match type.
     func test_createCredentialIdentities_uriWithoutScheme() async throws {
@@ -359,7 +410,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 totp: "1234",
             ),
         )
-        let identities = await subject.createCredentialIdentities(from: cipher, accountHasPremium: true)
+        let identities = await subject.createCredentialIdentities(
+            from: cipher,
+            accountHasPremium: true,
+            excludeDesktopAppUris: true,
+        )
         XCTAssertEqual(identities.count, 2)
         let oneTimeCodeIdentity = try XCTUnwrap(identities[0] as? ASOneTimeCodeCredentialIdentity)
         let passwordIdentity = try XCTUnwrap(identities[1] as? ASPasswordCredentialIdentity)
@@ -376,7 +431,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         )
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses an iOS app URI unchanged as a `.URL`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses an iOS app URI unchanged as a `.URL`
     /// service identifier.
     func test_tryCreatePasswordCredentialIdentity_appUri() throws {
         let cipher = CipherView.fixture(
@@ -388,12 +443,73 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "iosapp://com.example.app")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the login URI unchanged as a `.URL`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when desktop
+    /// app URIs are excluded and the login's only URIs are desktop app URIs, since desktop app
+    /// pairings aren't used to autofill on mobile.
+    func test_tryCreatePasswordCredentialIdentity_desktopAppUri() throws {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc", match: nil),
+                    .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc", match: .exact),
+                ],
+                username: "test",
+            ),
+        )
+        XCTAssertNil(subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true))
+    }
+
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` skips desktop app URIs and
+    /// uses the first website URI when desktop app URIs are excluded.
+    func test_tryCreatePasswordCredentialIdentity_desktopAppUriFirst() throws {
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc", match: nil),
+                    .fixture(uri: "https://example.com", match: .domain),
+                ],
+                username: "test",
+            ),
+        )
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
+    }
+
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses a desktop app URI like
+    /// any other URI when desktop app URIs aren't excluded, which is the case when the
+    /// `windows-desktop-autotype-ga` feature flag is disabled.
+    func test_tryCreatePasswordCredentialIdentity_desktopAppUriNotExcluded() throws {
+        let desktopAppUri = "desktopapp://autotype?version=1.0.0&data=abc"
+        let cipher = CipherView.fixture(
+            login: .fixture(
+                password: "1234",
+                uris: [
+                    .fixture(uri: desktopAppUri, match: nil),
+                    .fixture(uri: "https://example.com", match: .domain),
+                ],
+                username: "test",
+            ),
+        )
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: false),
+        )
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, desktopAppUri)
+        XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
+    }
+
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the login URI unchanged as a `.URL`
     /// service identifier when the login URI has match `exact`.
     func test_tryCreatePasswordCredentialIdentity_exactMatch() throws {
         let cipher = CipherView.fixture(
@@ -405,13 +521,16 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "https://www.example.com/login")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` adds an `https://` scheme to the `.URL` service
-    /// identifier when the login URI has match `exact` and doesn't have a scheme.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` adds an `https://` scheme
+    /// to the `.URL` service identifier when the login URI has match `exact` and doesn't have a
+    /// scheme.
     func test_tryCreatePasswordCredentialIdentity_exactMatchWithoutScheme() throws {
         let cipher = CipherView.fixture(
             login: .fixture(
@@ -422,12 +541,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "https://www.example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the host without its port as a `.domain`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the host without its port as a `.domain`
     /// service identifier when the login URI has match `host`.
     func test_tryCreatePasswordCredentialIdentity_hostMatch() throws {
         let cipher = CipherView.fixture(
@@ -439,12 +560,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "sub.example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the host as a `.domain` service
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the host as a `.domain` service
     /// identifier when the login URI has an `http://` scheme and a path.
     func test_tryCreatePasswordCredentialIdentity_httpScheme() throws {
         let cipher = CipherView.fixture(
@@ -456,12 +579,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the IP address as a `.domain` service
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the IP address as a `.domain` service
     /// identifier when the login URI is an IP address and port without a scheme.
     func test_tryCreatePasswordCredentialIdentity_ipAddress() throws {
         let cipher = CipherView.fixture(
@@ -473,12 +598,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "192.168.1.10")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when the login Uri is empty.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when the login Uri is empty.
     func test_tryCreatePasswordCredentialIdentity_loginUriEmpty() throws {
         let cipher = CipherView.fixture(
             login: .fixture(
@@ -489,11 +616,12 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "expectedUsername",
             ),
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when the login Uri has match `never`.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when the
+    /// login Uri has match `never`.
     func test_tryCreatePasswordCredentialIdentity_loginUriNever() throws {
         let cipher = CipherView.fixture(
             login: .fixture(
@@ -504,11 +632,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "expectedUsername",
             ),
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when there are 0 login uris.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when there are 0 login uris.
     func test_tryCreatePasswordCredentialIdentity_loginUrisEmpty() throws {
         let cipher = CipherView.fixture(
             login: .fixture(
@@ -517,20 +645,20 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "expectedUsername",
             ),
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when cipher doesn't have login.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when cipher doesn't have login.
     func test_tryCreatePasswordCredentialIdentity_noLogin() throws {
         let cipher = CipherView.fixture(
             login: nil,
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the login URI unchanged as a `.URL`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the login URI unchanged as a `.URL`
     /// service identifier when the login URI has match `regularExpression`.
     func test_tryCreatePasswordCredentialIdentity_regularExpressionMatch() throws {
         let cipher = CipherView.fixture(
@@ -542,12 +670,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "^https://.*\\.example\\.com$")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the login URI unchanged as a `.URL`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the login URI unchanged as a `.URL`
     /// service identifier when the login URI has match `startsWith`.
     func test_tryCreatePasswordCredentialIdentity_startsWithMatch() throws {
         let cipher = CipherView.fixture(
@@ -559,12 +689,15 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "https://www.example.com/account")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.URL)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns the password credential from the cipher.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns the password
+    /// credential from the cipher.
     func test_tryCreatePasswordCredentialIdentity_success() throws {
         let expectedUri = "https://example.com"
         let expectedUsername = "test"
@@ -578,7 +711,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
             ),
         )
         let passwordIdentity = try XCTUnwrap(
-            subject.tryCreatePasswordCredentialIdentity(from: cipher),
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
         )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
@@ -586,7 +719,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertEqual(passwordIdentity.recordIdentifier, cipher.id)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the lowercased host as a `.domain`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the lowercased host as a `.domain`
     /// service identifier when the login URI contains uppercase characters.
     func test_tryCreatePasswordCredentialIdentity_uppercaseUri() throws {
         let cipher = CipherView.fixture(
@@ -598,12 +731,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "www.example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` ignores leading and trailing whitespace and
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` ignores leading and trailing whitespace and
     /// newlines in the login URI.
     func test_tryCreatePasswordCredentialIdentity_uriWithWhitespace() throws {
         let cipher = CipherView.fixture(
@@ -615,12 +750,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "www.example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the host as a `.domain` service
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the host as a `.domain` service
     /// identifier when the login URI doesn't have a scheme.
     func test_tryCreatePasswordCredentialIdentity_uriWithoutScheme() throws {
         let cipher = CipherView.fixture(
@@ -632,12 +769,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "www.example.com")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` uses the host without its port as a `.domain`
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` uses the host without its port as a `.domain`
     /// service identifier when the login URI is a host and port without a scheme.
     func test_tryCreatePasswordCredentialIdentity_uriWithoutSchemeWithPort() throws {
         let cipher = CipherView.fixture(
@@ -649,12 +788,14 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "test",
             ),
         )
-        let passwordIdentity = try XCTUnwrap(subject.tryCreatePasswordCredentialIdentity(from: cipher))
+        let passwordIdentity = try XCTUnwrap(
+            subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true),
+        )
         XCTAssertEqual(passwordIdentity.serviceIdentifier.identifier, "localhost")
         XCTAssertEqual(passwordIdentity.serviceIdentifier.type, ASCredentialServiceIdentifier.IdentifierType.domain)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when login username is empty.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when login username is empty.
     func test_tryCreatePasswordCredentialIdentity_usernameEmpty() throws {
         let expectedUri = "https://example.com"
         let cipher = CipherView.fixture(
@@ -666,11 +807,11 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: "",
             ),
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 
-    /// `tryCreatePasswordCredentialIdentity(from:)` returns `nil` when login username is `nil`.
+    /// `tryCreatePasswordCredentialIdentity(from:excludeDesktopAppUris:)` returns `nil` when login username is `nil`.
     func test_tryCreatePasswordCredentialIdentity_usernameNil() throws {
         let expectedUri = "https://example.com"
         let cipher = CipherView.fixture(
@@ -682,7 +823,7 @@ class CredentialIdentityFactoryTests: BitwardenTestCase { // swiftlint:disable:t
                 username: nil,
             ),
         )
-        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher)
+        let passwordIdentity = subject.tryCreatePasswordCredentialIdentity(from: cipher, excludeDesktopAppUris: true)
         XCTAssertNil(passwordIdentity)
     }
 } // swiftlint:disable:this file_length

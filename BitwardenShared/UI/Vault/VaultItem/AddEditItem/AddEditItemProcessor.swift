@@ -565,6 +565,8 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     private func loadFeatureFlags() async {
         state.cardItemState.cardScannerEnabled = await services.configService.getFeatureFlag(.cardScanner)
         state.isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
+        state.loginState.isAutotypeGAFeatureFlagEnabled = await services.configService
+            .getFeatureFlag(.windowsDesktopAutotypeGA)
     }
 
     /// Updates the bank account state based on the action received.

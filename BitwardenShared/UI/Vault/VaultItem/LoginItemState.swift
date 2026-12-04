@@ -24,6 +24,10 @@ struct LoginItemState: Equatable {
     /// Whether the auth key is visible.
     var isAuthKeyVisible: Bool = false
 
+    /// Whether the `windows-desktop-autotype-ga` feature flag is enabled, which adds support for the
+    /// login's desktop app URIs. When disabled, desktop app URIs are handled like any other URI.
+    var isAutotypeGAFeatureFlagEnabled: Bool = false
+
     /// A flag indicating if the password field is visible.
     var isPasswordVisible: Bool = false
 
@@ -107,9 +111,11 @@ struct LoginItemState: Equatable {
 }
 
 extension LoginItemState {
-    /// The website host that's passed to the generator to generate a website username.
+    /// The website host that's passed to the generator to generate a website username. Desktop app
+    /// URIs are skipped when the `windows-desktop-autotype-ga` feature flag is enabled.
     var generatorEmailWebsite: String? {
-        uris.first.flatMap { URL(string: $0.uri)?.sanitized.host }
+        uris.first { !(isAutotypeGAFeatureFlagEnabled && DesktopAutotypePairingUri.isDesktopAppUri($0.uri)) }
+            .flatMap { URL(string: $0.uri)?.sanitized.host }
     }
 }
 

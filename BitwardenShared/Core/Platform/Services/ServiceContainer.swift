@@ -996,6 +996,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             ),
             vaultListDataPreparator: DefaultVaultListDataPreparator(
                 cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
+                    configService: configService,
                     settingsService: settingsService,
                     stateService: stateService,
                 ),

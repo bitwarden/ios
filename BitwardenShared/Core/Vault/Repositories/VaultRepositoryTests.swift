@@ -863,6 +863,60 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(result, CipherView(cipher: match))
     }
 
+    /// `existingLogin(matchingUri:username:password:)` skips desktop app URIs when finding a login's
+    /// first AutoFill URI if the windows-desktop-autotype-ga feature flag is enabled.
+    func test_existingLogin_desktopAppUri_flagEnabled() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        let match = Cipher.fixture(
+            id: "1",
+            login: .fixture(
+                password: "pass",
+                uris: [
+                    .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc"),
+                    .fixture(uri: "https://example.com"),
+                ],
+                username: "user",
+            ),
+        )
+        prepareExistingLoginCiphers([match])
+
+        let result = await subject.existingLogin(
+            matchingUri: "https://example.com",
+            username: "user",
+            password: "pass",
+        )
+
+        XCTAssertEqual(result, CipherView(cipher: match))
+    }
+
+    /// `existingLogin(matchingUri:username:password:)` uses a desktop app URI like any other URI when
+    /// finding a login's first AutoFill URI if the windows-desktop-autotype-ga feature flag is
+    /// disabled.
+    func test_existingLogin_desktopAppUri_flagDisabled() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
+        prepareExistingLoginCiphers([
+            .fixture(
+                id: "1",
+                login: .fixture(
+                    password: "pass",
+                    uris: [
+                        .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc"),
+                        .fixture(uri: "https://example.com"),
+                    ],
+                    username: "user",
+                ),
+            ),
+        ])
+
+        let result = await subject.existingLogin(
+            matchingUri: "https://example.com",
+            username: "user",
+            password: "pass",
+        )
+
+        XCTAssertNil(result)
+    }
+
     /// `existingLogin(matchingUri:username:password:)` doesn't match a login where the URI isn't the
     /// first AutoFill URI, since its credential identity is only registered for the first one.
     func test_existingLogin_notFirstAutofillUri() async {
