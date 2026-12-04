@@ -217,12 +217,8 @@ actor DefaultPolicyService: PolicyService {
         userId: String,
         filter: ((Policy) -> Bool)? = nil,
     ) async throws -> [Policy] {
-        guard let sdkPolicyType = BitwardenSdk.PolicyType(policyType) else {
-            return []
-        }
-
         let policies = try await policiesForUser(userId: userId, filter: filter)
-        let sdkPolicies = policies.compactMap { BitwardenSdk.Policy($0) }
+        let sdkPolicies = policies.map { BitwardenSdk.Policy($0) }
         guard !sdkPolicies.isEmpty else {
             return []
         }
@@ -231,7 +227,7 @@ actor DefaultPolicyService: PolicyService {
             .filterByType(
                 policies: sdkPolicies,
                 organizationUserPolicyContexts: organizations.map { BitwardenSdk.OrganizationUserPolicyContext($0) },
-                policyType: sdkPolicyType,
+                policyType: BitwardenSdk.PolicyType(policyType),
             )
 
         return filtered.map { BitwardenShared.Policy($0) }
@@ -488,7 +484,10 @@ extension DefaultPolicyService {
     }
 
     func replacePolicies(_ policies: [PolicyResponseModel], userId: String) async throws {
-        policiesByUserId[userId] = policies.map(Policy.init)
+        // Policies that this version of the app can't use are skipped and reported. All of the
+        // response models are still persisted with their original raw type, so they resolve once
+        // the app supports the type.
+        policiesByUserId[userId] = policies.compactMap(reportingErrorsTo: errorReporter, Policy.init(responseModel:))
         try await policyDataStore.replacePolicies(policies, userId: userId)
     }
 }

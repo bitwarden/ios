@@ -264,4 +264,17 @@ class SyncAPIServiceTests: BitwardenTestCase {
             ),
         )
     }
+
+    /// `getSync()` successfully decodes a response containing a policy with a type the app doesn't
+    /// recognize, preserving the unrecognized raw value.
+    func test_sync_withUnknownPolicyType() async throws {
+        client.result = .httpSuccess(testData: .syncWithUnknownPolicyType)
+
+        let response = try await subject.getSync()
+
+        let policies = try XCTUnwrap(response.policies)
+        XCTAssertEqual(policies.map(\.id), ["policy-0", "policy-unknown"])
+        XCTAssertEqual(policies.map(\.type), [.twoFactorAuthentication, nil])
+        XCTAssertEqual(policies.last?.$type, .unknown(99))
+    }
 }
