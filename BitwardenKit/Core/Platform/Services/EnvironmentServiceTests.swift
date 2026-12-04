@@ -1,10 +1,9 @@
-import BitwardenKit
 import BitwardenKitMocks
 import Foundation
+import TestHelpers
 import Testing
 
-@testable import BitwardenShared
-@testable import BitwardenSharedMocks
+@testable import BitwardenKit
 
 @Suite(.serialized)
 struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
@@ -167,7 +166,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     /// `loadURLsForActiveAccount()` loads the managed config URLs.
     @Test
     func loadURLsForActiveAccount_managedConfig() async throws {
-        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
+        environmentStateService.getEnvironmentURLsThrowableError = BitwardenTestError.example
         standardUserDefaults.setValue(
             ["baseEnvironmentUrl": "https://vault.example.com"],
             forKey: "com.apple.configuration.managed",
@@ -244,7 +243,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     /// and no preauth URLs.
     @Test
     func loadURLsForActiveAccount_noAccount() async {
-        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
+        environmentStateService.getEnvironmentURLsThrowableError = BitwardenTestError.example
 
         await subject.loadURLsForActiveAccount()
 
@@ -280,7 +279,7 @@ struct EnvironmentServiceTests { // swiftlint:disable:this type_body_length
     /// and there are preauth URLs.
     @Test
     func loadURLsForActiveAccount_preAuth() async {
-        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noActiveAccount
+        environmentStateService.getEnvironmentURLsThrowableError = BitwardenTestError.example
         let urls = EnvironmentURLData(base: .example)
         environmentStateService.getPreAuthEnvironmentURLsReturnValue = urls
 
