@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-poçt (tələb olunur)";
 "DomainNameRequiredParenthesis" = "Domen adı (tələb olunur)";
 "APIKeyRequiredParenthesis" = "API açarı (tələb olunur)";
+"DomainName" = "Domen adı";
+"APIKey" = "API açarı";
 "Service" = "Xidmət";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,7 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Bu xaricə köçürmədəki seyf veriləriniz şifrlənməmiş formatdadır. Bu xaricə köçürülmüş faylı güvənli olmayan kanallar (e-poçt kimi) üzərində saxlamamalı və ya göndərməməlisiniz. İşiniz bitdikdən sonra faylı dərhal silin.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Giriş yarat";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Təkrar xatırlatma";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
-"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Seyfinizə cəld şəkildə erişmək və giriş məlumatlarınızı avto-doldurmaq üçün biometrik doğrulamanı qurun. Əlavə kilid açma seçənəkləri üçün Ayarlara gedin.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Send adı";
