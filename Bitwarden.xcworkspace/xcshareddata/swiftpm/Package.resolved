@@ -123,7 +123,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bitwarden/sdk-swift",
       "state" : {
-        "revision" : "3f56c9f00fcdf5f3bb286fdaf7f1bb5ea9de2681"
+        "revision" : "6dfc00e14fd3fecda819c7f7709a9c334e03c98c"
       }
     },
     {
