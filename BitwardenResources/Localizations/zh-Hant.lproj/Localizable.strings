@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email（必填）";
 "DomainNameRequiredParenthesis" = "網域名稱（必填）";
 "APIKeyRequiredParenthesis" = "API 金鑰（必填）";
+"DomainName" = "Domain name";
+"APIKey" = "API 金鑰";
 "Service" = "服務";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1310,6 +1312,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "此次匯出的密碼庫檔案為未加密格式。您不應將它存放或經由不安全的方式（例如電子郵件）傳送。用完後請立即將它刪除。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "建立登入項目";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
