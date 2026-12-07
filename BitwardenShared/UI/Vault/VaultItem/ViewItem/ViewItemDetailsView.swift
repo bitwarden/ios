@@ -432,33 +432,16 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
             SectionView(Localizations.autofillOptions, contentSpacing: 8) {
                 ContentBlock {
                     ForEach(store.state.loginState.uris, id: \.self) { uri in
-                        BitwardenTextValueField(
-                            title: Localizations.websiteURI,
-                            value: URL(string: uri.uri)?.host ?? uri.uri,
-                            valueAccessibilityIdentifier: "LoginUriEntry",
-                        ) {
-                            if let url = URL(string: uri.uri)?.sanitized, url.hasValidURLComponents {
-                                Button {
-                                    openURL(url)
-                                } label: {
-                                    SharedAsset.Icons.externalLink24.swiftUIImage
-                                        .imageStyle(.accessoryIcon24)
-                                }
-                                .accessibilityLabel(Localizations.launch)
-                            }
-
-                            Button {
-                                store.send(.copyPressed(value: uri.uri, field: .uri))
-                            } label: {
-                                SharedAsset.Icons.copy24.swiftUIImage
-                                    .imageStyle(.accessoryIcon24)
-                            }
-                            .accessibilityLabel(Localizations.copy)
-                            .accessibilityIdentifier("CopyValueButton")
+                        if let desktopAppPairing = store.state.loginState.desktopAppPairing(for: uri) {
+                            desktopAppRow(desktopAppPairing)
+                        } else {
+                            uriRow(uri)
                         }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("UriRow")
                     }
+                }
+
+                if store.state.loginState.hasDisplayedDesktopAppUris {
+                    DesktopAppAutofillFooter()
                 }
             }
         }
@@ -522,5 +505,55 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
                 .foregroundStyle(SharedAsset.Colors.textPrimary.swiftUIColor)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// A row to display a desktop app URI, which pairs the login with an app on the Bitwarden
+    /// desktop app. It has no launch or copy buttons.
+    ///
+    /// - Parameter pairing: The desktop app pairing to display.
+    ///
+    private func desktopAppRow(_ pairing: UriState.DesktopAppPairing) -> some View {
+        BitwardenTextValueField(
+            title: Localizations.desktopApp,
+            value: pairing.appName,
+            footer: pairing.message,
+            valueAccessibilityIdentifier: "LoginDesktopAppEntry",
+            textSelectionEnabled: false,
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("DesktopAppRow")
+    }
+
+    /// A row to display a website URI with launch and copy buttons.
+    ///
+    /// - Parameter uri: The URI to display.
+    ///
+    private func uriRow(_ uri: UriState) -> some View {
+        BitwardenTextValueField(
+            title: Localizations.websiteURI,
+            value: URL(string: uri.uri)?.host ?? uri.uri,
+            valueAccessibilityIdentifier: "LoginUriEntry",
+        ) {
+            if let url = URL(string: uri.uri)?.sanitized, url.hasValidURLComponents {
+                Button {
+                    openURL(url)
+                } label: {
+                    SharedAsset.Icons.externalLink24.swiftUIImage
+                        .imageStyle(.accessoryIcon24)
+                }
+                .accessibilityLabel(Localizations.launch)
+            }
+
+            Button {
+                store.send(.copyPressed(value: uri.uri, field: .uri))
+            } label: {
+                SharedAsset.Icons.copy24.swiftUIImage
+                    .imageStyle(.accessoryIcon24)
+            }
+            .accessibilityLabel(Localizations.copy)
+            .accessibilityIdentifier("CopyValueButton")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("UriRow")
     }
 } // swiftlint:disable:this file_length

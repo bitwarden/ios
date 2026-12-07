@@ -10,6 +10,29 @@ import Testing
 struct LoginItemStateTests {
     // MARK: Tests
 
+    /// `desktopAppPairing(for:)` returns the pairing for a desktop app URI, and `nil` for other
+    /// URIs, when the windows-desktop-autotype-ga feature flag is enabled.
+    @Test
+    func desktopAppPairing_flagEnabled() {
+        let subject = LoginItemState.fixture(isAutotypeGAFeatureFlagEnabled: true)
+        #expect(
+            subject.desktopAppPairing(for: UriState(uri: DesktopAutotypePairingUri.fixtureUri))
+                == .valid(appName: "Microsoft Teams"),
+        )
+        #expect(subject.desktopAppPairing(for: UriState(uri: "desktopapp://invalid")) == .invalid)
+        #expect(subject.desktopAppPairing(for: UriState(uri: "https://example.com")) == nil)
+    }
+
+    /// `desktopAppPairing(for:)` returns `nil` for every URI when the windows-desktop-autotype-ga
+    /// feature flag is disabled, so desktop app URIs are displayed like any other URI.
+    @Test
+    func desktopAppPairing_flagDisabled() {
+        let subject = LoginItemState.fixture(isAutotypeGAFeatureFlagEnabled: false)
+        #expect(subject.desktopAppPairing(for: UriState(uri: DesktopAutotypePairingUri.fixtureUri)) == nil)
+        #expect(subject.desktopAppPairing(for: UriState(uri: "desktopapp://invalid")) == nil)
+        #expect(subject.desktopAppPairing(for: UriState(uri: "https://example.com")) == nil)
+    }
+
     /// `generatorEmailWebsite` returns the host of the first URI that isn't a desktop app URI when
     /// the windows-desktop-autotype-ga feature flag is enabled.
     @Test
@@ -47,5 +70,38 @@ struct LoginItemStateTests {
             ],
         )
         #expect(subject.generatorEmailWebsite == "desktopapp")
+    }
+
+    /// `hasDisplayedDesktopAppUris` returns whether any of the login's URIs are displayed as desktop
+    /// apps, including invalid pairings, which requires the windows-desktop-autotype-ga feature flag.
+    @Test
+    func hasDisplayedDesktopAppUris() {
+        #expect(!LoginItemState.fixture(isAutotypeGAFeatureFlagEnabled: true).hasDisplayedDesktopAppUris)
+        #expect(
+            !LoginItemState.fixture(
+                isAutotypeGAFeatureFlagEnabled: true,
+                uris: [UriState(uri: "https://example.com")],
+            ).hasDisplayedDesktopAppUris,
+        )
+        #expect(
+            LoginItemState.fixture(
+                isAutotypeGAFeatureFlagEnabled: true,
+                uris: [
+                    UriState(uri: "https://example.com"),
+                    UriState(uri: DesktopAutotypePairingUri.fixtureUri),
+                ],
+            ).hasDisplayedDesktopAppUris,
+        )
+        #expect(
+            LoginItemState.fixture(
+                isAutotypeGAFeatureFlagEnabled: true,
+                uris: [UriState(uri: "desktopapp://invalid")],
+            ).hasDisplayedDesktopAppUris,
+        )
+        #expect(
+            !LoginItemState.fixture(
+                uris: [UriState(uri: DesktopAutotypePairingUri.fixtureUri)],
+            ).hasDisplayedDesktopAppUris,
+        )
     }
 }

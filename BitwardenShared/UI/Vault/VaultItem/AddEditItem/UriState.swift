@@ -1,13 +1,22 @@
 import BitwardenKit
+import BitwardenResources
 import BitwardenSdk
 import Foundation
 
-// MARK: UriState
+// MARK: - UriState
 
 /// An object that represents a URI that the user can enter or edit for a login item.
 ///
 struct UriState: Equatable, Hashable, Identifiable {
     // MARK: Properties
+
+    /// The desktop app pairing to display if this URI is a desktop app URI, which pairs the login
+    /// with an app on the Bitwarden desktop app. `nil` if this URI isn't shown as a desktop app.
+    var desktopAppPairing: DesktopAppPairing? {
+        guard isDesktopAppUri else { return nil }
+        guard let pairingUri = DesktopAutotypePairingUri(uri: uri) else { return .invalid }
+        return .valid(appName: pairingUri.appName)
+    }
 
     /// A unique identifier for this uri.
     var id: String
@@ -81,5 +90,37 @@ struct UriState: Equatable, Hashable, Identifiable {
             uri: loginUriView.uri ?? "",
             uriChecksum: loginUriView.uriChecksum,
         )
+    }
+}
+
+// MARK: - UriState.DesktopAppPairing
+
+extension UriState {
+    /// A desktop app URI to display, which pairs the login with an app on the Bitwarden desktop app.
+    ///
+    enum DesktopAppPairing: Equatable {
+        /// A desktop app URI that isn't a valid pairing and can't be read.
+        case invalid
+
+        /// A valid pairing with the paired app's name.
+        case valid(appName: String)
+
+        /// The name to display for the paired app, or "Invalid app pairing" if the pairing can't
+        /// be read.
+        var appName: String {
+            switch self {
+            case .invalid: Localizations.invalidAppPairing
+            case let .valid(appName): appName
+            }
+        }
+
+        /// A message to display below the pairing, explaining how to fix it if it can't be read.
+        /// `nil` for a valid pairing.
+        var message: String? {
+            switch self {
+            case .invalid: Localizations.thisPairingCantBeReadDescriptionLong
+            case .valid: nil
+            }
+        }
     }
 }

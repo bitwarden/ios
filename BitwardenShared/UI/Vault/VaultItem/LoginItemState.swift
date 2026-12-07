@@ -117,6 +117,24 @@ extension LoginItemState {
         uris.first { !(isAutotypeGAFeatureFlagEnabled && $0.isDesktopAppURI) }
             .flatMap { URL(string: $0.uri)?.sanitized.host }
     }
+
+    /// Whether any of the login's URIs are displayed as desktop apps.
+    var hasDisplayedDesktopAppUris: Bool {
+        uris.contains { desktopAppPairing(for: $0) != nil }
+    }
+
+    /// Returns the desktop app pairing to display for one of the login's URIs, or `nil` if the URI
+    /// is displayed like any other URI. Desktop app URIs are only displayed as desktop apps when the
+    /// `windows-desktop-autotype-ga` feature flag is enabled.
+    ///
+    /// - Parameter uriState: One of the login's URIs.
+    /// - Returns: The desktop app pairing to display, or `nil` if the URI isn't displayed as a
+    ///   desktop app.
+    ///
+    func desktopAppPairing(for uriState: UriState) -> UriState.DesktopAppPairing? {
+        guard isAutotypeGAFeatureFlagEnabled else { return nil }
+        return uriState.desktopAppPairing
+    }
 }
 
 extension LoginItemState: ViewLoginItemState {
