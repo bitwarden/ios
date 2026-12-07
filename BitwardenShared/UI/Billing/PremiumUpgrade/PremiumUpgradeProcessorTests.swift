@@ -226,6 +226,23 @@ struct PremiumUpgradeProcessorTests {
         #expect(alert.title == Localizations.paymentNotReceivedYet)
     }
 
+    /// `perform(_:)` with `.upgradeNowTapped` creates a new checkout session when the user taps
+    /// "Try again" on the payment-not-received alert.
+    @Test
+    func perform_upgradeNowTapped_checkoutCanceled_tryAgainTapped() async throws {
+        let checkoutURL = URL(string: "https://checkout.stripe.com/session")!
+        billingService.createCheckoutSessionReturnValue = checkoutURL
+        billingService.premiumCheckoutStatusPublisherReturnValue = PassthroughSubject<PremiumCheckoutStatus, Never>()
+            .eraseToAnyPublisher()
+        delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
+        await subject.perform(.upgradeNowTapped)
+        let alert = try #require(coordinator.alertShown.last)
+
+        try await alert.tapAction(title: Localizations.tryAgain)
+
+        #expect(billingService.createCheckoutSessionCallsCount == 2)
+    }
+
     /// `receive(_:)` with `.cancelTapped` navigates to dismiss.
     @Test
     func receive_cancelTapped() {
