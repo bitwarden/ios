@@ -20,9 +20,11 @@ final class VaultListProcessor: StateProcessor<
     typealias Services = HasApplication
         & HasAuthRepository
         & HasAuthService
+        & HasAutofillPromptService
         & HasBillingRepository
         & HasBillingService
         & HasChangeKdfService
+        & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
         & HasEventService
@@ -116,7 +118,7 @@ final class VaultListProcessor: StateProcessor<
 
     // MARK: Methods
 
-    override func perform(_ effect: VaultListEffect) async {
+    override func perform(_ effect: VaultListEffect) async { // swiftlint:disable:this function_body_length
         switch effect {
         case .appeared:
             await appeared()
@@ -126,6 +128,8 @@ final class VaultListProcessor: StateProcessor<
             await checkAppReviewEligibility()
         case .dismissArchiveOnboardingActionCard:
             await dismissArchiveOnboardingActionCard()
+        case .dismissAutofillActionCard:
+            await services.autofillPromptService.dismissVaultActionCard()
         case .dismissFlightRecorderToastBanner:
             await dismissFlightRecorderToastBanner()
         case .dismissImportLoginsActionCard:
@@ -138,9 +142,11 @@ final class VaultListProcessor: StateProcessor<
             state.shouldShowUpgradedToPremiumActionCard = false
             await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case let .itemPressed(item):
-            handleItemTapped(item)
+            await handleItemTapped(item)
         case let .morePressed(item):
             await morePressed(item: item)
+        case .optOutOfAutofillActionCard:
+            await services.autofillPromptService.optOutOfVaultActionCard()
         case let .profileSwitcher(profileEffect):
             await handleProfileSwitcherEffect(profileEffect)
         case .refreshAccountProfiles:
@@ -151,6 +157,8 @@ final class VaultListProcessor: StateProcessor<
             await searchVault(for: text)
         case .streamAccountSetupProgress:
             await streamAccountSetupProgress()
+        case .streamAutofillActionCard:
+            await streamAutofillActionCard()
         case .streamFlightRecorderLog:
             await streamFlightRecorderLog()
         case .streamOrganizations:
@@ -163,8 +171,13 @@ final class VaultListProcessor: StateProcessor<
             await streamVaultList()
         case .tryAgainTapped:
             await tryAgainTapped()
+        case .turnOnAutofill:
+            state.url = await services.autofillPromptService.turnOnAutofill()
         case .upgradeToPremium:
             await upgradeToPremium()
+        case .windowBecameActive:
+            guard state.isAutofillOffActionCardEnabled else { return }
+            await services.autofillPromptService.refreshAutofillStatus()
         }
     }
 
@@ -250,6 +263,8 @@ extension VaultListProcessor {
 
     /// Called when the vault list appears on screen.
     private func appeared() async {
+        state.isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
+
         // This is being loaded before and after syncing to avoid glitches on which cipher types
         // are allowed while the vault is being refreshed/synced, as feature flags or policies may change that.
         await loadItemTypesUserCanCreate()
@@ -417,7 +432,7 @@ extension VaultListProcessor {
     ///
     /// - Parameter item: The `VaultListItem` that was tapped.
     ///
-    private func handleItemTapped(_ item: VaultListItem) {
+    private func handleItemTapped(_ item: VaultListItem) async {
         switch item.itemType {
         case let .cipher(cipherListView, _):
             if cipherListView.isDecryptionFailure, let cipherId = cipherListView.id {
@@ -429,12 +444,16 @@ extension VaultListProcessor {
             }
         case let .group(group, count):
             if !state.hasPremium, group == .archive, count == 0 {
+                let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
                 coordinator.showAlert(
-                    Alert.archiveUnavailable(action: { [weak self] in
-                        Task { [weak self] in
-                            await self?.navigateToPremiumUpgrade()
-                        }
-                    }),
+                    Alert.archiveUnavailable(
+                        isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                        action: { [weak self] in
+                            Task { [weak self] in
+                                await self?.navigateToPremiumUpgrade()
+                            }
+                        },
+                    ),
                 )
                 return
             }
@@ -800,6 +819,19 @@ extension VaultListProcessor {
         }
     }
 
+    /// Refreshes whether autofill is turned on and streams whether the autofill action card should
+    /// be shown. No-op if the autofill off action card feature flag is disabled.
+    ///
+    private func streamAutofillActionCard() async {
+        guard await services.configService.getFeatureFlag(.autofillOffActionCard) else { return }
+        state.isAutofillOffActionCardEnabled = true
+
+        await services.autofillPromptService.refreshAutofillStatus()
+        for await isVisible in await services.autofillPromptService.vaultActionCardVisibilityPublisher().values {
+            state.shouldShowAutofillActionCard = isVisible
+        }
+    }
+
     /// Streams the flight recorder enabled status.
     ///
     private func streamFlightRecorderLog() async {
@@ -856,6 +888,7 @@ extension VaultListProcessor {
         for await _ in services.syncService.syncCompletePublisher() {
             await loadItemTypesUserCanCreate()
             await refreshPremiumActionCards()
+            state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
         }
     }
 

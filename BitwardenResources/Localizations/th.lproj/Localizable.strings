@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "อีเมล (จำเป็น)";
 "DomainNameRequiredParenthesis" = "ชื่อโดเมน (จำเป็น)";
 "APIKeyRequiredParenthesis" = "คีย์ API (จำเป็น)";
+"DomainName" = "Domain name";
+"APIKey" = "คีย์ API";
 "Service" = "บริการ";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "การเก็บถาวรรายการเป็นฟีเจอร์พรีเมียม แผนปัจจุบันของคุณไม่สามารถใช้งานฟีเจอร์นี้ได้";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "การเพิ่มไฟล์แนบเป็นคุณสมบัติพรีเมียม แผนปัจจุบันของคุณไม่รวมการเข้าถึงคุณสมบัตินี้";
 "UpgradeToPremium" = "อัปเกรดเป็นพรีเมียม";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "รายการนี้เก็บถาวรอยู่";
 "YourPremiumSubscriptionEnded" = "สมาชิกพรีเมียมสิ้นสุดลงแล้ว";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "โปรดเปิดใช้พรีเมียมอีกครั้งเพื่อเข้าถึงรายการเก็บถาวร หากแก้ไขรายละเอียดของรายการที่เก็บถาวรก่อนเปิดใช้งาน รายการนั้นจะย้ายกลับไปที่ตู้นิรภัย";
@@ -1308,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "เพื่อความปลอดภัย อย่าแชร์หรือส่งไฟล์นี้ผ่านช่องทางที่ไม่ปลอดภัย (เช่น อีเมล) และลบไฟล์เมื่อใช้งานเสร็จแล้ว";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

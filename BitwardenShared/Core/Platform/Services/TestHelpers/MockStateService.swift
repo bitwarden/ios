@@ -16,6 +16,7 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var accountSetupAutofill = [String: AccountSetupProgress]()
     var accountSetupAutofillError: Error?
     var accountSetupImportLogins = [String: AccountSetupProgress]()
+    var accountSetupImportLoginsError: Error?
     var accountSetupVaultUnlock = [String: AccountSetupProgress]()
     var accountTokens: Account.AccountTokens?
     var accountVolatileData: [String: AccountVolatileData] = [:]
@@ -35,6 +36,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var appRehydrationState = [String: AppRehydrationState]()
     var appTheme: AppTheme?
     var archiveOnboardingShown = false
+    var autofillActionCardDismissedSubject = CurrentValueSubject<Date?, Never>(nil)
+
+    var autofillActionCardOptedOut: Bool {
+        get { autofillActionCardOptedOutSubject.value }
+        set { autofillActionCardOptedOutSubject.send(newValue) }
+    }
+
+    var autofillActionCardOptedOutSubject = CurrentValueSubject<Bool, Never>(false)
     var biometricsEnabled = [String: Bool]()
     var capturedUserId: String?
     var clearClipboardValues = [String: ClearClipboardValue]()
@@ -63,13 +72,12 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var doesActiveAccountHavePremiumPersonallyCalled = false // swiftlint:disable:this identifier_name
     var doesActiveAccountHavePremiumPersonallyResult: Bool = true // swiftlint:disable:this identifier_name
     var encryptedPinByUserId = [String: String]()
-    var environmentURLs = [String: EnvironmentURLData]()
-    var environmentURLsError: Error?
     var eventsResult: Result<Void, Error> = .success(())
     var events = [String: [EventData]]()
     var flightRecorderData: FlightRecorderData?
     var forcePasswordResetReason = [String: ForcePasswordResetReason]()
     var getHasPerformedSyncAfterLoginError: Error?
+    var getPendingAccountSetupOnboardingError: Error?
     var hasPerformedSyncAfterLogin = [String: Bool]()
     var introCarouselShown = false
     var isAuthenticated = [String: Bool]()
@@ -90,6 +98,10 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var lastSyncTimeSubject = CurrentValueSubject<Date?, Never>(nil)
     var lastUserShouldConnectToWatch = false
     var manuallyLockedAccounts = [String: Bool]()
+    // swiftlint:disable:next identifier_name
+    var markAccountSetupOnboardingPendingForActiveAccountCalled = false
+    // swiftlint:disable:next identifier_name
+    var markAccountSetupOnboardingPendingForActiveAccountResult: Result<Void, Error> = .success(())
     var masterPasswordHashes = [String: String]()
     var masterPasswordUnlockByUserId = [String: MasterPasswordUnlockResponseModel]()
     var notificationsLastRegistrationDates = [String: Date]()
@@ -97,6 +109,7 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     // swiftlint:disable:next identifier_name
     var organizationUserNotificationBannerDismissals = [String: OrganizationUserNotificationBannerDismissal]()
     var passwordGenerationOptions = [String: PasswordGenerationOptions]()
+    var pendingAccountSetupOnboarding = [String: Bool]()
     var pendingAppIntentActions: [PendingAppIntentAction]?
     var pendingAppIntentActionsSubject = CurrentValueSubject<[PendingAppIntentAction]?, Never>(nil)
     var pinProtectedUserKeyError: Error?
@@ -104,13 +117,13 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var pinProtectedUserKeyEnvelopeError: Error?
     var pinProtectedUserKeyEnvelopeValue = [String: String]()
     var pinUnlockRequiresPasswordAfterRestartValue = false // swiftlint:disable:this identifier_name
-    var preAuthEnvironmentURLs: EnvironmentURLData?
     var accountCreationEnvironmentURLs = [String: EnvironmentURLData]()
     var preAuthServerConfig: ServerConfig?
     var rememberedOrgIdentifier: String?
     var reviewPromptData: ReviewPromptData?
     var setHasPerformedSyncAfterLoginError: Error?
     var setManuallyLockedAccountError: Error?
+    var setPendingAccountSetupOnboardingError: Error?
     var showWebIcons = true
     var showWebIconsSubject = CurrentValueSubject<Bool, Never>(true)
     var siriAndShortcutsAccess = [String: Bool]()
@@ -159,6 +172,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         addFillAssistDebugRuleUsernameId = usernameFieldId
         addFillAssistDebugRulePasswordId = passwordFieldId
         try addFillAssistDebugRuleResult.get()
+    }
+
+    func clearAutofillActionCardDismissal() async {
+        autofillActionCardDismissedSubject.send(nil)
+    }
+
+    func clearAutofillActionCardOptOut() async {
+        autofillActionCardOptedOut = false
     }
 
     func clearFillAssistCache() async throws {
@@ -336,14 +357,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         return encryptedPinByUserId[userId] ?? nil
     }
 
-    func getEnvironmentURLs(userId: String?) async throws -> EnvironmentURLData? {
-        if let environmentURLsError {
-            throw environmentURLsError
-        }
-        let userId = try unwrapUserId(userId)
-        return environmentURLs[userId]
-    }
-
     func getEvents(userId: String?) async throws -> [EventData] {
         try eventsResult.get()
         let userId = try unwrapUserId(userId)
@@ -430,12 +443,16 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         return passwordGenerationOptions[userId]
     }
 
-    func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
-        pendingAppIntentActions
+    func getPendingAccountSetupOnboarding(userId: String?) async throws -> Bool? {
+        if let getPendingAccountSetupOnboardingError {
+            throw getPendingAccountSetupOnboardingError
+        }
+        let userId = try unwrapUserId(userId)
+        return pendingAccountSetupOnboarding[userId]
     }
 
-    func getPreAuthEnvironmentURLs() async -> EnvironmentURLData? {
-        preAuthEnvironmentURLs
+    func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
+        pendingAppIntentActions
     }
 
     func getAccountCreationEnvironmentURLs(email: String) async -> EnvironmentURLData? {
@@ -529,6 +546,11 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         logoutAccountUserInitiated = userInitiated
     }
 
+    func markAccountSetupOnboardingPendingForActiveAccount() async throws {
+        markAccountSetupOnboardingPendingForActiveAccountCalled = true
+        try markAccountSetupOnboardingPendingForActiveAccountResult.get()
+    }
+
     func pinProtectedUserKey(userId: String?) async throws -> String? {
         if let pinProtectedUserKeyError { throw pinProtectedUserKeyError }
         let userId = try unwrapUserId(userId)
@@ -584,6 +606,9 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func setAccountSetupImportLogins(_ importLoginsSetup: AccountSetupProgress?, userId: String?) async throws {
         let userId = try unwrapUserId(userId)
+        if let accountSetupImportLoginsError {
+            throw accountSetupImportLoginsError
+        }
         accountSetupImportLogins[userId] = importLoginsSetup
     }
 
@@ -676,11 +701,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         accountVolatileData[userId, default: AccountVolatileData()].pinProtectedUserKey = pin
     }
 
-    func setEnvironmentURLs(_ environmentURLs: EnvironmentURLData, userId: String?) async throws {
-        let userId = try unwrapUserId(userId)
-        self.environmentURLs[userId] = environmentURLs
-    }
-
     func setEvents(_ events: [EventData], userId: String?) async throws {
         let userId = try unwrapUserId(userId)
         self.events[userId] = events
@@ -727,6 +747,22 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func setLearnNewLoginActionCardStatus(_ status: AccountSetupProgress) async {
         learnNewLoginActionCardStatus = status
+    }
+
+    func autofillActionCardDismissedDatePublisher() async -> AnyPublisher<Date?, Never> {
+        autofillActionCardDismissedSubject.eraseToAnyPublisher()
+    }
+
+    func autofillActionCardOptedOutPublisher() async -> AnyPublisher<Bool, Never> {
+        autofillActionCardOptedOutSubject.eraseToAnyPublisher()
+    }
+
+    func setAutofillActionCardDismissedDate(_ date: Date?) async {
+        autofillActionCardDismissedSubject.send(date)
+    }
+
+    func setAutofillActionCardOptedOut(_ optedOut: Bool) async {
+        autofillActionCardOptedOut = optedOut
     }
 
     func setLastRequestToTurnOnCredentialProvider(_ date: Date?) async {
@@ -787,6 +823,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         passwordGenerationOptions[userId] = options
     }
 
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String?) async throws {
+        if let setPendingAccountSetupOnboardingError {
+            throw setPendingAccountSetupOnboardingError
+        }
+        let userId = try unwrapUserId(userId)
+        pendingAccountSetupOnboarding[userId] = isPending
+    }
+
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async {
         pendingAppIntentActions = actions
     }
@@ -810,10 +854,6 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
             userId,
             default: AccountVolatileData(),
         ].pinProtectedUserKey = pin
-    }
-
-    func setPreAuthEnvironmentURLs(_ urls: EnvironmentURLData) async {
-        preAuthEnvironmentURLs = urls
     }
 
     func setAccountCreationEnvironmentURLs(urls: EnvironmentURLData, email: String) async {

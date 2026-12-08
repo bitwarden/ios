@@ -540,6 +540,8 @@
 "EmailRequiredParenthesis" = "ایمیل (الزامی)";
 "DomainNameRequiredParenthesis" = "نام دامنه (الزامی)";
 "APIKeyRequiredParenthesis" = "کلید API (الزامی)";
+"DomainName" = "Domain name";
+"APIKey" = "کلید API";
 "Service" = "سرویس";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "رله فایرفاکس";
@@ -1086,6 +1088,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "بایگانی کردن موارد یک ویژگی ویژه هست. طرح فعلی شما شامل دسترسی به این قابلیت نیست.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "افزودن پیوست‌ها یک ویژگی ویژه است. طرح فعلی شما شامل دسترسی به این ویژگی نمی‌شود.";
 "UpgradeToPremium" = "ارتقا به ویژه";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "این مورد بایگانی شد.";
 "YourPremiumSubscriptionEnded" = "اشتراک ویژه شما به پایان رسید";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "برای دسترسی مجدد به بایگانی خود، اشتراک ویژه خود را مجدداً راه‌اندازی کنید. اگر قبل از راه‌اندازی مجدد، جزئیات یک مورد بایگانی شده را ویرایش کنید، آن مورد به گاوصندوق شما بازگردانده می‌شود.";
@@ -1309,3 +1312,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "برای امنیت خود، این پرونده را از طریق کانال‌های ناامن (مانند ایمیل) به اشتراک نگذارید یا ارسال نکنید و پس از اتمام کار، آن را حذف کنید.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

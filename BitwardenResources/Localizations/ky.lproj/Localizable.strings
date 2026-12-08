@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Электрондук почта (талап кылынат)";
 "DomainNameRequiredParenthesis" = "Домен аты (талап кылынат)";
 "APIKeyRequiredParenthesis" = "API ачкычы (талап кылынат)";
+"DomainName" = "Domain name";
+"APIKey" = "API ачкычы";
 "Service" = "Кызмат";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Буюмдарды архивдөө Premium функциясы. Учурдагы планыңыз бул функцияга кирүү мүмкүнчүлүгүн камтыбайт.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Тиркемелерди кошуу - Premium функциясы. Учурдагы планыңыз бул функцияга кирүү мүмкүнчүлүгүн камтыбайт.";
 "UpgradeToPremium" = "Premium абонементине өтүү";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Бул буюм архивделген.";
 "YourPremiumSubscriptionEnded" = "Premium жазылууңуз аяктады";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Архивиңизге кирүү мүмкүнчүлүгүн калыбына келтирүү үчүн, Premium жазылууңузду кайра баштаңыз. Эгер кайра баштоодон мурун архивделген буюмдун чоо-жайын өзгөртсөңүз, ал сейфиңизге кайра жылдырылат.";
@@ -1308,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Коопсуздугуңуз үчүн, бул файлды коопсуз эмес каналдар (мисалы, электрондук почта) аркылуу бөлүшпөңүз же жөнөтпөңүз жана колдонуп бүткөндөн кийин өчүрүңүз.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

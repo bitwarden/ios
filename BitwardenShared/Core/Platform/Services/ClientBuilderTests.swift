@@ -25,7 +25,7 @@ class ClientBuilderTests: BitwardenTestCase {
         appIDService = AppIDService(appIDSettingsStore: MockAppIDSettingsStore())
         clientCertificateService = MockClientCertificateService()
         clientManagedTokens = MockClientManagedTokens()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         subject = DefaultClientBuilder(
             appIDService: appIDService,
