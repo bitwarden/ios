@@ -83,7 +83,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
             // used to autofill on mobile.
             guard let uri = loginUri.uri,
                   !uri.isEmpty,
-                  !(excludeDesktopAppUris && DesktopAutotypePairingUri.isDesktopAppUri(uri))
+                  !(excludeDesktopAppUris && loginUri.isDesktopAppUri)
             else {
                 continue
             }

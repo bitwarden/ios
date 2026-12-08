@@ -114,7 +114,7 @@ extension LoginItemState {
     /// The website host that's passed to the generator to generate a website username. Desktop app
     /// URIs are skipped when the `windows-desktop-autotype-ga` feature flag is enabled.
     var generatorEmailWebsite: String? {
-        uris.first { !(isAutotypeGAFeatureFlagEnabled && DesktopAutotypePairingUri.isDesktopAppUri($0.uri)) }
+        uris.first { !(isAutotypeGAFeatureFlagEnabled && $0.isDesktopAppUri) }
             .flatMap { URL(string: $0.uri)?.sanitized.host }
     }
 }

@@ -114,7 +114,7 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
         let uris = cipher.login?.uris?.filter { loginUri in
             loginUri.match != .never
                 && loginUri.uri.isEmptyOrNil == false
-                && !(excludeDesktopAppUris && DesktopAutotypePairingUri.isDesktopAppUri(loginUri.uri))
+                && !(excludeDesktopAppUris && loginUri.isDesktopAppUri)
         }
         guard let firstUri = uris?.first, let uriString = firstUri.uri else {
             return nil

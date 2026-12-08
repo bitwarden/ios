@@ -501,7 +501,7 @@ class DefaultVaultRepository {
                     .first { loginUri in
                         loginUri.match != .never
                             && loginUri.uri.isEmptyOrNil == false
-                            && !(excludeDesktopAppUris && DesktopAutotypePairingUri.isDesktopAppUri(loginUri.uri))
+                            && !(excludeDesktopAppUris && loginUri.isDesktopAppUri)
                     }?
                     .uri
                 // Usernames and passwords are compared byte for byte, since `String` equality treats
