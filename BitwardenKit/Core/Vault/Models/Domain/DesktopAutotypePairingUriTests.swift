@@ -1,9 +1,8 @@
-import BitwardenKit
+import BitwardenKitMocks
 import Foundation
 import Testing
 
-@testable import BitwardenShared
-@testable import BitwardenSharedMocks
+@testable import BitwardenKit
 
 // MARK: - DesktopAutotypePairingUriTests
 

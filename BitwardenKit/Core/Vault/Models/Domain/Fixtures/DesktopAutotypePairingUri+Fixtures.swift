@@ -1,6 +1,6 @@
-@testable import BitwardenShared
+@testable import BitwardenKit
 
-extension DesktopAutotypePairingUri {
+public extension DesktopAutotypePairingUri {
     /// A valid pairing URI saved by the desktop app, pairing the login with "Microsoft Teams".
     static let fixtureUri = "desktopapp://autotype?version=1.0.0&data=eyJtZXRhZGF0YSI6eyJzY2hlbWFWZXJzaW9uIjp7Im1h"
         + "am9yIjoxLCJtaW5vciI6MCwicGF0Y2giOjB9LCJwYWlyaW5nVGltZXN0YW1wIjoxNzk2MzI4NjAzfSwiYXBwRGF0YSI6eyJuYW1lI"

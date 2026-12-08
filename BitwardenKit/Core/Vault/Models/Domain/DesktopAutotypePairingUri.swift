@@ -1,26 +1,18 @@
-import BitwardenKit
 import Foundation
 
 // MARK: - DesktopAutotypePairingUri
 
-/// A Desktop Autotype Pairing URI, saved as a login URI by the desktop app to pair the login with a
-/// desktop app for Autotype:
+/// A Desktop Autotype Pairing URI, saved as a login URI by the Windows desktop app to pair the
+/// login with a desktop app for Autotype:
 ///
 /// `desktopapp://autotype?version=<version>&data=<data>`
 ///
 /// - `version` is the SemVer version of this URI format. Only major version 1 is supported.
 /// - `data` is the Autotype Pairing Data, stored as unpadded base64url encoded UTF-8 JSON.
 ///
-/// This mirrors the source of truth in the clients repo:
-/// `libs/common/src/desktop-native/models/desktop-autotype-pairing-uri.ts` and
-/// `libs/common/src/desktop-native/models/autotype-pairing-data.ts`.
+/// The URI holds decrypted vault data, so it must never be logged.
 ///
-/// Mobile can't create or edit pairings, so this only reads the URI. The saved URI string must be
-/// kept and written back unchanged.
-///
-/// The URI holds decrypted vault data (including the paired app's path), so it must never be logged.
-///
-struct DesktopAutotypePairingUri: Equatable {
+public struct DesktopAutotypePairingUri: Equatable {
     // MARK: Type Properties
 
     /// The prefix of every login URI that pairs the login with a desktop app.
@@ -32,7 +24,7 @@ struct DesktopAutotypePairingUri: Equatable {
     // MARK: Properties
 
     /// The name of the paired app. Never empty.
-    let appName: String
+    public let appName: String
 
     // MARK: Initialization
 
@@ -42,7 +34,7 @@ struct DesktopAutotypePairingUri: Equatable {
     /// - Returns: `nil` if the string is not a valid pairing URI of a supported version, with data
     ///   that adheres to a 1.x.y version of the Autotype Pairing Data Schema.
     ///
-    init?(uri: String) {
+    public init?(uri: String) {
         guard uri.hasPrefix(Self.pairingUriBase), !uri.contains("#") else { return nil }
 
         let params = Self.queryParameters(String(uri.dropFirst(Self.pairingUriBase.count)))
@@ -71,7 +63,7 @@ struct DesktopAutotypePairingUri: Equatable {
     /// - Parameter uri: The login URI string.
     /// - Returns: Whether the URI is a desktop app URI.
     ///
-    static func isDesktopAppUri(_ uri: String?) -> Bool {
+    public static func isDesktopAppUri(_ uri: String?) -> Bool {
         uri?.hasPrefix(desktopAppUriPrefix) ?? false
     }
 
