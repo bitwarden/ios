@@ -2,10 +2,10 @@ import OSLog
 
 // MARK: - DefaultValueProvider
 
-/// A protocol for defining a default value for a `Decodable` type if an invalid or missing value
-/// is received.
+/// A protocol for defining a default value for a raw-value enum if an invalid or missing value is
+/// received.
 ///
-public protocol DefaultValueProvider: Decodable {
+public protocol DefaultValueProvider: Decodable, RawRepresentable where RawValue: Codable {
     /// The default value to use if the value to decode is invalid or missing.
     static var defaultValue: Self { get }
 }
@@ -31,7 +31,7 @@ public protocol DefaultValueProvider: Decodable {
 /// ```
 ///
 @propertyWrapper
-public struct DefaultValue<T: DefaultValueProvider & RawRepresentable> where T.RawValue: Codable {
+public struct DefaultValue<T: DefaultValueProvider> {
     // MARK: Properties
 
     /// The decoded value, or `nil` if the value was missing, `null`, or the wrong JSON type.
