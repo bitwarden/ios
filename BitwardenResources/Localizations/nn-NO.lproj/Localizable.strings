@@ -28,6 +28,7 @@
 "FolderCreated" = "Ei ny mappe vart laga.";
 "FolderDeleted" = "Mappa vart fjerna.";
 "FolderNone" = "Inga mappe";
+"Folders" = "Mapper";
 "FolderUpdated" = "Retta mappa.";
 "MyFolder" = "Mappa mi";
 "MyFolders" = "Mappene mine";
@@ -261,8 +262,12 @@
 "ShowWebsiteIconsDescription" = "Vis eit gjenkjenneleg bilete ved sida av kvar pålogging.";
 "IconsUrl" = "Ikon-tenar-URL";
 "AutofillWithBitwarden" = "Autoutfyll med Bitwarden";
+/* Section header and screen title for viewing/managing a cipher's collections. */
+"Collections" = "Samlingar";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Delte mapper";
+/* Empty state message shown when a collection has no items. */
+"NoItemsCollection" = "Det finst ingen element i denne samlinga";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "Det finst ingen element i denne delte mappa";
 "NoItemsFolder" = "Det finst ingen element i denne mappa";
@@ -284,6 +289,8 @@
 "RegEx" = "Regulært uttrykk";
 "StartsWith" = "Startar med";
 "MatchDetection" = "Samsvarsregistrering";
+/* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"Organization" = "Samskipnad";
 "HoldYubikeyNearTop" = "Hald Yubikeyen nær toppen av eininga.";
 "TryAgain" = "Prøv igjen";
 "YubiKeyInstructionIos" = "For å halde fram, hald YubiKey NEO mot baksida av eininga.";
@@ -319,17 +326,27 @@
 "NoItemsToList" = "Det er ingen oppføringar å syna.";
 "MoveDown" = "Flytta ned";
 "MoveUp" = "Flytta opp";
+/* Empty state message on the Collections screen shown when a user has no collections. */
+"NoCollectionsToList" = "Det finst ingen samlingar å liste.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "Det finst ingen delte mapper å liste.";
 "MovedItemToOrg" = "%1$@ er flytta til %2$@.";
+/* Alert message shown when saving an item with no collection selected. */
+"SelectOneCollection" = "Du må velje minst éi samling.";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "Du må velje minst éi delt mappe.";
 "Share" = "Del";
 "ShareAll" = "Del alle";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
+"MoveToOrganization" = "Flytta til samskipnad";
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Ingen kvelv å liste.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
+"NoOrgsToList" = "Det er ingen samskipnader å syna.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Vel eit kvelv du ønskjer å flytte dette elementet til. Å flytte til eit anna kvelv overfører eigarskap av elementet til den organisasjonen. Du vil ikkje lenger vere direkte eigar av dette elementet når det er flytta.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
+"MoveToOrgDesc" = "Vel ei samskipnad du ynskjer å flytta denne oppføringa til. Ved å flytta ei oppføring til ei samskipnad fører ein eigarskapen til oppføringa til den samskipnaden. Du vil ikkje lenger ha bein eigarskap til denne oppføringa etter ho er flytta.";
 "NumberOfWords" = "Antal ord";
 "Passphrase" = "Passfrase";
 "WordSeparator" = "Orddelar";
@@ -522,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-post (påkravd)";
 "DomainNameRequiredParenthesis" = "Domenenamn (påkravd)";
 "APIKeyRequiredParenthesis" = "API-nøkkel (påkravd)";
+"DomainName" = "Domain name";
+"APIKey" = "API-nøkkel";
 "Service" = "Teneste";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -873,6 +892,7 @@
 "PersonalDetails" = "Personlege detaljar";
 "ContactInfo" = "Kontaktinfo";
 "Identification" = "Identifikasjon";
+"Owner" = "Eigar";
 "VerifyYourIdentity" = "Stadfest identiteten din";
 "ThisOperationIsNotAllowedOnThisAccount" = "This operation is not allowed on this account";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "An error occurred while trying to lock the current user";
@@ -890,9 +910,13 @@
 "ShowMore" = "Vis meir";
 "ShowLess" = "Vis mindre";
 "ItemNameX" = "Elementnamn, %1$@";
+"OwnerX" = "Eigar, %1$@";
 "VaultX" = "Kvelv, %1$@";
+/* VoiceOver accessibility label for a collection the item belongs to. */
+"CollectionX" = "Samling, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Delt mappe, %1$@";
+"FolderX" = "Mappe, %1$@";
 "MyFolderX" = "My folder, %1$@";
 "ItemXOfY" = "Element %1$@ av %2$@";
 "ViewRecordedLogs" = "Vis registrerte loggar";
@@ -1063,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Å arkivere element er ein Premium-funksjon. Den noverande planen din gir ikkje tilgang til denne funksjonen.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Å leggje ved vedlegg er ein Premium-funksjon. Den noverande planen din gir ikkje tilgang til denne funksjonen.";
 "UpgradeToPremium" = "Oppgrader til Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Dette elementet er arkivert.";
 "YourPremiumSubscriptionEnded" = "Premium-abonnementet ditt er avslutta";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "For å få tilgang til arkivet ditt att, start Premium-abonnementet på nytt. Viss du redigerer detaljar for eit arkivert element før du startar på nytt, vil det bli flytta tilbake til kvelvet.";
@@ -1286,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Av omsyn til sikkerheita, ikkje del eller send denne fila over usikre kanalar (til dømes e-post), og slett ho når du er ferdig.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

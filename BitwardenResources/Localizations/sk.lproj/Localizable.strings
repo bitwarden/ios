@@ -28,6 +28,7 @@
 "FolderCreated" = "Nový priečinok vytvorený";
 "FolderDeleted" = "Priečinok bol odstránený.";
 "FolderNone" = "Žiadny priečinok";
+"Folders" = "Priečinky";
 "FolderUpdated" = "Priečinok bol uložený";
 "MyFolder" = "Môj priečinok";
 "MyFolders" = "Moje priečinky";
@@ -261,8 +262,12 @@
 "ShowWebsiteIconsDescription" = "Pri každom prihlásení zobrazí rozpoznateľný obrázok.";
 "IconsUrl" = "URL servera ikon";
 "AutofillWithBitwarden" = "Automaticky vyplniť Bitwardenom";
+/* Section header and screen title for viewing/managing a cipher's collections. */
+"Collections" = "Zbierky";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Zdieľané priečinky";
+/* Empty state message shown when a collection has no items. */
+"NoItemsCollection" = "V zbierke sa nenachádzajú žiadne položky";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "V tomto zdieľanom priečinku sa nenachádzajú žiadne položky";
 "NoItemsFolder" = "V tomto priečinku sa nenachádzajú žiadne položky";
@@ -284,6 +289,8 @@
 "RegEx" = "Regulárny výraz";
 "StartsWith" = "Začína na";
 "MatchDetection" = "Zisťovanie zhody";
+/* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"Organization" = "Organizácia";
 "HoldYubikeyNearTop" = "Držte vaše Yubikey blízko hornej časti prístroja.";
 "TryAgain" = "Skúsiť Znovu";
 "YubiKeyInstructionIos" = "Ak chcete pokračovať, podržte YubiKey NEO na zadnej strane prístroja.";
@@ -319,17 +326,27 @@
 "NoItemsToList" = "Neexistujú žiadne položky na zobrazenie.";
 "MoveDown" = "Posunúť nižšie";
 "MoveUp" = "Posunúť vyššie";
+/* Empty state message on the Collections screen shown when a user has no collections. */
+"NoCollectionsToList" = "Neexistujú žiadne zbierky na zobrazenie.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "Na zobrazenie nie sú žiadne zdieľané priečinky.";
 "MovedItemToOrg" = "%1$@ presunuté do %2$@.";
+/* Alert message shown when saving an item with no collection selected. */
+"SelectOneCollection" = "Musíte vybrať aspoň jednu zbierku.";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "Musíte vybrať aspoň jeden zdieľaný priečinok.";
 "Share" = "Zdieľať";
 "ShareAll" = "Zdieľať všetko";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
+"MoveToOrganization" = "Presunúť do organizácie";
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Nie sú žiadne trezory na zobrazenie.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
+"NoOrgsToList" = "Žiadne organizácie na zobrazenie.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Vyberte trezor, do ktorého chcete túto položku presunúť. Presunutím do iného trezoru sa vlastníctvo položky prevedie na danú organizáciu. Po presunutí už nebudete priamym vlastníkom tejto položky.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
+"MoveToOrgDesc" = "Vyberte organizáciu, do ktorej chcete túto položku presunúť. Presunutím do organizácie sa vlastníctvo položky prevedie na túto organizáciu. Po presunutí už nebudete priamym vlastníkom tejto položky.";
 "NumberOfWords" = "Počet slov";
 "Passphrase" = "Prístupová fráza";
 "WordSeparator" = "Oddeľovač slov";
@@ -522,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-mail (povinné)";
 "DomainNameRequiredParenthesis" = "Názov domény (povinné)";
 "APIKeyRequiredParenthesis" = "Kľúč API (povinné)";
+"DomainName" = "Názov domény";
+"APIKey" = "Kľúč API";
 "Service" = "Služba";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -873,6 +892,7 @@
 "PersonalDetails" = "Osobné údaje";
 "ContactInfo" = "Kontaktné informácie";
 "Identification" = "Identifikácia";
+"Owner" = "Vlastník";
 "VerifyYourIdentity" = "Overte svoju totožnosť";
 "ThisOperationIsNotAllowedOnThisAccount" = "Táto operácia nie je s týmto účtom povolená";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "Pri pokuse o uzamknutie aktuálneho používateľa sa vyskytla chyba";
@@ -890,9 +910,13 @@
 "ShowMore" = "Zobraziť viac";
 "ShowLess" = "Zobraziť menej";
 "ItemNameX" = "Názov položky, %1$@";
+"OwnerX" = "Vlastník, %1$@";
 "VaultX" = "Trezor, %1$@";
+/* VoiceOver accessibility label for a collection the item belongs to. */
+"CollectionX" = "Zbierka, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Zdieľaný priečinok, %1$@";
+"FolderX" = "Priečinok, %1$@";
 "MyFolderX" = "Môj priečinok, %1$@";
 "ItemXOfY" = "Položka %1$@ z %2$@";
 "ViewRecordedLogs" = "Zobraziť zaznamenané logy";
@@ -1063,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Archivovanie položiek je prémiová funkcia. Váš aktuálny plán nezahŕňa prístup k tejto funkcii.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Pridávanie príloh je prémiová funkcia. Váš aktuálny plán nezahŕňa prístup k tejto funkcii.";
 "UpgradeToPremium" = "Upgradovať na Prémium";
+"ExplorePremium" = "Preskúmať Prémium";
 "ThisItemIsArchived" = "Táto položka je archivovaná.";
 "YourPremiumSubscriptionEnded" = "Vaše predplatné Prémium skončilo";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Ak chcete obnoviť prístup k svojmu archívu, reštartujte predplatné Prémium. Ak pred reštartom upravíte podrobnosti archivovanej položky, bude presunutá späť do trezoru.";
@@ -1286,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "V záujme bezpečnosti nezdieľajte ani neposielajte tento súbor nezabezpečenými kanálmi (napríklad e-mailom) a po skončení ho odstráňte.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Vytvoriť prihlasovacie údaje";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Už viac nepripomínať";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v Nastavenia > Zabezpečenie účtu.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Názov Sendu";

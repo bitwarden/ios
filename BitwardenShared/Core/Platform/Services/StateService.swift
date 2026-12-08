@@ -212,13 +212,6 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func getEncryptedPin(userId: String?) async throws -> String?
 
-    /// Gets the environment URLs for a user ID.
-    ///
-    /// - Parameter userId: The user ID associated with the environment URLs.
-    /// - Returns: The user's environment URLs.
-    ///
-    func getEnvironmentURLs(userId: String?) async throws -> EnvironmentURLData?
-
     /// Gets the events stored to disk to be uploaded in the future.
     ///
     /// - Parameters:
@@ -322,15 +315,22 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func getPasswordGenerationOptions(userId: String?) async throws -> PasswordGenerationOptions?
 
+    /// Gets the user's account setup onboarding state on this device. This is set to `true` when the user
+    /// logs in or creates an account on this device and no value is stored yet, and to `false` once the
+    /// account setup onboarding has been evaluated. It isn't cleared on logout, so onboarding is only shown
+    /// once per account per device.
+    ///
+    /// - Parameter userId: The user ID associated with the pending account setup onboarding.
+    /// - Returns: `true` if account setup onboarding is pending for the user, `false` if it has already been
+    ///     evaluated, or `nil` if the user hasn't logged in on this device since this value was introduced.
+    ///     This includes existing users who were already logged in before updating; they're marked as
+    ///     pending on their next login.
+    ///
+    func getPendingAccountSetupOnboarding(userId: String?) async throws -> Bool?
+
     /// Gets the pending actions from `AppIntent`s.
     /// - Returns: The pending actions to execute.
     func getPendingAppIntentActions() async -> [PendingAppIntentAction]?
-
-    /// Gets the environment URLs used by the app prior to the user authenticating.
-    ///
-    /// - Returns: The environment URLs used prior to user authentication.
-    ///
-    func getPreAuthEnvironmentURLs() async -> EnvironmentURLData?
 
     /// Gets the environment URLs for a given email during account creation.
     ///
@@ -738,6 +738,18 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func setPasswordGenerationOptions(_ options: PasswordGenerationOptions?, userId: String?) async throws
 
+    /// Sets the user's account setup onboarding state on this device. This is set to `true` when the user
+    /// logs in or creates an account on this device and no value is stored yet, and to `false` once the
+    /// account setup onboarding has been evaluated. It isn't cleared on logout, so onboarding is only shown
+    /// once per account per device.
+    ///
+    /// - Parameters:
+    ///   - isPending: `true` if account setup onboarding is pending for the user, `false` if it has already
+    ///     been evaluated, or `nil` to remove the value.
+    ///   - userId: The user ID associated with the pending account setup onboarding.
+    ///
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String?) async throws
+
     /// Sets the pending actions from `AppIntent`s.
     /// - Parameter actions: Actions pending to be executed.
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async
@@ -758,12 +770,6 @@ protocol StateService: AnyObject, DebugStateService {
     /// - Parameter pin: The user's pin.
     ///
     func setPinProtectedUserKeyToMemory(_ pin: String) async throws
-
-    /// Sets the environment URLs used prior to user authentication.
-    ///
-    /// - Parameter urls: The environment URLs used prior to user authentication.
-    ///
-    func setPreAuthEnvironmentURLs(_ urls: EnvironmentURLData) async
 
     /// Sets the environment URLs for a given email during account creation.
     /// - Parameters:
@@ -1095,14 +1101,6 @@ extension StateService {
     ///
     func getEncryptedPin() async throws -> String? {
         try await getEncryptedPin(userId: nil)
-    }
-
-    /// Gets the environment URLs for the active account.
-    ///
-    /// - Returns: The environment URLs for the active account.
-    ///
-    func getEnvironmentURLs() async throws -> EnvironmentURLData? {
-        try await getEnvironmentURLs(userId: nil)
     }
 
     /// Gets whether Fill Assist is enabled for the active account.
@@ -1554,6 +1552,12 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     /// A subject containing the app theme.
     private var appThemeSubject: CurrentValueSubject<AppTheme, Never>
 
+    /// A subject containing the time the user last dismissed the vault's autofill action card.
+    private var autofillActionCardDismissedSubject: CurrentValueSubject<Date?, Never>
+
+    /// A subject containing whether the user opted out of the vault's autofill action card.
+    private var autofillActionCardOptedOutSubject: CurrentValueSubject<Bool, Never>
+
     /// A subject containing the connect to watch value.
     private var connectToWatchByUserIdSubject = CurrentValueSubject<[String: Bool], Never>([:])
 
@@ -1615,6 +1619,8 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         self.userSessionKeychainRepository = userSessionKeychainRepository
 
         appThemeSubject = CurrentValueSubject(AppTheme(appSettingsStore.appTheme))
+        autofillActionCardDismissedSubject = CurrentValueSubject(appSettingsStore.autofillActionCardDismissedDate())
+        autofillActionCardOptedOutSubject = CurrentValueSubject(appSettingsStore.autofillActionCardOptedOut())
         showWebIconsSubject = CurrentValueSubject(!appSettingsStore.disableWebIcons)
 
         Task {
@@ -1805,11 +1811,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return appSettingsStore.encryptedPin(userId: userId)
     }
 
-    func getEnvironmentURLs(userId: String?) async throws -> EnvironmentURLData? {
-        let userId = try userId ?? getActiveAccountUserId()
-        return appSettingsStore.state?.accounts[userId]?.settings.environmentUrls
-    }
-
     func getEvents(userId: String?) async throws -> [EventData] {
         let userId = try userId ?? getActiveAccountUserId()
         return appSettingsStore.events(userId: userId)
@@ -1878,12 +1879,13 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return appSettingsStore.passwordGenerationOptions(userId: userId)
     }
 
-    func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
-        appSettingsStore.pendingAppIntentActions
+    func getPendingAccountSetupOnboarding(userId: String?) async throws -> Bool? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.pendingAccountSetupOnboarding(userId: userId)
     }
 
-    func getPreAuthEnvironmentURLs() async -> EnvironmentURLData? {
-        appSettingsStore.preAuthEnvironmentURLs
+    func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
+        appSettingsStore.pendingAppIntentActions
     }
 
     func getAccountCreationEnvironmentURLs(email: String) async -> EnvironmentURLData? {
@@ -2266,6 +2268,11 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setPasswordGenerationOptions(options, userId: userId)
     }
 
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPendingAccountSetupOnboarding(isPending, userId: userId)
+    }
+
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async {
         guard !actions.isEmptyOrNil else {
             appSettingsStore.pendingAppIntentActions = nil
@@ -2301,10 +2308,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
             getActiveAccountUserId(),
             default: AccountVolatileData(),
         ].pinProtectedUserKey = pinProtectedUserKey
-    }
-
-    func setPreAuthEnvironmentURLs(_ urls: EnvironmentURLData) async {
-        appSettingsStore.preAuthEnvironmentURLs = urls
     }
 
     func setAccountCreationEnvironmentURLs(urls: EnvironmentURLData, email: String) async {
@@ -2691,6 +2694,14 @@ extension DefaultStateService {
         )
     }
 
+    func clearAutofillActionCardDismissal() async {
+        await setAutofillActionCardDismissedDate(nil)
+    }
+
+    func clearAutofillActionCardOptOut() async {
+        await setAutofillActionCardOptedOut(false)
+    }
+
     func clearFillAssistCache() async throws {
         let userId = try getActiveAccountUserId()
         appSettingsStore.setFillAssistCachedData(nil, userId: userId)
@@ -2701,6 +2712,28 @@ extension DefaultStateService {
     func clearMasterPasswordUnlockForActiveAccount() async throws {
         let userId = try getActiveAccountUserId()
         await clearAccountMasterPasswordUnlockData(userId: userId)
+    }
+
+    func markAccountSetupOnboardingPendingForActiveAccount() async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
+    }
+}
+
+// MARK: EnvironmentStateService
+
+extension DefaultStateService: EnvironmentStateService {
+    func getEnvironmentURLs(userId: String?) async throws -> EnvironmentURLData? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.state?.accounts[userId]?.settings.environmentUrls
+    }
+
+    func getPreAuthEnvironmentURLs() async -> EnvironmentURLData? {
+        appSettingsStore.preAuthEnvironmentURLs
+    }
+
+    func setPreAuthEnvironmentURLs(_ urls: EnvironmentURLData) async {
+        appSettingsStore.preAuthEnvironmentURLs = urls
     }
 }
 
@@ -2784,8 +2817,26 @@ extension DefaultStateService: UserSessionStateService {
 // MARK: Autofill
 
 extension DefaultStateService: AutofillStateService {
+    func autofillActionCardDismissedDatePublisher() async -> AnyPublisher<Date?, Never> {
+        autofillActionCardDismissedSubject.eraseToAnyPublisher()
+    }
+
+    func autofillActionCardOptedOutPublisher() async -> AnyPublisher<Bool, Never> {
+        autofillActionCardOptedOutSubject.eraseToAnyPublisher()
+    }
+
     func getLastRequestToTurnOnCredentialProvider() async -> Date? {
         appSettingsStore.lastRequestToTurnOnCredentialProvider()
+    }
+
+    func setAutofillActionCardDismissedDate(_ date: Date?) async {
+        appSettingsStore.setAutofillActionCardDismissedDate(date)
+        autofillActionCardDismissedSubject.send(date)
+    }
+
+    func setAutofillActionCardOptedOut(_ optedOut: Bool) async {
+        appSettingsStore.setAutofillActionCardOptedOut(optedOut)
+        autofillActionCardOptedOutSubject.send(optedOut)
     }
 
     func setLastRequestToTurnOnCredentialProvider(_ date: Date?) async {

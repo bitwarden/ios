@@ -400,7 +400,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
     ///
     private func validateSend() async -> Bool { // swiftlint:disable:this function_body_length cyclomatic_complexity
         guard !state.name.isEmpty else {
-            let alert = Alert.validationFieldRequired(fieldName: Localizations.name)
+            let alert = Alert.validationFieldRequired(fieldName: Localizations.sendName)
             coordinator.showAlert(alert)
             return false
         }

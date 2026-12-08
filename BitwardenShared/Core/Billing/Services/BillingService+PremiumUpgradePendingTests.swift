@@ -34,7 +34,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
         billingAPIService.getSubscriptionReturnValue = .fixture()
         billingStateService = MockBillingStateService()
         billingStateService.getPremiumUpgradePendingReturnValue = false
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
         stateService = MockStateService()

@@ -33,7 +33,7 @@ struct BillingServiceActionCardTests {
         billingStateService.getSubscriptionAttentionCardVisibleReturnValue = false
         billingStateService.getUpgradedToPremiumActionCardVisibleReturnValue = false
         billingStateService.getPremiumUpgradeBannerDismissedReturnValue = false
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
         subject = DefaultBillingService(

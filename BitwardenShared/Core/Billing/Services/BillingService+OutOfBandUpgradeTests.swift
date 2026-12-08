@@ -47,7 +47,7 @@ struct BillingServiceOutOfBandUpgradeTests {
 
     init() {
         billingStateService = MockBillingStateService()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
         stateService = MockStateService()

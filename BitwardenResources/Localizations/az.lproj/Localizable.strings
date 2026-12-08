@@ -28,6 +28,7 @@
 "FolderCreated" = "Yeni qovluq yaradıldı.";
 "FolderDeleted" = "Qovluq silindi.";
 "FolderNone" = "Qovluq yoxdur";
+"Folders" = "Qovluqlar";
 "FolderUpdated" = "Qovluq saxlanıldı";
 "MyFolder" = "Qovluğum";
 "MyFolders" = "Qovluqlarım";
@@ -261,8 +262,12 @@
 "ShowWebsiteIconsDescription" = "Hər girişin yanında tanına bilən təsvir göstər.";
 "IconsUrl" = "Simgə server URL-si";
 "AutofillWithBitwarden" = "Bitwarden ilə avto-doldurma";
+/* Section header and screen title for viewing/managing a cipher's collections. */
+"Collections" = "Kolleksiyalar";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
 "SharedFolders" = "Paylaşılan qovluqlar";
+/* Empty state message shown when a collection has no items. */
+"NoItemsCollection" = "Bu kolleksiyada heç bir element yoxdur";
 /* Empty state message shown when a shared folder has no items. */
 "ThereAreNoItemsInThisSharedFolder" = "Bu paylaşılan qovluqda heç bir element yoxdur";
 "NoItemsFolder" = "Bu qovluqda heç bir element yoxdur";
@@ -284,6 +289,8 @@
 "RegEx" = "Müntəzəm ifadə";
 "StartsWith" = "Başlayır";
 "MatchDetection" = "Uyuşmanı aşkarlama";
+/* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
+"Organization" = "Təşkilat";
 "HoldYubikeyNearTop" = "Yubikey-nizi cihazınızın üzərində saxlayın.";
 "TryAgain" = "Yenidən sınayın";
 "YubiKeyInstructionIos" = "Davam etmək üçün Yubikey NEO-nuzu cihazınızın arxasına tutun.";
@@ -319,17 +326,27 @@
 "NoItemsToList" = "Sadalanacaq heç bir element yoxdur.";
 "MoveDown" = "Aşağı daşı";
 "MoveUp" = "Yuxarı daşı";
+/* Empty state message on the Collections screen shown when a user has no collections. */
+"NoCollectionsToList" = "Sadalanacaq heç bir kolleksiya yoxdur.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
 "ThereAreNoSharedFoldersToList" = "Sadalanacaq heç bir paylaşılan qovluq yoxdur.";
 "MovedItemToOrg" = "%1$@, %2$@ ünvanına daşındı.";
+/* Alert message shown when saving an item with no collection selected. */
+"SelectOneCollection" = "Ən azı bir kolleksiya seçməlisiniz.";
 /* Alert message shown when saving an item with no shared folder selected. */
 "YouMustSelectAtLeastOneSharedFolder" = "Ən azı bir paylaşılan qovluq seçməlisiniz.";
 "Share" = "Paylaş";
 "ShareAll" = "Hamısını paylaş";
-/* Empty state message shown when a user has no vaults available to move an item into. */
+/* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
+"MoveToOrganization" = "Təşkilata daşı";
+/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Sadalanacaq seyf yoxdur.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
+/* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
+"NoOrgsToList" = "Sadalanacaq heç bir təşkilat yoxdur.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Bu elementi daşımaq istədiyiniz seyfi seçin. Başqa bir seyfə daşımaq, elementin sahibliyini də həmin təşkilata daşıyacaq. Daşıdıqdan sonra bu elementə birbaşa sahibliyiniz olmayacaq.";
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
+"MoveToOrgDesc" = "Bu elementi daşımaq istədiyiniz təşkilatı seçin. Bir təşkilata daşımaq, elementin sahibliyini də həmin təşkilata daşıyacaq. Daşıdıqdan sonra bu elementə birbaşa sahibliyiniz olmayacaq.";
 "NumberOfWords" = "Söz sayı";
 "Passphrase" = "Uzun ifadə";
 "WordSeparator" = "Söz ayırıcı";
@@ -522,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-poçt (tələb olunur)";
 "DomainNameRequiredParenthesis" = "Domen adı (tələb olunur)";
 "APIKeyRequiredParenthesis" = "API açarı (tələb olunur)";
+"DomainName" = "Domen adı";
+"APIKey" = "API açarı";
 "Service" = "Xidmət";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -873,6 +892,7 @@
 "PersonalDetails" = "Fərdi məlumatlar";
 "ContactInfo" = "Əlaqə məlumatı";
 "Identification" = "İdentifikasiya";
+"Owner" = "Sahibi";
 "VerifyYourIdentity" = "Kimliyinizi doğrulayın";
 "ThisOperationIsNotAllowedOnThisAccount" = "Bu hesabda bu əməliyyata icazə verilmir";
 "AnErrorOccurredWhileTryingToLockTheCurrentUser" = "Hazırkı istifadəçini kilidləməyə çalışarkən bir xəta baş verdi";
@@ -890,9 +910,13 @@
 "ShowMore" = "Daha çox göstər";
 "ShowLess" = "Daha az göstər";
 "ItemNameX" = "Elementin adı, %1$@";
+"OwnerX" = "Sahibi, %1$@";
 "VaultX" = "Seyf, %1$@";
+/* VoiceOver accessibility label for a collection the item belongs to. */
+"CollectionX" = "Kolleksiya, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Paylaşılan qovluq, %1$@";
+"FolderX" = "Qovluq, %1$@";
 "MyFolderX" = "Qovluğum, %1$@";
 "ItemXOfY" = "Element %1$@/%2$@";
 "ViewRecordedLogs" = "Yazılmış qeydlərə bax";
@@ -1063,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Elementləri arxivləmə, Premium bir özəllikdir. Hazırkı planınızda bu özəlliyə erişim yoxdur.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Qoşmaların əlavə olunması, Premium bir özəllikdir. Hazırkı planınızda bu özəlliyə erişim yoxdur.";
 "UpgradeToPremium" = "\"Premium\"a yüksəlt";
+"ExplorePremium" = "Premium-u kəşf et";
 "ThisItemIsArchived" = "Bu element arxivləndi.";
 "YourPremiumSubscriptionEnded" = "Premium abunəliyiniz bitdi";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Arxivinizə təkrar erişmək üçün Premium abunəliyinizi yenidən başladın. Təkrar başlatmazdan əvvəl arxivlənmiş elementin ayrıntılarına düzəliş etsəniz, həmin element seyfinizə daşınacaq.";
@@ -1286,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Bu xaricə köçürmədəki seyf veriləriniz şifrlənməmiş formatdadır. Bu xaricə köçürülmüş faylı güvənli olmayan kanallar (e-poçt kimi) üzərində saxlamamalı və ya göndərməməlisiniz. İşiniz bitdikdən sonra faylı dərhal silin.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Giriş yarat";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Təkrar xatırlatma";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Seyfinizə cəld şəkildə erişmək və giriş məlumatlarınızı avto-doldurmaq üçün biometrik doğrulamanı qurun. Əlavə kilid açma seçənəkləri üçün Ayarlara gedin.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send adı";

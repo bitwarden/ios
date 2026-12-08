@@ -21,6 +21,17 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// A feature flag to enable/disable V2 account encryption for TDE.
     static let accountEncryptionV2TDE = FeatureFlag(rawValue: "pm-27279-v2-registration-tde-jit")
 
+    /// A feature flag to enable/disable showing account setup onboarding after signing in, in
+    /// addition to after creating an account. When enabled, each onboarding step is only shown if
+    /// what it sets up is currently off, and the unlock step only offers biometric unlock.
+    static let accountSetupOnboardingOnSignIn = FeatureFlag(
+        rawValue: "pm-44455-account-setup-onboarding-on-sign-in",
+    )
+
+    /// Flag to enable/disable the autofill action card, which is shown whenever autofill is off and
+    /// helps the user turn it back on.
+    static let autofillOffActionCard = FeatureFlag(rawValue: "pm-42672-autofill-off-banner")
+
     /// A feature flag to enable/disable scanning a card to autocomplete its details in add/edit cipher.
     static let cardScanner = FeatureFlag(rawValue: "pm-34171-card-scanner")
 
@@ -59,6 +70,15 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// `LoginClientProtocol.getPasswordPrelogin(email:)` instead of the `/prelogin` REST endpoint.
     static let passwordPreloginFromSdk = FeatureFlag(rawValue: "pm-27060-password-prelogin-from-sdk")
 
+    /// Flag to enable/disable routing cipher operations through the SDK.
+    ///
+    /// When enabled, creating, editing, deleting, restoring, and sharing ciphers, updating cipher
+    /// collections, and creating and deleting attachments are sent to the server and persisted
+    /// to local storage by the SDK's `CiphersClient` and `AttachmentsClient` instead of the app.
+    /// This is a mobile-only flag that must remain disabled until the SDK supports mTLS client
+    /// certificates (PM-39915).
+    static let sdkCipherOperations = FeatureFlag(rawValue: "pm-44389-mobile-sdk-cipher-operations")
+
     /// Flag to enable/disable SDK-managed PIN unlock.
     ///
     /// When enabled, PIN unlock, enrollment, and validation route through the Bitwarden SDK's
@@ -70,12 +90,17 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// `sendOptions` policies when active.
     static let sendControls = FeatureFlag(rawValue: "pm-31885-send-controls")
 
+    /// Flag for the VFO1 terminology-alignment foundation work (vault/organization renames).
+    static let vfo1Foundation = FeatureFlag(rawValue: "vfo1-foundation")
+
     public static var allCases: [FeatureFlag] {
         [
             .accountEncryptionV2JITPassword,
             .accountEncryptionV2KeyConnector,
             .accountEncryptionV2PasswordRegistration,
             .accountEncryptionV2TDE,
+            .accountSetupOnboardingOnSignIn,
+            .autofillOffActionCard,
             .cardScanner,
             .debugDisableSelfHostPremiumCheck,
             .deviceAuthKey,
@@ -87,8 +112,10 @@ extension FeatureFlag: @retroactive CaseIterable {
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
             .passwordPreloginFromSdk,
+            .sdkCipherOperations,
             .sdkManagedPinUnlock,
             .sendControls,
+            .vfo1Foundation,
         ]
     }
 }
