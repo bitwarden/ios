@@ -219,7 +219,7 @@ class AlertAuthTests: BitwardenTestCase { // swiftlint:disable:this type_body_le
         XCTAssertEqual(subject.preferredStyle, .alert)
         XCTAssertEqual(subject.title, Localizations.enterPIN)
         XCTAssertEqual(subject.message,
-                       Localizations.yourPINMustBeAtLeastXCharactersDescriptionLong(Constants.minimumPinLength))
+                       Localizations.yourPINMustBeAtLeastXDigitsDescriptionLong(Constants.minimumPinLength))
     }
 
     /// `enterPINCode(completion:settingUp:)` disables the "Submit" button when the text field is empty,

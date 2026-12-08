@@ -393,7 +393,7 @@ extension Alert {
         Alert(
             title: Localizations.enterPIN,
             message: settingUp
-                ? Localizations.yourPINMustBeAtLeastXCharactersDescriptionLong(Constants.minimumPinLength)
+                ? Localizations.yourPINMustBeAtLeastXDigitsDescriptionLong(Constants.minimumPinLength)
                 : Localizations.verifyPIN,
             alertActions: [
                 AlertAction(
