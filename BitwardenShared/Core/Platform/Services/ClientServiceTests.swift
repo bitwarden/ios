@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
@@ -118,7 +120,7 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertIdentical(userAuth, userExistingAuthClient)
     }
 
-    /// `client(for:)` loads an empty flags dictionary into the SDK.
+    /// `client(for:)` loads the SDK flags, with P-384 passkeys off when the server doesn't enable them.
     @MainActor
     func test_client_loadFlags() async throws {
         configService.configMocker.withResult(ServerConfig(
@@ -138,7 +140,37 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         let client = try XCTUnwrap(clientBuilder.clients.first)
         XCTAssertEqual(
             client.platformClient.loadFlagsReceivedFlags,
-            [FeatureFlag.enableCipherKeyEncryption.rawValue: true],
+            [
+                FeatureFlag.enableCipherKeyEncryption.rawValue: true,
+                FeatureFlag.p384Passkeys.rawValue: false,
+            ],
+        )
+    }
+
+    /// `client(for:)` passes the server's P-384 passkeys flag to the SDK.
+    @MainActor
+    func test_client_loadFlags_p384PasskeysEnabled() async throws {
+        configService.configMocker.withResult(ServerConfig(
+            date: Date(year: 2024, month: 2, day: 14, hour: 7, minute: 50, second: 0),
+            responseModel: ConfigResponseModel(
+                communication: nil,
+                environment: nil,
+                featureStates: [FeatureFlag.p384Passkeys.rawValue: .bool(true)],
+                gitHash: "75238191",
+                server: nil,
+                version: "2024.4.0",
+            ),
+        ))
+
+        _ = try await subject.auth(for: "1")
+
+        let client = try XCTUnwrap(clientBuilder.clients.first)
+        XCTAssertEqual(
+            client.platformClient.loadFlagsReceivedFlags,
+            [
+                FeatureFlag.enableCipherKeyEncryption.rawValue: true,
+                FeatureFlag.p384Passkeys.rawValue: true,
+            ],
         )
     }
 
@@ -222,8 +254,10 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
             guard let client = self.clientBuilder.clients.first else {
                 return false
             }
-            return client.platformClient.loadFlagsReceivedFlags ==
-                [FeatureFlag.enableCipherKeyEncryption.rawValue: true]
+            return client.platformClient.loadFlagsReceivedFlags == [
+                FeatureFlag.enableCipherKeyEncryption.rawValue: true,
+                FeatureFlag.p384Passkeys.rawValue: false,
+            ]
         }
     }
 

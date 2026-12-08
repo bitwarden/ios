@@ -355,12 +355,14 @@ actor DefaultClientService: ClientService {
     /// - Parameter config: Config to update the flags.
     private func loadFlags(_ config: ServerConfig?, for client: BitwardenSdkClient) async {
         do {
-            guard config != nil else {
+            guard let config else {
                 return
             }
 
             try await client.platform().loadFlags(flags: [
                 FeatureFlag.enableCipherKeyEncryption.rawValue: true,
+                FeatureFlag.p384Passkeys.rawValue:
+                    config.featureStates[FeatureFlag.p384Passkeys.rawValue] == .bool(true),
             ])
         } catch {
             errorReporter.log(error: error)
