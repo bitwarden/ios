@@ -1,4 +1,5 @@
 import BitwardenKitMocks
+import BitwardenSdk
 import Foundation
 import Testing
 
@@ -170,9 +171,9 @@ struct DesktopAutotypePairingUriTests {
         #expect(try DesktopAutotypePairingUri(uri: Self.uri(json: json))?.appName == "Teams")
     }
 
-    // MARK: isDesktopAppUri(_:)
+    // MARK: LoginUriView.isDesktopAppUri
 
-    /// `isDesktopAppUri(_:)` returns `true` for URIs that start with the exact, lowercase
+    /// `isDesktopAppUri` returns `true` for URIs that start with the exact, lowercase
     /// `desktopapp://` prefix, whether or not they're valid pairings.
     @Test(arguments: [
         DesktopAutotypePairingUri.fixtureUri,
@@ -180,10 +181,10 @@ struct DesktopAutotypePairingUriTests {
         "desktopapp://invalid",
     ])
     func isDesktopAppUri_desktopAppUris(uri: String) {
-        #expect(DesktopAutotypePairingUri.isDesktopAppUri(uri))
+        #expect(LoginUriView(uri: uri, match: nil, uriChecksum: nil).isDesktopAppUri)
     }
 
-    /// `isDesktopAppUri(_:)` returns `false` for URIs that don't start with the exact, lowercase
+    /// `isDesktopAppUri` returns `false` for URIs that don't start with the exact, lowercase
     /// `desktopapp://` prefix.
     @Test(arguments: [
         nil,
@@ -195,6 +196,6 @@ struct DesktopAutotypePairingUriTests {
         "desktopapp:autotype",
     ] as [String?])
     func isDesktopAppUri_otherUris(uri: String?) {
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri(uri))
+        #expect(!LoginUriView(uri: uri, match: nil, uriChecksum: nil).isDesktopAppUri)
     }
 }

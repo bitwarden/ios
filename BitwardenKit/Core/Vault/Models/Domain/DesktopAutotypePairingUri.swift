@@ -1,3 +1,4 @@
+import BitwardenSdk
 import Foundation
 
 // MARK: - DesktopAutotypePairingUri
@@ -16,7 +17,7 @@ public struct DesktopAutotypePairingUri: Equatable {
     // MARK: Type Properties
 
     /// The prefix of every login URI that pairs the login with a desktop app.
-    private static let desktopAppUriPrefix = "desktopapp://"
+    fileprivate static let desktopAppUriPrefix = "desktopapp://"
 
     /// Everything before the query of a pairing URI.
     private static let pairingUriBase = "\(desktopAppUriPrefix)autotype?"
@@ -49,22 +50,6 @@ public struct DesktopAutotypePairingUri: Equatable {
         }
 
         self.appName = appName
-    }
-
-    // MARK: Static Methods
-
-    /// Whether a login URI is a desktop app URI, which starts with the exact, lowercase
-    /// `desktopapp://` prefix. When the `windows-desktop-autotype-ga` feature flag is enabled,
-    /// desktop app URIs are shown as desktop apps rather than websites, and aren't used to autofill.
-    ///
-    /// Unlike the clients, case and surrounding whitespace aren't ignored: the desktop app always
-    /// writes the exact prefix, and users can't type desktop app URIs.
-    ///
-    /// - Parameter uri: The login URI string.
-    /// - Returns: Whether the URI is a desktop app URI.
-    ///
-    public static func isDesktopAppUri(_ uri: String?) -> Bool {
-        uri?.hasPrefix(desktopAppUriPrefix) ?? false
     }
 
     // MARK: Private Static Methods
@@ -145,5 +130,22 @@ public struct DesktopAutotypePairingUri: Equatable {
             return nil
         }
         return appName
+    }
+}
+
+// MARK: - LoginUriView
+
+public extension LoginUriView {
+    /// Whether this is a desktop app URI, which pairs the login with an app on the Bitwarden
+    /// desktop app, whether or not it's a valid pairing. When the `windows-desktop-autotype-ga`
+    /// feature flag is enabled, desktop app URIs are shown as desktop apps rather than websites,
+    /// and aren't used to autofill.
+    ///
+    /// Desktop app URIs start with the exact, lowercase `desktopapp://` prefix. Unlike the
+    /// clients, case and surrounding whitespace aren't ignored: the desktop app always writes the
+    /// exact prefix, and users can't type desktop app URIs.
+    ///
+    var isDesktopAppUri: Bool {
+        uri?.hasPrefix(DesktopAutotypePairingUri.desktopAppUriPrefix) ?? false
     }
 }
