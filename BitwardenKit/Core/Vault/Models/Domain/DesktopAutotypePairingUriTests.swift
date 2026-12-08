@@ -106,15 +106,15 @@ struct DesktopAutotypePairingUriTests {
         #expect(DesktopAutotypePairingUri(uri: uri) == nil)
     }
 
-    /// `init(uri:)` returns `nil` for a URI with a fragment, a different case prefix, or leading
-    /// whitespace.
-    @Test
-    func init_invalidPrefixOrFragment() throws {
-        let uri = try Self.uri()
-        #expect(DesktopAutotypePairingUri(uri: uri) != nil)
-        #expect(DesktopAutotypePairingUri(uri: uri + "#fragment") == nil)
-        #expect(DesktopAutotypePairingUri(uri: uri.replacingOccurrences(of: "desktopapp", with: "DesktopApp")) == nil)
-        #expect(DesktopAutotypePairingUri(uri: " " + uri) == nil)
+    /// `init(uri:)` returns `nil` for a valid pairing URI with a fragment, a different case prefix, or
+    /// leading whitespace.
+    @Test(arguments: [
+        DesktopAutotypePairingUri.fixtureUri + "#fragment",
+        DesktopAutotypePairingUri.fixtureUri.replacingOccurrences(of: "desktopapp", with: "DesktopApp"),
+        " " + DesktopAutotypePairingUri.fixtureUri,
+    ])
+    func init_invalidPrefixOrFragment(uri: String) {
+        #expect(DesktopAutotypePairingUri(uri: uri) == nil)
     }
 
     /// `init(uri:)` returns `nil` for pairing data that doesn't adhere to the 1.x.y schema.
@@ -137,31 +137,30 @@ struct DesktopAutotypePairingUriTests {
     }
 
     /// `init(uri:)` returns `nil` for pairing data with property values that don't match the schema.
-    @Test
-    func init_invalidDataValues() throws {
-        let invalidValues: [([String], Any)] = [
-            (["metadata", "schemaVersion", "major"], 2),
-            (["metadata", "schemaVersion", "major"], 0),
-            (["metadata", "schemaVersion", "major"], "1"),
-            (["metadata", "schemaVersion", "major"], true),
-            (["metadata", "schemaVersion", "minor"], -1),
-            (["metadata", "schemaVersion", "minor"], 1.5),
-            (["metadata", "schemaVersion", "patch"], NSNull()),
-            (["metadata", "pairingTimestamp"], -1),
-            (["metadata", "pairingTimestamp"], 1.5),
-            (["metadata", "pairingTimestamp"], "1796328603"),
-            (["metadata", "pairingTimestamp"], false),
-            (["metadata", "schemaVersion"], [1, 0, 0]),
-            (["appData", "name"], ""),
-            (["appData", "name"], 1),
-            (["appData", "normalizedPath"], ""),
-            (["clientData", "packagingType"], ""),
-            (["clientData"], "windows-exe"),
-        ]
-        for (path, value) in invalidValues {
-            let json = Self.pairingData(setting: path, to: value)
-            #expect(try DesktopAutotypePairingUri(uri: Self.uri(json: json)) == nil, "\(path) = \(value)")
-        }
+    /// Each value is a JSON literal, so the values are decoded the same way as the pairing data.
+    @Test(arguments: [
+        (["metadata", "schemaVersion", "major"], "2"),
+        (["metadata", "schemaVersion", "major"], "0"),
+        (["metadata", "schemaVersion", "major"], #""1""#),
+        (["metadata", "schemaVersion", "major"], "true"),
+        (["metadata", "schemaVersion", "minor"], "-1"),
+        (["metadata", "schemaVersion", "minor"], "1.5"),
+        (["metadata", "schemaVersion", "patch"], "null"),
+        (["metadata", "pairingTimestamp"], "-1"),
+        (["metadata", "pairingTimestamp"], "1.5"),
+        (["metadata", "pairingTimestamp"], #""1796328603""#),
+        (["metadata", "pairingTimestamp"], "false"),
+        (["metadata", "schemaVersion"], "[1, 0, 0]"),
+        (["appData", "name"], #""""#),
+        (["appData", "name"], "1"),
+        (["appData", "normalizedPath"], #""""#),
+        (["clientData", "packagingType"], #""""#),
+        (["clientData"], #""windows-exe""#),
+    ] as [([String], String)])
+    func init_invalidDataValues(path: [String], jsonValue: String) throws {
+        let value = try JSONSerialization.jsonObject(with: Data(jsonValue.utf8), options: .fragmentsAllowed)
+        let json = Self.pairingData(setting: path, to: value)
+        #expect(try DesktopAutotypePairingUri(uri: Self.uri(json: json)) == nil)
     }
 
     /// `init(uri:)` accepts integers written as whole decimal numbers, like JavaScript does.
@@ -173,19 +172,29 @@ struct DesktopAutotypePairingUriTests {
 
     // MARK: isDesktopAppUri(_:)
 
-    /// `isDesktopAppUri(_:)` returns whether the URI starts with the exact, lowercase
+    /// `isDesktopAppUri(_:)` returns `true` for URIs that start with the exact, lowercase
+    /// `desktopapp://` prefix, whether or not they're valid pairings.
+    @Test(arguments: [
+        DesktopAutotypePairingUri.fixtureUri,
+        "desktopapp://anything",
+        "desktopapp://invalid",
+    ])
+    func isDesktopAppUri_desktopAppUris(uri: String) {
+        #expect(DesktopAutotypePairingUri.isDesktopAppUri(uri))
+    }
+
+    /// `isDesktopAppUri(_:)` returns `false` for URIs that don't start with the exact, lowercase
     /// `desktopapp://` prefix.
-    @Test
-    func isDesktopAppUri() {
-        #expect(DesktopAutotypePairingUri.isDesktopAppUri(DesktopAutotypePairingUri.fixtureUri))
-        #expect(DesktopAutotypePairingUri.isDesktopAppUri("desktopapp://anything"))
-        #expect(DesktopAutotypePairingUri.isDesktopAppUri("desktopapp://invalid"))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri("DesktopApp://autotype"))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri(" desktopapp://autotype"))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri(nil))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri(""))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri("https://bitwarden.com"))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri("desktopapp:autotype"))
-        #expect(!DesktopAutotypePairingUri.isDesktopAppUri("iosapp://com.bitwarden"))
+    @Test(arguments: [
+        nil,
+        "",
+        "https://bitwarden.com",
+        "iosapp://com.bitwarden",
+        "DesktopApp://autotype",
+        " desktopapp://autotype",
+        "desktopapp:autotype",
+    ] as [String?])
+    func isDesktopAppUri_otherUris(uri: String?) {
+        #expect(!DesktopAutotypePairingUri.isDesktopAppUri(uri))
     }
 }

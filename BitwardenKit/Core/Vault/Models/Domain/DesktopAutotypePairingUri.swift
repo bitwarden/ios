@@ -16,10 +16,10 @@ public struct DesktopAutotypePairingUri: Equatable {
     // MARK: Type Properties
 
     /// The prefix of every login URI that pairs the login with a desktop app.
-    static let desktopAppUriPrefix = "desktopapp://"
+    private static let desktopAppUriPrefix = "desktopapp://"
 
     /// Everything before the query of a pairing URI.
-    static let pairingUriBase = "\(desktopAppUriPrefix)autotype?"
+    private static let pairingUriBase = "\(desktopAppUriPrefix)autotype?"
 
     // MARK: Properties
 
