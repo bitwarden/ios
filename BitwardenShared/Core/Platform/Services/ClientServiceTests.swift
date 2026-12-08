@@ -155,12 +155,13 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
             responseModel: ConfigResponseModel(
                 communication: nil,
                 environment: nil,
-                featureStates: [FeatureFlag.p384Passkeys.rawValue: .bool(true)],
+                featureStates: [:],
                 gitHash: "75238191",
                 server: nil,
                 version: "2024.4.0",
             ),
         ))
+        configService.featureFlagsBool[.p384Passkeys] = true
 
         _ = try await subject.auth(for: "1")
 
