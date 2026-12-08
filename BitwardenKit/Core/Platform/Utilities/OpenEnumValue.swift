@@ -13,6 +13,9 @@
 /// Unlike a bare `OpenEnum` property, the memberwise initializer takes the plain enum value, so
 /// fixtures and tests don't need to wrap known values in `.known(...)`.
 ///
+/// The wrapped value is read-only. To change the value, set the projected value instead (e.g.
+/// `model.$type = .known(.login)` or `model.$type = .unknown(99)`).
+///
 /// ```swift
 /// struct PolicyResponseModel: Codable {
 ///     @OpenEnumValue var type: PolicyType?
@@ -30,7 +33,9 @@ public struct OpenEnumValue<Known: RawRepresentable> where Known.RawValue: Codab
     /// The underlying value, which preserves unrecognized raw values.
     ///
     /// - Precondition: The wrapper was given a value. Accessing this on a wrapper created with
-    ///   `init(wrappedValue: nil)` and never assigned a value is a programmer error and traps.
+    ///   `init(wrappedValue: nil)` and never assigned a value is a programmer error and traps,
+    ///   since there's no value to return. This can only happen in code that creates a model
+    ///   directly (e.g. a test fixture), never from decoding.
     ///
     public var projectedValue: OpenEnum<Known> {
         get {
@@ -44,9 +49,10 @@ public struct OpenEnumValue<Known: RawRepresentable> where Known.RawValue: Codab
         }
     }
 
-    /// The known enum value, or `nil` if the raw value is unrecognized.
+    /// The known enum value, or `nil` if the raw value is unrecognized (or if the wrapper was
+    /// created with `init(wrappedValue: nil)` and never assigned a value).
     public var wrappedValue: Known? {
-        projectedValue.knownValue
+        value?.knownValue
     }
 
     /// The stored value. This is only `nil` for a placeholder created by `init(wrappedValue: nil)`.
@@ -57,10 +63,10 @@ public struct OpenEnumValue<Known: RawRepresentable> where Known.RawValue: Codab
     /// Initialize an `OpenEnumValue` with a known enum value.
     ///
     /// The parameter is optional only because a property wrapper's `init(wrappedValue:)` must take
-    /// the same type as `wrappedValue`. The value is required, so `nil` is a programmer error:
-    /// accessing the wrapped or projected value of a wrapper created with `nil` (and not assigned
-    /// a value since) traps with a precondition failure. Use `init(_:)` to create an unrecognized
-    /// value.
+    /// the same type as `wrappedValue`. The value is required, so `nil` is a programmer error: a
+    /// wrapper created with `nil` (and not assigned a value since) has a `nil` wrapped value,
+    /// throws when encoded, and traps if its projected value is accessed. Use `init(_:)` to
+    /// create an unrecognized value.
     ///
     /// The trap is deferred to access rather than raised here because Swift implicitly
     /// initializes a property wrapper whose wrapped value is optional with `init(wrappedValue: nil)`,
@@ -95,7 +101,18 @@ extension OpenEnumValue: Decodable {
 
 extension OpenEnumValue: Encodable {
     public func encode(to encoder: any Encoder) throws {
-        try projectedValue.encode(to: encoder)
+        // Throw rather than omit the value, since omitting it would produce JSON that fails to
+        // decode, moving the failure further from its cause.
+        guard let value else {
+            throw EncodingError.invalidValue(
+                Known?.none as Any,
+                EncodingError.Context(
+                    codingPath: encoder.codingPath,
+                    debugDescription: "OpenEnumValue<\(Known.self)> requires a value, but was initialized with nil.",
+                ),
+            )
+        }
+        try value.encode(to: encoder)
     }
 }
 

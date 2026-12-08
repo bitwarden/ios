@@ -98,6 +98,26 @@ struct OpenEnumValueTests {
         #expect(try encode(subject) == #"{"fruit":23,"id":"1"}"#)
     }
 
+    /// A model created without a value (via the implicit `init(wrappedValue: nil)`) has a `nil`
+    /// wrapped value rather than trapping.
+    @Test
+    func wrappedValue_initializedWithNil() {
+        let subject = Model(id: "1")
+        #expect(subject.fruit == nil)
+    }
+
+    /// `encode(to:)` throws `invalidValue` for a wrapper created without a value, rather than
+    /// trapping or omitting the value.
+    @Test
+    func encode_initializedWithNil_throws() {
+        #expect {
+            try encode(Model(id: "1"))
+        } throws: { error in
+            guard case let EncodingError.invalidValue(_, context) = error else { return false }
+            return context.codingPath.map(\.stringValue) == ["fruit"]
+        }
+    }
+
     /// `init(_:)` creates a value from an `OpenEnum`, which may be unrecognized.
     @Test
     func init_openEnum() {
