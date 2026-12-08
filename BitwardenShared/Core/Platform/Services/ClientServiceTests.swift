@@ -120,7 +120,7 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertIdentical(userAuth, userExistingAuthClient)
     }
 
-    /// `client(for:)` loads the SDK flags, with P-384 passkeys off when the server doesn't enable them.
+    /// `client(for:)` loads an empty flags dictionary into the SDK.
     @MainActor
     func test_client_loadFlags() async throws {
         configService.configMocker.withResult(ServerConfig(
