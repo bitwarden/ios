@@ -67,33 +67,13 @@ struct ServerErrorSdkTests {
         #expect(result == "result")
     }
 
-    /// `mappingSdkApiErrors(_:)` converts a create cipher API error to a `ServerError`.
-    @Test
-    func mappingSdkApiErrors_createCipherApiError() async throws {
-        let serverError = try #require(ServerError(sdkApiErrorMessage: Self.outOfDateMessage))
-        await #expect(throws: serverError) {
-            try await ServerError.mappingSdkApiErrors {
-                throw BitwardenSdk.BitwardenError.CreateCipher(.Api(message: Self.outOfDateMessage))
-            }
-        }
-    }
-
-    /// `mappingSdkApiErrors(_:)` converts an edit cipher API error to a `ServerError`.
-    @Test
-    func mappingSdkApiErrors_editCipherApiError() async throws {
-        let serverError = try #require(ServerError(sdkApiErrorMessage: Self.outOfDateMessage))
-        await #expect(throws: serverError) {
-            try await ServerError.mappingSdkApiErrors {
-                throw BitwardenSdk.BitwardenError.EditCipher(.Api(message: Self.outOfDateMessage))
-            }
-        }
-    }
-
-    /// `mappingSdkApiErrors(_:)` converts the API errors of the other SDK cipher operations to a
+    /// `mappingSdkApiErrors(_:)` converts the API errors of the SDK cipher operations to a
     /// `ServerError`.
     @Test(arguments: [
         BitwardenSdk.BitwardenError.Cipher(.Api(message: Self.outOfDateMessage)),
+        BitwardenSdk.BitwardenError.CreateCipher(.Api(message: Self.outOfDateMessage)),
         BitwardenSdk.BitwardenError.DeleteCipher(.Api(message: Self.outOfDateMessage)),
+        BitwardenSdk.BitwardenError.EditCipher(.Api(message: Self.outOfDateMessage)),
         BitwardenSdk.BitwardenError.RestoreCipher(.Api(message: Self.outOfDateMessage)),
     ])
     func mappingSdkApiErrors_cipherOperationApiErrors(error: BitwardenSdk.BitwardenError) async throws {

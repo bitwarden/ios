@@ -2193,6 +2193,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// operations feature flag is enabled.
     func test_updateCipherCollections_sdkCipherOperations() async throws {
         configService.featureFlagsBool[.sdkCipherOperations] = true
+        stateService.activeAccount = .fixture()
         let cipher = CipherView.fixture(collectionIds: ["1", "2"], id: "123")
         clientCiphers.updateCollectionReturnValue = cipher
 
@@ -2200,15 +2201,17 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
         XCTAssertEqual(clientCiphers.updateCollectionReceivedArguments?.cipherId, "123")
         XCTAssertEqual(clientCiphers.updateCollectionReceivedArguments?.collectionIds, ["1", "2"])
+        XCTAssertEqual(clientService.mockVaultUserId, "1")
         XCTAssertFalse(cipherEncryptionMediator.encryptAndUpdateCipherCalled)
         XCTAssertTrue(cipherService.updateCipherCollectionsWithServerCiphers.isEmpty)
         XCTAssertNil(cipherService.deleteCipherWithLocalStorageId)
     }
 
-    /// `updateCipherCollections()` removes the cipher from local storage if the user no longer has
-    /// access to it after updating its collections with the SDK.
+    /// `updateCipherCollections()` removes the cipher from local storage for the user that updated
+    /// it if the user no longer has access to it after updating its collections with the SDK.
     func test_updateCipherCollections_sdkCipherOperations_lostAccess() async throws {
         configService.featureFlagsBool[.sdkCipherOperations] = true
+        stateService.activeAccount = .fixture()
         clientCiphers.updateCollectionThrowableError = BitwardenSdk.BitwardenError.EditCipher(
             .MissingField(message: "Missing field cipher"),
         )
@@ -2216,6 +2219,8 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         try await subject.updateCipherCollections(.fixture(collectionIds: ["1"], id: "123"))
 
         XCTAssertEqual(cipherService.deleteCipherWithLocalStorageId, "123")
+        XCTAssertEqual(cipherService.deleteCipherWithLocalStorageUserId, "1")
+        XCTAssertEqual(clientService.mockVaultUserId, "1")
     }
 
     /// `updateCipherCollections()` throws if the cipher doesn't have an ID when the SDK cipher
@@ -2233,6 +2238,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// collections due to a server error response.
     func test_updateCipherCollections_sdkCipherOperations_serverError() async throws {
         configService.featureFlagsBool[.sdkCipherOperations] = true
+        stateService.activeAccount = .fixture()
         let message = #"error in response: status code 400 Bad Request: {"message":"Error!","object":"error"}"#
         clientCiphers.updateCollectionThrowableError = BitwardenSdk.BitwardenError.EditCipher(
             .Api(message: message),

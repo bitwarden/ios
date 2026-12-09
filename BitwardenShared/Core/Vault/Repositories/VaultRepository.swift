@@ -567,18 +567,21 @@ class DefaultVaultRepository {
     private func updateCipherCollectionsWithSdk(_ cipherView: CipherView) async throws {
         guard let id = cipherView.id else { throw CipherAPIServiceError.updateMissingId }
 
+        // Use the same account for the update and the local delete, in case the active account
+        // changes while the update is in progress.
+        let userId = try await stateService.getActiveAccountId()
         do {
-            _ = try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().ciphers().updateCollection(
-                    cipherId: id,
-                    collectionIds: cipherView.collectionIds,
-                )
-            }
+            try await clientService.vault(for: userId).ciphers().updateCipherCollections(
+                id: id,
+                collectionIds: cipherView.collectionIds,
+            )
         } catch BitwardenSdk.BitwardenError.EditCipher(.MissingField) {
             // The server doesn't return the cipher if the user no longer has access to it after
             // the update. The SDK treats this as an error after the server has applied the update,
-            // so remove the cipher from local storage.
-            try await cipherService.deleteCipherWithLocalStorage(id: id)
+            // so remove the cipher from local storage. `MissingField` is only thrown by the SDK's
+            // `update_collection` when the server's response doesn't include the cipher. Ideally,
+            // the SDK would remove the cipher itself or return a more specific error for this.
+            try await cipherService.deleteCipherWithLocalStorage(id: id, userId: userId)
         }
     }
 }
@@ -648,13 +651,11 @@ extension DefaultVaultRepository: VaultRepository {
 
         if await configService.getFeatureFlag(.sdkCipherOperations) {
             guard !preparedCiphers.isEmpty else { return }
-            _ = try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().ciphers().shareCiphersBulk(
-                    cipherViews: preparedCiphers,
-                    organizationId: newOrganizationId,
-                    collectionIds: newCollectionIds,
-                )
-            }
+            try await clientService.vault().ciphers().shareCiphers(
+                preparedCiphers,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
             return
         }
 
@@ -740,9 +741,7 @@ extension DefaultVaultRepository: VaultRepository {
 
     func deleteCipher(_ id: String) async throws {
         if await configService.getFeatureFlag(.sdkCipherOperations) {
-            try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().ciphers().delete(cipherId: id)
-            }
+            try await clientService.vault().ciphers().deleteCipher(id: id)
             return
         }
 
@@ -953,9 +952,7 @@ extension DefaultVaultRepository: VaultRepository {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
 
         if await configService.getFeatureFlag(.sdkCipherOperations) {
-            _ = try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().ciphers().restore(cipherId: id)
-            }
+            try await clientService.vault().ciphers().restoreCipher(id: id)
             return
         }
 
@@ -1010,14 +1007,11 @@ extension DefaultVaultRepository: VaultRepository {
         if await configService.getFeatureFlag(.sdkCipherOperations) {
             // The SDK moves the cipher to the organization, adds it to the collections, and
             // shares it with the server.
-            _ = try await ServerError.mappingSdkApiErrors { [cipherView] in
-                try await clientService.vault().ciphers().shareCipher(
-                    cipherView: cipherView,
-                    organizationId: newOrganizationId,
-                    collectionIds: newCollectionIds,
-                    originalCipherView: nil,
-                )
-            }
+            try await clientService.vault().ciphers().shareCipher(
+                cipherView,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
             return
         }
 
@@ -1041,9 +1035,7 @@ extension DefaultVaultRepository: VaultRepository {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
 
         if await configService.getFeatureFlag(.sdkCipherOperations) {
-            try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().ciphers().softDelete(cipherId: id)
-            }
+            try await clientService.vault().ciphers().softDeleteCipher(id: id)
             return
         }
 
