@@ -1306,7 +1306,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
         waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
 
-        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppUris, true)
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppURIs, true)
     }
 
     /// `syncIdentities(vaultLockStatus:)` doesn't exclude desktop app URIs when creating the
@@ -1318,7 +1318,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
         waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
 
-        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppUris, false)
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppURIs, false)
     }
 
     /// `syncIdentities(vaultLockStatus:)` doesn't remove identities if the store's state is disabled.

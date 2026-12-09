@@ -23,8 +23,8 @@ struct UriState: Equatable, Hashable, Identifiable {
 
     /// Whether this is a desktop app URI, which pairs the login with an app on the Bitwarden
     /// desktop app.
-    var isDesktopAppUri: Bool {
-        loginUriView?.isDesktopAppUri ?? false
+    var isDesktopAppURI: Bool {
+        loginUriView?.isDesktopAppURI ?? false
     }
 
     /// Creates a `LoginUriView` from this object.

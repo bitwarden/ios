@@ -865,7 +865,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
     /// `existingLogin(matchingUri:username:password:)` skips desktop app URIs when finding a login's
     /// first AutoFill URI if the windows-desktop-autotype-ga feature flag is enabled.
-    func test_existingLogin_desktopAppUri_flagEnabled() async {
+    func test_existingLogin_desktopAppURI_flagEnabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
         let match = Cipher.fixture(
             id: "1",
@@ -892,7 +892,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// `existingLogin(matchingUri:username:password:)` uses a desktop app URI like any other URI when
     /// finding a login's first AutoFill URI if the windows-desktop-autotype-ga feature flag is
     /// disabled.
-    func test_existingLogin_desktopAppUri_flagDisabled() async {
+    func test_existingLogin_desktopAppURI_flagDisabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
         prepareExistingLoginCiphers([
             .fixture(

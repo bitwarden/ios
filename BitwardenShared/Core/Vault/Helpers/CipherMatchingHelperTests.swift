@@ -106,18 +106,18 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
 
     /// `doesCipherMatch(cipher:)` doesn't match a login's desktop app URIs when they're excluded,
     /// since desktop app pairings aren't used to autofill on mobile.
-    func test_doesCipherMatch_desktopAppUri() async {
-        let desktopAppUri = "desktopapp://autotype?version=1.0.0&data=abc"
-        subject.excludeDesktopAppUris = true
-        subject.uriToMatch = desktopAppUri
+    func test_doesCipherMatch_desktopAppURI() async {
+        let desktopAppURI = "desktopapp://autotype?version=1.0.0&data=abc"
+        subject.excludeDesktopAppURIs = true
+        subject.uriToMatch = desktopAppURI
         subject.matchingDomains = ["autotype"]
         let result = subject.doesCipherMatch(
             cipher: .fixture(
                 type: .login(.fixture(uris: [
-                    .fixture(uri: desktopAppUri, match: nil),
-                    .fixture(uri: desktopAppUri, match: .domain),
-                    .fixture(uri: desktopAppUri, match: .exact),
-                    .fixture(uri: desktopAppUri, match: .host),
+                    .fixture(uri: desktopAppURI, match: nil),
+                    .fixture(uri: desktopAppURI, match: .domain),
+                    .fixture(uri: desktopAppURI, match: .exact),
+                    .fixture(uri: desktopAppURI, match: .host),
                     .fixture(uri: "desktopapp://", match: .startsWith),
                     .fixture(uri: "desktopapp://.*", match: .regularExpression),
                 ])),
@@ -129,14 +129,14 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
     /// `doesCipherMatch(cipher:)` matches a login's desktop app URIs like any other URI when they
     /// aren't excluded, which is the case when the windows-desktop-autotype-ga feature flag is
     /// disabled.
-    func test_doesCipherMatch_desktopAppUri_notExcluded() async {
-        let desktopAppUri = "desktopapp://autotype?version=1.0.0&data=abc"
-        subject.excludeDesktopAppUris = false
-        subject.uriToMatch = desktopAppUri
+    func test_doesCipherMatch_desktopAppURI_notExcluded() async {
+        let desktopAppURI = "desktopapp://autotype?version=1.0.0&data=abc"
+        subject.excludeDesktopAppURIs = false
+        subject.uriToMatch = desktopAppURI
         let result = subject.doesCipherMatch(
             cipher: .fixture(
                 type: .login(.fixture(uris: [
-                    .fixture(uri: desktopAppUri, match: .exact),
+                    .fixture(uri: desktopAppURI, match: .exact),
                 ])),
             ),
         )
@@ -433,19 +433,19 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
     /// `prepare(uri:)` excludes desktop app URIs when the windows-desktop-autotype-ga feature flag
     /// is enabled.
     @MainActor
-    func test_prepare_excludeDesktopAppUris_flagEnabled() async {
+    func test_prepare_excludeDesktopAppURIs_flagEnabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
         await subject.prepare(uri: "https://example.com")
-        XCTAssertTrue(subject.excludeDesktopAppUris)
+        XCTAssertTrue(subject.excludeDesktopAppURIs)
     }
 
     /// `prepare(uri:)` doesn't exclude desktop app URIs when the windows-desktop-autotype-ga
     /// feature flag is disabled.
     @MainActor
-    func test_prepare_excludeDesktopAppUris_flagDisabled() async {
+    func test_prepare_excludeDesktopAppURIs_flagDisabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
         await subject.prepare(uri: "https://example.com")
-        XCTAssertFalse(subject.excludeDesktopAppUris)
+        XCTAssertFalse(subject.excludeDesktopAppURIs)
     }
 
     /// `prepare(uri:)` set matching/fuzzy domains as empty when the URI is empty.

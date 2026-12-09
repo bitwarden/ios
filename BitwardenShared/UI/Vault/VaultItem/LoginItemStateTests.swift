@@ -13,11 +13,11 @@ struct LoginItemStateTests {
     /// `generatorEmailWebsite` returns the host of the first URI that isn't a desktop app URI when
     /// the windows-desktop-autotype-ga feature flag is enabled.
     @Test
-    func generatorEmailWebsite_flagEnabled_skipsDesktopAppUris() {
+    func generatorEmailWebsite_flagEnabled_skipsDesktopAppURIs() {
         let subject = LoginItemState.fixture(
             isAutotypeGAFeatureFlagEnabled: true,
             uris: [
-                UriState(uri: DesktopAutotypePairingUri.fixtureUri),
+                UriState(uri: DesktopAutotypePairingURI.fixtureURI),
                 UriState(uri: "https://example.com/login"),
             ],
         )
@@ -27,10 +27,10 @@ struct LoginItemStateTests {
     /// `generatorEmailWebsite` returns `nil` when the login only has desktop app URIs and the
     /// windows-desktop-autotype-ga feature flag is enabled.
     @Test
-    func generatorEmailWebsite_flagEnabled_onlyDesktopAppUris() {
+    func generatorEmailWebsite_flagEnabled_onlyDesktopAppURIs() {
         let subject = LoginItemState.fixture(
             isAutotypeGAFeatureFlagEnabled: true,
-            uris: [UriState(uri: DesktopAutotypePairingUri.fixtureUri)],
+            uris: [UriState(uri: DesktopAutotypePairingURI.fixtureURI)],
         )
         #expect(subject.generatorEmailWebsite == nil)
     }
@@ -38,11 +38,11 @@ struct LoginItemStateTests {
     /// `generatorEmailWebsite` uses the host of the first URI, even if it's a desktop app URI, when
     /// the windows-desktop-autotype-ga feature flag is disabled.
     @Test
-    func generatorEmailWebsite_flagDisabled_usesFirstUri() {
+    func generatorEmailWebsite_flagDisabled_usesFirstURI() {
         let subject = LoginItemState.fixture(
             isAutotypeGAFeatureFlagEnabled: false,
             uris: [
-                UriState(uri: DesktopAutotypePairingUri.fixtureUri),
+                UriState(uri: DesktopAutotypePairingURI.fixtureURI),
                 UriState(uri: "https://example.com/login"),
             ],
         )

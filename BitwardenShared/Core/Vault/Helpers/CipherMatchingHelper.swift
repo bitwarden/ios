@@ -35,7 +35,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
 
     /// Whether the login's desktop app URIs are skipped when matching, which is the case when the
     /// `windows-desktop-autotype-ga` feature flag is enabled.
-    var excludeDesktopAppUris = false
+    var excludeDesktopAppURIs = false
 
     /// Domains exactly matching the URI.
     var matchingDomains: Set<String> = []
@@ -83,7 +83,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
             // used to autofill on mobile.
             guard let uri = loginUri.uri,
                   !uri.isEmpty,
-                  !(excludeDesktopAppUris && loginUri.isDesktopAppUri)
+                  !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
             else {
                 continue
             }
@@ -131,7 +131,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     func prepare(uri: String) async {
         uriToMatch = uri
         defaultMatchType = await stateService.getDefaultUriMatchType()
-        excludeDesktopAppUris = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
+        excludeDesktopAppURIs = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
         (matchingDomains, matchingFuzzyDomains) = await getMatchingDomains(matchUri: uri)
     }
 

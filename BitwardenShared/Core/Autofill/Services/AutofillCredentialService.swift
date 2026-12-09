@@ -359,7 +359,7 @@ class DefaultAutofillCredentialService {
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
-            let excludeDesktopAppUris: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
+            let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
@@ -368,7 +368,7 @@ class DefaultAutofillCredentialService {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
                         accountHasPremium: accountHasPremium,
-                        excludeDesktopAppUris: excludeDesktopAppUris,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
                     )
                     identities.append(contentsOf: newIdentities)
                 }
@@ -399,7 +399,7 @@ class DefaultAutofillCredentialService {
                 let identities = decryptedCiphers.compactMap { cipher in
                     credentialIdentityFactory.tryCreatePasswordCredentialIdentity(
                         from: cipher,
-                        excludeDesktopAppUris: excludeDesktopAppUris,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
                     )
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
@@ -670,7 +670,7 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,
-            excludeDesktopAppUris: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
+            excludeDesktopAppURIs: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
         )
         identities.append(contentsOf: newIdentities)
 

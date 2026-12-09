@@ -484,7 +484,7 @@ class DefaultVaultRepository {
         guard !logins.isEmpty else { return nil }
 
         let normalizedUri = uri.httpsNormalized()
-        let excludeDesktopAppUris: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
+        let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
         // Use the lightweight list views to narrow down candidates before fully decrypting any cipher.
         let candidateIds = try await clientService.vault().ciphers()
@@ -501,7 +501,7 @@ class DefaultVaultRepository {
                     .first { loginUri in
                         loginUri.match != .never
                             && loginUri.uri.isEmptyOrNil == false
-                            && !(excludeDesktopAppUris && loginUri.isDesktopAppUri)
+                            && !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
                     }?
                     .uri
                 // Usernames and passwords are compared byte for byte, since `String` equality treats
