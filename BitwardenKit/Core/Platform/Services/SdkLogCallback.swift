@@ -1,0 +1,81 @@
+import BitwardenSdk
+import OSLog
+
+// MARK: - SdkLogCallback
+
+/// A `LogCallback` that forwards log events emitted by the SDK to the app's `Logger.sdk` and to
+/// the flight recorder.
+///
+public final class SdkLogCallback: LogCallback {
+    // MARK: Type Properties
+
+    /// The minimum level of SDK log events to forward. Events below this level are dropped by the
+    /// SDK. This can be overridden at runtime with the `RUST_LOG` environment variable (e.g.
+    /// `RUST_LOG=info,bitwarden_core::client::tracing_middleware=trace` to log the SDK's network
+    /// requests).
+    static var logLevel: LogLevel {
+        #if DEBUG
+        .debug
+        #else
+        .info
+        #endif
+    }
+
+    // MARK: Properties
+
+    /// The service used by the application for recording temporary debug logs.
+    private let flightRecorder: FlightRecorder
+
+    // MARK: Initialization
+
+    /// Initialize a `SdkLogCallback`.
+    ///
+    /// - Parameter flightRecorder: The service used by the application for recording temporary
+    ///     debug logs.
+    ///
+    init(flightRecorder: FlightRecorder) {
+        self.flightRecorder = flightRecorder
+    }
+
+    // MARK: Type Methods
+
+    /// Initializes the SDK's logger to forward SDK log events to the app's logger and the flight
+    /// recorder. This must be called before the first SDK `Client` is created, otherwise the SDK
+    /// initializes its own logger and this has no effect. Subsequent calls are ignored by the SDK.
+    ///
+    /// - Parameter flightRecorder: The service used by the application for recording temporary
+    ///     debug logs.
+    ///
+    public static func initializeSdkLogger(flightRecorder: FlightRecorder) {
+        // Disable the SDK's platform logger since this callback forwards events to OSLog, which
+        // would otherwise cause each event to be logged twice.
+        initLogger(
+            callback: SdkLogCallback(flightRecorder: flightRecorder),
+            level: logLevel,
+            platformLogger: false,
+        )
+    }
+
+    // MARK: LogCallback
+
+    public func onLog(level: LogLevel, target: String, message: String) throws {
+        // The SDK's message formatter prefixes the message with a space.
+        let logMessage = "\(target) - \(message.trimmingCharacters(in: .whitespaces))"
+        Logger.sdk.log(level: level.osLogType, "\(logMessage)")
+        flightRecorder.log("[SDK] \(logMessage)", file: #file, line: #line)
+    }
+}
+
+// MARK: - LogLevel
+
+extension LogLevel {
+    /// The `OSLogType` that corresponds to the SDK log level.
+    var osLogType: OSLogType {
+        switch self {
+        case .debug, .trace: .debug
+        case .info: .info
+        case .warn: .default
+        case .error: .error
+        }
+    }
+}

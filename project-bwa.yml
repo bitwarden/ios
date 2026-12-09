@@ -29,6 +29,11 @@ schemes:
     run:
       commandLineArguments:
         "-com.apple.CoreData.ConcurrencyDebug 1": true
+      environmentVariables:
+        # Enable to log the SDK's network requests (including request bodies).
+        - variable: RUST_LOG
+          value: info,bitwarden_core::client::tracing_middleware=trace
+          isEnabled: false
     test:
       commandLineArguments:
         "-testing": true
