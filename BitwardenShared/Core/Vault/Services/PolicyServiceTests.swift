@@ -680,6 +680,24 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertNil(options.enforcedSendType)
     }
 
+    /// When the Send Controls feature flag is disabled, `getSendPolicyOptions()` enforces no Send type.
+    func test_getSendPolicyOptions_enforcedSendType_flagOff() async {
+        configService.featureFlagsBool[.sendControls] = false
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture()])
+        policyDataStore.fetchPoliciesResult = .success(
+            [
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
+                    type: .sendControls,
+                ),
+            ],
+        )
+
+        let options = await subject.getSendPolicyOptions()
+        XCTAssertNil(options.enforcedSendType)
+    }
+
     /// `getSendPolicyOptions()` disables Sends when the user's organizations allow Send types that
     /// don't overlap.
     func test_getSendPolicyOptions_enforcedSendType_multipleOrganizationsNoOverlap() async {
@@ -740,24 +758,6 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         let options = await subject.getSendPolicyOptions()
         XCTAssertNil(options.enforcedSendType)
         XCTAssertFalse(options.isSendDisabled)
-    }
-
-    /// When the Send Controls feature flag is disabled, `getSendPolicyOptions()` enforces no Send type.
-    func test_getSendPolicyOptions_enforcedSendType_flagOff() async {
-        configService.featureFlagsBool[.sendControls] = false
-        stateService.activeAccount = .fixture()
-        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture()])
-        policyDataStore.fetchPoliciesResult = .success(
-            [
-                .fixture(
-                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
-                    type: .sendControls,
-                ),
-            ],
-        )
-
-        let options = await subject.getSendPolicyOptions()
-        XCTAssertNil(options.enforcedSendType)
     }
 
     // MARK: - getSendPolicyOptions (isHideEmailDisabled) Tests
