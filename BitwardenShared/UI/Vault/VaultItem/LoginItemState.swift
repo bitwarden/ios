@@ -119,7 +119,7 @@ extension LoginItemState {
     }
 
     /// Whether any of the login's URIs are displayed as desktop apps.
-    var hasDisplayedDesktopAppUris: Bool {
+    var hasDisplayedDesktopAppURIs: Bool {
         uris.contains { desktopAppPairing(for: $0) != nil }
     }
 

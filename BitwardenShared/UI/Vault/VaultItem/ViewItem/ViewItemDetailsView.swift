@@ -440,7 +440,7 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
                     }
                 }
 
-                if store.state.loginState.hasDisplayedDesktopAppUris {
+                if store.state.loginState.hasDisplayedDesktopAppURIs {
                     DesktopAppAutofillFooter()
                 }
             }

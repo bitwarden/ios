@@ -16,7 +16,7 @@ struct UriStateTests {
     /// app pairing URI.
     @Test
     func desktopAppPairing_validPairing() {
-        let subject = UriState(uri: DesktopAutotypePairingUri.fixtureUri)
+        let subject = UriState(uri: DesktopAutotypePairingURI.fixtureURI)
         #expect(subject.desktopAppPairing == .valid(appName: "Microsoft Teams"))
         #expect(subject.desktopAppPairing?.appName == "Microsoft Teams")
         #expect(subject.desktopAppPairing?.message == nil)
@@ -47,7 +47,7 @@ struct UriStateTests {
         #expect(UriState(uri: uri).desktopAppPairing == nil)
     }
 
-    /// `isDesktopAppUri` returns `true` for desktop app URIs, whether or not they're valid
+    /// `isDesktopAppURI` returns `true` for desktop app URIs, whether or not they're valid
     /// pairings.
     @Test(arguments: [
         DesktopAutotypePairingURI.fixtureURI,
@@ -72,12 +72,12 @@ struct UriStateTests {
     func loginUriView_desktopAppUnchanged() {
         let subject = UriState(
             matchType: .custom(.exact),
-            uri: DesktopAutotypePairingUri.fixtureUri,
+            uri: DesktopAutotypePairingURI.fixtureURI,
             uriChecksum: "checksum",
         )
         #expect(
             subject.loginUriView == .fixture(
-                uri: DesktopAutotypePairingUri.fixtureUri,
+                uri: DesktopAutotypePairingURI.fixtureURI,
                 match: .exact,
                 uriChecksum: "checksum",
             ),

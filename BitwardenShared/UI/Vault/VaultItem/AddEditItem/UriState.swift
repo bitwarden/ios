@@ -13,9 +13,9 @@ struct UriState: Equatable, Hashable, Identifiable {
     /// The desktop app pairing to display if this URI is a desktop app URI, which pairs the login
     /// with an app on the Bitwarden desktop app. `nil` if this URI isn't shown as a desktop app.
     var desktopAppPairing: DesktopAppPairing? {
-        guard isDesktopAppUri else { return nil }
-        guard let pairingUri = DesktopAutotypePairingUri(uri: uri) else { return .invalid }
-        return .valid(appName: pairingUri.appName)
+        guard isDesktopAppURI else { return nil }
+        guard let pairingURI = DesktopAutotypePairingURI(uri: uri) else { return .invalid }
+        return .valid(appName: pairingURI.appName)
     }
 
     /// A unique identifier for this uri.

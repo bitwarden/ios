@@ -139,12 +139,12 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// desktop app with the paired app's name and the desktop app autofill footer, without launch or
     /// copy buttons.
     @MainActor
-    func test_desktopAppUri() throws {
+    func test_desktopAppURI() throws {
         var loginState = CipherItemState(
             existing: .loginFixture(
                 login: .fixture(
                     uris: [
-                        .fixture(uri: DesktopAutotypePairingUri.fixtureUri, match: nil),
+                        .fixture(uri: DesktopAutotypePairingURI.fixtureURI, match: nil),
                     ],
                 ),
                 name: "Name",
@@ -167,12 +167,12 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// With the windows-desktop-autotype-ga feature flag disabled, desktop app URIs are shown like
     /// any other URI, without the desktop app autofill footer.
     @MainActor
-    func test_desktopAppUri_flagDisabled() throws {
+    func test_desktopAppURI_flagDisabled() throws {
         let loginState = CipherItemState(
             existing: .loginFixture(
                 login: .fixture(
                     uris: [
-                        .fixture(uri: DesktopAutotypePairingUri.fixtureUri, match: nil),
+                        .fixture(uri: DesktopAutotypePairingURI.fixtureURI, match: nil),
                     ],
                 ),
                 name: "Name",
@@ -190,7 +190,7 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// A desktop app URI that isn't a valid pairing is shown as "Invalid app pairing" with a
     /// message explaining how to fix it.
     @MainActor
-    func test_desktopAppUri_invalidPairing() throws {
+    func test_desktopAppURI_invalidPairing() throws {
         var loginState = CipherItemState(
             existing: .loginFixture(
                 login: .fixture(
