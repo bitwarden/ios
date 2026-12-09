@@ -41,14 +41,24 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func didAccountSwitchInExtension() async throws -> Bool
 
-    /// Returns whether an account has access to Premium features, either personally or via an
-    /// enabled organization that grants it.
+    /// Returns whether an account has access to Premium features, either personally, via an
+    /// enabled organization that grants it, or through a running reverse Premium trial.
     ///
     /// - Parameters:
     ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
     /// - Returns: Whether the account has access to Premium features.
     ///
     func doesAccountHavePremium(userId: String?) async -> Bool
+
+    /// Returns whether an account has Premium that outlasts a reverse Premium trial, either
+    /// personally or via an enabled organization that grants it. An account whose only Premium
+    /// access is a running trial is still a Free account for upgrading.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
+    /// - Returns: Whether the account has Premium personally or from an organization.
+    ///
+    func doesAccountHavePremiumBeyondTrial(userId: String?) async -> Bool
 
     /// Returns whether an account has Premium personally (i.e. Premium that the user purchased
     /// themselves), as opposed to Premium granted by an organization.
@@ -939,13 +949,22 @@ extension StateService {
         try await clearPins(userId: nil)
     }
 
-    /// Returns whether the active account has access to Premium features, either personally or via
-    /// an enabled organization that grants it.
+    /// Returns whether the active account has access to Premium features, either personally, via
+    /// an enabled organization that grants it, or through a running reverse Premium trial.
     ///
     /// - Returns: Whether the active account has access to Premium features.
     ///
     func doesActiveAccountHavePremium() async -> Bool {
         await doesAccountHavePremium(userId: nil)
+    }
+
+    /// Returns whether the active account has Premium that outlasts a reverse Premium trial,
+    /// either personally or via an enabled organization that grants it.
+    ///
+    /// - Returns: Whether the active account has Premium personally or from an organization.
+    ///
+    func doesActiveAccountHavePremiumBeyondTrial() async -> Bool {
+        await doesAccountHavePremiumBeyondTrial(userId: nil)
     }
 
     /// Returns whether the active account has Premium personally (i.e. Premium that the user
@@ -1665,6 +1684,19 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     }
 
     func doesAccountHavePremium(userId: String?) async -> Bool {
+        do {
+            let userId = try userId ?? getActiveAccountUserId()
+            guard try await !getPremiumTrialState(userId: userId).isActive else {
+                return true
+            }
+            return await doesAccountHavePremiumBeyondTrial(userId: userId)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
+    func doesAccountHavePremiumBeyondTrial(userId: String?) async -> Bool {
         do {
             let userId = try userId ?? getActiveAccountUserId()
             let account = try getAccount(userId: userId)
@@ -2401,6 +2433,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         profile.email = response.email ?? profile.email
         profile.emailVerified = response.emailVerified
         profile.name = response.name
+        profile.premiumTrialEndDate = response.premiumTrialEndDate
         profile.stamp = response.securityStamp
         profile.twoFactorEnabled = response.twoFactorEnabled
 
@@ -2484,6 +2517,25 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return activeUserId
     }
 
+    /// Returns whether the reverse Premium trial feature flag is on for an account.
+    ///
+    /// This reads the flag from the server config stored for the account rather than through
+    /// `ConfigService`, which depends on this service and only evaluates flags for the active
+    /// account.
+    ///
+    /// - Parameter userId: The user ID of the account to check.
+    /// - Returns: Whether the reverse Premium trial feature flag is on for the account.
+    ///
+    private func isReversePremiumTrialEnabled(userId: String) -> Bool {
+        let flag = FeatureFlag.reversePremiumTrial
+        #if DEBUG_MENU
+        if let debugValue = appSettingsStore.debugFeatureFlag(name: flag.rawValue) {
+            return debugValue
+        }
+        #endif
+        return appSettingsStore.serverConfig(userId: userId)?.featureStates[flag.rawValue]?.boolValue ?? false
+    }
+
     /// Updates the account's profile.
     ///
     /// - Parameters:
@@ -2550,6 +2602,17 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPlanBadgeDismissed(dismissed, userId: userId)
     }
 
+    // MARK: Premium Trial
+
+    func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState {
+        let userId = try userId ?? getActiveAccountUserId()
+        let profile = try getAccount(userId: userId).profile
+        guard isReversePremiumTrialEnabled(userId: userId), profile.hasPremiumPersonally != true else {
+            return .noTrial
+        }
+        return PremiumTrialState(endDate: profile.premiumTrialEndDate, now: timeProvider.presentTime)
+    }
+
     // MARK: Premium Upgrade Banner
 
     func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
@@ -2565,7 +2628,7 @@ extension DefaultStateService: BillingStateService {
     // MARK: Premium Upgrade Eligibility
 
     func isPremiumUpgradeEligible() async -> Bool {
-        guard await !doesActiveAccountHavePremium() else { return false }
+        guard await !doesActiveAccountHavePremiumBeyondTrial() else { return false }
 
         // Check account age >= 7 days
         guard let account = try? await getActiveAccount(),

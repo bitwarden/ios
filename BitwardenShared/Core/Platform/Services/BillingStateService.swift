@@ -26,6 +26,20 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String?) async throws
 
+    // MARK: Premium Trial
+
+    /// Returns the state of the account's reverse Premium trial.
+    ///
+    /// This is the only place the trial end date stored with the account is read, and it treats
+    /// that date as absent while the reverse Premium trial feature flag is off for the account.
+    /// An account with personal Premium is never in a trial.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
+    /// - Returns: The state of the account's reverse Premium trial.
+    ///
+    func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState
+
     // MARK: Premium Upgrade Banner
 
     /// Gets whether the Premium upgrade banner has been dismissed.

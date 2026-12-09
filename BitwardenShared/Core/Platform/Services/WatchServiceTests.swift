@@ -21,7 +21,6 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     var clientService: MockClientService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
-    var organizationService: MockOrganizationService!
     var stateService: MockStateService!
     var vaultTimeoutService: MockVaultTimeoutService!
     var watchSession: MockWatchSession!
@@ -35,7 +34,6 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         clientService = MockClientService()
         environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
-        organizationService = MockOrganizationService()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -66,7 +64,6 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
                 clientService: clientService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
-                organizationService: organizationService,
                 stateService: stateService,
                 watchSessionFactory: watchSessionFactory,
                 vaultTimeoutService: vaultTimeoutService,
@@ -226,7 +223,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     @Test
     func syncWithWatch_noPremium_sendsNeedPremium() async throws {
         stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
-        organizationService.fetchAllOrganizationsResult = .success([])
+        stateService.doesAccountHavePremiumByUserId["1"] = false
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }
@@ -239,13 +236,13 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         #expect(dto.state == .needPremium)
     }
 
-    /// `syncWithWatch()` proceeds past the Premium gate with sync when the user has Premium via org.
+    /// `syncWithWatch()` proceeds past the Premium gate with sync when the user has access to
+    /// Premium features without Premium personally, such as via an organization or a reverse
+    /// Premium trial.
     @Test
-    func syncWithWatch_premiumViaOrg_proceedsToSync() async throws {
+    func syncWithWatch_premiumNotPersonal_proceedsToSync() async throws {
         stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
-        organizationService.fetchAllOrganizationsResult = .success([
-            .fixture(enabled: true, usersGetPremium: true),
-        ])
+        stateService.doesAccountHavePremiumByUserId["1"] = true
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }

@@ -142,6 +142,20 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
         #expect(result == .pending)
     }
 
+    /// `premiumUpgradeLifecycleState()` reports `.notPremium` for a reverse Premium trial user, who
+    /// has Premium features but is still Free for upgrading.
+    @Test
+    func premiumUpgradeLifecycleState_premiumTrial_returnsNotPremium() async {
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        stateService.doesActiveAccountHavePremiumPersonallyResult = false
+        stateService.doesActiveAccountHavePremiumResult = true
+        billingStateService.getPremiumUpgradePendingReturnValue = false
+
+        let result = await subject.premiumUpgradeLifecycleState()
+
+        #expect(result == .notPremium)
+    }
+
     /// `premiumUpgradeLifecycleState()` reports `.notPremium` and logs the error once, without
     /// reading the pending flag, when there's no active account to resolve.
     @Test

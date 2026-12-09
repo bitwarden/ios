@@ -102,6 +102,19 @@ struct PremiumUpgradeProcessorTests {
         #expect(!billingService.getPremiumPlanCalled)
     }
 
+    /// `perform(_:)` with `.appeared` keeps the view open and fetches the price for a reverse
+    /// Premium trial user, who has Premium features but can still upgrade.
+    @Test
+    func perform_appeared_premiumTrial_fetchesPremiumPrice() async {
+        stateService.doesActiveAccountHavePremiumResult = true
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes.isEmpty)
+        #expect(billingService.getPremiumPlanCalled)
+    }
+
     /// `perform(_:)` with `.appeared` sets `isSelfHosted` to `false` when the billing service reports not self-hosted.
     @Test
     func perform_appeared_notSelfHosted() async {

@@ -424,8 +424,9 @@ class DefaultBillingService: BillingService {
             errorReporter.log(error: error)
         }
 
-        // Personal Premium was ruled out above, so any Premium here is organization-granted.
-        return await stateService.doesAccountHavePremium(userId: resolvedUserId) ? .premium : .notPremium
+        // Personal Premium was ruled out above, so any Premium here is organization-granted. A
+        // running reverse Premium trial doesn't count: a trial user is still Free for upgrading.
+        return await stateService.doesAccountHavePremiumBeyondTrial(userId: resolvedUserId) ? .premium : .notPremium
     }
 
     func refreshSubscriptionStatus(subscription: PremiumSubscription?) async {

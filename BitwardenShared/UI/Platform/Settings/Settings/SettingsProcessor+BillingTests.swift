@@ -109,7 +109,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         billingService.isPlanBadgeDismissedReturnValue = testCase.isDismissed
         stateService.doesActiveAccountHavePremiumPersonallyResult = testCase.hasPremium
         storefrontService.isUSStorefrontReturnValue = testCase.isRowShown
-        vaultRepository.doesActiveAccountHavePremiumResult = testCase.hasPremium
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = testCase.hasPremium
 
         await subject.perform(.appeared)
 
@@ -216,7 +216,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         billingService.isSelfHostedReturnValue = testCase.isSelfHosted
         stateService.doesActiveAccountHavePremiumPersonallyResult = testCase.hasPremiumPersonally
         storefrontService.isUSStorefrontReturnValue = testCase.isUSStorefront
-        vaultRepository.doesActiveAccountHavePremiumResult = testCase.hasPremium
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = testCase.hasPremium
 
         await subject.perform(.appeared)
 
@@ -250,7 +250,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     func perform_appeared_planRow_refreshesSubscriptionStatus(testCase: PlanRowRefreshTestCase) async {
         billingService.hasPersonalSubscriptionReturnValue = testCase.cachedSubscriptionBeforeRefresh
         stateService.doesActiveAccountHavePremiumPersonallyResult = true
-        vaultRepository.doesActiveAccountHavePremiumResult = true
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
         var showPlanRowBeforeRefresh: Bool?
         billingService.refreshSubscriptionStatusClosure = { _ in
             showPlanRowBeforeRefresh = subject.state.showPlanRow
@@ -263,6 +263,22 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(billingService.refreshSubscriptionStatusReceivedSubscription == nil)
         #expect(showPlanRowBeforeRefresh == testCase.expectedShowPlanRowBeforeRefresh)
         #expect(subject.state.showPlanRow == testCase.expectedShowPlanRowAfterRefresh)
+    }
+
+    /// `perform(_:)` with `.appeared` shows the Plan row and doesn't set `hasPremium` for a reverse
+    /// Premium trial user, who has Premium features but is still Free for upgrading.
+    @Test
+    func perform_appeared_planRow_premiumTrial() async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        stateService.doesActiveAccountHavePremiumPersonallyResult = false
+        stateService.doesActiveAccountHavePremiumResult = true
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.showPlanRow)
+        #expect(!subject.state.hasPremium)
     }
 
     // MARK: Tests - perform(.appeared) — upgraded to Premium action card

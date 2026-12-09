@@ -166,6 +166,13 @@ protocol AppSettingsStore: AnyObject {
     ///
     func connectToWatch(userId: String) -> Bool
 
+    /// Gets the debug override for a feature flag, set from the debug menu.
+    ///
+    /// - Parameter name: The name of the feature flag.
+    /// - Returns: The overridden value of the feature flag, or `nil` if it isn't overridden.
+    ///
+    func debugFeatureFlag(name: String) -> Bool?
+
     /// Gets the default URI match type.
     ///
     /// - Parameter userId: The user ID associated with the default URI match type.

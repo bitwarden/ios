@@ -784,7 +784,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             clientService: clientService,
             environmentService: environmentService,
             errorReporter: errorReporter,
-            organizationService: organizationService,
             stateService: stateService,
             vaultTimeoutService: vaultTimeoutService,
         )

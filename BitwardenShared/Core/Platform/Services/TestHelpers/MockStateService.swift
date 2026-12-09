@@ -62,12 +62,16 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var defaultUriMatchTypeByUserId = [String: UriMatchType]()
     var didAccountSwitchInExtensionResult: Result<Bool, Error> = .success(false)
     var disableAutoTotpCopyByUserId = [String: Bool]()
+    var doesAccountHavePremiumBeyondTrialByUserId = [String: Bool]() // swiftlint:disable:this identifier_name
     var doesAccountHavePremiumByUserId = [String: Bool]()
     var doesAccountHavePremiumPersonallyByUserId = [String: Bool]()
     var doesActiveAccountHavePremiumCalled = false
     var fillAssistEnabledByUserId = [String: Bool]()
     var getFillAssistEnabledError: Error?
     var setFillAssistEnabledError: Error?
+    /// The result for the active account, which falls back to `doesActiveAccountHavePremiumResult`
+    /// when `nil`.
+    var doesActiveAccountHavePremiumBeyondTrialResult: Bool? // swiftlint:disable:this identifier_name
     var doesActiveAccountHavePremiumResult: Bool = true
     var doesActiveAccountHavePremiumPersonallyCalled = false // swiftlint:disable:this identifier_name
     var doesActiveAccountHavePremiumPersonallyResult: Bool = true // swiftlint:disable:this identifier_name
@@ -225,6 +229,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
             return doesActiveAccountHavePremiumResult
         }
         return doesAccountHavePremiumByUserId[userId] ?? doesActiveAccountHavePremiumResult
+    }
+
+    func doesAccountHavePremiumBeyondTrial(userId: String?) async -> Bool {
+        let activeAccountResult = doesActiveAccountHavePremiumBeyondTrialResult ?? doesActiveAccountHavePremiumResult
+        guard let userId else { return activeAccountResult }
+        return doesAccountHavePremiumBeyondTrialByUserId[userId]
+            ?? doesAccountHavePremiumByUserId[userId]
+            ?? activeAccountResult
     }
 
     func doesAccountHavePremiumPersonally(userId: String?) async -> Bool {
