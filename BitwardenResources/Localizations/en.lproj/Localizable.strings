@@ -1325,3 +1325,5 @@
 "ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
 /* Message on the "Import saved logins" card on an empty vault, shown while the user's free trial of Premium is running. */
 "AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+/* Label on a Premium feature that the user can use because their free trial of Premium is running. */
+"IncludedInYourTrial" = "Included in your trial";

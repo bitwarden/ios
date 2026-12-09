@@ -15,6 +15,10 @@ struct VaultListItemRowState {
     /// Whether we are in an extension context.
     var isFromExtension: Bool = false
 
+    /// Whether the user's reverse Premium trial is running, which labels the Archive group as
+    /// included in the trial.
+    var isPremiumTrialActive = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     var isVfo1FoundationFeatureFlagEnabled = false
 

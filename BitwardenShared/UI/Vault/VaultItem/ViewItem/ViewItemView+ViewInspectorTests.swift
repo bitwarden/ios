@@ -329,6 +329,34 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(processor.effects.contains(.toggleDisplayMultipleCollections))
     }
 
+    /// The verification code is labeled as included in the trial while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_includedInYourTrial_totp() throws {
+        var state = loginState()
+        processor.state.loadingState = .data(state)
+        XCTAssertThrowsError(
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel"),
+        )
+
+        state.isPremiumTrialActive = true
+        processor.state.loadingState = .data(state)
+        let label = try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel")
+        XCTAssertNoThrow(try label.find(text: Localizations.includedInYourTrial))
+    }
+
+    /// The verification code isn't labeled as included in the trial when the login has no code.
+    @MainActor
+    func test_includedInYourTrial_noTotp() throws {
+        var state = loginState(hasTotp: false)
+        state.isPremiumTrialActive = true
+        processor.state.loadingState = .data(state)
+
+        XCTAssertThrowsError(
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel"),
+        )
+    }
+
     /// Tapping the "Premium subscription required" button dispatches the `.premiumSubscriptionRequiredTapped` action.
     @MainActor
     func test_premiumSubscriptionRequiredButton_tap() throws {

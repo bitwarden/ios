@@ -190,7 +190,13 @@ struct VaultListItemRowView: View {
                 .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
                 .accessibilityIdentifier("GroupNameLabel")
 
-            if let subTitle = store.state.item.subtitle, !subTitle.isEmpty {
+            if store.state.isPremiumTrialActive, group == .archive {
+                Text(Localizations.includedInYourTrial)
+                    .styleGuide(.subheadline)
+                    .foregroundColor(SharedAsset.Colors.fgAccentPrimaryStrong.swiftUIColor)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("GroupSubTitleLabel")
+            } else if let subTitle = store.state.item.subtitle, !subTitle.isEmpty {
                 Text(subTitle)
                     .styleGuide(.subheadline)
                     .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
