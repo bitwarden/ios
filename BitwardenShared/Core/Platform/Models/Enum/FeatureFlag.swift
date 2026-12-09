@@ -55,6 +55,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// An SDK flag that allows creating ES384 (P-384) passkeys.
+    static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
+
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
 
@@ -111,6 +114,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
+            .p384Passkeys,
             .passwordPreloginFromSdk,
             .sdkCipherOperations,
             .sdkManagedPinUnlock,
