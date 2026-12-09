@@ -2613,6 +2613,16 @@ extension DefaultStateService: BillingStateService {
         return PremiumTrialState(endDate: profile.premiumTrialEndDate, now: timeProvider.presentTime)
     }
 
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialWelcomeShown(userId: userId)
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialWelcomeShown(shown, userId: userId)
+    }
+
     // MARK: Premium Upgrade Banner
 
     func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {

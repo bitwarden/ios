@@ -317,7 +317,9 @@ extension SearchableVaultListView {
         case .importItems:
             ActionCard(
                 title: Localizations.importSavedLogins,
-                message: Localizations.importSavedLoginsDescriptionLong,
+                message: store.state.isPremiumTrialActive
+                    ? Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong
+                    : Localizations.importSavedLoginsDescriptionLong,
                 actionButtonState: ActionCard.ButtonState(title: Localizations.getStarted) {
                     store.send(.showImportLogins)
                 },

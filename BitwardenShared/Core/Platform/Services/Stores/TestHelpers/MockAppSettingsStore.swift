@@ -68,6 +68,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var pinProtectedUserKey = [String: String]()
     var pinProtectedUserKeyEnvelope = [String: String]()
     var planBadgeDismissedByUserId = [String: Bool]()
+    var premiumTrialWelcomeShownByUserId = [String: Bool]()
     var premiumUpgradeBannerDismissedByUserId = [String: Bool]()
     var premiumUpgradePendingByUserId = [String: Bool]()
     var previousPersonalPremiumByUserId = [String: Bool]()
@@ -245,6 +246,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func planBadgeDismissed(userId: String) -> Bool {
         planBadgeDismissedByUserId[userId] ?? false
+    }
+
+    func premiumTrialWelcomeShown(userId: String) -> Bool {
+        premiumTrialWelcomeShownByUserId[userId] ?? false
     }
 
     func premiumUpgradeBannerDismissed(userId: String) -> Bool {
@@ -444,6 +449,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String) {
         planBadgeDismissedByUserId[userId] = dismissed
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String) {
+        premiumTrialWelcomeShownByUserId[userId] = shown
     }
 
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String) {

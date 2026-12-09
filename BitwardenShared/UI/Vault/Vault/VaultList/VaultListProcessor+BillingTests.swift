@@ -3,6 +3,7 @@ import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
 import Combine
+import Foundation
 import TestHelpers
 import Testing
 
@@ -36,7 +37,9 @@ struct VaultListProcessorBillingTests {
         billingService.isSelfHostedReturnValue = false
         billingService.shouldShowSubscriptionAttentionCardReturnValue = false
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
+        billingService.premiumTrialStateReturnValue = .noTrial
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
+        billingService.shouldShowPremiumTrialWelcomeReturnValue = false
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         coordinator = MockCoordinator()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
@@ -78,6 +81,49 @@ struct VaultListProcessorBillingTests {
             state: state,
             vaultItemMoreOptionsHelper: MockVaultItemMoreOptionsHelper(),
         )
+    }
+
+    // MARK: Tests - perform(.appeared) — reverse Premium trial
+
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialActive` from the trial state.
+    @Test
+    func perform_appeared_premiumTrial_setsIsPremiumTrialActive() async {
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.isPremiumTrialActive)
+    }
+
+    /// `perform(_:)` with `.appeared` leaves `isPremiumTrialActive` off once the trial has ended.
+    @Test
+    func perform_appeared_premiumTrialEnded_isPremiumTrialActiveOff() async {
+        billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
+
+        await subject.perform(.appeared)
+
+        #expect(!subject.state.isPremiumTrialActive)
+    }
+
+    /// `perform(_:)` with `.appeared` shows the reverse Premium trial welcome when it should be shown.
+    @Test
+    func perform_appeared_premiumTrialWelcome_shown() async {
+        billingService.shouldShowPremiumTrialWelcomeReturnValue = true
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes.last == .premiumTrialWelcome)
+    }
+
+    /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome otherwise.
+    @Test
+    func perform_appeared_premiumTrialWelcome_notShown() async {
+        await subject.perform(.appeared)
+
+        #expect(!coordinator.routes.contains(.premiumTrialWelcome))
     }
 
     // MARK: Tests - perform(.appeared) — action cards

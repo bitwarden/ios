@@ -281,6 +281,13 @@ extension VaultListProcessor {
         state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
 
         state.shouldShowArchiveOnboardingActionCard = await services.stateService.shouldDoArchiveOnboarding()
+
+        state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
+
+        // Shown last, after anything else this screen presents when it appears.
+        if await services.billingService.shouldShowPremiumTrialWelcome() {
+            coordinator.navigate(to: .premiumTrialWelcome)
+        }
     }
 
     /// Checks if the user is eligible for an app review prompt and schedules one if so.
@@ -889,6 +896,7 @@ extension VaultListProcessor {
             await loadItemTypesUserCanCreate()
             await refreshPremiumActionCards()
             state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+            state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
         }
     }
 

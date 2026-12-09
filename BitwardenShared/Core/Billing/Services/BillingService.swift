@@ -118,6 +118,17 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func premiumStatusChanged() async
 
+    /// Returns the state of the active account's reverse Premium trial, for showing the trial to
+    /// the user.
+    ///
+    /// An account with Premium personally or from an organization has nothing to be told about a
+    /// trial, so this returns `.noTrial` for it. If the state can't be read, the error is logged
+    /// and `.noTrial` is returned.
+    ///
+    /// - Returns: The state of the active account's reverse Premium trial.
+    ///
+    func premiumTrialState() async -> PremiumTrialState
+
     /// Derives an account's position in the Premium upgrade lifecycle from its Premium status
     /// and its persisted pending flag.
     ///
@@ -158,6 +169,11 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed() async
 
+    /// Sets the reverse Premium trial welcome as shown for the active account, so it is not shown
+    /// again on this device.
+    ///
+    func setPremiumTrialWelcomeShown() async
+
     /// Sets the Premium upgrade banner as dismissed for the active account, so it is not shown again.
     ///
     func setPremiumUpgradeBannerDismissed() async throws
@@ -165,6 +181,14 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// Sets the "Upgraded to Premium" action card as dismissed and clears its visibility flag.
     ///
     func setUpgradedToPremiumActionCardDismissed() async
+
+    /// Returns whether the reverse Premium trial welcome should be shown to the active account:
+    /// its trial is running with more than `Constants.premiumTrialEndingSoonDaysLeft` days left
+    /// and the welcome hasn't been shown on this device.
+    ///
+    /// - Returns: Whether the reverse Premium trial welcome should be shown.
+    ///
+    func shouldShowPremiumTrialWelcome() async -> Bool
 
     /// Gets whether the subscription attention action card should be shown for the active account.
     ///
@@ -545,5 +569,41 @@ class DefaultBillingService: BillingService {
         }
         let hasPremium = await stateService.doesAccountHavePremiumPersonally(userId: userId)
         premiumCheckoutStatusSubject.send(hasPremium ? .confirmed : .pending)
+    }
+}
+
+// MARK: - Reverse Premium Trial
+
+extension DefaultBillingService {
+    func premiumTrialState() async -> PremiumTrialState {
+        do {
+            guard await !stateService.doesAccountHavePremiumBeyondTrial(userId: nil) else { return .noTrial }
+            return try await billingStateService.getPremiumTrialState(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return .noTrial
+        }
+    }
+
+    func setPremiumTrialWelcomeShown() async {
+        do {
+            try await billingStateService.setPremiumTrialWelcomeShown(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func shouldShowPremiumTrialWelcome() async -> Bool {
+        guard case let .active(daysLeft, _) = await premiumTrialState(),
+              daysLeft > Constants.premiumTrialEndingSoonDaysLeft
+        else {
+            return false
+        }
+        do {
+            return try await !billingStateService.getPremiumTrialWelcomeShown(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
     }
 }

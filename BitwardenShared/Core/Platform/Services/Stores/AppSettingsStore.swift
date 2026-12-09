@@ -340,6 +340,13 @@ protocol AppSettingsStore: AnyObject {
     ///
     func planBadgeDismissed(userId: String) -> Bool
 
+    /// Whether the reverse Premium trial welcome has been shown to the user.
+    ///
+    /// - Parameter userId: The user ID associated with the welcome shown value.
+    /// - Returns: Whether the reverse Premium trial welcome has been shown.
+    ///
+    func premiumTrialWelcomeShown(userId: String) -> Bool
+
     /// Whether the Premium upgrade banner has been dismissed for the user.
     ///
     /// - Parameter userId: The user ID associated with the Premium upgrade banner dismissed value.
@@ -677,6 +684,14 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the Plan badge dismissed value.
     ///
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String)
+
+    /// Sets whether the reverse Premium trial welcome has been shown to the user.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial welcome has been shown.
+    ///   - userId: The user ID associated with the welcome shown value.
+    ///
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String)
 
     /// Sets whether the Premium upgrade banner has been dismissed for the user.
     ///
@@ -1063,6 +1078,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case preAuthEnvironmentURLs
         case accountCreationEnvironmentURLs(email: String)
         case preAuthServerConfig
+        case premiumTrialWelcomeShown(userId: String)
         case premiumUpgradeBannerDismissed(userId: String)
         case premiumUpgradePending(userId: String)
         case previousPersonalPremium(userId: String)
@@ -1193,6 +1209,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "accountCreationEnvironmentUrls_\(email)"
             case .preAuthServerConfig:
                 "preAuthServerConfig"
+            case let .premiumTrialWelcomeShown(userId):
+                "premiumTrialWelcomeShown_\(userId)"
             case let .premiumUpgradeBannerDismissed(userId):
                 "premiumUpgradeBannerDismissed_\(userId)"
             case let .premiumUpgradePending(userId):
@@ -1494,6 +1512,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .planBadgeDismissed(userId: userId))
     }
 
+    func premiumTrialWelcomeShown(userId: String) -> Bool {
+        fetch(for: .premiumTrialWelcomeShown(userId: userId))
+    }
+
     func premiumUpgradeBannerDismissed(userId: String) -> Bool {
         fetch(for: .premiumUpgradeBannerDismissed(userId: userId))
     }
@@ -1665,6 +1687,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String) {
         store(dismissed, for: .planBadgeDismissed(userId: userId))
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String) {
+        store(shown, for: .premiumTrialWelcomeShown(userId: userId))
     }
 
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String) {

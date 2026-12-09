@@ -38,6 +38,9 @@ struct VaultListState: Equatable {
     /// Whether the policy is enforced to disable personal vault ownership.
     var isPersonalOwnershipDisabled: Bool = false
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive: Bool = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     var isVfo1FoundationFeatureFlagEnabled = false
 

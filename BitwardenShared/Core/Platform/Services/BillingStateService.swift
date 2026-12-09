@@ -40,6 +40,25 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState
 
+    /// Gets whether the reverse Premium trial welcome has been shown.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the reverse Premium trial welcome has been shown.
+    ///
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool
+
+    /// Sets whether the reverse Premium trial welcome has been shown. The value is kept on the
+    /// device through logout, so the welcome is shown once per account per device.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial welcome has been shown.
+    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
+    ///     account if `nil`.
+    ///
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws
+
     // MARK: Premium Upgrade Banner
 
     /// Gets whether the Premium upgrade banner has been dismissed.

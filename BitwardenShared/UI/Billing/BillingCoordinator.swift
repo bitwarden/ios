@@ -68,6 +68,8 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
             showPremiumUpgradeCompleteStandalone()
         case let .premiumPlan(subscription):
             showPremiumPlan(subscription: subscription)
+        case .premiumTrialWelcome:
+            showPremiumTrialWelcome()
         case .premiumUpgrade:
             showPremiumUpgrade()
         }
@@ -122,6 +124,17 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         let viewController = UIHostingController(rootView: view)
         viewController.navigationItem.largeTitleDisplayMode = .never
         stackNavigator?.push(viewController, navigationTitle: Localizations.plan)
+    }
+
+    /// Shows the reverse Premium trial welcome screen as the sole content of this coordinator's stack.
+    ///
+    private func showPremiumTrialWelcome() {
+        let processor = PremiumTrialWelcomeProcessor(
+            coordinator: asAnyCoordinator(),
+            services: services,
+        )
+        let view = PremiumTrialWelcomeView(store: Store(processor: processor))
+        stackNavigator?.replace(view)
     }
 
     /// Shows the Premium upgrade screen.

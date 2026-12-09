@@ -129,6 +129,32 @@ struct BillingCoordinatorTests {
         #expect(action.view is PremiumUpgradeCompleteView)
     }
 
+    /// `navigate(to:)` with `.premiumTrialWelcome` replaces the stack with the reverse Premium
+    /// trial welcome view.
+    @Test
+    func navigate_premiumTrialWelcome() throws {
+        subject.navigate(to: .premiumTrialWelcome)
+
+        #expect(stackNavigator.actions.count == 1)
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .replaced)
+        #expect(action.view is PremiumTrialWelcomeView)
+    }
+
+    /// `navigate(to:)` with `.dismiss` after `.premiumTrialWelcome` dismisses the modal.
+    @Test
+    func navigate_dismiss_afterPremiumTrialWelcome() throws {
+        subject.navigate(to: .premiumTrialWelcome)
+        stackNavigator.actions.removeAll()
+
+        stackNavigator.isPresenting = false
+        // viewControllersToPop is empty by default, so pop() returns nil.
+        subject.navigate(to: .dismiss)
+
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .dismissed)
+    }
+
     /// `navigate(to:)` with `.dismiss` after `.premiumUpgradeCompleteStandalone` dismisses the modal.
     @Test
     func navigate_dismiss_afterPremiumUpgradeCompleteStandalone() throws {

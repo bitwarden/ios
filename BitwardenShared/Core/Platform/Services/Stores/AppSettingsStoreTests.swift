@@ -1181,6 +1181,23 @@ class AppSettingsStoreTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
+    /// `premiumTrialWelcomeShown(userId:)` returns `false` if there isn't a previously stored value.
+    func test_premiumTrialWelcomeShown_isInitiallyFalse() {
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "1"))
+    }
+
+    /// `premiumTrialWelcomeShown(userId:)` can be used to get and set the persisted value in user defaults.
+    func test_premiumTrialWelcomeShown_withValue() {
+        subject.setPremiumTrialWelcomeShown(true, userId: "1")
+        XCTAssertTrue(subject.premiumTrialWelcomeShown(userId: "1"))
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "2"))
+        XCTAssertTrue(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialWelcomeShown_1"))
+
+        subject.setPremiumTrialWelcomeShown(false, userId: "1")
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "1"))
+        XCTAssertFalse(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialWelcomeShown_1"))
+    }
+
     /// `premiumUpgradeBannerDismissed(userId:)` returns `false` if there isn't a previously stored value.
     func test_premiumUpgradeBannerDismissed_isInitiallyFalse() {
         XCTAssertFalse(subject.premiumUpgradeBannerDismissed(userId: "1"))

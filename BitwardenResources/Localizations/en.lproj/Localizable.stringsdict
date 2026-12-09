@@ -53,6 +53,23 @@
 			<string>This password has been exposed %d times in data breaches.</string>
 		</dict>
 	</dict>
+	<!-- Message on the sheet that welcomes a new user to their free trial of Premium. The number is the length of the trial in days. -->
+	<key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+		<key>WeveUnlockedPremiumForYourFirstDays</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>We’ve unlocked Premium for your first %d day.</string>
+			<key>other</key>
+			<string>We’ve unlocked Premium for your first %d days.</string>
+		</dict>
+	</dict>
 	<!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
 	<key>XCharacters</key>
 	<dict>

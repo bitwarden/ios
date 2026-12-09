@@ -270,6 +270,56 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(try await subject.getPremiumTrialState(userId: "2") == .active(daysLeft: 1, endDate: endDate))
     }
 
+    /// `getPremiumTrialWelcomeShown(userId:)` returns whether the welcome has been shown.
+    @Test
+    func getPremiumTrialWelcomeShown() async throws {
+        await subject.addAccount(.fixture())
+        var shown = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        #expect(!shown)
+
+        appSettingsStore.premiumTrialWelcomeShownByUserId["1"] = true
+        shown = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        #expect(shown)
+    }
+
+    /// `getPremiumTrialWelcomeShown(userId:)` throws errors if no user exists.
+    @Test
+    func getPremiumTrialWelcomeShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            _ = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialWelcomeShown(userId:)` returns the value for the given user instead of the
+    /// active account.
+    @Test
+    func getPremiumTrialWelcomeShown_userId() async throws {
+        await subject.addAccount(.fixture())
+        appSettingsStore.premiumTrialWelcomeShownByUserId["2"] = true
+
+        let shown = try await subject.getPremiumTrialWelcomeShown(userId: "2")
+
+        #expect(shown)
+    }
+
+    /// `setPremiumTrialWelcomeShown(_:userId:)` sets whether the welcome has been shown.
+    @Test
+    func setPremiumTrialWelcomeShown() async throws {
+        await subject.addAccount(.fixture())
+
+        try await subject.setPremiumTrialWelcomeShown(true, userId: nil)
+
+        #expect(appSettingsStore.premiumTrialWelcomeShownByUserId == ["1": true])
+    }
+
+    /// `setPremiumTrialWelcomeShown(_:userId:)` throws errors if no user exists.
+    @Test
+    func setPremiumTrialWelcomeShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            try await subject.setPremiumTrialWelcomeShown(true, userId: nil)
+        }
+    }
+
     // MARK: Premium Upgrade Banner
 
     /// `getPremiumUpgradeBannerDismissed(userId:)` returns whether the Premium upgrade banner has
