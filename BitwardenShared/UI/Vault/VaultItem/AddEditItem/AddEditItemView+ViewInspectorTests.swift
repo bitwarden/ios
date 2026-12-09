@@ -124,27 +124,27 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// With the windows-desktop-autotype-ga feature flag disabled, desktop app URIs are shown as
     /// editable website URIs, without the desktop app autofill footer.
     @MainActor
-    func test_desktopAppUri_flagDisabled() throws {
+    func test_desktopAppURI_flagDisabled() throws {
         processor.state.loginState.uris = [
-            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
         ]
 
         XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
         XCTAssertThrowsError(try subject.inspect().find(DesktopAppAutofillFooter.self))
 
         let textField = try subject.inspect().find(bitwardenTextField: Localizations.websiteURI)
-        XCTAssertEqual(try textField.inputBinding().wrappedValue, DesktopAutotypePairingUri.fixtureUri)
+        XCTAssertEqual(try textField.inputBinding().wrappedValue, DesktopAutotypePairingURI.fixtureURI)
         try textField.inputBinding().wrappedValue = "https://example.com"
         XCTAssertEqual(processor.dispatchedActions.last, .uriChanged("https://example.com", index: 0))
     }
 
     /// A desktop app URI is shown without a remove button when the user can only view the item.
     @MainActor
-    func test_desktopAppUri_readOnly() throws {
+    func test_desktopAppURI_readOnly() throws {
         processor.state.loginState.editView = false
         processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
         processor.state.loginState.uris = [
-            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
         ]
 
         XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
@@ -158,7 +158,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// A desktop app URI that isn't a valid pairing is shown as "Invalid app pairing" with a
     /// message explaining how to fix it, and can be removed.
     @MainActor
-    func test_desktopAppUri_invalidPairing() throws {
+    func test_desktopAppURI_invalidPairing() throws {
         processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
         processor.state.loginState.uris = [
             UriState(id: "desktop", uri: "desktopapp://autotype?version=2.0.0&data=abc"),
@@ -179,11 +179,11 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// website with a match detection menu. Tapping the remove button dispatches the
     /// `.removeUriPressed` action.
     @MainActor
-    func test_desktopAppUriRemoveButton_tap() throws {
+    func test_desktopAppURIRemoveButton_tap() throws {
         processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
         processor.state.loginState.uris = [
             UriState(id: "website", uri: "https://example.com"),
-            UriState(id: "desktop", uri: DesktopAutotypePairingUri.fixtureUri),
+            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
         ]
 
         XCTAssertNoThrow(try subject.inspect().find(DesktopAppAutofillFooter.self))

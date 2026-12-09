@@ -189,7 +189,7 @@ struct AddEditLoginItemView: View {
                 didRenderFrame?(.step3, frame)
             }
 
-            if store.state.hasDisplayedDesktopAppUris {
+            if store.state.hasDisplayedDesktopAppURIs {
                 DesktopAppAutofillFooter()
             }
         }
