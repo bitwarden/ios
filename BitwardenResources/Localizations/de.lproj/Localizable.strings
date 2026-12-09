@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-Mail-Adresse (erforderlich)";
 "DomainNameRequiredParenthesis" = "Domainname (erforderlich)";
 "APIKeyRequiredParenthesis" = "API-Schlüssel (erforderlich)";
+"DomainName" = "Domainname";
+"APIKey" = "API-Schlüssel";
 "Service" = "Dienst";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,7 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Dieser Export enthält deine Tresordaten in einem unverschlüsseltem Format. Du solltest sie nicht speichern oder über unsichere Kanäle (z. B. E-Mail) senden. Lösche sie sofort nach ihrer Verwendung.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Zugangsdaten erstellen";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Mich nicht erneut erinnern";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
-"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Logins zu füllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.";
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Zugangsdaten auszufüllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Send-Name";

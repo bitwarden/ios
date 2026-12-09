@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "电子邮箱（必填）";
 "DomainNameRequiredParenthesis" = "域名（必填）";
 "APIKeyRequiredParenthesis" = "API 密钥（必填）";
+"DomainName" = "Domain name";
+"APIKey" = "API 密钥";
 "Service" = "服务";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,6 +1311,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "为了您的安全，请不要通过不安全的渠道（例如电子邮件）分享或发送此文件，并在使用完后将其删除。";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "创建登录";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "设置生物识别以快速访问您的密码库以及自动填充您的登录。前往「设置」获取更多解锁选项。";
 /* Field name used in the validation alert shown when saving a Send without a name. */

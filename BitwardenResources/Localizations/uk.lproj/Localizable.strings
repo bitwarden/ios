@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Е-пошти (обов'язково)";
 "DomainNameRequiredParenthesis" = "Ім'я домену (обов'язково)";
 "APIKeyRequiredParenthesis" = "Ключ API (обов'язково)";
+"DomainName" = "Domain name";
+"APIKey" = "Ключ API";
 "Service" = "Послуга";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,6 +1311,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "З міркувань безпеки не зберігайте і не надсилайте цей файл незахищеними каналами (як-от електронна пошта). Після використання негайно видаліть файл.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Створити запис входу";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Налаштуйте біометрію для швидкого доступу до свого сховища та автозаповнення входів. Перейдіть до налаштувань, щоб увімкнути додаткові опції розблокування.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
