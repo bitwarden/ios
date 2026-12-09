@@ -117,9 +117,6 @@ extension Constants {
     /// The minimum account age required to show the Premium upgrade banner.
     static let premiumUpgradeBannerAccountAge: TimeInterval = 7 * 24 * 60 * 60
 
-    /// The number of seconds in a day.
-    static let secondsPerDay: TimeInterval = 24 * 60 * 60
-
     /// The path component appended to a vault URL to reach the SSO cookie redirect page.
     static let proxyCookieRedirectConnectorPath = "proxy-cookie-redirect-connector.html"
 
@@ -128,6 +125,9 @@ extension Constants {
     /// This is based on ``ASSettingsHelper.requestToTurnOnCredentialProviderExtension(completionHandler:)`` waiting
     /// time of 10secs but we set some more seconds just to be sure.
     static let requestToTurnOnCredentialProviderExtensionWaitTime: TimeInterval = 15 // swiftlint:disable:this identifier_name line_length
+
+    /// The number of seconds in a day.
+    static let secondsPerDay: TimeInterval = 24 * 60 * 60
 
     /// The number of seconds before an access token's expiration time at which the app will
     /// preemptively refresh the token.
