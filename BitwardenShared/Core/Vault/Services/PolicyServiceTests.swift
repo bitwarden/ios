@@ -680,6 +680,68 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertNil(options.enforcedSendType)
     }
 
+    /// `getSendPolicyOptions()` disables Sends when the user's organizations allow Send types that
+    /// don't overlap.
+    func test_getSendPolicyOptions_enforcedSendType_multipleOrganizationsNoOverlap() async {
+        configService.featureFlagsBool[.sendControls] = true
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-text"),
+            .fixture(id: "org-file"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success(
+            [
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])],
+                    id: "policy-text",
+                    organizationId: "org-text",
+                    type: .sendControls,
+                ),
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
+                    id: "policy-file",
+                    organizationId: "org-file",
+                    type: .sendControls,
+                ),
+            ],
+        )
+
+        let options = await subject.getSendPolicyOptions()
+        XCTAssertNil(options.enforcedSendType)
+        XCTAssertTrue(options.isSendDisabled)
+    }
+
+    /// When the Send Controls feature flag is disabled, `getSendPolicyOptions()` ignores
+    /// non-overlapping `allowedSendTypes` and doesn't disable Sends.
+    func test_getSendPolicyOptions_enforcedSendType_multipleOrganizationsNoOverlap_flagOff() async {
+        configService.featureFlagsBool[.sendControls] = false
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-text"),
+            .fixture(id: "org-file"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success(
+            [
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])],
+                    id: "policy-text",
+                    organizationId: "org-text",
+                    type: .sendControls,
+                ),
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
+                    id: "policy-file",
+                    organizationId: "org-file",
+                    type: .sendControls,
+                ),
+            ],
+        )
+
+        let options = await subject.getSendPolicyOptions()
+        XCTAssertNil(options.enforcedSendType)
+        XCTAssertFalse(options.isSendDisabled)
+    }
+
     /// When the Send Controls feature flag is disabled, `getSendPolicyOptions()` enforces no Send type.
     func test_getSendPolicyOptions_enforcedSendType_flagOff() async {
         configService.featureFlagsBool[.sendControls] = false

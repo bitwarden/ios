@@ -260,28 +260,16 @@ struct SendPolicyOptionsTests { // swiftlint:disable:this type_body_length
     /// Send type.
     @Test
     func init_sendControlsPolicies_enforcedSendType() {
-        #expect(
-            SendPolicyOptions(sendControlsPolicies: [
-                .fixture(data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])], type: .sendControls),
-            ]).enforcedSendType == .text,
-        )
-        #expect(
-            SendPolicyOptions(sendControlsPolicies: [
-                .fixture(data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])], type: .sendControls),
-            ]).enforcedSendType == .file,
-        )
+        #expect(SendPolicyOptions(sendControlsPolicies: [policy(allowedSendTypes: [0])]).enforcedSendType == .text)
+        #expect(SendPolicyOptions(sendControlsPolicies: [policy(allowedSendTypes: [1])]).enforcedSendType == .file)
     }
 
     /// `init(sendControlsPolicies:)` enforces no Send type when both types are allowed.
     @Test
     func init_sendControlsPolicies_enforcedSendType_bothAllowed() {
-        let subject = SendPolicyOptions(sendControlsPolicies: [
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0), .int(1)])],
-                type: .sendControls,
-            ),
-        ])
+        let subject = SendPolicyOptions(sendControlsPolicies: [policy(allowedSendTypes: [0, 1])])
         #expect(subject.enforcedSendType == nil)
+        #expect(!subject.isSendDisabled)
     }
 
     /// `init(sendControlsPolicies:)` enforces no Send type when no policy specifies `allowedSendTypes`.
@@ -289,72 +277,82 @@ struct SendPolicyOptionsTests { // swiftlint:disable:this type_body_length
     func init_sendControlsPolicies_enforcedSendType_missing() {
         let subject = SendPolicyOptions(sendControlsPolicies: [.fixture(type: .sendControls)])
         #expect(subject.enforcedSendType == nil)
+        #expect(!subject.isSendDisabled)
     }
 
-    /// `init(sendControlsPolicies:)` enforces no Send type when the `allowedSendTypes` array is empty.
+    /// `init(sendControlsPolicies:)` disables Sends when the `allowedSendTypes` array is empty, since
+    /// no type is allowed.
     @Test
-    func init_sendControlsPolicies_enforcedSendType_emptyArray() {
-        let subject = SendPolicyOptions(sendControlsPolicies: [
-            .fixture(data: [PolicyOptionType.allowedSendTypes.rawValue: .array([])], type: .sendControls),
-        ])
+    func init_sendControlsPolicies_allowedSendTypes_emptyArray() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [policy(allowedSendTypes: [])])
         #expect(subject.enforcedSendType == nil)
+        #expect(subject.isSendDisabled)
     }
 
-    /// `init(sendControlsPolicies:)` enforces the most restrictive Send type across applying
-    /// policies (a single-type restriction wins over an unrestricted "both" policy).
+    /// `init(sendControlsPolicies:)` ignores policies without `allowedSendTypes`, regardless of
+    /// revision date.
     @Test
-    func init_sendControlsPolicies_enforcedSendType_multiplePolicies_mostRestrictiveWins() {
+    func init_sendControlsPolicies_allowedSendTypes_unrestrictedPolicyIgnored() {
         let subject = SendPolicyOptions(sendControlsPolicies: [
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0), .int(1)])],
-                id: "both",
-                type: .sendControls,
-            ),
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])],
-                id: "text-only",
-                type: .sendControls,
-            ),
+            policy(allowedSendTypes: [1], id: "file-only", revisionDate: Date(year: 2026, month: 2, day: 1)),
+            .fixture(id: "unrestricted", revisionDate: Date(year: 2026, month: 1, day: 1), type: .sendControls),
+        ])
+        #expect(subject.enforcedSendType == .file)
+        #expect(!subject.isSendDisabled)
+    }
+
+    /// `init(sendControlsPolicies:)` enforces the intersection of the allowed types across applying
+    /// policies, regardless of revision date.
+    @Test
+    func init_sendControlsPolicies_allowedSendTypes_intersection() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [
+            policy(allowedSendTypes: [0, 1], id: "both", revisionDate: Date(year: 2026, month: 1, day: 1)),
+            policy(allowedSendTypes: [0], id: "text-only", revisionDate: Date(year: 2026, month: 2, day: 1)),
         ])
         #expect(subject.enforcedSendType == .text)
+        #expect(!subject.isSendDisabled)
     }
 
-    /// `init(sendControlsPolicies:)` enforces the file type when a file-only policy applies
-    /// alongside an unrestricted "both" policy.
+    /// `init(sendControlsPolicies:)` resolves to the same result regardless of policy order.
     @Test
-    func init_sendControlsPolicies_enforcedSendType_multiplePolicies_fileOnly() {
-        let subject = SendPolicyOptions(sendControlsPolicies: [
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0), .int(1)])],
-                id: "both",
-                type: .sendControls,
-            ),
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
-                id: "file-only",
-                type: .sendControls,
-            ),
-        ])
+    func init_sendControlsPolicies_allowedSendTypes_orderIndependent() {
+        let both = policy(allowedSendTypes: [0, 1], id: "both")
+        let fileOnly = policy(allowedSendTypes: [1], id: "file-only")
+        let subject = SendPolicyOptions(sendControlsPolicies: [both, fileOnly])
+        #expect(subject == SendPolicyOptions(sendControlsPolicies: [fileOnly, both]))
         #expect(subject.enforcedSendType == .file)
     }
 
-    /// `init(sendControlsPolicies:)` resolves a text-only vs file-only conflict to the most
-    /// restrictive type (text wins per the order text > file > both).
+    /// `init(sendControlsPolicies:)` disables Sends when the allowed types of the applying policies
+    /// don't overlap.
     @Test
-    func init_sendControlsPolicies_enforcedSendType_multiplePolicies_conflictTextWins() {
+    func init_sendControlsPolicies_allowedSendTypes_noOverlap_disablesSend() {
         let subject = SendPolicyOptions(sendControlsPolicies: [
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])],
-                id: "text-only",
-                type: .sendControls,
-            ),
-            .fixture(
-                data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
-                id: "file-only",
-                type: .sendControls,
-            ),
+            policy(allowedSendTypes: [0], id: "text-only"),
+            policy(allowedSendTypes: [1], id: "file-only"),
         ])
-        #expect(subject.enforcedSendType == .text)
+        #expect(subject.enforcedSendType == nil)
+        #expect(subject.isSendDisabled)
+    }
+
+    /// `init(sendControlsPolicies:)` disables Sends when a policy only allows types this app doesn't
+    /// support, since that policy allows no supported type.
+    @Test
+    func init_sendControlsPolicies_allowedSendTypes_unknownTypeOnly_disablesSend() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [
+            policy(allowedSendTypes: [2], id: "unknown"),
+            policy(allowedSendTypes: [0, 1], id: "both"),
+        ])
+        #expect(subject.enforcedSendType == nil)
+        #expect(subject.isSendDisabled)
+    }
+
+    /// `init(sendControlsPolicies:)` ignores unknown types mixed with supported ones.
+    @Test
+    func init_sendControlsPolicies_allowedSendTypes_unknownTypeMixed() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [policy(allowedSendTypes: [1, 2])])
+        #expect(subject.enforcedSendType == .file)
+        #expect(!subject.isSendDisabled)
     }
 
     // MARK: isSendTypeRestricted(for:) Tests
@@ -380,5 +378,21 @@ struct SendPolicyOptionsTests { // swiftlint:disable:this type_body_length
     func isSendTypeRestricted_matches() {
         let subject = SendPolicyOptions(enforcedSendType: .file)
         #expect(!subject.isSendTypeRestricted(for: .fixture(type: .file)))
+    }
+
+    // MARK: Private
+
+    /// Returns a `sendControls` policy fixture with the given `allowedSendTypes` raw values.
+    private func policy(
+        allowedSendTypes: [Int],
+        id: String = "policy-1",
+        revisionDate: Date? = nil,
+    ) -> BitwardenShared.Policy {
+        .fixture(
+            data: [PolicyOptionType.allowedSendTypes.rawValue: .array(allowedSendTypes.map { .int($0) })],
+            id: id,
+            revisionDate: revisionDate,
+            type: .sendControls,
+        )
     }
 }
