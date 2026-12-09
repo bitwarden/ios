@@ -109,7 +109,11 @@ class DefaultCipherEncryptionMediator: CipherEncryptionMediator {
 
         if await configService.getFeatureFlag(.sdkCipherOperations) {
             // The SDK generates the cipher key when saving the cipher and returns the saved cipher.
+            // The SDK's edit request doesn't include the collection IDs or deleted date, so keep
+            // the caller's values for those.
             return try await clientService.vault().ciphers().editCipher(cipherView)
+                .update(collectionIds: cipherView.collectionIds)
+                .update(deletedDate: cipherView.deletedDate)
         }
 
         try await cipherService.updateCipherWithServer(

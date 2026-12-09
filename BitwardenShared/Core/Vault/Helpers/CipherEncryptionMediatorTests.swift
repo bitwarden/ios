@@ -356,4 +356,38 @@ class CipherEncryptionMediatorTests: BitwardenTestCase { // swiftlint:disable:th
             _ = try await self.subject.updateCipherKeyIfNeeded(.fixture(id: "1", key: nil, login: .fixture()))
         }
     }
+
+    /// `updateCipherKeyIfNeeded(_:)` keeps the caller's collection IDs and deleted date when the SDK
+    /// saves the cipher to add its key, since the SDK's edit request doesn't include those values.
+    @MainActor
+    func test_updateCipherKeyIfNeeded_sdkCipherOperations_keepsCallerChanges() async throws {
+        configService.featureFlagsBool[.sdkCipherOperations] = true
+        let deletedDate = Date(year: 2026, month: 11, day: 19)
+        let cipherView = CipherView.fixture(
+            collectionIds: ["newCollection"],
+            deletedDate: deletedDate,
+            id: "1",
+            key: nil,
+            login: .fixture(),
+        )
+        let savedCipherView = CipherView.fixture(
+            collectionIds: ["oldCollection"],
+            id: "1",
+            key: "savedKey",
+            login: .fixture(),
+            revisionDate: Date(year: 2026, month: 11, day: 20),
+        )
+        let ciphersClient = clientService.mockVault.clientCiphers
+        ciphersClient.encryptClosure = { _ in
+            EncryptionContext(encryptedFor: "userId", cipher: Cipher.fixture(key: "encryptedKey"))
+        }
+        ciphersClient.editReturnValue = savedCipherView
+
+        let result = try await subject.updateCipherKeyIfNeeded(cipherView)
+
+        XCTAssertEqual(result.collectionIds, ["newCollection"])
+        XCTAssertEqual(result.deletedDate, deletedDate)
+        XCTAssertEqual(result.key, "savedKey")
+        XCTAssertEqual(result.revisionDate, Date(year: 2026, month: 11, day: 20))
+    }
 }
