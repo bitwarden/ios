@@ -1,7 +1,7 @@
 import BitwardenSdk
 import Foundation
 
-// MARK: - DesktopAutotypePairingUri
+// MARK: - DesktopAutotypePairingURI
 
 /// A Desktop Autotype Pairing URI, saved as a login URI by the Windows desktop app to pair the
 /// login with a desktop app for Autotype:
@@ -13,14 +13,14 @@ import Foundation
 ///
 /// The URI holds decrypted vault data, so it must never be logged.
 ///
-public struct DesktopAutotypePairingUri: Equatable {
+public struct DesktopAutotypePairingURI: Equatable {
     // MARK: Type Properties
 
     /// The prefix of every login URI that pairs the login with a desktop app.
-    fileprivate static let desktopAppUriPrefix = "desktopapp://"
+    fileprivate static let desktopAppURIPrefix = "desktopapp://"
 
     /// Everything before the query of a pairing URI.
-    private static let pairingUriBase = "\(desktopAppUriPrefix)autotype?"
+    private static let pairingURIBase = "\(desktopAppURIPrefix)autotype?"
 
     // MARK: Properties
 
@@ -29,16 +29,16 @@ public struct DesktopAutotypePairingUri: Equatable {
 
     // MARK: Initialization
 
-    /// Creates a `DesktopAutotypePairingUri` from a saved login URI string.
+    /// Creates a `DesktopAutotypePairingURI` from a saved login URI string.
     ///
     /// - Parameter uri: The login URI string.
     /// - Returns: `nil` if the string is not a valid pairing URI of a supported version, with data
     ///   that adheres to a 1.x.y version of the Autotype Pairing Data Schema.
     ///
     public init?(uri: String) {
-        guard uri.hasPrefix(Self.pairingUriBase), !uri.contains("#") else { return nil }
+        guard uri.hasPrefix(Self.pairingURIBase), !uri.contains("#") else { return nil }
 
-        let params = Self.queryParameters(String(uri.dropFirst(Self.pairingUriBase.count)))
+        let params = Self.queryParameters(String(uri.dropFirst(Self.pairingURIBase.count)))
         guard let version = params.first(where: { $0.name == "version" })?.value,
               Self.isSupportedVersion(version),
               let encodedData = params.first(where: { $0.name == "data" })?.value,
@@ -145,7 +145,7 @@ public extension LoginUriView {
     /// clients, case and surrounding whitespace aren't ignored: the desktop app always writes the
     /// exact prefix, and users can't type desktop app URIs.
     ///
-    var isDesktopAppUri: Bool {
-        uri?.hasPrefix(DesktopAutotypePairingUri.desktopAppUriPrefix) ?? false
+    var isDesktopAppURI: Bool {
+        uri?.hasPrefix(DesktopAutotypePairingURI.desktopAppURIPrefix) ?? false
     }
 }
