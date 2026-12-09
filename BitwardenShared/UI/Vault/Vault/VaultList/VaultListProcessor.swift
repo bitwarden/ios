@@ -246,18 +246,10 @@ extension VaultListProcessor {
     ///
     private func addItem(type: CipherType) {
         setProfileSwitcher(visible: false)
-        switch state.vaultFilterType {
-        case let .organization(organization):
-            coordinator.navigate(
-                to: .addItem(organizationId: organization.id, type: type),
-                context: self,
-            )
-        default:
-            coordinator.navigate(
-                to: .addItem(type: type),
-                context: self,
-            )
-        }
+        coordinator.navigate(
+            to: .addItem(organizationId: state.vaultFilterType.organizationId, type: type),
+            context: self,
+        )
         reviewPromptTask?.cancel()
     }
 
