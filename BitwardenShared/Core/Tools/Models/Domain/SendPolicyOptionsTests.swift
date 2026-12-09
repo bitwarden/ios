@@ -273,9 +273,10 @@ struct SendPolicyOptionsTests { // swiftlint:disable:this type_body_length
         AllowedSendTypesCase([[2], [0, 1]], expectedIsSendDisabled: true),
     ])
     func init_sendControlsPolicies_allowedSendTypes(testCase: AllowedSendTypesCase) {
-        let subject = SendPolicyOptions(sendControlsPolicies: testCase.policyAllowedSendTypes.map { allowedSendTypes in
+        let policies = testCase.policyAllowedSendTypes.map { allowedSendTypes in
             allowedSendTypes.map { policy(allowedSendTypes: $0) } ?? .fixture(type: .sendControls)
-        })
+        }
+        let subject = SendPolicyOptions(sendControlsPolicies: policies)
         #expect(subject.enforcedSendType == testCase.expectedSendType)
         #expect(subject.isSendDisabled == testCase.expectedIsSendDisabled)
     }
