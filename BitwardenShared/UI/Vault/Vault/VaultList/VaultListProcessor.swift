@@ -596,13 +596,11 @@ extension VaultListProcessor {
         if await services.billingService.isPremiumTrialEndAcknowledged() {
             return false
         }
-        guard let lastDate = Calendar.current.date(
+        let lastDate = Calendar.current.date(
             byAdding: .day,
             value: Constants.premiumTrialEndedNoticeDays,
             to: endDate,
-        ) else {
-            return false
-        }
+        ) ?? endDate
         return services.timeProvider.presentTime < lastDate
     }
 
