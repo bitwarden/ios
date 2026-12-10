@@ -237,6 +237,156 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(try await subject.getPremiumTrialState(userId: "2") == .active(daysLeft: 1, endDate: endDate))
     }
 
+    /// `getPremiumTrialEndAcknowledged(userId:)` returns whether the end of the trial has been acknowledged.
+    @Test
+    func getPremiumTrialEndAcknowledged() async throws {
+        await subject.addAccount(.fixture())
+        var acknowledged = try await subject.getPremiumTrialEndAcknowledged(userId: nil)
+        #expect(!acknowledged)
+
+        appSettingsStore.premiumTrialEndAcknowledgedByUserId["1"] = true
+        acknowledged = try await subject.getPremiumTrialEndAcknowledged(userId: nil)
+        #expect(acknowledged)
+    }
+
+    /// `getPremiumTrialEndAcknowledged(userId:)` throws errors if no user exists.
+    @Test
+    func getPremiumTrialEndAcknowledged_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            _ = try await subject.getPremiumTrialEndAcknowledged(userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialEndAcknowledged(userId:)` returns the value for the given user instead of the
+    /// active account.
+    @Test
+    func getPremiumTrialEndAcknowledged_userId() async throws {
+        await subject.addAccount(.fixture())
+        appSettingsStore.premiumTrialEndAcknowledgedByUserId["2"] = true
+
+        let acknowledged = try await subject.getPremiumTrialEndAcknowledged(userId: "2")
+
+        #expect(acknowledged)
+    }
+
+    /// `setPremiumTrialEndAcknowledged(_:userId:)` sets whether the end of the trial has been acknowledged.
+    @Test
+    func setPremiumTrialEndAcknowledged() async throws {
+        await subject.addAccount(.fixture())
+
+        try await subject.setPremiumTrialEndAcknowledged(true, userId: nil)
+
+        #expect(appSettingsStore.premiumTrialEndAcknowledgedByUserId == ["1": true])
+    }
+
+    /// `setPremiumTrialEndAcknowledged(_:userId:)` throws errors if no user exists.
+    @Test
+    func setPremiumTrialEndAcknowledged_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            try await subject.setPremiumTrialEndAcknowledged(true, userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialLastDayAlertShown(userId:)` returns whether the last day alert has been shown.
+    @Test
+    func getPremiumTrialLastDayAlertShown() async throws {
+        await subject.addAccount(.fixture())
+        var shown = try await subject.getPremiumTrialLastDayAlertShown(userId: nil)
+        #expect(!shown)
+
+        appSettingsStore.premiumTrialLastDayAlertShownByUserId["1"] = true
+        shown = try await subject.getPremiumTrialLastDayAlertShown(userId: nil)
+        #expect(shown)
+    }
+
+    /// `getPremiumTrialLastDayAlertShown(userId:)` throws errors if no user exists.
+    @Test
+    func getPremiumTrialLastDayAlertShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            _ = try await subject.getPremiumTrialLastDayAlertShown(userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialLastDayAlertShown(userId:)` returns the value for the given user instead of the
+    /// active account.
+    @Test
+    func getPremiumTrialLastDayAlertShown_userId() async throws {
+        await subject.addAccount(.fixture())
+        appSettingsStore.premiumTrialLastDayAlertShownByUserId["2"] = true
+
+        let shown = try await subject.getPremiumTrialLastDayAlertShown(userId: "2")
+
+        #expect(shown)
+    }
+
+    /// `setPremiumTrialLastDayAlertShown(_:userId:)` sets whether the last day alert has been shown.
+    @Test
+    func setPremiumTrialLastDayAlertShown() async throws {
+        await subject.addAccount(.fixture())
+
+        try await subject.setPremiumTrialLastDayAlertShown(true, userId: nil)
+
+        #expect(appSettingsStore.premiumTrialLastDayAlertShownByUserId == ["1": true])
+    }
+
+    /// `setPremiumTrialLastDayAlertShown(_:userId:)` throws errors if no user exists.
+    @Test
+    func setPremiumTrialLastDayAlertShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            try await subject.setPremiumTrialLastDayAlertShown(true, userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialWelcomeShown(userId:)` returns whether the welcome has been shown.
+    @Test
+    func getPremiumTrialWelcomeShown() async throws {
+        await subject.addAccount(.fixture())
+        var shown = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        #expect(!shown)
+
+        appSettingsStore.premiumTrialWelcomeShownByUserId["1"] = true
+        shown = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        #expect(shown)
+    }
+
+    /// `getPremiumTrialWelcomeShown(userId:)` throws errors if no user exists.
+    @Test
+    func getPremiumTrialWelcomeShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            _ = try await subject.getPremiumTrialWelcomeShown(userId: nil)
+        }
+    }
+
+    /// `getPremiumTrialWelcomeShown(userId:)` returns the value for the given user instead of the
+    /// active account.
+    @Test
+    func getPremiumTrialWelcomeShown_userId() async throws {
+        await subject.addAccount(.fixture())
+        appSettingsStore.premiumTrialWelcomeShownByUserId["2"] = true
+
+        let shown = try await subject.getPremiumTrialWelcomeShown(userId: "2")
+
+        #expect(shown)
+    }
+
+    /// `setPremiumTrialWelcomeShown(_:userId:)` sets whether the welcome has been shown.
+    @Test
+    func setPremiumTrialWelcomeShown() async throws {
+        await subject.addAccount(.fixture())
+
+        try await subject.setPremiumTrialWelcomeShown(true, userId: nil)
+
+        #expect(appSettingsStore.premiumTrialWelcomeShownByUserId == ["1": true])
+    }
+
+    /// `setPremiumTrialWelcomeShown(_:userId:)` throws errors if no user exists.
+    @Test
+    func setPremiumTrialWelcomeShown_error() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            try await subject.setPremiumTrialWelcomeShown(true, userId: nil)
+        }
+    }
+
     // MARK: Premium Upgrade Banner
 
     /// `getPremiumUpgradeBannerDismissed(userId:)` returns whether the Premium upgrade banner has
