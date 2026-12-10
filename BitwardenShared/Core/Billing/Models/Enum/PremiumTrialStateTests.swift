@@ -51,8 +51,8 @@ struct PremiumTrialStateTests {
     func init_active_daylightSavingTimeEnds() {
         let calendar = Self.newYorkCalendar
         let timeZone = calendar.timeZone
-        let now = Date(year: 2027, month: 11, day: 6, hour: 12, timeZone: timeZone)
-        let endDate = Date(year: 2027, month: 11, day: 7, hour: 12, timeZone: timeZone)
+        let now = Date(year: 2025, month: 11, day: 1, hour: 12, timeZone: timeZone)
+        let endDate = Date(year: 2025, month: 11, day: 2, hour: 12, timeZone: timeZone)
 
         let subject = PremiumTrialState(endDate: endDate, now: now, calendar: calendar)
 
@@ -66,8 +66,8 @@ struct PremiumTrialStateTests {
     func init_active_daylightSavingTimeStarts() {
         let calendar = Self.newYorkCalendar
         let timeZone = calendar.timeZone
-        let now = Date(year: 2027, month: 3, day: 13, hour: 12, timeZone: timeZone)
-        let endDate = Date(year: 2027, month: 3, day: 14, hour: 12, timeZone: timeZone)
+        let now = Date(year: 2025, month: 3, day: 8, hour: 12, timeZone: timeZone)
+        let endDate = Date(year: 2025, month: 3, day: 9, hour: 12, timeZone: timeZone)
 
         let subject = PremiumTrialState(endDate: endDate, now: now, calendar: calendar)
         let subjectPastOneDay = PremiumTrialState(
