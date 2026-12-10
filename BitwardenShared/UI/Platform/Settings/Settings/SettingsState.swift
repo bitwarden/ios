@@ -19,7 +19,7 @@ struct SettingsState: Equatable {
     /// Whether Premium can be purchased in the app.
     var isInAppUpgradeAvailable = false
 
-    /// Whether the user's reverse Premium trial has ended without the user acknowledging it.
+    /// Whether the user is being told that their reverse Premium trial has ended.
     var isPremiumTrialEnded = false
 
     /// The number of days left in the user's reverse Premium trial, or `nil` if no trial is running.
@@ -63,7 +63,9 @@ struct SettingsState: Equatable {
 
     /// The subtitle of the plan row.
     var planRowSubtitle: String? {
-        guard let premiumTrialDaysLeft else { return nil }
+        guard let premiumTrialDaysLeft else {
+            return isPremiumTrialEnded ? Localizations.trialEndedFreePlan : nil
+        }
         return isInAppUpgradeAvailable
             ? Localizations.premiumTrialXDaysLeft(premiumTrialDaysLeft)
             : Localizations.xDaysLeft(premiumTrialDaysLeft)
@@ -71,7 +73,8 @@ struct SettingsState: Equatable {
 
     /// The title of the plan row.
     var planRowTitle: String {
-        premiumTrialDaysLeft != nil && !isInAppUpgradeAvailable ? Localizations.premiumTrial : Localizations.plan
+        let isPremiumTrialRow = premiumTrialDaysLeft != nil || isPremiumTrialEnded
+        return isPremiumTrialRow && !isInAppUpgradeAvailable ? Localizations.premiumTrial : Localizations.plan
     }
 
     /// The badge value for the vault row.

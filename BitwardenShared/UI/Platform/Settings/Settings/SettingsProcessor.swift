@@ -192,20 +192,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         }
     }
 
-    /// Returns whether the user's reverse Premium trial has ended without the user acknowledging it.
-    ///
-    /// - Returns: Whether the trial has ended and its end hasn't been acknowledged.
-    ///
-    private func isPremiumTrialEnded() async -> Bool {
-        if await services.billingService.isSelfHosted() {
-            return false
-        }
-        guard case .ended = await services.billingService.premiumTrialState() else {
-            return false
-        }
-        return await !services.billingService.isPremiumTrialEndAcknowledged()
-    }
-
     /// Returns the number of days left in the user's reverse Premium trial.
     ///
     /// - Returns: The number of days left, or `nil` if no trial is running or the environment is
@@ -249,7 +235,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         let premiumTrialDaysLeft = await premiumTrialDaysLeft()
         state.hasPremium = hasPremium
         state.isInAppUpgradeAvailable = isPlanRowAvailable
-        state.isPremiumTrialEnded = await isPremiumTrialEnded()
+        state.isPremiumTrialEnded = await services.billingService.isPremiumTrialEndedNoticeVisible()
         state.premiumTrialDaysLeft = premiumTrialDaysLeft
         // Users whose Premium comes only from their organization (not purchased personally)
         // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
@@ -259,10 +245,11 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         let showPlanRowForPlan = isPlanRowAvailable
             && !hasPremiumFromOrganizationOnly
             && !hasPremiumWithoutSubscription
-        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil
+        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil || state.isPremiumTrialEnded
         let isPlanBadgeDismissed = await services.billingService.isPlanBadgeDismissed()
         state.showPlanBadge = showPlanRowForPlan
             && premiumTrialDaysLeft == nil
+            && !state.isPremiumTrialEnded
             && !hasPremium
             && hasPersonalSubscription != true
             && !isPlanBadgeDismissed

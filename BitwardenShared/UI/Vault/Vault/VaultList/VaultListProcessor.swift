@@ -587,23 +587,6 @@ extension VaultListProcessor {
             await services.billingRepository.isPremiumUpgradeBannerAvailable()
     }
 
-    /// Returns whether the Premium trial row shows that the user's reverse Premium trial has ended.
-    ///
-    /// - Parameter endDate: The date the trial ended.
-    /// - Returns: Whether the row shows that the trial has ended.
-    ///
-    private func isPremiumTrialEndedRowVisible(endDate: Date) async -> Bool {
-        if await services.billingService.isPremiumTrialEndAcknowledged() {
-            return false
-        }
-        let lastDate = Calendar.current.date(
-            byAdding: .day,
-            value: Constants.premiumTrialEndedNoticeDays,
-            to: endDate,
-        ) ?? endDate
-        return services.timeProvider.presentTime < lastDate
-    }
-
     /// Refreshes the state of the user's reverse Premium trial.
     ///
     private func refreshPremiumTrial() async {
@@ -617,8 +600,8 @@ extension VaultListProcessor {
         switch trialState {
         case let .active(daysLeft, _):
             state.premiumTrialDaysLeft = daysLeft
-        case let .ended(endDate):
-            state.isPremiumTrialEndedRowVisible = await isPremiumTrialEndedRowVisible(endDate: endDate)
+        case .ended:
+            state.isPremiumTrialEndedRowVisible = await services.billingService.isPremiumTrialEndedNoticeVisible()
         case .noTrial:
             break
         }

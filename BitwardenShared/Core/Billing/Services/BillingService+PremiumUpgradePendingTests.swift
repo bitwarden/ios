@@ -48,6 +48,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
             errorReporter: errorReporter,
             stateService: stateService,
             syncService: syncService,
+            timeProvider: MockTimeProvider(.currentTime),
             debounceInterval: .milliseconds(100),
         )
     }

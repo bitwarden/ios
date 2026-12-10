@@ -45,7 +45,7 @@ struct VaultListProcessorPremiumTrialTests {
             seat: PlanPricingResponseModel(price: 19.80, provided: 0, stripePriceId: "premium-annually"),
             storage: PlanPricingResponseModel(price: 4, provided: 1, stripePriceId: "storage-annually"),
         )
-        billingService.isPremiumTrialEndAcknowledgedReturnValue = false
+        billingService.isPremiumTrialEndedNoticeVisibleReturnValue = false
         billingService.isSelfHostedReturnValue = false
         billingService.shouldShowSubscriptionAttentionCardReturnValue = false
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
@@ -185,13 +185,13 @@ struct VaultListProcessorPremiumTrialTests {
         #expect(!coordinator.routes.contains(.premiumTrialWelcome))
     }
 
-    /// `perform(_:)` with `.appeared` shows that the trial has ended in the Premium trial row for
-    /// seven days after it ends, and hides the Premium upgrade action card while it does.
+    /// `perform(_:)` with `.appeared` shows that the trial has ended in the Premium trial row while
+    /// the ended notice is showing, and hides the Premium upgrade action card while it does.
     @Test
     func perform_appeared_premiumTrialEnded_rowVisible() async {
         billingRepository.isPremiumUpgradeBannerAvailableReturnValue = true
+        billingService.isPremiumTrialEndedNoticeVisibleReturnValue = true
         billingService.premiumTrialStateReturnValue = .ended(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 8, hour: 23))
 
         await subject.perform(.appeared)
 
@@ -200,30 +200,17 @@ struct VaultListProcessorPremiumTrialTests {
         #expect(!subject.state.shouldShowPremiumUpgradeActionCard)
     }
 
-    /// `perform(_:)` with `.appeared` stops showing that the trial has ended seven days after it
-    /// ends, and shows the Premium upgrade action card again.
+    /// `perform(_:)` with `.appeared` stops showing that the trial has ended once the ended notice
+    /// is no longer showing, and shows the Premium upgrade action card again.
     @Test
-    func perform_appeared_premiumTrialEnded_rowHiddenAfterSevenDays() async {
+    func perform_appeared_premiumTrialEnded_rowHidden() async {
         billingRepository.isPremiumUpgradeBannerAvailableReturnValue = true
         billingService.premiumTrialStateReturnValue = .ended(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 9))
 
         await subject.perform(.appeared)
 
         #expect(!subject.state.isPremiumTrialEndedRowVisible)
         #expect(subject.state.shouldShowPremiumUpgradeActionCard)
-    }
-
-    /// `perform(_:)` with `.appeared` doesn't show that the trial has ended once the user has
-    /// acknowledged it.
-    @Test
-    func perform_appeared_premiumTrialEnded_acknowledged() async {
-        billingService.isPremiumTrialEndAcknowledgedReturnValue = true
-        billingService.premiumTrialStateReturnValue = .ended(endDate: endDate)
-
-        await subject.perform(.appeared)
-
-        #expect(!subject.state.isPremiumTrialEndedRowVisible)
     }
 
     /// `perform(_:)` with `.appeared` shows the last day alert with the monthly Premium price in

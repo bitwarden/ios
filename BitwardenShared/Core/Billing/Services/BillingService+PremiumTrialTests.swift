@@ -22,6 +22,7 @@ struct BillingServicePremiumTrialTests {
     let errorReporter: MockErrorReporter
     let stateService: MockStateService
     let subject: DefaultBillingService
+    let timeProvider: MockTimeProvider
 
     // MARK: Initialization
 
@@ -36,6 +37,7 @@ struct BillingServicePremiumTrialTests {
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        timeProvider = MockTimeProvider(.currentTime)
         subject = DefaultBillingService(
             billingAPIService: MockBillingAPIService(),
             billingStateService: billingStateService,
@@ -44,6 +46,7 @@ struct BillingServicePremiumTrialTests {
             errorReporter: errorReporter,
             stateService: stateService,
             syncService: MockSyncService(),
+            timeProvider: timeProvider,
             debounceInterval: .milliseconds(100),
         )
     }
@@ -70,6 +73,56 @@ struct BillingServicePremiumTrialTests {
 
         #expect(result == false)
         #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
+    // MARK: isPremiumTrialEndedNoticeVisible
+
+    /// `isPremiumTrialEndedNoticeVisible()` returns `true` for seven days after the trial ends.
+    @Test
+    func isPremiumTrialEndedNoticeVisible() async {
+        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 8, hour: 23))
+
+        #expect(await subject.isPremiumTrialEndedNoticeVisible())
+    }
+
+    /// `isPremiumTrialEndedNoticeVisible()` returns `false` once the user has acknowledged that
+    /// the trial has ended.
+    @Test
+    func isPremiumTrialEndedNoticeVisible_acknowledged() async {
+        billingStateService.getPremiumTrialEndAcknowledgedReturnValue = true
+        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        timeProvider.timeConfig = .mockTime(endDate)
+
+        #expect(await !subject.isPremiumTrialEndedNoticeVisible())
+    }
+
+    /// `isPremiumTrialEndedNoticeVisible()` returns `false` seven days after the trial ends.
+    @Test
+    func isPremiumTrialEndedNoticeVisible_afterSevenDays() async {
+        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 9))
+
+        #expect(await !subject.isPremiumTrialEndedNoticeVisible())
+    }
+
+    /// `isPremiumTrialEndedNoticeVisible()` returns `false` while the trial is running or when
+    /// there is no trial.
+    @Test(arguments: [PremiumTrialState.active(daysLeft: 1, endDate: Date(year: 2027, month: 1, day: 2)), .noTrial])
+    func isPremiumTrialEndedNoticeVisible_notEnded(trialState: PremiumTrialState) async {
+        billingStateService.getPremiumTrialStateReturnValue = trialState
+
+        #expect(await !subject.isPremiumTrialEndedNoticeVisible())
+    }
+
+    /// `isPremiumTrialEndedNoticeVisible()` returns `false` on a self-hosted server.
+    @Test
+    func isPremiumTrialEndedNoticeVisible_selfHosted() async {
+        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        environmentService.region = .selfHosted
+        timeProvider.timeConfig = .mockTime(endDate)
+
+        #expect(await !subject.isPremiumTrialEndedNoticeVisible())
     }
 
     // MARK: premiumTrialLengthInDays

@@ -1359,6 +1359,7 @@
 "WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
 /* Label for the date the user's free trial of Premium ended. */
 "TrialEnded" = "Trial ended";
+"TrialEndedFreePlan" = "Trial ended · Free plan";
 /* Message on the page shown after the user's free trial of Premium has ended, where Premium can be purchased in the app. */
 "YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
 /* Message on the page shown after the user's free trial of Premium has ended, where Premium can't be purchased in the app. */

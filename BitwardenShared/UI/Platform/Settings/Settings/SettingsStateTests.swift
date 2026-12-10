@@ -106,11 +106,22 @@ class SettingsStateTests: BitwardenTestCase {
         XCTAssertEqual(SettingsState(premiumTrialDaysLeft: 1).planRowSubtitle, "1 day left")
     }
 
-    /// `planRowTitle` returns the trial title only while a reverse Premium trial is running where
-    /// Premium can't be purchased in the app.
+    /// `planRowSubtitle` returns that the trial ended while the user is being told so.
+    func test_planRowSubtitle_premiumTrialEnded() {
+        XCTAssertEqual(
+            SettingsState(isInAppUpgradeAvailable: true, isPremiumTrialEnded: true).planRowSubtitle,
+            "Trial ended · Free plan",
+        )
+        XCTAssertEqual(SettingsState(isPremiumTrialEnded: true).planRowSubtitle, "Trial ended · Free plan")
+    }
+
+    /// `planRowTitle` returns the trial title only while a reverse Premium trial is running, or the
+    /// user is being told it ended, where Premium can't be purchased in the app.
     func test_planRowTitle() {
         XCTAssertEqual(SettingsState().planRowTitle, "Plan")
         XCTAssertEqual(SettingsState(isInAppUpgradeAvailable: true, premiumTrialDaysLeft: 30).planRowTitle, "Plan")
         XCTAssertEqual(SettingsState(premiumTrialDaysLeft: 30).planRowTitle, "Premium trial")
+        XCTAssertEqual(SettingsState(isInAppUpgradeAvailable: true, isPremiumTrialEnded: true).planRowTitle, "Plan")
+        XCTAssertEqual(SettingsState(isPremiumTrialEnded: true).planRowTitle, "Premium trial")
     }
 }

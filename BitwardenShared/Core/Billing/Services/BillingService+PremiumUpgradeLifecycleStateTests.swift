@@ -57,6 +57,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
             errorReporter: errorReporter,
             stateService: stateService,
             syncService: MockSyncService(),
+            timeProvider: MockTimeProvider(.currentTime),
             debounceInterval: .milliseconds(100),
         )
     }

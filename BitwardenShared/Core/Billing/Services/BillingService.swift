@@ -82,6 +82,14 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func isPremiumTrialEndAcknowledged() async -> Bool
 
+    /// Returns whether the active account is being told that its reverse Premium trial has ended:
+    /// for `Constants.premiumTrialEndedNoticeDays` days after the trial ends, or until the user
+    /// acknowledges it.
+    ///
+    /// - Returns: Whether the notice that the trial has ended is showing.
+    ///
+    func isPremiumTrialEndedNoticeVisible() async -> Bool
+
     /// Gets whether the Premium upgrade banner has been dismissed by the active account.
     ///
     /// - Returns: Whether the banner has been dismissed.
@@ -276,6 +284,9 @@ class DefaultBillingService: BillingService {
     /// The service used to handle syncing vault data with the API.
     private let syncService: SyncService
 
+    /// The service used to get the present time.
+    private let timeProvider: TimeProvider
+
     // MARK: Initialization
 
     /// Creates a new `DefaultBillingService`.
@@ -288,6 +299,7 @@ class DefaultBillingService: BillingService {
     ///   - errorReporter: The service used to report non-fatal errors.
     ///   - stateService: The service used to query premium account status.
     ///   - syncService: The service used to handle syncing vault data with the API.
+    ///   - timeProvider: The service used to get the present time.
     ///   - debounceInterval: The debounce interval for the status publisher. Defaults to
     ///     `Constants.premiumCheckoutStatusDebounceInterval`.
     ///
@@ -299,6 +311,7 @@ class DefaultBillingService: BillingService {
         errorReporter: ErrorReporter,
         stateService: StateService,
         syncService: SyncService,
+        timeProvider: TimeProvider,
         debounceInterval: DispatchQueue.SchedulerTimeType.Stride = Constants.premiumCheckoutStatusDebounceInterval,
     ) {
         self.billingAPIService = billingAPIService
@@ -308,6 +321,7 @@ class DefaultBillingService: BillingService {
         self.errorReporter = errorReporter
         self.stateService = stateService
         self.syncService = syncService
+        self.timeProvider = timeProvider
         self.debounceInterval = debounceInterval
 
         clearPremiumTrialWhenDisabled()
@@ -608,6 +622,24 @@ extension DefaultBillingService {
             errorReporter.log(error: error)
             return false
         }
+    }
+
+    func isPremiumTrialEndedNoticeVisible() async -> Bool {
+        guard case let .ended(endDate) = await premiumTrialState() else {
+            return false
+        }
+        if await isSelfHosted() {
+            return false
+        }
+        if await isPremiumTrialEndAcknowledged() {
+            return false
+        }
+        let lastDate = Calendar.current.date(
+            byAdding: .day,
+            value: Constants.premiumTrialEndedNoticeDays,
+            to: endDate,
+        ) ?? endDate
+        return timeProvider.presentTime < lastDate
     }
 
     func premiumTrialLengthInDays() async -> Int {
