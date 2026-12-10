@@ -6,5 +6,5 @@ struct PremiumTrialWelcomeState: Equatable {
     // MARK: Properties
 
     /// The length of the user's reverse Premium trial in days.
-    var trialLengthInDays: Int
+    var trialLengthDays: Int
 }
