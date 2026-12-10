@@ -118,14 +118,18 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func premiumStatusChanged() async
 
-    /// Returns the state of the active account's reverse Premium trial, for showing the trial to
-    /// the user.
+    /// Returns the length in days of the active account's reverse Premium trial, from the
+    /// account's creation date to the trial's end date.
     ///
-    /// An account with Premium personally or from an organization has nothing to be told about a
-    /// trial, so this returns `.noTrial` for it. If the state can't be read, the error is logged
-    /// and `.noTrial` is returned.
+    /// - Returns: The length of the trial in days, or
+    ///   `Constants.premiumTrialDefaultLengthInDays` if it can't be derived.
     ///
-    /// - Returns: The state of the active account's reverse Premium trial.
+    func premiumTrialLengthInDays() async -> Int
+
+    /// Returns the state of the active account's reverse Premium trial for display.
+    ///
+    /// - Returns: The state of the trial, or `.noTrial` if the account has Premium personally or
+    ///   from an organization or the state can't be read.
     ///
     func premiumTrialState() async -> PremiumTrialState
 
@@ -169,8 +173,7 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed() async
 
-    /// Sets the reverse Premium trial welcome as shown for the active account, so it is not shown
-    /// again on this device.
+    /// Sets the reverse Premium trial welcome as shown for the active account.
     ///
     func setPremiumTrialWelcomeShown() async
 
@@ -574,9 +577,25 @@ class DefaultBillingService: BillingService {
 // MARK: - Reverse Premium Trial
 
 extension DefaultBillingService {
+    func premiumTrialLengthInDays() async -> Int {
+        // The server sets the trial's end date from the account's creation date in UTC.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        guard case let .active(_, endDate) = await premiumTrialState(),
+              let creationDate = try? await stateService.getActiveAccount().profile.creationDate,
+              let days = calendar.dateComponents([.day], from: creationDate, to: endDate).day,
+              days > 0
+        else {
+            return Constants.premiumTrialDefaultLengthInDays
+        }
+        return days
+    }
+
     func premiumTrialState() async -> PremiumTrialState {
         do {
-            guard await !stateService.doesAccountHavePremiumBeyondTrial(userId: nil) else { return .noTrial }
+            if await stateService.doesAccountHavePremiumBeyondTrial(userId: nil) {
+                return .noTrial
+            }
             return try await billingStateService.getPremiumTrialState(userId: nil)
         } catch {
             errorReporter.log(error: error)

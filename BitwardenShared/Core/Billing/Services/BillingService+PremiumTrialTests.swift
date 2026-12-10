@@ -43,6 +43,41 @@ struct BillingServicePremiumTrialTests {
         )
     }
 
+    // MARK: premiumTrialLengthInDays
+
+    /// `premiumTrialLengthInDays()` returns the days from the account's creation date to the
+    /// trial's end date.
+    @Test
+    func premiumTrialLengthInDays() async {
+        stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 19)))
+
+        let result = await subject.premiumTrialLengthInDays()
+
+        #expect(result == 14)
+    }
+
+    /// `premiumTrialLengthInDays()` returns the default length when the account's creation date
+    /// isn't known.
+    @Test
+    func premiumTrialLengthInDays_noCreationDate() async {
+        stateService.activeAccount = .fixture(profile: .fixture(creationDate: nil))
+
+        let result = await subject.premiumTrialLengthInDays()
+
+        #expect(result == 30)
+    }
+
+    /// `premiumTrialLengthInDays()` returns the default length when the trial isn't running.
+    @Test
+    func premiumTrialLengthInDays_noTrial() async {
+        billingStateService.getPremiumTrialStateReturnValue = .noTrial
+        stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 19)))
+
+        let result = await subject.premiumTrialLengthInDays()
+
+        #expect(result == 30)
+    }
+
     // MARK: premiumTrialState
 
     /// `premiumTrialState()` returns the active account's trial state.
@@ -66,7 +101,7 @@ struct BillingServicePremiumTrialTests {
     }
 
     /// `premiumTrialState()` returns `.noTrial` for an account with Premium personally or from an
-    /// organization, which has nothing to be told about a trial.
+    /// organization.
     @Test
     func premiumTrialState_premiumBeyondTrial() async {
         stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
