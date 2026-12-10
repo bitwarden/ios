@@ -27,6 +27,9 @@ enum DebugMenuEffect: Equatable {
     /// Triggers a refresh of feature flags, clearing local settings and re-fetching from the remote source.
     case refreshFeatureFlags
 
+    /// Resets the reverse Premium trial notices the active account has seen on this device.
+    case resetPremiumTrialNotices
+
     /// Toggles a specific feature flag's state.
     ///
     /// - Parameters:
