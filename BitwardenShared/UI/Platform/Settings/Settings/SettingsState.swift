@@ -1,3 +1,4 @@
+import BitwardenResources
 import Foundation
 
 /// An object that defines the current state of a `SettingsView`.
@@ -14,6 +15,12 @@ struct SettingsState: Equatable {
     /// Whether the autofill off action card feature flag is enabled, which removes the autofill
     /// setup progress from the badges.
     var isAutofillOffActionCardEnabled = false
+
+    /// Whether Premium can be purchased in the app.
+    var isInAppUpgradeAvailable = false
+
+    /// The number of days left in the user's reverse Premium trial, or `nil` if no trial is running.
+    var premiumTrialDaysLeft: Int?
 
     /// The presentation mode based on where the settings view is displayed from. This determines
     /// if the UI should show specific elements.
@@ -49,6 +56,19 @@ struct SettingsState: Equatable {
     /// The badge value for the plan row.
     var planBadgeValue: String? {
         showPlanBadge ? "1" : nil
+    }
+
+    /// The subtitle of the plan row, which shows the days left in the user's reverse Premium trial.
+    var planRowSubtitle: String? {
+        guard let premiumTrialDaysLeft else { return nil }
+        return isInAppUpgradeAvailable
+            ? Localizations.premiumTrialXDaysLeft(premiumTrialDaysLeft)
+            : Localizations.xDaysLeft(premiumTrialDaysLeft)
+    }
+
+    /// The title of the plan row.
+    var planRowTitle: String {
+        premiumTrialDaysLeft != nil && !isInAppUpgradeAvailable ? Localizations.premiumTrial : Localizations.plan
     }
 
     /// The badge value for the vault row.

@@ -2,6 +2,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import Foundation
 import TestHelpers
 import Testing
 
@@ -32,6 +33,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         billingService = MockBillingService()
         billingService.isPlanBadgeDismissedReturnValue = false
         billingService.isSelfHostedReturnValue = false
+        billingService.premiumTrialStateReturnValue = .noTrial
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         coordinator = MockCoordinator()
         delegate = MockSettingsProcessorDelegate()
@@ -281,6 +283,46 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(!subject.state.hasPremium)
     }
 
+    /// `perform(_:)` with `.appeared` sets the days left in the reverse Premium trial and shows
+    /// the Plan row without its badge, including outside the US storefront where the Plan row is
+    /// otherwise hidden.
+    @Test(arguments: [true, false])
+    func perform_appeared_planRow_premiumTrialDaysLeft(isUSStorefront: Bool) async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        stateService.doesActiveAccountHavePremiumPersonallyResult = false
+        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.isInAppUpgradeAvailable == isUSStorefront)
+        #expect(subject.state.premiumTrialDaysLeft == 30)
+        #expect(!subject.state.showPlanBadge)
+        #expect(subject.state.showPlanRow)
+    }
+
+    /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial on a self-hosted server.
+    @Test
+    func perform_appeared_planRow_premiumTrial_selfHosted() async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        billingService.isSelfHostedReturnValue = true
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        stateService.doesActiveAccountHavePremiumPersonallyResult = false
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.premiumTrialDaysLeft == nil)
+        #expect(!subject.state.showPlanRow)
+    }
+
     // MARK: Tests - perform(.appeared) — upgraded to Premium action card
 
     /// `perform(_:)` with `.appeared` sets `shouldShowUpgradedToPremiumActionCard` to the value
@@ -336,6 +378,18 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(coordinator.errorAlertsShown.count == 1)
         #expect(coordinator.loadingOverlaysShown == [LoadingOverlayState(title: Localizations.loading)])
         #expect(errorReporter.errors.contains { $0 as? BitwardenTestError == .example })
+    }
+
+    /// `perform(_:)` with `.planPressed` navigates to the reverse Premium trial details while the
+    /// trial is running.
+    @Test
+    func perform_planPressed_premiumTrial() async {
+        subject.state.premiumTrialDaysLeft = 30
+
+        await subject.perform(.planPressed)
+
+        #expect(coordinator.routes.last == .premiumTrialPlan)
+        #expect(coordinator.loadingOverlaysShown.isEmpty)
     }
 
     /// `perform(_:)` with `.planPressed` navigates to the Premium plan screen without a loading

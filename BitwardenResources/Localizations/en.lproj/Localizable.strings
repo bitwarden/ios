@@ -1327,3 +1327,23 @@
 "AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
 /* Label on a Premium feature that the user can use because their free trial of Premium is running. */
 "IncludedInYourTrial" = "Included in your trial";
+/* Title of the row and page that show the user's free trial of Premium. */
+"PremiumTrial" = "Premium trial";
+/* Message on the page about the user's free trial of Premium. The placeholder is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
+/* Message on the page about the user's free trial of Premium, shown where upgrading in the app isn't available. The placeholder is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
+/* Message on the page about the user's free trial of Premium, shown where upgrading in the app isn't available. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
+/* Label for the date the user's free trial of Premium started. */
+"TrialStarted" = "Trial started";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Premium price";
+/* Label for the plan the user will have after their free trial of Premium ends. */
+"AfterTheTrial" = "After the trial";
+/* The name of the Free plan, shown as the plan the user will have after their free trial of Premium ends. */
+"FreePlan" = "Free plan";
+/* Button on the page about the user's free trial of Premium that shows the list of Premium features. */
+"SeeWhatsIncluded" = "See what’s included";
+/* Button on the page about the user's free trial of Premium that starts the purchase of Premium. */
+"KeepPremium" = "Keep Premium";

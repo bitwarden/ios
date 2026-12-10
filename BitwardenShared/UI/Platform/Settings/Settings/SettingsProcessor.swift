@@ -164,6 +164,11 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.
     ///
     private func navigateToPlan() async {
+        if state.premiumTrialDaysLeft != nil {
+            coordinator.navigate(to: .premiumTrialPlan)
+            return
+        }
+
         guard !state.hasPremium else {
             coordinator.navigate(to: .premiumPlan(nil))
             return
@@ -187,6 +192,21 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         }
     }
 
+    /// Returns the number of days left in the user's reverse Premium trial.
+    ///
+    /// - Returns: The number of days left, or `nil` if no trial is running or the environment is
+    ///   self-hosted.
+    ///
+    private func premiumTrialDaysLeft() async -> Int? {
+        if await services.billingService.isSelfHosted() {
+            return nil
+        }
+        if case let .active(daysLeft, _) = await services.billingService.premiumTrialState() {
+            return daysLeft
+        }
+        return nil
+    }
+
     /// Refreshes the cached subscription status from the server and updates the plan row again,
     /// for users with personal Premium whose plan row is otherwise available.
     ///
@@ -203,25 +223,31 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         await updatePlanRow()
     }
 
-    /// Updates `hasPremium`, `showPlanRow`, and `showPlanBadge` from the account's Premium status,
-    /// the cached subscription status, and whether the Plan badge was dismissed.
+    /// Updates `hasPremium`, `showPlanRow`, `showPlanBadge`, and the reverse Premium trial values
+    /// from the account's Premium status, its trial, the cached subscription status, and whether
+    /// the Plan badge was dismissed.
     ///
     private func updatePlanRow() async {
         let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
         let hasPremium = await services.stateService.doesActiveAccountHavePremiumBeyondTrial()
         let hasPremiumPersonally = await services.stateService.doesActiveAccountHavePremiumPersonally()
         let isPlanRowAvailable = await isPlanRowAvailable()
+        let premiumTrialDaysLeft = await premiumTrialDaysLeft()
         state.hasPremium = hasPremium
+        state.isInAppUpgradeAvailable = isPlanRowAvailable
+        state.premiumTrialDaysLeft = premiumTrialDaysLeft
         // Users whose Premium comes only from their organization (not purchased personally)
         // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
         // The same applies to users with personal Premium whose Stripe subscription doesn't exist.
         let hasPremiumFromOrganizationOnly = hasPremium && !hasPremiumPersonally
         let hasPremiumWithoutSubscription = hasPremiumPersonally && hasPersonalSubscription == false
-        state.showPlanRow = isPlanRowAvailable
+        let showPlanRowForPlan = isPlanRowAvailable
             && !hasPremiumFromOrganizationOnly
             && !hasPremiumWithoutSubscription
+        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil
         let isPlanBadgeDismissed = await services.billingService.isPlanBadgeDismissed()
-        state.showPlanBadge = state.showPlanRow
+        state.showPlanBadge = showPlanRowForPlan
+            && premiumTrialDaysLeft == nil
             && !hasPremium
             && hasPersonalSubscription != true
             && !isPlanBadgeDismissed

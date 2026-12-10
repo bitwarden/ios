@@ -15,6 +15,7 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         & HasErrorReportBuilder
         & HasErrorReporter
         & HasStateService
+        & HasStorefrontService
 
     // MARK: Properties
 
@@ -68,10 +69,14 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
             showPremiumUpgradeCompleteStandalone()
         case let .premiumPlan(subscription):
             showPremiumPlan(subscription: subscription)
+        case .premiumTrialPlan:
+            showPremiumTrialPlan()
         case .premiumTrialWelcome:
             showPremiumTrialWelcome()
         case .premiumUpgrade:
             showPremiumUpgrade()
+        case .premiumUpgradeCheckout:
+            showPremiumUpgrade(startCheckoutOnAppear: true)
         }
     }
 
@@ -126,6 +131,20 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         stackNavigator?.push(viewController, navigationTitle: Localizations.plan)
     }
 
+    /// Shows the reverse Premium trial details screen.
+    ///
+    private func showPremiumTrialPlan() {
+        let processor = PremiumTrialPlanProcessor(
+            coordinator: asAnyCoordinator(),
+            services: services,
+            state: PremiumTrialPlanState(),
+        )
+        let view = PremiumTrialPlanView(store: Store(processor: processor))
+        let viewController = UIHostingController(rootView: view)
+        viewController.navigationItem.largeTitleDisplayMode = .never
+        stackNavigator?.push(viewController)
+    }
+
     /// Shows the reverse Premium trial welcome screen as the sole content of this coordinator's stack.
     ///
     private func showPremiumTrialWelcome() {
@@ -139,11 +158,14 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
 
     /// Shows the Premium upgrade screen.
     ///
-    private func showPremiumUpgrade() {
+    /// - Parameter startCheckoutOnAppear: Whether the screen starts the checkout as soon as it appears.
+    ///
+    private func showPremiumUpgrade(startCheckoutOnAppear: Bool = false) {
         let shouldReplaceStack = stackNavigator?.isEmpty == true
         isUpgradeAsModalRoot = shouldReplaceStack
         var state = PremiumUpgradeState()
         state.showCancelButton = shouldReplaceStack
+        state.startCheckoutOnAppear = startCheckoutOnAppear
         let processor = PremiumUpgradeProcessor(
             coordinator: asAnyCoordinator(),
             delegate: self,

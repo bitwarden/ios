@@ -26,6 +26,9 @@ struct PremiumUpgradeState: Equatable {
     /// Whether the pricing error banner is visible.
     var showPricingErrorBanner = false
 
+    /// Whether the checkout starts as soon as the view appears.
+    var startCheckoutOnAppear = false
+
     // MARK: Computed Properties
 
     /// The formatted monthly Premium price string, or `nil` if the price hasn't been fetched yet.

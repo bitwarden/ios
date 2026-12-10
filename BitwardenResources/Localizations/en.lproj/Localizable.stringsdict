@@ -36,6 +36,23 @@
 			<string>Master password must be at least %d characters long.</string>
 		</dict>
 	</dict>
+	<!-- Subtitle of the Plan row in Settings while the user's free trial of Premium is running. The number is the days left in the trial. -->
+	<key>PremiumTrialXDaysLeft</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@PremiumTrialDaysLeft@</string>
+		<key>PremiumTrialDaysLeft</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Premium trial · %d day left</string>
+			<key>other</key>
+			<string>Premium trial · %d days left</string>
+		</dict>
+	</dict>
 	<!-- A warning if we have determined that a password has been exposed in a data breach. -->
 	<key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
 	<dict>
@@ -102,6 +119,23 @@
 			<string>%d day</string>
 			<key>other</key>
 			<string>%d days</string>
+		</dict>
+	</dict>
+	<!-- The number of days left in the user's free trial of Premium. -->
+	<key>XDaysLeft</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@DaysLeft@</string>
+		<key>DaysLeft</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day left</string>
+			<key>other</key>
+			<string>%d days left</string>
 		</dict>
 	</dict>
 	<!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->

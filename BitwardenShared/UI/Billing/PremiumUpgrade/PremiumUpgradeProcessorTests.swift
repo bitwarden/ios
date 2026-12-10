@@ -117,6 +117,29 @@ struct PremiumUpgradeProcessorTests {
         #expect(billingService.getPremiumPlanCalled)
     }
 
+    /// `perform(_:)` with `.appeared` starts the checkout once when the view is set to start it on
+    /// appearing.
+    @Test
+    func perform_appeared_startCheckoutOnAppear() async {
+        billingService.createCheckoutSessionThrowableError = BitwardenTestError.example
+        subject.state.startCheckoutOnAppear = true
+
+        await subject.perform(.appeared)
+        #expect(billingService.createCheckoutSessionCallsCount == 1)
+        #expect(!subject.state.startCheckoutOnAppear)
+
+        await subject.perform(.appeared)
+        #expect(billingService.createCheckoutSessionCallsCount == 1)
+    }
+
+    /// `perform(_:)` with `.appeared` doesn't start the checkout by default.
+    @Test
+    func perform_appeared_startCheckoutOnAppear_off() async {
+        await subject.perform(.appeared)
+
+        #expect(billingService.createCheckoutSessionCallsCount == 0)
+    }
+
     /// `perform(_:)` with `.appeared` sets `isSelfHosted` to `false` when the billing service reports not self-hosted.
     @Test
     func perform_appeared_notSelfHosted() async {

@@ -235,6 +235,15 @@ private struct SearchableVaultListView: View {
 
             vaultFilterRow
 
+            if let daysLeft = store.state.premiumTrialDaysLeft {
+                PremiumTrialRowView(
+                    subtitle: Localizations.xDaysLeft(daysLeft),
+                    title: Localizations.premiumTrial,
+                ) {
+                    store.send(.premiumTrialRowTapped)
+                }
+            }
+
             ForEach(sections) { section in
                 VaultListSectionView(
                     section: section,

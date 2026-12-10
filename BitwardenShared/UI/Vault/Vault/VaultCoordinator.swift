@@ -268,6 +268,8 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
             delegate?.presentLoginRequest(loginRequest)
         case .premiumPlan:
             delegate?.switchToSettingsTab(route: .premiumPlan(nil))
+        case .premiumTrialPlan:
+            delegate?.switchToSettingsTab(route: .premiumTrialPlan)
         case .premiumTrialWelcome:
             showPremiumTrialWelcome()
         case .premiumUpgrade:

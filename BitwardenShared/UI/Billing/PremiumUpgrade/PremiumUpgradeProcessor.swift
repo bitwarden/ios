@@ -78,6 +78,10 @@ final class PremiumUpgradeProcessor: StateProcessor<
             if !state.isSelfHosted {
                 await fetchPremiumPrice()
             }
+            if state.startCheckoutOnAppear {
+                state.startCheckoutOnAppear = false
+                await createCheckoutSession()
+            }
         case .retryFetchPriceTapped:
             state.showPricingErrorBanner = false
             await fetchPremiumPrice()

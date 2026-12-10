@@ -203,6 +203,8 @@ final class VaultListProcessor: StateProcessor<
             Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         case .navigateToFlightRecorderSettings:
             coordinator.navigate(to: .flightRecorderSettings)
+        case .premiumTrialRowTapped:
+            coordinator.navigate(to: .premiumTrialPlan)
         case let .profileSwitcher(profileAction):
             handleProfileSwitcherAction(profileAction)
         case let .searchStateChanged(isSearching: isSearching):
@@ -282,7 +284,7 @@ extension VaultListProcessor {
 
         state.shouldShowArchiveOnboardingActionCard = await services.stateService.shouldDoArchiveOnboarding()
 
-        state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
+        await refreshPremiumTrial()
 
         // Shown last, after anything else this screen presents when it appears.
         if await services.billingService.shouldShowPremiumTrialWelcome() {
@@ -573,13 +575,26 @@ extension VaultListProcessor {
         guard await services.billingService.premiumUpgradeLifecycleState() == .notPremium,
               !isBannerDismissed,
               !state.shouldShowSubscriptionAttentionCard,
-              await !services.billingService.isSelfHosted()
+              await !services.billingService.isSelfHosted(),
+              await !services.billingService.premiumTrialState().isActive
         else {
             state.shouldShowPremiumUpgradeActionCard = false
             return
         }
         state.shouldShowPremiumUpgradeActionCard =
             await services.billingRepository.isPremiumUpgradeBannerAvailable()
+    }
+
+    /// Refreshes the state of the user's reverse Premium trial.
+    ///
+    private func refreshPremiumTrial() async {
+        let trialState = await services.billingService.premiumTrialState()
+        state.isPremiumTrialActive = trialState.isActive
+        if case let .active(daysLeft, _) = trialState, await !services.billingService.isSelfHosted() {
+            state.premiumTrialDaysLeft = daysLeft
+        } else {
+            state.premiumTrialDaysLeft = nil
+        }
     }
 
     /// Refreshes the vault's contents.
@@ -896,7 +911,7 @@ extension VaultListProcessor {
             await loadItemTypesUserCanCreate()
             await refreshPremiumActionCards()
             state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
-            state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
+            await refreshPremiumTrial()
         }
     }
 

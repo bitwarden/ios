@@ -429,6 +429,14 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(module.billingCoordinator.routes, [.premiumUpgrade])
     }
 
+    /// `navigate(to:)` with `.premiumTrialPlan` notifies the delegate to switch to the reverse
+    /// Premium trial details screen in the settings tab.
+    @MainActor
+    func test_navigateTo_premiumTrialPlan() throws {
+        subject.navigate(to: .premiumTrialPlan)
+        XCTAssertEqual(delegate.switchToSettingsTabRoute, .premiumTrialPlan)
+    }
+
     /// `navigate(to:)` with `.premiumTrialWelcome` presents the reverse Premium trial welcome
     /// screen via the billing coordinator.
     @MainActor
