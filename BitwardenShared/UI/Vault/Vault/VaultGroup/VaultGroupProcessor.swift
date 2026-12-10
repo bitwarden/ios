@@ -168,7 +168,11 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         case let .addItemPressed(type):
             let type = type ?? CipherType(group: state.group) ?? .login
             coordinator.navigate(
-                to: .addItem(group: state.group, type: type),
+                to: .addItem(
+                    group: state.group,
+                    organizationId: state.vaultFilterType.organizationId,
+                    type: type,
+                ),
                 context: self,
             )
         case .clearURL:
