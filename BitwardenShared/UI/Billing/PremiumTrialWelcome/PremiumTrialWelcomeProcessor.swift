@@ -46,7 +46,6 @@ final class PremiumTrialWelcomeProcessor: StateProcessor<
     override func perform(_ effect: PremiumTrialWelcomeEffect) async {
         switch effect {
         case .appeared:
-            state.trialLengthInDays = await services.billingService.premiumTrialLengthInDays()
             await services.billingService.setPremiumTrialWelcomeShown()
         }
     }

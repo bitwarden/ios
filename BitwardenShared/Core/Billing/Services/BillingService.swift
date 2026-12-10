@@ -121,10 +121,9 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// Returns the length in days of the active account's reverse Premium trial, from the
     /// account's creation date to the trial's end date.
     ///
-    /// - Returns: The length of the trial in days, or
-    ///   `Constants.premiumTrialDefaultLengthInDays` if it can't be derived.
+    /// - Returns: The length of the trial in days, or `nil` if it can't be derived.
     ///
-    func premiumTrialLengthInDays() async -> Int
+    func premiumTrialLengthInDays() async -> Int?
 
     /// Returns the state of the active account's reverse Premium trial for display.
     ///
@@ -580,7 +579,7 @@ class DefaultBillingService: BillingService {
 // MARK: - Reverse Premium Trial
 
 extension DefaultBillingService {
-    func premiumTrialLengthInDays() async -> Int {
+    func premiumTrialLengthInDays() async -> Int? {
         // The server sets the trial's end date from the account's creation date in UTC.
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
@@ -589,7 +588,7 @@ extension DefaultBillingService {
               let days = calendar.dateComponents([.day], from: creationDate, to: endDate).day,
               days > 0
         else {
-            return Constants.premiumTrialDefaultLengthInDays
+            return nil
         }
         return days
     }

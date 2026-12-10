@@ -79,7 +79,9 @@ struct PremiumTrialWelcomeView: View {
 
 #if DEBUG
 #Preview {
-    PremiumTrialWelcomeView(store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState())))
-        .navStackWrapped
+    PremiumTrialWelcomeView(
+        store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState(trialLengthInDays: 30))),
+    )
+    .navStackWrapped
 }
 #endif

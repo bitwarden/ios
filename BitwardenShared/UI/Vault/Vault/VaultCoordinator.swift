@@ -268,8 +268,8 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
             delegate?.presentLoginRequest(loginRequest)
         case .premiumPlan:
             delegate?.switchToSettingsTab(route: .premiumPlan(nil))
-        case .premiumTrialWelcome:
-            showPremiumTrialWelcome()
+        case let .premiumTrialWelcome(trialLengthInDays):
+            showPremiumTrialWelcome(trialLengthInDays: trialLengthInDays)
         case .premiumUpgrade:
             showPremiumUpgrade()
         case .premiumUpgradeComplete:
@@ -442,10 +442,12 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
 
     /// Shows the reverse Premium trial welcome screen in a new modal.
     ///
-    private func showPremiumTrialWelcome() {
+    /// - Parameter trialLengthInDays: The length of the trial in days.
+    ///
+    private func showPremiumTrialWelcome(trialLengthInDays: Int) {
         let navigationController = module.makeNavigationController()
         let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
-        coordinator.navigate(to: .premiumTrialWelcome)
+        coordinator.navigate(to: .premiumTrialWelcome(trialLengthInDays: trialLengthInDays))
         stackNavigator?.present(navigationController)
     }
 

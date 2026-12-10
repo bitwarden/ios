@@ -433,11 +433,11 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// screen via the billing coordinator.
     @MainActor
     func test_navigateTo_premiumTrialWelcome() throws {
-        subject.navigate(to: .premiumTrialWelcome)
+        subject.navigate(to: .premiumTrialWelcome(trialLengthInDays: 30))
 
         let action = try XCTUnwrap(stackNavigator.actions.last)
         XCTAssertEqual(action.type, .presented)
-        XCTAssertEqual(module.billingCoordinator.routes, [.premiumTrialWelcome])
+        XCTAssertEqual(module.billingCoordinator.routes, [.premiumTrialWelcome(trialLengthInDays: 30)])
     }
 
     /// `navigate(to:)` with `.premiumUpgradeComplete` presents a standalone Premium upgrade
