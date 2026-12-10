@@ -24,8 +24,7 @@ struct VaultItemManagementMenuView: View {
     /// The flag for whether to show the move to organization options.
     let isMoveToOrganizationEnabled: Bool
 
-    /// Whether the user's reverse Premium trial is running, which labels the Premium options as
-    /// included in the trial.
+    /// Whether the user's reverse Premium trial is running.
     var isPremiumTrialActive = false
 
     /// The flag for whether to show the restore option.

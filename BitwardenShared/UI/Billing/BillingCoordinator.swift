@@ -151,6 +151,7 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         let processor = PremiumTrialWelcomeProcessor(
             coordinator: asAnyCoordinator(),
             services: services,
+            state: PremiumTrialWelcomeState(),
         )
         let view = PremiumTrialWelcomeView(store: Store(processor: processor))
         stackNavigator?.replace(view)

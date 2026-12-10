@@ -60,8 +60,7 @@ extension View {
     ///
     /// - Parameters:
     ///   - hidden: Whether the menu button should be hidden.
-    ///   - isPremiumTrialActive: Whether the user's reverse Premium trial is running, which labels
-    ///     the send types that require Premium as included in the trial.
+    ///   - isPremiumTrialActive: Whether the user's reverse Premium trial is running.
     ///   - action: The action to perform when a send type is tapped in the menu.
     /// - Returns: A `FloatingActionMenu` configured for adding a send item.
     ///

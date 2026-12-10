@@ -6,7 +6,7 @@ import Foundation
 /// The processor used to manage state and handle actions for the `PremiumTrialWelcomeView`.
 ///
 final class PremiumTrialWelcomeProcessor: StateProcessor<
-    Void,
+    PremiumTrialWelcomeState,
     PremiumTrialWelcomeAction,
     PremiumTrialWelcomeEffect,
 > {
@@ -29,14 +29,16 @@ final class PremiumTrialWelcomeProcessor: StateProcessor<
     /// - Parameters:
     ///   - coordinator: The coordinator used for navigation.
     ///   - services: The services used by this processor.
+    ///   - state: The initial state of the processor.
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
         services: Services,
+        state: PremiumTrialWelcomeState,
     ) {
         self.coordinator = coordinator
         self.services = services
-        super.init(state: ())
+        super.init(state: state)
     }
 
     // MARK: Methods
@@ -44,8 +46,7 @@ final class PremiumTrialWelcomeProcessor: StateProcessor<
     override func perform(_ effect: PremiumTrialWelcomeEffect) async {
         switch effect {
         case .appeared:
-            // Recorded as soon as the welcome is on screen, so it isn't shown again however it's
-            // dismissed: the continue button or swiping the sheet down.
+            state.trialLengthInDays = await services.billingService.premiumTrialLengthInDays()
             await services.billingService.setPremiumTrialWelcomeShown()
         }
     }

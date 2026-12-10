@@ -10,7 +10,7 @@ struct PremiumTrialWelcomeView: View {
     // MARK: Properties
 
     /// The `Store` for this view.
-    @ObservedObject var store: Store<Void, PremiumTrialWelcomeAction, PremiumTrialWelcomeEffect>
+    @ObservedObject var store: Store<PremiumTrialWelcomeState, PremiumTrialWelcomeAction, PremiumTrialWelcomeEffect>
 
     // MARK: View
 
@@ -21,7 +21,7 @@ struct PremiumTrialWelcomeView: View {
                 style: .smallImage,
                 title: Localizations.welcomeToYourFreeBitwardenVault,
                 message: Localizations.weveUnlockedPremiumForYourFirstXDaysDescriptionLong(
-                    Constants.premiumTrialLengthInDays,
+                    store.state.trialLengthInDays,
                 ),
             )
 
@@ -79,7 +79,7 @@ struct PremiumTrialWelcomeView: View {
 
 #if DEBUG
 #Preview {
-    PremiumTrialWelcomeView(store: Store(processor: StateProcessor(state: ())))
+    PremiumTrialWelcomeView(store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState())))
         .navStackWrapped
 }
 #endif

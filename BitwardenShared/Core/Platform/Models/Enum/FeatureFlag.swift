@@ -73,8 +73,7 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// `LoginClientProtocol.getPasswordPrelogin(email:)` instead of the `/prelogin` REST endpoint.
     static let passwordPreloginFromSdk = FeatureFlag(rawValue: "pm-27060-password-prelogin-from-sdk")
 
-    /// Flag to enable/disable the reverse Premium trial, which gives new Free accounts Premium
-    /// features until the trial end date sent by the server.
+    /// Flag to enable/disable the reverse Premium trial.
     static let reversePremiumTrial = FeatureFlag(rawValue: "pm-35254-reverse-premium-trial")
 
     /// Flag to enable/disable routing cipher operations through the SDK.

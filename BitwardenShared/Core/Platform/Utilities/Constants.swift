@@ -114,13 +114,11 @@ extension Constants {
     /// The Premium checkout status publisher debounce interval.
     static let premiumCheckoutStatusDebounceInterval: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
 
-    /// The number of days left at or below which a reverse Premium trial is ending soon. The trial
-    /// welcome is only shown with more days left than this.
-    static let premiumTrialEndingSoonDaysLeft = 5
+    /// The length of a reverse Premium trial in days when it can't be derived from the account.
+    static let premiumTrialDefaultLengthInDays = 30
 
-    /// The length of a reverse Premium trial in days, as described to the user. The actual end
-    /// date always comes from the server.
-    static let premiumTrialLengthInDays = 30
+    /// The number of days left at or below which a reverse Premium trial is ending soon.
+    static let premiumTrialEndingSoonDaysLeft = 5
 
     /// The minimum account age required to show the Premium upgrade banner.
     static let premiumUpgradeBannerAccountAge: TimeInterval = 7 * 24 * 60 * 60
