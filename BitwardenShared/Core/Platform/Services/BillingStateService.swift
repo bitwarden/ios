@@ -28,6 +28,12 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Trial
 
+    /// Clears the end date of the account's reverse Premium trial.
+    ///
+    /// - Parameter userId: The user ID of the account.
+    ///
+    func clearPremiumTrialEndDate(userId: String) async
+
     /// Returns the state of the account's reverse Premium trial.
     ///
     /// - Parameters:

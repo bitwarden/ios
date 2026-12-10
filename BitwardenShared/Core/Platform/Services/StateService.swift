@@ -2587,6 +2587,14 @@ extension DefaultStateService: BillingStateService {
 
     // MARK: Premium Trial
 
+    func clearPremiumTrialEndDate(userId: String) async {
+        guard var state = appSettingsStore.state,
+              state.accounts[userId]?.profile.premiumTrialEndDate != nil
+        else { return }
+        state.accounts[userId]?.profile.premiumTrialEndDate = nil
+        appSettingsStore.state = state
+    }
+
     func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState {
         let userId = try userId ?? getActiveAccountUserId()
         let profile = try getAccount(userId: userId).profile

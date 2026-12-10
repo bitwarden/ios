@@ -260,6 +260,8 @@ class DefaultBillingService: BillingService {
         self.stateService = stateService
         self.syncService = syncService
         self.debounceInterval = debounceInterval
+
+        clearPremiumTrialWhenDisabled()
     }
 
     // MARK: Methods
@@ -544,5 +546,26 @@ class DefaultBillingService: BillingService {
         }
         let hasPremium = await stateService.doesAccountHavePremiumPersonally(userId: userId)
         premiumCheckoutStatusSubject.send(hasPremium ? .confirmed : .pending)
+    }
+}
+
+// MARK: - Premium Trial
+
+private extension DefaultBillingService {
+    /// Clears a user's reverse Premium trial when a new server config has the trial's feature
+    /// flag off.
+    ///
+    func clearPremiumTrialWhenDisabled() {
+        let billingStateService = billingStateService
+        let configService = configService
+        Task {
+            for await config in await configService.configPublisher() {
+                guard let config, !config.isPreAuth, let userId = config.userId else { continue }
+                if await configService.getFeatureFlag(.reversePremiumTrial) {
+                    continue
+                }
+                await billingStateService.clearPremiumTrialEndDate(userId: userId)
+            }
+        }
     }
 }
