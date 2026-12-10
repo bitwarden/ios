@@ -58,7 +58,7 @@ struct SettingsState: Equatable {
         showPlanBadge ? "1" : nil
     }
 
-    /// The subtitle of the plan row, which shows the days left in the user's reverse Premium trial.
+    /// The subtitle of the plan row.
     var planRowSubtitle: String? {
         guard let premiumTrialDaysLeft else { return nil }
         return isInAppUpgradeAvailable

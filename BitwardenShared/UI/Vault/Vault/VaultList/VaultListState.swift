@@ -56,8 +56,8 @@ struct VaultListState: Equatable {
     /// The data for the organization user notification banner, or `nil` if the banner should not be shown.
     var organizationUserNotificationBannerData: OrganizationUserNotificationBannerData?
 
-    /// The number of days left in the user's reverse Premium trial, shown in the Premium trial
-    /// row, or `nil` if the row isn't shown.
+    /// The number of days left in the user's reverse Premium trial, or `nil` if the Premium trial
+    /// row isn't shown.
     var premiumTrialDaysLeft: Int?
 
     /// The user's current account profile state and alternative accounts.

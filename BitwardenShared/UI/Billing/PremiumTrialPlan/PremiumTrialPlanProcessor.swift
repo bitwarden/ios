@@ -64,8 +64,7 @@ final class PremiumTrialPlanProcessor: StateProcessor<
 
     // MARK: Private Methods
 
-    /// Fetches the yearly Premium price. If it can't be fetched, the error is logged and the price
-    /// isn't shown.
+    /// Fetches the yearly Premium price.
     ///
     private func fetchPremiumPrice() async {
         do {
