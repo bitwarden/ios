@@ -531,10 +531,10 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
     private func uriRow(_ uri: UriState) -> some View {
         BitwardenTextValueField(
             title: Localizations.websiteURI,
-            value: URL(string: uri.uri)?.host ?? uri.uri,
+            value: uri.displayValue,
             valueAccessibilityIdentifier: "LoginUriEntry",
         ) {
-            if let url = URL(string: uri.uri)?.sanitized, url.hasValidURLComponents {
+            if let url = URL(string: uri.uri)?.launchURL, url.hasValidURLComponents {
                 Button {
                     openURL(url)
                 } label: {
