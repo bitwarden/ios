@@ -20,7 +20,7 @@ class PremiumTrialWelcomeViewTests: BitwardenTestCase {
 
     override func setUp() {
         super.setUp()
-        processor = MockProcessor(state: PremiumTrialWelcomeState())
+        processor = MockProcessor(state: PremiumTrialWelcomeState(trialLengthInDays: 30))
         let store = Store(processor: processor)
         subject = PremiumTrialWelcomeView(store: store)
     }

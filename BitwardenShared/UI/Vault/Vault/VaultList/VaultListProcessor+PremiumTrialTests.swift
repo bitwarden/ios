@@ -147,21 +147,36 @@ struct VaultListProcessorPremiumTrialTests {
         #expect(coordinator.routes.last == .premiumTrialPlan)
     }
 
-    /// `perform(_:)` with `.appeared` shows the reverse Premium trial welcome when it should be shown.
+    /// `perform(_:)` with `.appeared` shows the reverse Premium trial welcome with the length of
+    /// the trial when it should be shown.
     @Test
     func perform_appeared_premiumTrialWelcome_shown() async {
+        billingService.premiumTrialLengthInDaysReturnValue = 14
         billingService.shouldShowPremiumTrialWelcomeReturnValue = true
 
         await subject.perform(.appeared)
 
-        #expect(coordinator.routes.last == .premiumTrialWelcome)
+        #expect(coordinator.routes.last == .premiumTrialWelcome(trialLengthInDays: 14))
+    }
+
+    /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome when the
+    /// length of the trial can't be derived.
+    @Test
+    func perform_appeared_premiumTrialWelcome_noTrialLength() async {
+        billingService.shouldShowPremiumTrialWelcomeReturnValue = true
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes.isEmpty)
     }
 
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome otherwise.
     @Test
     func perform_appeared_premiumTrialWelcome_notShown() async {
+        billingService.premiumTrialLengthInDaysReturnValue = 14
+
         await subject.perform(.appeared)
 
-        #expect(!coordinator.routes.contains(.premiumTrialWelcome))
+        #expect(coordinator.routes.isEmpty)
     }
 }
