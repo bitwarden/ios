@@ -102,7 +102,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
     // MARK: Premium Trial
 
     /// `doesAccountHavePremium(userId:)` returns `true` while the reverse Premium trial is running
-    /// and `false` once it ends, without the stored account changing.
+    /// and `false` once it ends.
     @Test
     func doesAccountHavePremium_premiumTrial() async {
         let endDate = Date(year: 2027, month: 1, day: 2)
@@ -189,8 +189,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(state == .noTrial)
     }
 
-    /// `getPremiumTrialState(userId:)` returns no trial for an account with Premium personally,
-    /// which is never in a trial.
+    /// `getPremiumTrialState(userId:)` returns no trial for an account with Premium personally.
     @Test
     func getPremiumTrialState_premiumPersonally() async throws {
         let endDate = Date(year: 2027, month: 1, day: 2)
@@ -341,8 +340,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(!isEligible)
     }
 
-    /// `isPremiumUpgradeEligible()` returns `true` for a reverse Premium trial user, who is still
-    /// Free for upgrading.
+    /// `isPremiumUpgradeEligible()` returns `true` for a reverse Premium trial user.
     @Test
     func isPremiumUpgradeEligible_premiumTrial() async {
         let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)

@@ -2,8 +2,7 @@ import Foundation
 
 // MARK: - PremiumTrialState
 
-/// The state of an account's reverse Premium trial, which gives a new Free account Premium
-/// features until the trial end date sent by the server.
+/// The state of an account's reverse Premium trial.
 ///
 enum PremiumTrialState: Equatable {
     /// The trial is running.

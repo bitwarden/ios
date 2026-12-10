@@ -28,8 +28,7 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Trial
 
-    /// Returns the state of the account's reverse Premium trial, from the trial end date stored
-    /// with the account. An account with personal Premium is never in a trial.
+    /// Returns the state of the account's reverse Premium trial.
     ///
     /// - Parameters:
     ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
@@ -46,8 +45,7 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool
 
-    /// Sets whether the reverse Premium trial welcome has been shown. The value is kept on the
-    /// device through logout, so the welcome is shown once per account per device.
+    /// Sets whether the reverse Premium trial welcome has been shown.
     ///
     /// - Parameters:
     ///   - shown: Whether the reverse Premium trial welcome has been shown.

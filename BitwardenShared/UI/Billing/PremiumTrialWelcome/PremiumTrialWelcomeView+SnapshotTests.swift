@@ -12,14 +12,14 @@ import XCTest
 class PremiumTrialWelcomeViewSnapshotTests: BitwardenTestCase {
     // MARK: Properties
 
-    var processor: MockProcessor<Void, PremiumTrialWelcomeAction, PremiumTrialWelcomeEffect>!
+    var processor: MockProcessor<PremiumTrialWelcomeState, PremiumTrialWelcomeAction, PremiumTrialWelcomeEffect>!
     var subject: PremiumTrialWelcomeView!
 
     // MARK: Setup & Teardown
 
     override func setUp() {
         super.setUp()
-        processor = MockProcessor(state: ())
+        processor = MockProcessor(state: PremiumTrialWelcomeState())
         subject = PremiumTrialWelcomeView(store: Store(processor: processor))
     }
 
