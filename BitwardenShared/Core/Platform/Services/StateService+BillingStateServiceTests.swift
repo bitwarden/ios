@@ -101,6 +101,29 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
 
     // MARK: Premium Trial
 
+    /// `clearPremiumTrialEndDate(userId:)` clears the account's trial end date.
+    @Test
+    func clearPremiumTrialEndDate() async throws {
+        await addPremiumTrialAccount(endDate: Date(year: 2027, month: 1, day: 2))
+
+        await subject.clearPremiumTrialEndDate(userId: "1")
+
+        #expect(appSettingsStore.state?.accounts["1"]?.profile.premiumTrialEndDate == nil)
+        #expect(try await subject.getPremiumTrialState(userId: "1") == .noTrial)
+    }
+
+    /// `clearPremiumTrialEndDate(userId:)` leaves other accounts' trial end dates in place.
+    @Test
+    func clearPremiumTrialEndDate_otherAccount() async {
+        let endDate = Date(year: 2027, month: 1, day: 2)
+        await addPremiumTrialAccount(endDate: endDate, userId: "1")
+        await addPremiumTrialAccount(endDate: endDate, userId: "2")
+
+        await subject.clearPremiumTrialEndDate(userId: "1")
+
+        #expect(appSettingsStore.state?.accounts["2"]?.profile.premiumTrialEndDate == endDate)
+    }
+
     /// `doesAccountHavePremium(userId:)` returns `true` while the reverse Premium trial is running
     /// and `false` once it ends.
     @Test
