@@ -151,12 +151,12 @@ struct VaultListProcessorPremiumTrialTests {
     /// the trial when it should be shown.
     @Test
     func perform_appeared_premiumTrialWelcome_shown() async {
-        billingService.premiumTrialLengthInDaysReturnValue = 14
+        billingService.premiumTrialLengthDaysReturnValue = 14
         billingService.shouldShowPremiumTrialWelcomeReturnValue = true
 
         await subject.perform(.appeared)
 
-        #expect(coordinator.routes.last == .premiumTrialWelcome(trialLengthInDays: 14))
+        #expect(coordinator.routes.last == .premiumTrialWelcome(trialLengthDays: 14))
     }
 
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome when the
@@ -173,7 +173,7 @@ struct VaultListProcessorPremiumTrialTests {
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome otherwise.
     @Test
     func perform_appeared_premiumTrialWelcome_notShown() async {
-        billingService.premiumTrialLengthInDaysReturnValue = 14
+        billingService.premiumTrialLengthDaysReturnValue = 14
 
         await subject.perform(.appeared)
 

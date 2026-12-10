@@ -24,7 +24,7 @@ struct PremiumTrialWelcomeProcessorTests {
         subject = PremiumTrialWelcomeProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(billingService: billingService),
-            state: PremiumTrialWelcomeState(trialLengthInDays: 30),
+            state: PremiumTrialWelcomeState(trialLengthDays: 30),
         )
     }
 

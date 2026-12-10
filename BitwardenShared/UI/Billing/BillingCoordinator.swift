@@ -71,8 +71,8 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
             showPremiumPlan(subscription: subscription)
         case .premiumTrialPlan:
             showPremiumTrialPlan()
-        case let .premiumTrialWelcome(trialLengthInDays):
-            showPremiumTrialWelcome(trialLengthInDays: trialLengthInDays)
+        case let .premiumTrialWelcome(trialLengthDays):
+            showPremiumTrialWelcome(trialLengthDays: trialLengthDays)
         case .premiumUpgrade:
             showPremiumUpgrade()
         case .premiumUpgradeCheckout:
@@ -147,13 +147,13 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
 
     /// Shows the reverse Premium trial welcome screen as the sole content of this coordinator's stack.
     ///
-    /// - Parameter trialLengthInDays: The length of the trial in days.
+    /// - Parameter trialLengthDays: The length of the trial in days.
     ///
-    private func showPremiumTrialWelcome(trialLengthInDays: Int) {
+    private func showPremiumTrialWelcome(trialLengthDays: Int) {
         let processor = PremiumTrialWelcomeProcessor(
             coordinator: asAnyCoordinator(),
             services: services,
-            state: PremiumTrialWelcomeState(trialLengthInDays: trialLengthInDays),
+            state: PremiumTrialWelcomeState(trialLengthDays: trialLengthDays),
         )
         let view = PremiumTrialWelcomeView(store: Store(processor: processor))
         stackNavigator?.replace(view)

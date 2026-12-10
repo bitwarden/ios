@@ -79,9 +79,9 @@ public enum VaultRoute: Equatable, Hashable {
 
     /// A route to the reverse Premium trial welcome screen.
     ///
-    /// - Parameter trialLengthInDays: The length of the trial in days.
+    /// - Parameter trialLengthDays: The length of the trial in days.
     ///
-    case premiumTrialWelcome(trialLengthInDays: Int)
+    case premiumTrialWelcome(trialLengthDays: Int)
 
     /// A route to the Premium upgrade view.
     case premiumUpgrade

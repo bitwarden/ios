@@ -133,7 +133,7 @@ struct BillingCoordinatorTests {
     /// trial welcome view.
     @Test
     func navigate_premiumTrialWelcome() throws {
-        subject.navigate(to: .premiumTrialWelcome(trialLengthInDays: 30))
+        subject.navigate(to: .premiumTrialWelcome(trialLengthDays: 30))
 
         #expect(stackNavigator.actions.count == 1)
         let action = try #require(stackNavigator.actions.last)
@@ -144,7 +144,7 @@ struct BillingCoordinatorTests {
     /// `navigate(to:)` with `.dismiss` after `.premiumTrialWelcome` dismisses the modal.
     @Test
     func navigate_dismiss_afterPremiumTrialWelcome() throws {
-        subject.navigate(to: .premiumTrialWelcome(trialLengthInDays: 30))
+        subject.navigate(to: .premiumTrialWelcome(trialLengthDays: 30))
         stackNavigator.actions.removeAll()
 
         stackNavigator.isPresenting = false

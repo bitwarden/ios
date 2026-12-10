@@ -21,7 +21,7 @@ struct PremiumTrialWelcomeView: View {
                 style: .smallImage,
                 title: Localizations.welcomeToYourFreeBitwardenVault,
                 message: Localizations.weveUnlockedPremiumForYourFirstXDaysDescriptionLong(
-                    store.state.trialLengthInDays,
+                    store.state.trialLengthDays,
                 ),
             )
 
@@ -80,7 +80,7 @@ struct PremiumTrialWelcomeView: View {
 #if DEBUG
 #Preview {
     PremiumTrialWelcomeView(
-        store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState(trialLengthInDays: 30))),
+        store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState(trialLengthDays: 30))),
     )
     .navStackWrapped
 }
