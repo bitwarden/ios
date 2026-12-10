@@ -21,6 +21,80 @@ struct BitwardenSdkCipherOperationsTests { // swiftlint:disable:this type_body_l
     of date.","validationErrors":null,"object":"error"}
     """
 
+    // MARK: Tests - AttachmentsClientProtocol
+
+    /// `createAttachment(_:cipherId:)` creates the attachment with the SDK and returns the created
+    /// attachment.
+    @Test
+    func createAttachment() async throws {
+        let attachmentsClient = MockAttachmentsClientProtocol()
+        let createdAttachment = CreatedAttachment(
+            attachmentId: "attachment-1",
+            uploadUrl: "https://example.com/upload",
+            fileUploadType: .direct,
+            cipher: .fixture(id: "1"),
+        )
+        attachmentsClient.createAttachmentReturnValue = createdAttachment
+        let request = CreateAttachmentRequest(
+            key: "attachment-key",
+            fileName: "file-name",
+            fileSize: 9,
+            lastKnownRevisionDate: Date(year: 2026, month: 12, day: 10),
+        )
+
+        let result = try await attachmentsClient.createAttachment(request, cipherId: "1")
+
+        #expect(result == createdAttachment)
+        #expect(attachmentsClient.createAttachmentReceivedArguments?.cipherId == "1")
+        #expect(attachmentsClient.createAttachmentReceivedArguments?.request == request)
+    }
+
+    /// `createAttachment(_:cipherId:)` converts a server error response to a `ServerError`.
+    @Test
+    func createAttachment_serverError() async throws {
+        let attachmentsClient = MockAttachmentsClientProtocol()
+        attachmentsClient.createAttachmentThrowableError = BitwardenSdk.BitwardenError.CreateAttachment(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await attachmentsClient.createAttachment(
+                CreateAttachmentRequest(key: "key", fileName: "file", fileSize: 1, lastKnownRevisionDate: Date()),
+                cipherId: "1",
+            )
+        }
+    }
+
+    /// `deleteAttachment(id:cipherId:)` deletes the attachment with the SDK and returns the updated
+    /// cipher.
+    @Test
+    func deleteAttachment() async throws {
+        let attachmentsClient = MockAttachmentsClientProtocol()
+        let updatedCipher = Cipher.fixture(id: "1")
+        attachmentsClient.deleteAttachmentReturnValue = updatedCipher
+
+        let result = try await attachmentsClient.deleteAttachment(id: "attachment-1", cipherId: "1")
+
+        #expect(result == updatedCipher)
+        #expect(attachmentsClient.deleteAttachmentReceivedArguments?.cipherId == "1")
+        #expect(attachmentsClient.deleteAttachmentReceivedArguments?.attachmentId == "attachment-1")
+    }
+
+    /// `deleteAttachment(id:cipherId:)` converts a server error response to a `ServerError`.
+    @Test
+    func deleteAttachment_serverError() async throws {
+        let attachmentsClient = MockAttachmentsClientProtocol()
+        attachmentsClient.deleteAttachmentThrowableError = BitwardenSdk.BitwardenError.DeleteAttachment(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await attachmentsClient.deleteAttachment(id: "attachment-1", cipherId: "1")
+        }
+    }
+
     // MARK: Tests - CipherCreateRequest
 
     /// `CipherCreateRequest(cipherView:)` maps the cipher view's properties to the request.

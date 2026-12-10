@@ -586,17 +586,15 @@ class DefaultVaultRepository {
         }
 
         let attachmentsClient = try await clientService.vault().attachments()
-        let createdAttachment = try await ServerError.mappingSdkApiErrors {
-            try await attachmentsClient.createAttachment(
-                cipherId: cipherId,
-                request: CreateAttachmentRequest(
-                    key: key,
-                    fileName: fileName,
-                    fileSize: fileSize,
-                    lastKnownRevisionDate: cipher.revisionDate,
-                ),
-            )
-        }
+        let createdAttachment = try await attachmentsClient.createAttachment(
+            CreateAttachmentRequest(
+                key: key,
+                fileName: fileName,
+                fileSize: fileSize,
+                lastKnownRevisionDate: cipher.revisionDate,
+            ),
+            cipherId: cipherId,
+        )
 
         do {
             guard let uploadUrl = URL(string: createdAttachment.uploadUrl) else {
@@ -612,10 +610,7 @@ class DefaultVaultRepository {
             )
         } catch {
             do {
-                _ = try await attachmentsClient.deleteAttachment(
-                    cipherId: cipherId,
-                    attachmentId: createdAttachment.attachmentId,
-                )
+                try await attachmentsClient.deleteAttachment(id: createdAttachment.attachmentId, cipherId: cipherId)
             } catch let cleanupError {
                 errorReporter.log(error: cleanupError)
             }
@@ -830,12 +825,10 @@ extension DefaultVaultRepository: VaultRepository {
 
     func deleteAttachment(withId attachmentId: String, cipherId: String) async throws -> CipherView? {
         if await configService.getFeatureFlag(.sdkCipherOperations) {
-            let updatedCipher = try await ServerError.mappingSdkApiErrors {
-                try await clientService.vault().attachments().deleteAttachment(
-                    cipherId: cipherId,
-                    attachmentId: attachmentId,
-                )
-            }
+            let updatedCipher = try await clientService.vault().attachments().deleteAttachment(
+                id: attachmentId,
+                cipherId: cipherId,
+            )
             return try await clientService.vault().ciphers().decrypt(cipher: updatedCipher)
         }
 

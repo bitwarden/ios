@@ -3,6 +3,41 @@
 import BitwardenKit
 import BitwardenSdk
 
+// MARK: - AttachmentsClientProtocol
+
+extension AttachmentsClientProtocol {
+    /// Creates an attachment on a cipher with the SDK. This creates the attachment on the server,
+    /// but the attachment's file still needs to be uploaded to the returned upload URL.
+    ///
+    /// - Parameters:
+    ///   - request: The request containing the encrypted attachment's details.
+    ///   - cipherId: The ID of the cipher to add the attachment to.
+    /// - Returns: The created attachment, including the URL and method for uploading its file.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    func createAttachment(_ request: CreateAttachmentRequest, cipherId: String) async throws -> CreatedAttachment {
+        try await ServerError.mappingSdkApiErrors {
+            try await createAttachment(cipherId: cipherId, request: request)
+        }
+    }
+
+    /// Deletes an attachment from a cipher with the SDK, which deletes it from the server and local
+    /// storage.
+    ///
+    /// - Parameters:
+    ///   - id: The ID of the attachment to delete.
+    ///   - cipherId: The ID of the cipher that the attachment belongs to.
+    /// - Returns: The updated cipher.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    @discardableResult
+    func deleteAttachment(id: String, cipherId: String) async throws -> Cipher {
+        try await ServerError.mappingSdkApiErrors {
+            try await deleteAttachment(cipherId: cipherId, attachmentId: id)
+        }
+    }
+}
+
 // MARK: - CipherCreateRequest
 
 extension CipherCreateRequest {
