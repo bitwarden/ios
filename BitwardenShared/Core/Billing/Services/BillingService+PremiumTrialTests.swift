@@ -17,6 +17,7 @@ struct BillingServicePremiumTrialTests {
     // MARK: Properties
 
     let billingStateService: MockBillingStateService
+    let configService: MockConfigService
     let endDate = Date(year: 2027, month: 1, day: 2)
     let environmentService: MockEnvironmentService
     let errorReporter: MockErrorReporter
@@ -32,6 +33,8 @@ struct BillingServicePremiumTrialTests {
         billingStateService.getPremiumTrialEndAcknowledgedReturnValue = false
         billingStateService.getPremiumTrialLastDayAlertShownReturnValue = false
         billingStateService.getPremiumTrialWelcomeShownReturnValue = false
+        configService = MockConfigService()
+        configService.featureFlagsBool[.reversePremiumTrial] = true
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
@@ -41,7 +44,7 @@ struct BillingServicePremiumTrialTests {
         subject = DefaultBillingService(
             billingAPIService: MockBillingAPIService(),
             billingStateService: billingStateService,
-            configService: MockConfigService(),
+            configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
             stateService: stateService,
@@ -162,7 +165,8 @@ struct BillingServicePremiumTrialTests {
 
     // MARK: premiumTrialState
 
-    /// `premiumTrialState()` returns the active account's trial state.
+    /// `premiumTrialState()` returns the active account's trial state when the reverse Premium trial
+    /// feature flag is on.
     @Test
     func premiumTrialState() async {
         let result = await subject.premiumTrialState()
@@ -180,6 +184,17 @@ struct BillingServicePremiumTrialTests {
 
         #expect(result == .noTrial)
         #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
+    /// `premiumTrialState()` returns `.noTrial` when the reverse Premium trial feature flag is off.
+    @Test
+    func premiumTrialState_featureFlagOff() async {
+        configService.featureFlagsBool[.reversePremiumTrial] = false
+
+        let result = await subject.premiumTrialState()
+
+        #expect(result == .noTrial)
+        #expect(billingStateService.getPremiumTrialStateCallsCount == 0)
     }
 
     /// `premiumTrialState()` returns `.noTrial` for an account with Premium personally or from an

@@ -142,8 +142,9 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
 
     /// Returns the state of the active account's reverse Premium trial for display.
     ///
-    /// - Returns: The state of the trial, or `.noTrial` if the account has Premium personally or
-    ///   from an organization or the state can't be read.
+    /// - Returns: The state of the trial, or `.noTrial` if the reverse Premium trial feature flag
+    ///   is off, the account has Premium personally or from an organization, or the state can't
+    ///   be read.
     ///
     func premiumTrialState() async -> PremiumTrialState
 
@@ -657,6 +658,9 @@ extension DefaultBillingService {
     }
 
     func premiumTrialState() async -> PremiumTrialState {
+        guard await configService.getFeatureFlag(.reversePremiumTrial) else {
+            return .noTrial
+        }
         do {
             if await stateService.doesAccountHavePremiumBeyondTrial(userId: nil) {
                 return .noTrial
