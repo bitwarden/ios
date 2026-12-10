@@ -274,7 +274,7 @@
 			<string>Your PIN must be at least %d digits.</string>
 		</dict>
 	</dict>
-	<!-- Title of the alert shown on the last day of the user's free trial of Premium. The number is the days left in the trial. -->
+	<!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
 	<key>YourPremiumTrialEndsInXDays</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
