@@ -53,7 +53,7 @@ struct PremiumTrialMenuLabel: View {
 // MARK: - Previews
 
 #if DEBUG
-#Preview {
+#Preview("Premium Trial Label") {
     VStack(spacing: 24) {
         PremiumTrialLabel()
 
