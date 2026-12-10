@@ -395,7 +395,6 @@ extension Alert {
         let message = switch allowedType {
         case .file: Localizations.dueToAnEnterprisePolicyYouCanOnlyCreateFileSends
         case .text: Localizations.dueToAnEnterprisePolicyYouCanOnlyCreateTextSends
-        case .unknown: Localizations.sendOptionsPolicyInEffect
         }
         return Alert(
             title: nil,

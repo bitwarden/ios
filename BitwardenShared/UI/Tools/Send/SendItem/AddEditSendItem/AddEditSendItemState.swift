@@ -172,8 +172,6 @@ struct AddEditSendItemState: Equatable, Sendable {
                 Localizations.newFileSend
             case .text:
                 Localizations.newTextSend
-            case .unknown:
-                ""
             }
         case .edit:
             switch type {
@@ -181,8 +179,6 @@ struct AddEditSendItemState: Equatable, Sendable {
                 Localizations.editFileSend
             case .text:
                 Localizations.editTextSend
-            case .unknown:
-                ""
             }
         }
     }
@@ -276,7 +272,9 @@ extension AddEditSendItemState {
             password: "",
             recipientEmails: sendView.emails.isEmpty ? [""] : sendView.emails,
             text: sendView.text?.text ?? "",
-            type: SendType(sendType: sendView.type),
+            // The app can't create or load a Send with a type it doesn't support yet, so the
+            // fallback is unreachable until PM-41094 adds support for item Sends.
+            type: SendType(sendType: sendView.type) ?? .text,
         )
     }
 
@@ -306,20 +304,15 @@ extension AddEditSendItemState {
             notes: sendView.notes ?? "",
             recipientEmails: sendView.emails.isEmpty ? [""] : sendView.emails,
             text: sendView.text?.text ?? "",
-            type: SendType(sendType: sendView.type),
+            // The app can't create or load a Send with a type it doesn't support yet, so the
+            // fallback is unreachable until PM-41094 adds support for item Sends.
+            type: SendType(sendType: sendView.type) ?? .text,
         )
     }
 
     /// Returns a `SendView` based on the properties of the `AddEditSendItemState`.
     ///
-    /// - Throws: `DataMappingError.invalidData` if `type` is `.unknown`. This shouldn't happen in
-    ///   practice, since the UI's type picker never offers `.unknown`.
-    ///
-    func newSendView() throws -> SendView {
-        guard let sdkType = BitwardenSdk.SendType(type: type) else {
-            throw DataMappingError.invalidData
-        }
-
+    func newSendView() -> SendView {
         let deletionDate = deletionDate.calculateDate() ?? Date()
 
         // Determine if the send should have a password:
@@ -342,7 +335,7 @@ extension AddEditSendItemState {
             key: key,
             newPassword: accessType == .anyoneWithPassword ? password.nilIfEmpty : nil,
             hasPassword: hasPassword,
-            type: sdkType,
+            type: BitwardenSdk.SendType(type: type),
             file: type == .file ? newFileView() : nil,
             text: type == .text ? newTextView() : nil,
             // The app only creates v1 sends, which carry no send item payload.

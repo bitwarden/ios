@@ -653,25 +653,6 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         ])
     }
 
-    /// `perform(_:)` with `.savePressed` and an unrecognized send type shows an error alert
-    /// instead of saving, since the type can't be mapped to an SDK `SendType`.
-    @MainActor
-    func test_perform_savePressed_add_unknownType_showsErrorAlert() async throws {
-        subject.state.name = "Name"
-        subject.state.type = .unknown
-
-        await subject.perform(.savePressed)
-
-        XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertNil(sendRepository.addTextSendSendView)
-        XCTAssertNil(sendRepository.addFileSendSendView)
-
-        let errorAlertWithRetry = try XCTUnwrap(coordinator.errorAlertsWithRetryShown.last)
-        guard case DataMappingError.invalidData = errorAlertWithRetry.error else {
-            return XCTFail("Expected DataMappingError.invalidData, got \(errorAlertWithRetry.error)")
-        }
-    }
-
     /// `perform(_:)` with `.savePressed` shows a validation alert when "Anyone with password" access
     /// is selected and no password is set, even when policy doesn't enforce password access. This
     /// covers copying a password-protected Send: the copy preselects "Anyone with password" but
