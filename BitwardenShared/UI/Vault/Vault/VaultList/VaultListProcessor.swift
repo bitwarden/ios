@@ -287,8 +287,9 @@ extension VaultListProcessor {
         state.shouldShowArchiveOnboardingActionCard = await services.stateService.shouldDoArchiveOnboarding()
 
         // Shown last, after anything else this screen presents when it appears.
-        if await services.billingService.shouldShowPremiumTrialWelcome() {
-            coordinator.navigate(to: .premiumTrialWelcome)
+        if await services.billingService.shouldShowPremiumTrialWelcome(),
+           let trialLengthInDays = await services.billingService.premiumTrialLengthInDays() {
+            coordinator.navigate(to: .premiumTrialWelcome(trialLengthInDays: trialLengthInDays))
         } else if await services.billingService.shouldShowPremiumTrialLastDayAlert() {
             await showPremiumTrialLastDayAlert()
         }

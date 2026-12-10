@@ -20,26 +20,15 @@ struct PremiumTrialWelcomeProcessorTests {
 
     init() {
         billingService = MockBillingService()
-        billingService.premiumTrialLengthInDaysReturnValue = 14
         coordinator = MockCoordinator<BillingRoute, Void>()
         subject = PremiumTrialWelcomeProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(billingService: billingService),
-            state: PremiumTrialWelcomeState(),
+            state: PremiumTrialWelcomeState(trialLengthInDays: 30),
         )
     }
 
     // MARK: Tests
-
-    /// `perform(_:)` with `.appeared` sets the length of the trial.
-    @Test
-    func perform_appeared_setsTrialLength() async {
-        #expect(subject.state.trialLengthInDays == 30)
-
-        await subject.perform(.appeared)
-
-        #expect(subject.state.trialLengthInDays == 14)
-    }
 
     /// `perform(_:)` with `.appeared` records that the welcome has been shown.
     @Test

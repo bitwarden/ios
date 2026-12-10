@@ -141,18 +141,17 @@ struct BillingServicePremiumTrialTests {
         #expect(result == 14)
     }
 
-    /// `premiumTrialLengthInDays()` returns the default length when the account's creation date
-    /// isn't known.
+    /// `premiumTrialLengthInDays()` returns `nil` when the account's creation date isn't known.
     @Test
     func premiumTrialLengthInDays_noCreationDate() async {
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: nil))
 
         let result = await subject.premiumTrialLengthInDays()
 
-        #expect(result == 30)
+        #expect(result == nil)
     }
 
-    /// `premiumTrialLengthInDays()` returns the default length when the trial isn't running.
+    /// `premiumTrialLengthInDays()` returns `nil` when the trial isn't running.
     @Test
     func premiumTrialLengthInDays_noTrial() async {
         billingStateService.getPremiumTrialStateReturnValue = .noTrial
@@ -160,7 +159,7 @@ struct BillingServicePremiumTrialTests {
 
         let result = await subject.premiumTrialLengthInDays()
 
-        #expect(result == 30)
+        #expect(result == nil)
     }
 
     // MARK: premiumTrialState
