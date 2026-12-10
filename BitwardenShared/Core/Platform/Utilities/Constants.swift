@@ -117,6 +117,9 @@ extension Constants {
     /// The length of a reverse Premium trial in days when it can't be derived from the account.
     static let premiumTrialDefaultLengthInDays = 30
 
+    /// The number of days after a reverse Premium trial ends that the vault shows it has ended.
+    static let premiumTrialEndedNoticeDays = 7
+
     /// The number of days left at or below which a reverse Premium trial is ending soon.
     static let premiumTrialEndingSoonDaysLeft = 5
 

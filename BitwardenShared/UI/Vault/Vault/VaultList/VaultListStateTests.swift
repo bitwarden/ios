@@ -153,4 +153,48 @@ struct VaultListStateTests {
     func userInitials() {
         #expect(subject.userInitials == "..")
     }
+
+    /// `premiumTrialRowTitle` and `premiumTrialRowSubtitle` are `nil` when there's no trial to show.
+    @Test
+    func premiumTrialRow_notShown() {
+        let subject = VaultListState()
+
+        #expect(subject.premiumTrialRowTitle == nil)
+        #expect(subject.premiumTrialRowSubtitle == nil)
+    }
+
+    /// `premiumTrialRowTitle` says the trial ends soon at five days left or fewer.
+    @Test(arguments: [
+        (30, "Premium trial"),
+        (6, "Premium trial"),
+        (5, "Premium trial ends soon"),
+        (1, "Premium trial ends soon"),
+    ])
+    func premiumTrialRowTitle_daysLeft(daysLeft: Int, title: String) {
+        var subject = VaultListState()
+        subject.premiumTrialDaysLeft = daysLeft
+
+        #expect(subject.premiumTrialRowTitle == title)
+    }
+
+    /// `premiumTrialRowSubtitle` shows the days left in the trial.
+    @Test
+    func premiumTrialRowSubtitle_daysLeft() {
+        var subject = VaultListState()
+        subject.premiumTrialDaysLeft = 5
+        #expect(subject.premiumTrialRowSubtitle == "5 days left")
+
+        subject.premiumTrialDaysLeft = 1
+        #expect(subject.premiumTrialRowSubtitle == "1 day left")
+    }
+
+    /// `premiumTrialRowTitle` says the trial has ended, without a subtitle, once it has.
+    @Test
+    func premiumTrialRow_ended() {
+        var subject = VaultListState()
+        subject.isPremiumTrialEndedRowVisible = true
+
+        #expect(subject.premiumTrialRowTitle == "Premium trial has ended")
+        #expect(subject.premiumTrialRowSubtitle == nil)
+    }
 }

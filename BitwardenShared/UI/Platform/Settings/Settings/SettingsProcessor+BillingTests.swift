@@ -32,6 +32,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     init() {
         billingService = MockBillingService()
         billingService.isPlanBadgeDismissedReturnValue = false
+        billingService.isPremiumTrialEndAcknowledgedReturnValue = false
         billingService.isSelfHostedReturnValue = false
         billingService.premiumTrialStateReturnValue = .noTrial
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
@@ -305,6 +306,22 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(subject.state.showPlanRow)
     }
 
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialEnded` when the reverse Premium trial has
+    /// ended and the user hasn't acknowledged it.
+    @Test(arguments: [(false, true), (true, false)])
+    func perform_appeared_premiumTrialEnded(isAcknowledged: Bool, expected: Bool) async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        billingService.isPremiumTrialEndAcknowledgedReturnValue = isAcknowledged
+        billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        stateService.doesActiveAccountHavePremiumPersonallyResult = false
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.isPremiumTrialEnded == expected)
+        #expect(subject.state.premiumTrialDaysLeft == nil)
+    }
+
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial on a self-hosted server.
     @Test
     func perform_appeared_planRow_premiumTrial_selfHosted() async {
@@ -385,6 +402,18 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     @Test
     func perform_planPressed_premiumTrial() async {
         subject.state.premiumTrialDaysLeft = 30
+
+        await subject.perform(.planPressed)
+
+        #expect(coordinator.routes.last == .premiumTrialPlan)
+        #expect(coordinator.loadingOverlaysShown.isEmpty)
+    }
+
+    /// `perform(_:)` with `.planPressed` navigates to the reverse Premium trial details when the
+    /// trial has ended and the user hasn't acknowledged it.
+    @Test
+    func perform_planPressed_premiumTrialEnded() async {
+        subject.state.isPremiumTrialEnded = true
 
         await subject.perform(.planPressed)
 

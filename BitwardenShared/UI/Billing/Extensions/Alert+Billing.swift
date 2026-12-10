@@ -33,6 +33,96 @@ extension Alert {
         )
     }
 
+    /// An alert shown after the user chooses to stay on the Free plan when their reverse Premium
+    /// trial has ended.
+    ///
+    /// - Parameters:
+    ///   - isInAppUpgradeAvailable: Whether Premium can be purchased in the app.
+    ///   - gotItHandler: A closure called when the user taps "Got it".
+    /// - Returns: An `Alert` with a "Got it" action.
+    ///
+    static func premiumTrialFreePlan(
+        isInAppUpgradeAvailable: Bool,
+        gotItHandler: @escaping () async -> Void,
+    ) -> Alert {
+        let message = if isInAppUpgradeAvailable {
+            Localizations.nothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong
+                + .newLine
+                + Localizations.toUpgradeGoToSettingsAndSelectPlan
+        } else {
+            Localizations.nothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong
+        }
+        return Alert(
+            title: Localizations.youreOnAFreePlanNow,
+            message: message,
+            alertActions: [
+                AlertAction(
+                    title: Localizations.gotIt,
+                    style: .default,
+                    handler: { _, _ in
+                        await gotItHandler()
+                    },
+                ),
+            ],
+        )
+    }
+
+    /// An alert shown on the last day of the user's reverse Premium trial, where Premium can be
+    /// purchased in the app.
+    ///
+    /// - Parameters:
+    ///   - daysLeft: The number of days left in the trial.
+    ///   - monthlyPrice: The formatted monthly price of Premium, or `nil` if it isn't known.
+    ///   - keepPremiumHandler: A closure called when the user taps "Keep Premium".
+    /// - Returns: An `Alert` with "Not now" and "Keep Premium" actions.
+    ///
+    static func premiumTrialLastDay(
+        daysLeft: Int,
+        monthlyPrice: String?,
+        keepPremiumHandler: @escaping () async -> Void,
+    ) -> Alert {
+        var message = Localizations.upgradeNowToKeepUsingThePremiumFeaturesDescriptionLong
+        if let monthlyPrice {
+            message += "\n" + Localizations.xPerMonthCancelAnytime(monthlyPrice)
+        }
+        return Alert(
+            title: Localizations.yourPremiumTrialEndsInXDays(daysLeft),
+            message: message,
+            alertActions: [
+                AlertAction(
+                    title: Localizations.notNow,
+                    style: .cancel,
+                ),
+                AlertAction(
+                    title: Localizations.keepPremium,
+                    style: .default,
+                    handler: { _, _ in
+                        await keepPremiumHandler()
+                    },
+                ),
+            ],
+        )
+    }
+
+    /// An alert shown on the last day of the user's reverse Premium trial, where Premium can't be
+    /// purchased in the app.
+    ///
+    /// - Parameter daysLeft: The number of days left in the trial.
+    /// - Returns: An `Alert` with a "Got it" action.
+    ///
+    static func premiumTrialLastDayWebUpgrade(daysLeft: Int) -> Alert {
+        Alert(
+            title: Localizations.yourPremiumTrialEndsInXDays(daysLeft),
+            message: Localizations.whenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong,
+            alertActions: [
+                AlertAction(
+                    title: Localizations.gotIt,
+                    style: .default,
+                ),
+            ],
+        )
+    }
+
     /// An alert shown when the Stripe checkout session fails to load.
     ///
     /// - Parameter tryAgainHandler: A closure called when the user taps "Try again".

@@ -164,7 +164,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.
     ///
     private func navigateToPlan() async {
-        if state.premiumTrialDaysLeft != nil {
+        if state.premiumTrialDaysLeft != nil || state.isPremiumTrialEnded {
             coordinator.navigate(to: .premiumTrialPlan)
             return
         }
@@ -190,6 +190,20 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             services.errorReporter.log(error: error)
             await coordinator.showErrorAlert(error: error)
         }
+    }
+
+    /// Returns whether the user's reverse Premium trial has ended without the user acknowledging it.
+    ///
+    /// - Returns: Whether the trial has ended and its end hasn't been acknowledged.
+    ///
+    private func isPremiumTrialEnded() async -> Bool {
+        if await services.billingService.isSelfHosted() {
+            return false
+        }
+        guard case .ended = await services.billingService.premiumTrialState() else {
+            return false
+        }
+        return await !services.billingService.isPremiumTrialEndAcknowledged()
     }
 
     /// Returns the number of days left in the user's reverse Premium trial.
@@ -235,6 +249,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         let premiumTrialDaysLeft = await premiumTrialDaysLeft()
         state.hasPremium = hasPremium
         state.isInAppUpgradeAvailable = isPlanRowAvailable
+        state.isPremiumTrialEnded = await isPremiumTrialEnded()
         state.premiumTrialDaysLeft = premiumTrialDaysLeft
         // Users whose Premium comes only from their organization (not purchased personally)
         // have no personal subscription to manage or upgrade, so the plan row is hidden for them.

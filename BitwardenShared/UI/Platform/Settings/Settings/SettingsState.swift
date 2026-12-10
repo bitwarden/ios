@@ -19,6 +19,9 @@ struct SettingsState: Equatable {
     /// Whether Premium can be purchased in the app.
     var isInAppUpgradeAvailable = false
 
+    /// Whether the user's reverse Premium trial has ended without the user acknowledging it.
+    var isPremiumTrialEnded = false
+
     /// The number of days left in the user's reverse Premium trial, or `nil` if no trial is running.
     var premiumTrialDaysLeft: Int?
 

@@ -76,6 +76,12 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func isPlanBadgeDismissed() async -> Bool
 
+    /// Returns whether the active account has acknowledged the end of its reverse Premium trial.
+    ///
+    /// - Returns: Whether the end of the trial has been acknowledged.
+    ///
+    func isPremiumTrialEndAcknowledged() async -> Bool
+
     /// Gets whether the Premium upgrade banner has been dismissed by the active account.
     ///
     /// - Returns: Whether the banner has been dismissed.
@@ -173,6 +179,14 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed() async
 
+    /// Sets the end of the reverse Premium trial as acknowledged for the active account.
+    ///
+    func setPremiumTrialEndAcknowledged() async
+
+    /// Sets the reverse Premium trial last day alert as shown for the active account.
+    ///
+    func setPremiumTrialLastDayAlertShown() async
+
     /// Sets the reverse Premium trial welcome as shown for the active account.
     ///
     func setPremiumTrialWelcomeShown() async
@@ -184,6 +198,14 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// Sets the "Upgraded to Premium" action card as dismissed and clears its visibility flag.
     ///
     func setUpgradedToPremiumActionCardDismissed() async
+
+    /// Returns whether the reverse Premium trial last day alert should be shown to the active
+    /// account: its trial has one day left, the alert hasn't been shown on this device, and the
+    /// server isn't self-hosted.
+    ///
+    /// - Returns: Whether the reverse Premium trial last day alert should be shown.
+    ///
+    func shouldShowPremiumTrialLastDayAlert() async -> Bool
 
     /// Returns whether the reverse Premium trial welcome should be shown to the active account:
     /// its trial is running with more than `Constants.premiumTrialEndingSoonDaysLeft` days left
@@ -577,6 +599,15 @@ class DefaultBillingService: BillingService {
 // MARK: - Reverse Premium Trial
 
 extension DefaultBillingService {
+    func isPremiumTrialEndAcknowledged() async -> Bool {
+        do {
+            return try await billingStateService.getPremiumTrialEndAcknowledged(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
     func premiumTrialLengthInDays() async -> Int {
         // The server sets the trial's end date from the account's creation date in UTC.
         var calendar = Calendar(identifier: .gregorian)
@@ -603,11 +634,42 @@ extension DefaultBillingService {
         }
     }
 
+    func setPremiumTrialEndAcknowledged() async {
+        do {
+            try await billingStateService.setPremiumTrialEndAcknowledged(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func setPremiumTrialLastDayAlertShown() async {
+        do {
+            try await billingStateService.setPremiumTrialLastDayAlertShown(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
     func setPremiumTrialWelcomeShown() async {
         do {
             try await billingStateService.setPremiumTrialWelcomeShown(true, userId: nil)
         } catch {
             errorReporter.log(error: error)
+        }
+    }
+
+    func shouldShowPremiumTrialLastDayAlert() async -> Bool {
+        guard case .active(daysLeft: 1, _) = await premiumTrialState() else {
+            return false
+        }
+        if await isSelfHosted() {
+            return false
+        }
+        do {
+            return try await !billingStateService.getPremiumTrialLastDayAlertShown(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
         }
     }
 

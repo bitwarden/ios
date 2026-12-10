@@ -18,6 +18,7 @@ struct BillingServicePremiumTrialTests {
 
     let billingStateService: MockBillingStateService
     let endDate = Date(year: 2027, month: 1, day: 2)
+    let environmentService: MockEnvironmentService
     let errorReporter: MockErrorReporter
     let stateService: MockStateService
     let subject: DefaultBillingService
@@ -27,7 +28,11 @@ struct BillingServicePremiumTrialTests {
     init() {
         billingStateService = MockBillingStateService()
         billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
+        billingStateService.getPremiumTrialEndAcknowledgedReturnValue = false
+        billingStateService.getPremiumTrialLastDayAlertShownReturnValue = false
         billingStateService.getPremiumTrialWelcomeShownReturnValue = false
+        environmentService = MockEnvironmentService.withDefaults()
+        environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
@@ -35,12 +40,36 @@ struct BillingServicePremiumTrialTests {
             billingAPIService: MockBillingAPIService(),
             billingStateService: billingStateService,
             configService: MockConfigService(),
-            environmentService: MockEnvironmentService.withDefaults(),
+            environmentService: environmentService,
             errorReporter: errorReporter,
             stateService: stateService,
             syncService: MockSyncService(),
             debounceInterval: .milliseconds(100),
         )
+    }
+
+    // MARK: isPremiumTrialEndAcknowledged
+
+    /// `isPremiumTrialEndAcknowledged()` returns whether the end of the trial has been acknowledged.
+    @Test(arguments: [true, false])
+    func isPremiumTrialEndAcknowledged(acknowledged: Bool) async {
+        billingStateService.getPremiumTrialEndAcknowledgedReturnValue = acknowledged
+
+        let result = await subject.isPremiumTrialEndAcknowledged()
+
+        #expect(result == acknowledged)
+    }
+
+    /// `isPremiumTrialEndAcknowledged()` logs the error and returns `false` when the value can't
+    /// be read.
+    @Test
+    func isPremiumTrialEndAcknowledged_error() async {
+        billingStateService.getPremiumTrialEndAcknowledgedThrowableError = StateServiceError.noActiveAccount
+
+        let result = await subject.isPremiumTrialEndAcknowledged()
+
+        #expect(result == false)
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
     }
 
     // MARK: premiumTrialLengthInDays
@@ -111,6 +140,50 @@ struct BillingServicePremiumTrialTests {
         #expect(result == .noTrial)
     }
 
+    // MARK: setPremiumTrialEndAcknowledged
+
+    /// `setPremiumTrialEndAcknowledged()` records that the active account acknowledged the end of
+    /// the trial.
+    @Test
+    func setPremiumTrialEndAcknowledged() async {
+        await subject.setPremiumTrialEndAcknowledged()
+
+        #expect(billingStateService.setPremiumTrialEndAcknowledgedReceivedArguments?.acknowledged == true)
+        #expect(billingStateService.setPremiumTrialEndAcknowledgedReceivedArguments?.userId == nil)
+    }
+
+    /// `setPremiumTrialEndAcknowledged()` logs the error when the value can't be stored.
+    @Test
+    func setPremiumTrialEndAcknowledged_error() async {
+        billingStateService.setPremiumTrialEndAcknowledgedThrowableError = StateServiceError.noActiveAccount
+
+        await subject.setPremiumTrialEndAcknowledged()
+
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
+    // MARK: setPremiumTrialLastDayAlertShown
+
+    /// `setPremiumTrialLastDayAlertShown()` records that the last day alert has been shown to the
+    /// active account.
+    @Test
+    func setPremiumTrialLastDayAlertShown() async {
+        await subject.setPremiumTrialLastDayAlertShown()
+
+        #expect(billingStateService.setPremiumTrialLastDayAlertShownReceivedArguments?.shown == true)
+        #expect(billingStateService.setPremiumTrialLastDayAlertShownReceivedArguments?.userId == nil)
+    }
+
+    /// `setPremiumTrialLastDayAlertShown()` logs the error when the value can't be stored.
+    @Test
+    func setPremiumTrialLastDayAlertShown_error() async {
+        billingStateService.setPremiumTrialLastDayAlertShownThrowableError = StateServiceError.noActiveAccount
+
+        await subject.setPremiumTrialLastDayAlertShown()
+
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
     // MARK: setPremiumTrialWelcomeShown
 
     /// `setPremiumTrialWelcomeShown()` records that the welcome has been shown to the active account.
@@ -130,6 +203,63 @@ struct BillingServicePremiumTrialTests {
         await subject.setPremiumTrialWelcomeShown()
 
         #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
+    // MARK: shouldShowPremiumTrialLastDayAlert
+
+    /// `shouldShowPremiumTrialLastDayAlert()` returns `true` only while the trial has one day left.
+    @Test(arguments: [(1, true), (2, false), (30, false)])
+    func shouldShowPremiumTrialLastDayAlert_daysLeft(daysLeft: Int, expected: Bool) async {
+        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: daysLeft, endDate: endDate)
+
+        let result = await subject.shouldShowPremiumTrialLastDayAlert()
+
+        #expect(result == expected)
+    }
+
+    /// `shouldShowPremiumTrialLastDayAlert()` returns `false` once the trial has ended.
+    @Test
+    func shouldShowPremiumTrialLastDayAlert_ended() async {
+        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+
+        let result = await subject.shouldShowPremiumTrialLastDayAlert()
+
+        #expect(result == false)
+    }
+
+    /// `shouldShowPremiumTrialLastDayAlert()` logs the error and returns `false` when the shown
+    /// value can't be read.
+    @Test
+    func shouldShowPremiumTrialLastDayAlert_error() async {
+        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        billingStateService.getPremiumTrialLastDayAlertShownThrowableError = StateServiceError.noActiveAccount
+
+        let result = await subject.shouldShowPremiumTrialLastDayAlert()
+
+        #expect(result == false)
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
+    /// `shouldShowPremiumTrialLastDayAlert()` returns `false` on a self-hosted server.
+    @Test
+    func shouldShowPremiumTrialLastDayAlert_selfHosted() async {
+        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        environmentService.region = .selfHosted
+
+        let result = await subject.shouldShowPremiumTrialLastDayAlert()
+
+        #expect(result == false)
+    }
+
+    /// `shouldShowPremiumTrialLastDayAlert()` returns `false` once the alert has been shown.
+    @Test
+    func shouldShowPremiumTrialLastDayAlert_shown() async {
+        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        billingStateService.getPremiumTrialLastDayAlertShownReturnValue = true
+
+        let result = await subject.shouldShowPremiumTrialLastDayAlert()
+
+        #expect(result == false)
     }
 
     // MARK: shouldShowPremiumTrialWelcome

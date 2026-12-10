@@ -41,6 +41,9 @@ struct VaultListState: Equatable {
     /// Whether the user's reverse Premium trial is running.
     var isPremiumTrialActive: Bool = false
 
+    /// Whether the Premium trial row shows that the user's reverse Premium trial has ended.
+    var isPremiumTrialEndedRowVisible = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     var isVfo1FoundationFeatureFlagEnabled = false
 
@@ -139,6 +142,21 @@ struct VaultListState: Equatable {
     var isVaultEmpty: Bool {
         guard case let .data(sections) = loadingState else { return false }
         return sections.isEmpty
+    }
+
+    /// The subtitle of the Premium trial row.
+    var premiumTrialRowSubtitle: String? {
+        premiumTrialDaysLeft.map { Localizations.xDaysLeft($0) }
+    }
+
+    /// The title of the Premium trial row, or `nil` if the row isn't shown.
+    var premiumTrialRowTitle: String? {
+        if let premiumTrialDaysLeft {
+            return premiumTrialDaysLeft <= Constants.premiumTrialEndingSoonDaysLeft
+                ? Localizations.premiumTrialEndsSoon
+                : Localizations.premiumTrial
+        }
+        return isPremiumTrialEndedRowVisible ? Localizations.premiumTrialHasEnded : nil
     }
 
     /// The navigation title for the view.

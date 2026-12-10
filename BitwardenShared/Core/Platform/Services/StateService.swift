@@ -2596,9 +2596,29 @@ extension DefaultStateService: BillingStateService {
         return PremiumTrialState(endDate: profile.premiumTrialEndDate, now: timeProvider.presentTime)
     }
 
+    func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialEndAcknowledged(userId: userId)
+    }
+
+    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialLastDayAlertShown(userId: userId)
+    }
+
     func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool {
         let userId = try userId ?? getActiveAccountUserId()
         return appSettingsStore.premiumTrialWelcomeShown(userId: userId)
+    }
+
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(acknowledged, userId: userId)
+    }
+
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialLastDayAlertShown(shown, userId: userId)
     }
 
     func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws {

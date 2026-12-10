@@ -1,5 +1,6 @@
 import BitwardenKit
 import BitwardenKitMocks
+import BitwardenResources
 import Foundation
 import TestHelpers
 import Testing
@@ -32,6 +33,7 @@ struct PremiumTrialPlanProcessorTests {
             seat: PlanPricingResponseModel(price: 19.80, provided: 0, stripePriceId: "premium-annually"),
             storage: PlanPricingResponseModel(price: 4, provided: 1, stripePriceId: "storage-annually"),
         )
+        billingService.isPremiumTrialEndAcknowledgedReturnValue = false
         billingService.isSelfHostedReturnValue = false
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         coordinator = MockCoordinator<BillingRoute, Void>()
@@ -106,13 +108,56 @@ struct PremiumTrialPlanProcessorTests {
         #expect(!billingService.getPremiumPlanCalled)
     }
 
-    /// `perform(_:)` with `.appeared` dismisses the view when the trial is no longer running.
-    @Test(arguments: [PremiumTrialState.noTrial, .ended(endDate: Date(year: 2027, month: 1, day: 2))])
-    func perform_appeared_trialNotActive(trialState: PremiumTrialState) async {
-        billingService.premiumTrialStateReturnValue = trialState
+    /// `perform(_:)` with `.appeared` dismisses the view when there's no trial.
+    @Test
+    func perform_appeared_noTrial() async {
+        billingService.premiumTrialStateReturnValue = .noTrial
 
         await subject.perform(.appeared)
 
+        #expect(coordinator.routes == [.dismiss])
+    }
+
+    /// `perform(_:)` with `.appeared` loads the ended trial's details.
+    @Test
+    func perform_appeared_trialEnded() async {
+        billingService.premiumTrialStateReturnValue = .ended(endDate: endDate)
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.isEnded)
+        #expect(subject.state.endDate == endDate)
+        #expect(subject.state.isInAppUpgradeAvailable)
+        #expect(subject.state.premiumSeatPrice == 19.80)
+        #expect(coordinator.routes.isEmpty)
+    }
+
+    /// `perform(_:)` with `.appeared` dismisses the view when the user has acknowledged the end of
+    /// the trial.
+    @Test
+    func perform_appeared_trialEnded_acknowledged() async {
+        billingService.isPremiumTrialEndAcknowledgedReturnValue = true
+        billingService.premiumTrialStateReturnValue = .ended(endDate: endDate)
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes == [.dismiss])
+    }
+
+    /// `perform(_:)` with `.continueWithFreePlanTapped` records the acknowledgment and shows the
+    /// Free plan alert, which dismisses the view.
+    @Test(arguments: [true, false])
+    func perform_continueWithFreePlanTapped(isInAppUpgradeAvailable: Bool) async throws {
+        subject.state.isInAppUpgradeAvailable = isInAppUpgradeAvailable
+
+        await subject.perform(.continueWithFreePlanTapped)
+
+        #expect(billingService.setPremiumTrialEndAcknowledgedCallsCount == 1)
+        let alert = try #require(coordinator.alertShown.last)
+        #expect(alert == .premiumTrialFreePlan(isInAppUpgradeAvailable: isInAppUpgradeAvailable) {})
+        #expect(coordinator.routes.isEmpty)
+
+        try await alert.tapAction(title: Localizations.gotIt)
         #expect(coordinator.routes == [.dismiss])
     }
 
@@ -134,6 +179,14 @@ struct PremiumTrialPlanProcessorTests {
         subject.receive(.keepPremiumTapped)
 
         #expect(coordinator.routes.last == .premiumUpgradeCheckout)
+    }
+
+    /// `receive(_:)` with `.upgradeToPremiumTapped` navigates to the Premium upgrade screen.
+    @Test
+    func receive_upgradeToPremiumTapped() {
+        subject.receive(.upgradeToPremiumTapped)
+
+        #expect(coordinator.routes.last == .premiumUpgrade)
     }
 
     /// `receive(_:)` with `.seeWhatsIncludedTapped` navigates to the Premium upgrade screen.
