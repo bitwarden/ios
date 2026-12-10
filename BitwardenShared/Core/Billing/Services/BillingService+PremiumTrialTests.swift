@@ -128,36 +128,36 @@ struct BillingServicePremiumTrialTests {
         #expect(await !subject.isPremiumTrialEndedNoticeVisible())
     }
 
-    // MARK: premiumTrialLengthInDays
+    // MARK: premiumTrialLengthDays
 
-    /// `premiumTrialLengthInDays()` returns the days from the account's creation date to the
+    /// `premiumTrialLengthDays()` returns the days from the account's creation date to the
     /// trial's end date.
     @Test
-    func premiumTrialLengthInDays() async {
+    func premiumTrialLengthDays() async {
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 19)))
 
-        let result = await subject.premiumTrialLengthInDays()
+        let result = await subject.premiumTrialLengthDays()
 
         #expect(result == 14)
     }
 
-    /// `premiumTrialLengthInDays()` returns `nil` when the account's creation date isn't known.
+    /// `premiumTrialLengthDays()` returns `nil` when the account's creation date isn't known.
     @Test
-    func premiumTrialLengthInDays_noCreationDate() async {
+    func premiumTrialLengthDays_noCreationDate() async {
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: nil))
 
-        let result = await subject.premiumTrialLengthInDays()
+        let result = await subject.premiumTrialLengthDays()
 
         #expect(result == nil)
     }
 
-    /// `premiumTrialLengthInDays()` returns `nil` when the trial isn't running.
+    /// `premiumTrialLengthDays()` returns `nil` when the trial isn't running.
     @Test
-    func premiumTrialLengthInDays_noTrial() async {
+    func premiumTrialLengthDays_noTrial() async {
         billingStateService.getPremiumTrialStateReturnValue = .noTrial
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 19)))
 
-        let result = await subject.premiumTrialLengthInDays()
+        let result = await subject.premiumTrialLengthDays()
 
         #expect(result == nil)
     }

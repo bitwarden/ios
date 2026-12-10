@@ -288,8 +288,8 @@ extension VaultListProcessor {
 
         // Shown last, after anything else this screen presents when it appears.
         if await services.billingService.shouldShowPremiumTrialWelcome(),
-           let trialLengthInDays = await services.billingService.premiumTrialLengthInDays() {
-            coordinator.navigate(to: .premiumTrialWelcome(trialLengthInDays: trialLengthInDays))
+           let trialLengthDays = await services.billingService.premiumTrialLengthDays() {
+            coordinator.navigate(to: .premiumTrialWelcome(trialLengthDays: trialLengthDays))
         } else if await services.billingService.shouldShowPremiumTrialLastDayAlert() {
             await showPremiumTrialLastDayAlert()
         }
