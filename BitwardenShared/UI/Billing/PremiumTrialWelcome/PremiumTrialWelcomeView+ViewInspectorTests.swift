@@ -20,7 +20,7 @@ class PremiumTrialWelcomeViewTests: BitwardenTestCase {
 
     override func setUp() {
         super.setUp()
-        processor = MockProcessor(state: PremiumTrialWelcomeState(trialLengthInDays: 30))
+        processor = MockProcessor(state: PremiumTrialWelcomeState(trialLengthDays: 30))
         let store = Store(processor: processor)
         subject = PremiumTrialWelcomeView(store: store)
     }
@@ -53,7 +53,7 @@ class PremiumTrialWelcomeViewTests: BitwardenTestCase {
     /// The message is displayed with the length of the trial.
     @MainActor
     func test_message_displayed() throws {
-        processor.state.trialLengthInDays = 14
+        processor.state.trialLengthDays = 14
         let message = Localizations.weveUnlockedPremiumForYourFirstXDaysDescriptionLong(14)
         XCTAssertTrue(message.hasPrefix("We’ve unlocked Premium for your first 14 days. No card needed."))
         XCTAssertNoThrow(try subject.inspect().find(text: message))
