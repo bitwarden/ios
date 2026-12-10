@@ -180,6 +180,8 @@ public extension View {
         confirmToolbarButton(accessibilityIdentifier: "SaveButton", label: Localizations.save, action: action)
     }
 
+    // TODO: PM-48180 - Consolidate the four `toolbarButton` variants around one shared implementation.
+
     /// Returns a `Button` that displays an image for use in a toolbar.
     ///
     /// - Parameters:
