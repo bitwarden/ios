@@ -127,7 +127,10 @@ struct AttachmentsView: View {
         Text(store.state.fileNameStem)
             .styleGuide(.body)
             .lineLimit(1)
-            .hidden()
+            // `opacity` rather than `hidden()`, since ViewInspector treats a control in the overlay
+            // of a hidden view as hidden and won't let tests edit it.
+            .opacity(0)
+            .accessibilityHidden(true)
             // Leave room for the insertion point after the last character.
             .padding(.trailing, 2)
             .overlay(alignment: .leading) {
