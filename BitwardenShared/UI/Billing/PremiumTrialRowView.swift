@@ -59,7 +59,7 @@ struct PremiumTrialRowView: View {
 // MARK: - Previews
 
 #if DEBUG
-#Preview {
+#Preview("Premium Trial Row") {
     PremiumTrialRowView(subtitle: "30 days left", title: "Premium trial") {}
         .padding()
         .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor)
