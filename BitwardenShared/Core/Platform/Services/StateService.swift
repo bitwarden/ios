@@ -2802,6 +2802,13 @@ extension DefaultStateService {
         let userId = try getActiveAccountUserId()
         appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
     }
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(false, userId: userId)
+        appSettingsStore.setPremiumTrialLastDayAlertShown(false, userId: userId)
+        appSettingsStore.setPremiumTrialWelcomeShown(false, userId: userId)
+    }
 }
 
 // MARK: EnvironmentStateService
