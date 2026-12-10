@@ -47,6 +47,9 @@ struct VaultListStateTests {
                 state.shouldShowAutofillActionCard = true
             case .importItems:
                 state.importLoginsSetupProgress = .incomplete
+            case .importItemsPremiumTrial:
+                state.importLoginsSetupProgress = .incomplete
+                state.isPremiumTrialActive = true
             case .introducingArchive:
                 state.shouldShowArchiveOnboardingActionCard = true
             case let .organizationBanner(data):
@@ -94,6 +97,21 @@ struct VaultListStateTests {
         state.importLoginsSetupProgress = .incomplete
         state.loadingState = .data([VaultListSection(id: "1", items: [VaultListItem.fixture()], name: "")])
         #expect(state.activeActionCard == nil)
+    }
+
+    /// `activeActionCard` returns the reverse Premium trial's import logins card in place of the
+    /// import logins card while a trial is running, whether or not the autofill off action card
+    /// is enabled.
+    @Test(arguments: [true, false])
+    func activeActionCard_importItemsPremiumTrial(isAutofillOffActionCardEnabled: Bool) {
+        var state = VaultListState()
+        state.importLoginsSetupProgress = .incomplete
+        state.isAutofillOffActionCardEnabled = isAutofillOffActionCardEnabled
+        state.loadingState = .data([])
+        #expect(state.activeActionCard == .importItems)
+
+        state.isPremiumTrialActive = true
+        #expect(state.activeActionCard == .importItemsPremiumTrial)
     }
 
     /// `activeActionCard` doesn't return the autofill card when the autofill off action card

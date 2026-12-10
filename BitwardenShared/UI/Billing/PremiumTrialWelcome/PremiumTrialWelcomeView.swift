@@ -78,7 +78,7 @@ struct PremiumTrialWelcomeView: View {
 // MARK: - Previews
 
 #if DEBUG
-#Preview {
+#Preview("Premium Trial Welcome") {
     PremiumTrialWelcomeView(
         store: Store(processor: StateProcessor(state: PremiumTrialWelcomeState(trialLengthDays: 30))),
     )
