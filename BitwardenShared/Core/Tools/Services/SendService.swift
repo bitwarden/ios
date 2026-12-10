@@ -217,25 +217,12 @@ extension DefaultSendService {
     }
 
     func replaceSends(_ sends: [SendResponseModel], userId: String) async throws {
-        var droppedCount = 0
-        var lastDroppedError: Error?
-        let mappedSends = sends.compactMap { model -> Send? in
-            do {
-                return try Send(sendResponseModel: model)
-            } catch {
-                droppedCount += 1
-                lastDroppedError = error
-                return nil
-            }
-        }
-        if droppedCount > 0 {
-            errorReporter.log(error: BitwardenError.generalError(
-                type: "SendService: Dropped Sends During Sync",
-                message: "\(droppedCount) send(s) couldn't be converted and were excluded from the synced list.",
-                error: lastDroppedError,
-            ))
-        }
-        try await sendDataStore.replaceSends(mappedSends, userId: userId)
+        // Sends that this version of the app can't use are skipped and reported, rather than
+        // failing the sync.
+        try await sendDataStore.replaceSends(
+            sends.compactMap(reportingErrorsTo: errorReporter, Send.init(sendResponseModel:)),
+            userId: userId,
+        )
     }
 
     func sendPublisher(id: String) async throws -> AnyPublisher<Send?, Error> {

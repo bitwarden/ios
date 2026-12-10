@@ -32,6 +32,7 @@ extension SendFileModel {
 extension SendResponseModel {
     init(send: Send) throws {
         guard let id = send.id, let accessId = send.accessId else { throw DataMappingError.missingId }
+        guard let type = SendType(sendType: send.type) else { throw DataMappingError.invalidData }
         try self.init(
             accessCount: send.accessCount,
             accessId: accessId,
@@ -51,7 +52,7 @@ extension SendResponseModel {
             password: send.password,
             revisionDate: send.revisionDate,
             text: send.text.map(SendTextModel.init),
-            type: SendType(sendType: send.type),
+            type: type,
         )
     }
 }
@@ -66,7 +67,12 @@ extension SendTextModel {
 }
 
 extension SendType {
-    init(sendType: BitwardenSdk.SendType) {
+    /// Creates a `SendType` from the SDK's `SendType`.
+    ///
+    /// - Parameter sendType: The SDK's `SendType`.
+    /// - Returns: The matching `SendType`, or `nil` if the app doesn't support the SDK's type yet.
+    ///
+    init?(sendType: BitwardenSdk.SendType) {
         switch sendType {
         case .file:
             self = .file
@@ -74,7 +80,7 @@ extension SendType {
             self = .text
         // TODO: PM-41094 - Share: Implement Share panel and vault item menu integration.
         case .item:
-            self = .unknown
+            return nil
         }
     }
 }
@@ -82,6 +88,12 @@ extension SendType {
 // MARK: - Sends (BitwardenSdk)
 
 extension BitwardenSdk.Send {
+    /// Creates a `Send` from a persisted `SendData` object.
+    ///
+    /// - Parameter sendData: The persisted send data.
+    /// - Throws: `DataMappingError.invalidData` if the send data's model can't be decoded, or an
+    ///   `UnknownEnumValueError` if the send's type isn't recognized by this version of the app.
+    ///
     init(sendData: SendData) throws {
         guard let model = sendData.model else {
             throw DataMappingError.invalidData
@@ -89,10 +101,14 @@ extension BitwardenSdk.Send {
         try self.init(sendResponseModel: model)
     }
 
+    /// Creates a `Send` from a `SendResponseModel`.
+    ///
+    /// - Parameter model: The send response model from the API.
+    /// - Throws: An `UnknownEnumValueError` if the send's type isn't recognized by this version of
+    ///   the app, or an error if the send's item data can't be mapped.
+    ///
     init(sendResponseModel model: SendResponseModel) throws {
-        guard let type = BitwardenSdk.SendType(type: model.type) else {
-            throw DataMappingError.invalidData
-        }
+        let type = try model.$type.requireKnown(itemId: model.id)
         try self.init(
             id: model.id,
             accessId: model.accessId,
@@ -100,7 +116,7 @@ extension BitwardenSdk.Send {
             notes: model.notes,
             key: model.key,
             password: model.password,
-            type: type,
+            type: BitwardenSdk.SendType(type: type),
             file: model.file.map(SendFile.init),
             text: model.text.map(SendText.init),
             data: model.data.map(SendItem.init),
@@ -118,14 +134,12 @@ extension BitwardenSdk.Send {
 }
 
 extension BitwardenSdk.SendType {
-    init?(type: SendType) {
+    init(type: SendType) {
         switch type {
         case .file:
             self = .file
         case .text:
             self = .text
-        case .unknown:
-            return nil
         }
     }
 }

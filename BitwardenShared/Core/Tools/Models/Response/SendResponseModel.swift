@@ -62,6 +62,9 @@ struct SendResponseModel: Codable, Equatable, JSONResponse {
     /// The text included in the send.
     let text: SendTextModel?
 
-    /// The type of data in the send.
-    @DefaultValue var type: SendType
+    /// The type of data in the send, or `nil` if it isn't recognized by this version of the app.
+    /// Decoded via `OpenEnumValue` so that an unrecognized send type doesn't fail decoding of the
+    /// response. A missing or `null` type still fails decoding. Use `$type` to access the original
+    /// raw value.
+    @OpenEnumValue var type: SendType?
 }
