@@ -46,7 +46,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         watchSessionFactory.isSupportedReturnValue = true
         watchSessionFactory.makeSessionReturnValue = watchSession
 
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: true))
+        stateService.activeAccount = .fixture()
         stateService.connectToWatchSubject = CurrentValueSubject((nil, false))
 
         // Let the sync task in DefaultWatchService start up and run the initial pass to prevent
@@ -218,11 +218,10 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         #expect(dto.state == .needSetup)
     }
 
-    /// `syncWithWatch()` sends a `.needPremium` state when the user has no Premium personally and
-    /// no qualifying org.
+    /// `syncWithWatch()` sends a `.needPremium` state when the account doesn't have access to
+    /// Premium features.
     @Test
     func syncWithWatch_noPremium_sendsNeedPremium() async throws {
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
         stateService.doesAccountHavePremiumByUserId["1"] = false
 
         await withContinuationTimeout { resume in
@@ -236,12 +235,10 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         #expect(dto.state == .needPremium)
     }
 
-    /// `syncWithWatch()` proceeds past the Premium gate with sync when the user has access to
-    /// Premium features without Premium personally, such as via an organization or a reverse
-    /// Premium trial.
+    /// `syncWithWatch()` proceeds past the Premium gate with sync when the account has access to
+    /// Premium features.
     @Test
-    func syncWithWatch_premiumNotPersonal_proceedsToSync() async throws {
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
+    func syncWithWatch_premium_proceedsToSync() async throws {
         stateService.doesAccountHavePremiumByUserId["1"] = true
 
         await withContinuationTimeout { resume in

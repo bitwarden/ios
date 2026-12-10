@@ -125,6 +125,8 @@ struct BillingServiceOutOfBandUpgradeTests {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         billingStateService.getPreviousPersonalPremiumReturnValue = testCase.previous
         stateService.doesAccountHavePremiumPersonallyByUserId["1"] = testCase.personalPremium
+        stateService.doesAccountHavePremiumBeyondTrialByUserId["1"] = testCase.personalPremium
+            || testCase.organizationPremium
         stateService.doesAccountHavePremiumByUserId["1"] = testCase.personalPremium || testCase.organizationPremium
         stateService.setPersonalPremium(!testCase.personalPremium, userId: "2")
 
