@@ -45,11 +45,8 @@ struct VaultListStateTests {
             switch card {
             case .autofill:
                 state.shouldShowAutofillActionCard = true
-            case .importItems:
+            case .importItems, .importItemsPremiumTrial:
                 state.importLoginsSetupProgress = .incomplete
-            case .importItemsPremiumTrial:
-                state.importLoginsSetupProgress = .incomplete
-                state.isPremiumTrialActive = true
             case .introducingArchive:
                 state.shouldShowArchiveOnboardingActionCard = true
             case let .organizationBanner(data):
