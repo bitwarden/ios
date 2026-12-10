@@ -117,17 +117,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(await !subject.doesActiveAccountHavePremium())
     }
 
-    /// `doesAccountHavePremium(userId:)` returns `false` for a running reverse Premium trial while
-    /// the feature flag is off.
-    @Test
-    func doesAccountHavePremium_premiumTrial_featureFlagOff() async {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, isFeatureFlagOn: false)
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-
-        #expect(await !subject.doesAccountHavePremium(userId: "1"))
-    }
-
     /// `doesAccountHavePremiumBeyondTrial(userId:)` returns `false` for an account whose only
     /// Premium access is a running reverse Premium trial.
     @Test
@@ -163,25 +152,11 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
     func getPremiumTrialState_active() async throws {
         let endDate = Date(year: 2027, month: 1, day: 2)
         await addPremiumTrialAccount(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-29 * Constants.secondsPerDay - 1))
+        timeProvider.timeConfig = .mockTime(Date(year: 2026, month: 12, day: 3, hour: 12))
 
         let state = try await subject.getPremiumTrialState(userId: nil)
 
         #expect(state == .active(daysLeft: 30, endDate: endDate))
-    }
-
-    /// `getPremiumTrialState(userId:)` honors the debug menu's feature flag override over the
-    /// account's server config.
-    @Test
-    func getPremiumTrialState_debugFeatureFlag() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, isFeatureFlagOn: false)
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-        appSettingsStore.overrideDebugFeatureFlag(name: FeatureFlag.reversePremiumTrial.rawValue, value: true)
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .active(daysLeft: 1, endDate: endDate))
     }
 
     /// `getPremiumTrialState(userId:)` returns the ended trial once the end date passes.
@@ -202,36 +177,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         await #expect(throws: StateServiceError.noActiveAccount) {
             _ = try await subject.getPremiumTrialState(userId: nil)
         }
-    }
-
-    /// `getPremiumTrialState(userId:)` treats the stored end date as absent while the feature flag
-    /// is off, whether the trial is running or has ended.
-    @Test
-    func getPremiumTrialState_featureFlagOff() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, isFeatureFlagOn: false)
-
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-        #expect(try await subject.getPremiumTrialState(userId: nil) == .noTrial)
-
-        timeProvider.timeConfig = .mockTime(endDate)
-        #expect(try await subject.getPremiumTrialState(userId: nil) == .noTrial)
-    }
-
-    /// `getPremiumTrialState(userId:)` treats the stored end date as absent while the account has
-    /// no server config.
-    @Test
-    func getPremiumTrialState_noServerConfig() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await subject.addAccount(.fixture(profile: .fixture(
-            hasPremiumPersonally: false,
-            premiumTrialEndDate: endDate,
-        )))
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .noTrial)
     }
 
     /// `getPremiumTrialState(userId:)` returns no trial for an account without a trial end date.
@@ -257,13 +202,13 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(state == .noTrial)
     }
 
-    /// `getPremiumTrialState(userId:)` reads the trial and the feature flag of the given user
-    /// instead of the active account.
+    /// `getPremiumTrialState(userId:)` returns the trial of the given user instead of the active
+    /// account.
     @Test
     func getPremiumTrialState_userId() async throws {
         let endDate = Date(year: 2027, month: 1, day: 2)
         await addPremiumTrialAccount(endDate: endDate, userId: "2")
-        await addPremiumTrialAccount(endDate: nil, isFeatureFlagOn: false, userId: "1")
+        await addPremiumTrialAccount(endDate: nil, userId: "1")
         timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
 
         #expect(try await subject.getPremiumTrialState(userId: nil) == .noTrial)
@@ -404,7 +349,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         timeProvider.timeConfig = .mockTime(fixedDate)
         await addPremiumTrialAccount(
             creationDate: fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1),
-            endDate: fixedDate.addingTimeInterval(Constants.secondsPerDay),
+            endDate: fixedDate.addingTimeInterval(1),
         )
 
         let isEligible = await subject.isPremiumUpgradeEligible()
@@ -713,20 +658,18 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
 
     // MARK: Private
 
-    /// Adds an account with a reverse Premium trial and a server config carrying the feature flag.
+    /// Adds an account with a reverse Premium trial.
     ///
     /// - Parameters:
     ///   - creationDate: The date the account was created.
     ///   - endDate: The date the trial ends, or `nil` for an account without a trial.
     ///   - hasPremiumPersonally: Whether the account has Premium personally.
-    ///   - isFeatureFlagOn: Whether the reverse Premium trial feature flag is on for the account.
     ///   - userId: The account's user ID.
     ///
     private func addPremiumTrialAccount(
         creationDate: Date? = nil,
         endDate: Date?,
         hasPremiumPersonally: Bool = false,
-        isFeatureFlagOn: Bool = true,
         userId: String = "1",
     ) async {
         await subject.addAccount(.fixture(profile: .fixture(
@@ -735,16 +678,5 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
             premiumTrialEndDate: endDate,
             userId: userId,
         )))
-        appSettingsStore.serverConfig[userId] = ServerConfig(
-            date: Date(year: 2026, month: 12, day: 3),
-            responseModel: ConfigResponseModel(
-                communication: nil,
-                environment: nil,
-                featureStates: [FeatureFlag.reversePremiumTrial.rawValue: .bool(isFeatureFlagOn)],
-                gitHash: nil,
-                server: nil,
-                version: "2026.12.0",
-            ),
-        )
     }
 } // swiftlint:disable:this file_length
