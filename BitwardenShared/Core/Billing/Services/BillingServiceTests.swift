@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenKitMocks
 import Combine
 import Foundation
@@ -54,6 +55,43 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     }
 
     // MARK: Tests
+
+    /// A new server config with the reverse Premium trial flag off clears the user's trial
+    /// without syncing.
+    @Test
+    func configPublisher_premiumTrialDisabled_clearsTrial() async throws {
+        configService.featureFlagsBool[.reversePremiumTrial] = false
+
+        configService.configSubject.send(MetaServerConfig(isPreAuth: false, userId: "1", serverConfig: nil))
+
+        try await waitForAsync { billingStateService.clearPremiumTrialEndDateCallsCount == 1 }
+        #expect(billingStateService.clearPremiumTrialEndDateReceivedUserId == "1")
+        #expect(!syncService.didFetchSync)
+    }
+
+    /// A new server config with the reverse Premium trial flag on leaves the user's trial alone
+    /// and doesn't sync.
+    @Test
+    func configPublisher_premiumTrialEnabled_keepsTrial() async throws {
+        configService.featureFlagsBool[.reversePremiumTrial] = true
+
+        configService.configSubject.send(MetaServerConfig(isPreAuth: false, userId: "1", serverConfig: nil))
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+        #expect(billingStateService.clearPremiumTrialEndDateCallsCount == 0)
+        #expect(!syncService.didFetchSync)
+    }
+
+    /// A pre-auth server config, or one without a user, doesn't clear a trial.
+    @Test(arguments: [(true, "1"), (false, nil)])
+    func configPublisher_premiumTrialDisabled_noUser(isPreAuth: Bool, userId: String?) async throws {
+        configService.featureFlagsBool[.reversePremiumTrial] = false
+
+        configService.configSubject.send(MetaServerConfig(isPreAuth: isPreAuth, userId: userId, serverConfig: nil))
+
+        try await Task.sleep(nanoseconds: 200_000_000)
+        #expect(billingStateService.clearPremiumTrialEndDateCallsCount == 0)
+    }
 
     /// `createCheckoutSession()` returns the URL when it uses HTTPS scheme.
     @Test
