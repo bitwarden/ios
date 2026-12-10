@@ -68,6 +68,8 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var pinProtectedUserKey = [String: String]()
     var pinProtectedUserKeyEnvelope = [String: String]()
     var planBadgeDismissedByUserId = [String: Bool]()
+    var premiumTrialEndAcknowledgedByUserId = [String: Bool]()
+    var premiumTrialLastDayAlertShownByUserId = [String: Bool]()
     var premiumTrialWelcomeShownByUserId = [String: Bool]()
     var premiumUpgradeBannerDismissedByUserId = [String: Bool]()
     var premiumUpgradePendingByUserId = [String: Bool]()
@@ -246,6 +248,14 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func planBadgeDismissed(userId: String) -> Bool {
         planBadgeDismissedByUserId[userId] ?? false
+    }
+
+    func premiumTrialEndAcknowledged(userId: String) -> Bool {
+        premiumTrialEndAcknowledgedByUserId[userId] ?? false
+    }
+
+    func premiumTrialLastDayAlertShown(userId: String) -> Bool {
+        premiumTrialLastDayAlertShownByUserId[userId] ?? false
     }
 
     func premiumTrialWelcomeShown(userId: String) -> Bool {
@@ -449,6 +459,14 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String) {
         planBadgeDismissedByUserId[userId] = dismissed
+    }
+
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String) {
+        premiumTrialEndAcknowledgedByUserId[userId] = acknowledged
+    }
+
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String) {
+        premiumTrialLastDayAlertShownByUserId[userId] = shown
     }
 
     func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String) {
