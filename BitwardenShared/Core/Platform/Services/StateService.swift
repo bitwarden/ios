@@ -2590,7 +2590,9 @@ extension DefaultStateService: BillingStateService {
     func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState {
         let userId = try userId ?? getActiveAccountUserId()
         let profile = try getAccount(userId: userId).profile
-        guard profile.hasPremiumPersonally != true else { return .noTrial }
+        if profile.hasPremiumPersonally == true {
+            return .noTrial
+        }
         return PremiumTrialState(endDate: profile.premiumTrialEndDate, now: timeProvider.presentTime)
     }
 
