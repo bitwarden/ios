@@ -102,6 +102,12 @@ struct VaultListState: Equatable {
 
     // MARK: Computed Properties
 
+    /// The import saved logins card to show: the reverse Premium trial's card while a trial is
+    /// running.
+    private var importItemsActionCard: VaultListActionCard {
+        isPremiumTrialActive ? .importItemsPremiumTrial : .importItems
+    }
+
     /// The active action card to show, determined by priority from highest to lowest. Only one
     /// card is shown at a time. Some cards are additionally gated on vault state: import logins
     /// requires an empty vault, and archive onboarding requires a populated vault. When the autofill
@@ -114,7 +120,7 @@ struct VaultListState: Equatable {
 
         if isAutofillOffActionCardEnabled {
             if shouldShowImportLoginsActionCard, isVaultEmpty {
-                return .importItems
+                return importItemsActionCard
             } else if shouldShowAutofillActionCard {
                 return .autofill
             }
@@ -129,7 +135,7 @@ struct VaultListState: Equatable {
         } else if shouldShowArchiveOnboardingActionCard, !isVaultEmpty {
             .introducingArchive
         } else if shouldShowImportLoginsActionCard, isVaultEmpty {
-            .importItems
+            importItemsActionCard
         } else {
             nil
         }
@@ -203,6 +209,9 @@ enum VaultListActionCard: Equatable {
 
     /// The import saved logins card.
     case importItems
+
+    /// The import saved logins card shown in its place during a reverse Premium trial.
+    case importItemsPremiumTrial
 
     /// The card prompting the user to turn on autofill.
     case autofill

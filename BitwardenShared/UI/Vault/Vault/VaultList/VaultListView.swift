@@ -325,17 +325,10 @@ extension SearchableVaultListView {
                 },
             )
         case .importItems:
-            ActionCard(
-                title: Localizations.importSavedLogins,
-                message: store.state.isPremiumTrialActive
-                    ? Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong
-                    : Localizations.importSavedLoginsDescriptionLong,
-                actionButtonState: ActionCard.ButtonState(title: Localizations.getStarted) {
-                    store.send(.showImportLogins)
-                },
-                dismissButtonState: ActionCard.ButtonState(title: Localizations.dismiss) {
-                    await store.perform(.dismissImportLoginsActionCard)
-                },
+            importItemsActionCard(message: Localizations.importSavedLoginsDescriptionLong)
+        case .importItemsPremiumTrial:
+            importItemsActionCard(
+                message: Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong,
             )
         case .introducingArchive:
             ActionCard(
@@ -396,6 +389,23 @@ extension SearchableVaultListView {
         case nil:
             EmptyView()
         }
+    }
+
+    /// The import saved logins action card.
+    ///
+    /// - Parameter message: The message to show on the card.
+    ///
+    private func importItemsActionCard(message: String) -> some View {
+        ActionCard(
+            title: Localizations.importSavedLogins,
+            message: message,
+            actionButtonState: ActionCard.ButtonState(title: Localizations.getStarted) {
+                store.send(.showImportLogins)
+            },
+            dismissButtonState: ActionCard.ButtonState(title: Localizations.dismiss) {
+                await store.perform(.dismissImportLoginsActionCard)
+            },
+        )
     }
 }
 
