@@ -3177,7 +3177,8 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(publishedValues, [true, false])
     }
 
-    /// `updateProfile(from:userId:)` updates the user's profile from the profile response.
+    /// `updateProfile(from:isPremiumTrialEnabled:userId:)` updates the user's profile from the
+    /// profile response.
     func test_updateProfile() async throws {
         await subject.addAccount(
             .fixture(
@@ -3207,6 +3208,7 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 securityStamp: "new stamp",
                 twoFactorEnabled: true,
             ),
+            isPremiumTrialEnabled: true,
             userId: "1",
         )
 
@@ -3228,6 +3230,24 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 ),
             ),
         )
+    }
+
+    /// `updateProfile(from:isPremiumTrialEnabled:userId:)` doesn't store the profile's reverse
+    /// Premium trial end date, and clears a stored one, when the trial isn't enabled.
+    func test_updateProfile_premiumTrialNotEnabled() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(
+            premiumTrialEndDate: Date(year: 2025, month: 1, day: 24),
+            userId: "1",
+        )))
+
+        await subject.updateProfile(
+            from: .fixture(premiumTrialEndDate: Date(year: 2025, month: 2, day: 24)),
+            isPremiumTrialEnabled: false,
+            userId: "1",
+        )
+
+        let updatedAccount = try await subject.getActiveAccount()
+        XCTAssertNil(updatedAccount.profile.premiumTrialEndDate)
     }
 }
 

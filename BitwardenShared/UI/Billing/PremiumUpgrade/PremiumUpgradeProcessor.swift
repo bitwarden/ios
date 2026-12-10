@@ -106,8 +106,6 @@ final class PremiumUpgradeProcessor: StateProcessor<
         defer { coordinator.hideLoadingOverlay() }
         coordinator.showLoadingOverlay(title: Localizations.loading)
         do {
-            // A reverse Premium trial user can still upgrade, so only Premium that outlasts the
-            // trial dismisses the screen.
             guard await !services.stateService.doesActiveAccountHavePremiumBeyondTrial() else {
                 coordinator.navigate(to: .dismiss)
                 return

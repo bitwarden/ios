@@ -120,6 +120,8 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
     ])
     func premiumUpgradeLifecycleState_derivation(testCase: DerivationTestCase) async {
         stateService.doesActiveAccountHavePremiumPersonallyResult = testCase.personalPremium
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = testCase.personalPremium
+            || testCase.organizationPremium
         stateService.doesActiveAccountHavePremiumResult = testCase.personalPremium
             || testCase.organizationPremium
         billingStateService.getPremiumUpgradePendingReturnValue = testCase.pending
@@ -142,8 +144,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
         #expect(result == .pending)
     }
 
-    /// `premiumUpgradeLifecycleState()` reports `.notPremium` for a reverse Premium trial user, who
-    /// has Premium features but is still Free for upgrading.
+    /// `premiumUpgradeLifecycleState()` reports `.notPremium` for a reverse Premium trial user.
     @Test
     func premiumUpgradeLifecycleState_premiumTrial_returnsNotPremium() async {
         stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
@@ -188,6 +189,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
     /// demonstrably has.
     @Test
     func premiumUpgradeLifecycleState_pendingReadError_organizationPremium() async {
+        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
         stateService.doesActiveAccountHavePremiumPersonallyResult = false
         stateService.doesActiveAccountHavePremiumResult = true
         billingStateService.getPremiumUpgradePendingThrowableError = BitwardenTestError.example

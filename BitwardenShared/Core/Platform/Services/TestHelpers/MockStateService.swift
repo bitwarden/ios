@@ -69,9 +69,7 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var fillAssistEnabledByUserId = [String: Bool]()
     var getFillAssistEnabledError: Error?
     var setFillAssistEnabledError: Error?
-    /// The result for the active account, which falls back to `doesActiveAccountHavePremiumResult`
-    /// when `nil`.
-    var doesActiveAccountHavePremiumBeyondTrialResult: Bool? // swiftlint:disable:this identifier_name
+    var doesActiveAccountHavePremiumBeyondTrialResult: Bool = true // swiftlint:disable:this identifier_name
     var doesActiveAccountHavePremiumResult: Bool = true
     var doesActiveAccountHavePremiumPersonallyCalled = false // swiftlint:disable:this identifier_name
     var doesActiveAccountHavePremiumPersonallyResult: Bool = true // swiftlint:disable:this identifier_name
@@ -149,6 +147,7 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var syncToAuthenticatorResult: Result<Void, Error> = .success(())
     var syncToAuthenticatorSubject = CurrentValueSubject<(String?, Bool), Never>((nil, false))
     var twoFactorTokens = [String: String]()
+    var updateProfileIsPremiumTrialEnabled: Bool?
     var updateProfileResponse: ProfileResponseModel?
     var updateProfileUserId: String?
     var userHasMasterPassword = [String: Bool]()
@@ -204,7 +203,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         pinProtectedUserKeyEnvelopeValue[userId] = nil
     }
 
-    func updateProfile(from response: ProfileResponseModel, userId: String) async {
+    func updateProfile(from response: ProfileResponseModel, isPremiumTrialEnabled: Bool, userId: String) async {
+        updateProfileIsPremiumTrialEnabled = isPremiumTrialEnabled
         updateProfileResponse = response
         updateProfileUserId = userId
     }
@@ -232,11 +232,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     }
 
     func doesAccountHavePremiumBeyondTrial(userId: String?) async -> Bool {
-        let activeAccountResult = doesActiveAccountHavePremiumBeyondTrialResult ?? doesActiveAccountHavePremiumResult
-        guard let userId else { return activeAccountResult }
-        return doesAccountHavePremiumBeyondTrialByUserId[userId]
-            ?? doesAccountHavePremiumByUserId[userId]
-            ?? activeAccountResult
+        guard let userId else { return doesActiveAccountHavePremiumBeyondTrialResult }
+        return doesAccountHavePremiumBeyondTrialByUserId[userId] ?? doesActiveAccountHavePremiumBeyondTrialResult
     }
 
     func doesAccountHavePremiumPersonally(userId: String?) async -> Bool {
@@ -1041,6 +1038,7 @@ extension MockStateService {
     ///   - hasPremium: Whether the account has personally-purchased Premium.
     ///
     func setActiveAccountPersonalPremium(_ hasPremium: Bool) {
+        doesActiveAccountHavePremiumBeyondTrialResult = hasPremium
         doesActiveAccountHavePremiumPersonallyResult = hasPremium
         doesActiveAccountHavePremiumResult = hasPremium
     }
@@ -1053,6 +1051,7 @@ extension MockStateService {
     ///   - userId: The account to set Premium status for.
     ///
     func setPersonalPremium(_ hasPremium: Bool, userId: String) {
+        doesAccountHavePremiumBeyondTrialByUserId[userId] = hasPremium
         doesAccountHavePremiumPersonallyByUserId[userId] = hasPremium
         doesAccountHavePremiumByUserId[userId] = hasPremium
     }

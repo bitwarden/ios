@@ -208,7 +208,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     ///
     private func updatePlanRow() async {
         let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
-        // A reverse Premium trial user is still Free for the Plan row, so the trial doesn't count.
         let hasPremium = await services.stateService.doesActiveAccountHavePremiumBeyondTrial()
         let hasPremiumPersonally = await services.stateService.doesActiveAccountHavePremiumPersonally()
         let isPlanRowAvailable = await isPlanRowAvailable()

@@ -52,7 +52,7 @@ protocol StateService: AnyObject, DebugStateService {
 
     /// Returns whether an account has Premium that outlasts a reverse Premium trial, either
     /// personally or via an enabled organization that grants it. An account whose only Premium
-    /// access is a running trial is still a Free account for upgrading.
+    /// access is a running trial is still a Free account for purposes of upgrading.
     ///
     /// - Parameters:
     ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
@@ -877,9 +877,11 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     /// - Parameters:
     ///   - response: The profile response information to use while updating.
+    ///   - isPremiumTrialEnabled: Whether the reverse Premium trial is enabled. When it isn't, the
+    ///     profile's trial end date isn't stored.
     ///   - userId: The id of the user this updated information belongs to.
     ///
-    func updateProfile(from response: ProfileResponseModel, userId: String) async
+    func updateProfile(from response: ProfileResponseModel, isPremiumTrialEnabled: Bool, userId: String) async
 
     // MARK: Publishers
 
@@ -1686,7 +1688,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     func doesAccountHavePremium(userId: String?) async -> Bool {
         do {
             let userId = try userId ?? getActiveAccountUserId()
-            guard try await !getPremiumTrialState(userId: userId).isActive else {
+            if try await getPremiumTrialState(userId: userId).isActive {
                 return true
             }
             return await doesAccountHavePremiumBeyondTrial(userId: userId)
@@ -2422,7 +2424,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setUsesKeyConnector(usesKeyConnector, userId: userId)
     }
 
-    func updateProfile(from response: ProfileResponseModel, userId: String) async {
+    func updateProfile(from response: ProfileResponseModel, isPremiumTrialEnabled: Bool, userId: String) async {
         var state = appSettingsStore.state ?? State()
         defer { appSettingsStore.state = state }
 
@@ -2433,7 +2435,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         profile.email = response.email ?? profile.email
         profile.emailVerified = response.emailVerified
         profile.name = response.name
-        profile.premiumTrialEndDate = response.premiumTrialEndDate
+        profile.premiumTrialEndDate = isPremiumTrialEnabled ? response.premiumTrialEndDate : nil
         profile.stamp = response.securityStamp
         profile.twoFactorEnabled = response.twoFactorEnabled
 
@@ -2517,25 +2519,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         return activeUserId
     }
 
-    /// Returns whether the reverse Premium trial feature flag is on for an account.
-    ///
-    /// This reads the flag from the server config stored for the account rather than through
-    /// `ConfigService`, which depends on this service and only evaluates flags for the active
-    /// account.
-    ///
-    /// - Parameter userId: The user ID of the account to check.
-    /// - Returns: Whether the reverse Premium trial feature flag is on for the account.
-    ///
-    private func isReversePremiumTrialEnabled(userId: String) -> Bool {
-        let flag = FeatureFlag.reversePremiumTrial
-        #if DEBUG_MENU
-        if let debugValue = appSettingsStore.debugFeatureFlag(name: flag.rawValue) {
-            return debugValue
-        }
-        #endif
-        return appSettingsStore.serverConfig(userId: userId)?.featureStates[flag.rawValue]?.boolValue ?? false
-    }
-
     /// Updates the account's profile.
     ///
     /// - Parameters:
@@ -2607,9 +2590,7 @@ extension DefaultStateService: BillingStateService {
     func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState {
         let userId = try userId ?? getActiveAccountUserId()
         let profile = try getAccount(userId: userId).profile
-        guard isReversePremiumTrialEnabled(userId: userId), profile.hasPremiumPersonally != true else {
-            return .noTrial
-        }
+        guard profile.hasPremiumPersonally != true else { return .noTrial }
         return PremiumTrialState(endDate: profile.premiumTrialEndDate, now: timeProvider.presentTime)
     }
 

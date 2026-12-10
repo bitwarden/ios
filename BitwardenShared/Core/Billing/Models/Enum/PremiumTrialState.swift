@@ -1,4 +1,3 @@
-import BitwardenKit
 import Foundation
 
 // MARK: - PremiumTrialState
@@ -39,18 +38,21 @@ enum PremiumTrialState: Equatable {
     /// - Parameters:
     ///   - endDate: The date the trial ends, or `nil` if the account has no trial.
     ///   - now: The present time.
+    ///   - calendar: The calendar used to count the days left.
     ///
-    init(endDate: Date?, now: Date) {
+    init(endDate: Date?, now: Date, calendar: Calendar = .current) {
         guard let endDate else {
             self = .noTrial
             return
         }
-        let timeLeft = endDate.timeIntervalSince(now)
-        guard timeLeft > 0 else {
+        guard endDate > now else {
             self = .ended(endDate: endDate)
             return
         }
-        let daysLeft = Int((timeLeft / Constants.secondsPerDay).rounded(.up))
-        self = .active(daysLeft: max(daysLeft, 1), endDate: endDate)
+        // Whole calendar days until the end date, counting any remaining part of a day as a day.
+        let timeLeft = calendar.dateComponents([.day, .second], from: now, to: endDate)
+        let wholeDays = timeLeft.day ?? 0
+        let hasPartialDay = (timeLeft.second ?? 0) > 0
+        self = .active(daysLeft: max(wholeDays + (hasPartialDay ? 1 : 0), 1), endDate: endDate)
     }
 }

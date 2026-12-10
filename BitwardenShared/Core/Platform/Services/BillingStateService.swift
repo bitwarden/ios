@@ -28,11 +28,8 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Trial
 
-    /// Returns the state of the account's reverse Premium trial.
-    ///
-    /// This is the only place the trial end date stored with the account is read, and it treats
-    /// that date as absent while the reverse Premium trial feature flag is off for the account.
-    /// An account with personal Premium is never in a trial.
+    /// Returns the state of the account's reverse Premium trial, from the trial end date stored
+    /// with the account. An account with personal Premium is never in a trial.
     ///
     /// - Parameters:
     ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.

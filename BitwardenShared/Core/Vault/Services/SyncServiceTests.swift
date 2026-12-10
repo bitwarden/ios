@@ -17,6 +17,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     var client: MockHTTPClient!
     var clientService: MockClientService!
     var collectionService: MockCollectionService!
+    var configService: MockConfigService!
     var fillAssistRepository: MockFillAssistRepository!
     var flightRecorder: MockFlightRecorder!
     var folderService: MockFolderService!
@@ -34,7 +35,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: Setup & Teardown
 
-    override func setUp() {
+    override func setUp() { // swiftlint:disable:this function_body_length
         super.setUp()
 
         appContextHelper = MockAppContextHelper()
@@ -42,6 +43,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = MockHTTPClient()
         clientService = MockClientService()
         collectionService = MockCollectionService()
+        configService = MockConfigService()
         fillAssistRepository = MockFillAssistRepository()
         flightRecorder = MockFlightRecorder()
         folderService = MockFolderService()
@@ -72,6 +74,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             cipherService: cipherService,
             clientService: clientService,
             collectionService: collectionService,
+            configService: configService,
             fillAssistRepository: fillAssistRepository,
             flightRecorder: flightRecorder,
             folderService: folderService,
@@ -97,6 +100,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = nil
         clientService = nil
         collectionService = nil
+        configService = nil
         fillAssistRepository = nil
         flightRecorder = nil
         folderService = nil
@@ -870,9 +874,26 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                 securityStamp: "stamp",
             ),
         )
+        XCTAssertEqual(stateService.updateProfileIsPremiumTrialEnabled, false)
         XCTAssertEqual(stateService.updateProfileUserId, "1")
         XCTAssertEqual(stateService.usesKeyConnector["1"], false)
         XCTAssertEqual(stateService.accountCryptographicStates["1"], .v1(privateKey: "private key"))
+    }
+
+    /// `fetchSync()` updates the user's profile with the reverse Premium trial enabled when its
+    /// feature flag is on.
+    func test_fetchSync_profile_premiumTrialEnabled() async throws {
+        client.result = .httpSuccess(testData: .syncWithProfile)
+        configService.featureFlagsBool[.reversePremiumTrial] = true
+        stateService.activeAccount = .fixture()
+
+        try await subject.fetchSync(forceSync: false)
+
+        XCTAssertEqual(stateService.updateProfileIsPremiumTrialEnabled, true)
+        XCTAssertEqual(
+            stateService.updateProfileResponse?.premiumTrialEndDate,
+            Date(year: 2027, month: 1, day: 2),
+        )
     }
 
     /// `fetchSync()` updates the user's profile when it has account keys.

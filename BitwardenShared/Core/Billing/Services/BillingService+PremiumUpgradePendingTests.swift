@@ -111,6 +111,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     func completeUpgradeIfPending_withOrganizationPremiumOnly_staysPending() async {
         billingStateService.getPremiumUpgradePendingReturnValue = true
         stateService.doesAccountHavePremiumPersonallyByUserId["1"] = false
+        stateService.doesAccountHavePremiumBeyondTrialByUserId["1"] = true
         stateService.doesAccountHavePremiumByUserId["1"] = true
 
         await subject.completeUpgradeIfPending(userId: "1")
@@ -221,6 +222,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     func premiumCheckoutSucceeded_organizationPremiumOnly_publishesPending() async throws {
         stateService.setPersonalPremium(false, userId: "1")
         syncService.fetchSyncHandler = {
+            stateService.doesAccountHavePremiumBeyondTrialByUserId["1"] = true
             stateService.doesAccountHavePremiumByUserId["1"] = true
         }
         var statuses = [PremiumCheckoutStatus]()
