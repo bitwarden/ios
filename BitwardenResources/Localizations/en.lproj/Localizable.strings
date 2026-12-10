@@ -1317,35 +1317,35 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send name";
-/* Navigation title of the sheet that welcomes a new user to their free trial of Premium. */
+/* Navigation title of the Premium trial welcome sheet. */
 "FreePremiumTrial" = "Free Premium Trial";
-/* Heading of the sheet that welcomes a new user to their free trial of Premium. */
+/* Headline on the Premium trial welcome sheet. */
 "WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
-/* A Premium feature listed on the sheet that welcomes a new user to their free trial of Premium. */
+/* Premium benefit list item. */
 "ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
-/* Message on the "Import saved logins" card on an empty vault, shown while the user's free trial of Premium is running. */
+/* Message on the import card on an empty vault during a Premium trial. */
 "AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
-/* Label on a Premium feature that the user can use because their free trial of Premium is running. */
+/* Label on a Premium feature during a Premium trial. */
 "IncludedInYourTrial" = "Included in your trial";
-/* Title of the row and page that show the user's free trial of Premium. */
+/* Title of the Premium trial row and screen. */
 "PremiumTrial" = "Premium trial";
-/* Message on the page about the user's free trial of Premium. The placeholder is the date the trial ends, e.g. "January 2, 2027". */
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
 "YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
-/* Message on the page about the user's free trial of Premium, shown where upgrading in the app isn't available. The placeholder is the date the trial ends, e.g. "January 2, 2027". */
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
 "YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
-/* Message on the page about the user's free trial of Premium, shown where upgrading in the app isn't available. */
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
 "ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
-/* Label for the date the user's free trial of Premium started. */
+/* Label for the date a Premium trial started. */
 "TrialStarted" = "Trial started";
 /* Label for the yearly price of Premium. */
 "PremiumPrice" = "Premium price";
-/* Label for the plan the user will have after their free trial of Premium ends. */
+/* Label for the plan after a Premium trial ends. */
 "AfterTheTrial" = "After the trial";
-/* The name of the Free plan, shown as the plan the user will have after their free trial of Premium ends. */
+/* The name of the Free plan. */
 "FreePlan" = "Free plan";
-/* Button on the page about the user's free trial of Premium that shows the list of Premium features. */
+/* Button on the Premium trial screen that shows the Premium benefits. */
 "SeeWhatsIncluded" = "See what’s included";
-/* Button on the page about the user's free trial of Premium that starts the purchase of Premium. */
+/* Button on the Premium trial screen that starts the Premium purchase. */
 "KeepPremium" = "Keep Premium";
 /* Title of the row on the vault when the user's free trial of Premium has five days or fewer left. */
 "PremiumTrialEndsSoon" = "Premium trial ends soon";

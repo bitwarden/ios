@@ -36,7 +36,7 @@
 			<string>Master password must be at least %d characters long.</string>
 		</dict>
 	</dict>
-	<!-- Subtitle of the Plan row in Settings while the user's free trial of Premium is running. The number is the days left in the trial. -->
+	<!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
 	<key>PremiumTrialXDaysLeft</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -70,7 +70,7 @@
 			<string>This password has been exposed %d times in data breaches.</string>
 		</dict>
 	</dict>
-	<!-- Message on the sheet that welcomes a new user to their free trial of Premium. The number is the length of the trial in days. -->
+	<!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
 	<key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -121,7 +121,7 @@
 			<string>%d days</string>
 		</dict>
 	</dict>
-	<!-- The number of days left in the user's free trial of Premium. -->
+	<!-- The number of days left in a Premium trial. -->
 	<key>XDaysLeft</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
