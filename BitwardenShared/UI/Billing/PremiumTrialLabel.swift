@@ -4,8 +4,7 @@ import SwiftUI
 
 // MARK: - PremiumTrialLabel
 
-/// A label marking a Premium feature that the user can use because their reverse Premium trial is
-/// running.
+/// A label marking a Premium feature as included in the user's reverse Premium trial.
 ///
 struct PremiumTrialLabel: View {
     // MARK: View
@@ -28,9 +27,8 @@ struct PremiumTrialLabel: View {
 
 // MARK: - PremiumTrialMenuLabel
 
-/// The label of a menu item for a Premium feature, which gains an "Included in your trial" subtitle
-/// while the user's reverse Premium trial is running. In a menu, the system shows the subtitle in
-/// its own secondary style.
+/// The label of a menu item for a Premium feature, with an "Included in your trial" subtitle while
+/// the user's reverse Premium trial is running.
 ///
 struct PremiumTrialMenuLabel: View {
     // MARK: Properties

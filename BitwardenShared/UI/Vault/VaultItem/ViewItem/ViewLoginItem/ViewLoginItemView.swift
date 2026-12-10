@@ -13,8 +13,7 @@ struct ViewLoginItemView: View {
 
     // MARK: Properties
 
-    /// Whether the user's reverse Premium trial is running, which labels the verification code as
-    /// included in the trial.
+    /// Whether the user's reverse Premium trial is running.
     var isPremiumTrialActive = false
 
     /// The `Store` for this view.
