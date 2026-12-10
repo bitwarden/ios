@@ -53,7 +53,7 @@
 			<string>This password has been exposed %d times in data breaches.</string>
 		</dict>
 	</dict>
-	<!-- Message on the sheet that welcomes a new user to their free trial of Premium. The number is the length of the trial in days. -->
+	<!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
 	<key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
