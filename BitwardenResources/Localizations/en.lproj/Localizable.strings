@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send name";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Invalid app pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Desktop app autofill can only be used on the Bitwarden desktop app. [Learn more](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remove desktop app %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";

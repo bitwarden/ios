@@ -1,13 +1,20 @@
 import BitwardenKit
+import BitwardenResources
 import BitwardenSdk
 import Foundation
 
-// MARK: UriState
+// MARK: - UriState
 
 /// An object that represents a URI that the user can enter or edit for a login item.
 ///
 struct UriState: Equatable, Hashable, Identifiable {
     // MARK: Properties
+
+    /// The desktop app pairing to display if this URI is a desktop app URI, which pairs the login
+    /// with an app on the Bitwarden desktop app. `nil` if this URI isn't shown as a desktop app.
+    ///
+    /// It's updated when `uri` changes, so a pairing is parsed once rather than on every render.
+    private(set) var desktopAppPairing: DesktopAppPairing?
 
     /// A unique identifier for this uri.
     var id: String
@@ -16,7 +23,12 @@ struct UriState: Equatable, Hashable, Identifiable {
     var matchType: DefaultableType<UriMatchType>
 
     /// The string representation of this uri.
-    var uri: String
+    var uri: String {
+        didSet {
+            guard uri != oldValue else { return }
+            desktopAppPairing = parseDesktopAppPairing()
+        }
+    }
 
     /// The URI's checksum.
     let uriChecksum: String?
@@ -63,6 +75,7 @@ struct UriState: Equatable, Hashable, Identifiable {
         self.matchType = matchType
         self.uri = uri
         self.uriChecksum = uriChecksum
+        desktopAppPairing = parseDesktopAppPairing()
     }
 
     /// Initialize a `UriState` from a `LoginUriView`.
@@ -81,5 +94,49 @@ struct UriState: Equatable, Hashable, Identifiable {
             uri: loginUriView.uri ?? "",
             uriChecksum: loginUriView.uriChecksum,
         )
+    }
+
+    // MARK: Private Methods
+
+    /// Parses the desktop app pairing to display for `uri`.
+    ///
+    /// - Returns: The desktop app pairing, or `nil` if `uri` isn't a desktop app URI.
+    ///
+    private func parseDesktopAppPairing() -> DesktopAppPairing? {
+        guard isDesktopAppURI else { return nil }
+        guard let pairingURI = DesktopAutotypePairingURI(uri: uri) else { return .invalid }
+        return .valid(appName: pairingURI.appName)
+    }
+}
+
+// MARK: - UriState.DesktopAppPairing
+
+extension UriState {
+    /// A desktop app URI to display, which pairs the login with an app on the Bitwarden desktop app.
+    ///
+    enum DesktopAppPairing: Equatable, Hashable {
+        /// A desktop app URI that isn't a valid pairing and can't be read.
+        case invalid
+
+        /// A valid pairing with the paired app's name.
+        case valid(appName: String)
+
+        /// The name to display for the paired app, or "Invalid app pairing" if the pairing can't
+        /// be read.
+        var appName: String {
+            switch self {
+            case .invalid: Localizations.invalidAppPairing
+            case let .valid(appName): appName
+            }
+        }
+
+        /// A message to display below the pairing, explaining how to fix it if it can't be read.
+        /// `nil` for a valid pairing.
+        var message: String? {
+            switch self {
+            case .invalid: Localizations.thisPairingCantBeReadDescriptionLong
+            case .valid: nil
+            }
+        }
     }
 }
