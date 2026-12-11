@@ -164,8 +164,8 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
         premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.doesAccountHavePremiumClosure = { userId in userId == "1" }
-            premiumStatusService.doesAccountHavePremiumPersonallyClosure = { userId in userId == "1" }
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
             stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         }
         var statuses = [PremiumCheckoutStatus]()
@@ -180,6 +180,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
         #expect(billingStateService.setPremiumUpgradePendingCallsCount == 1)
         #expect(billingStateService.setPremiumUpgradePendingReceivedArguments?.pending == true)
         #expect(billingStateService.setPremiumUpgradePendingReceivedArguments?.userId == "1")
+        #expect(premiumStatusService.doesAccountHavePremiumPersonallyReceivedUserId == "1")
     }
 
     /// `premiumCheckoutSucceeded()` marks the upgrade pending, force-syncs, and publishes
