@@ -166,6 +166,27 @@ class DefaultFido2CredentialStoreTests: BitwardenTestCase {
         XCTAssertEqual(cipherStorageService.saveReceivedCiphers, [updated])
     }
 
+    /// Concurrent `saveCredential(cred:)` calls are serialized by the actor, so none of them are
+    /// lost and the final persisted list contains every saved cipher.
+    func test_saveCredential_concurrentSaves_persistsAll() async throws {
+        let ciphers = (1 ... 20).map { Cipher(cipherView: .fixture(id: "\($0)", name: "Cipher \($0)")) }
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for cipher in ciphers {
+                group.addTask {
+                    try await self.subject.saveCredential(cred: EncryptionContext(encryptedFor: "1", cipher: cipher))
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        XCTAssertEqual(cipherStorageService.saveCallsCount, ciphers.count)
+        XCTAssertEqual(
+            Set(cipherStorageService.saveReceivedCiphers?.compactMap(\.id) ?? []),
+            Set(ciphers.compactMap(\.id)),
+        )
+    }
+
     /// Ciphers persisted from a previous session are loaded and visible on initialization.
     func test_init_loadsPersistedCiphers() async throws {
         let cipher = Cipher(cipherView: .fixture(name: "Persisted"))

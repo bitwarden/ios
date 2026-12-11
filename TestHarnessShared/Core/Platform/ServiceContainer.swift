@@ -1,10 +1,6 @@
 import BitwardenKit
 import Foundation
 
-/// The services provided by the `ServiceContainer`.
-typealias Services = HasErrorReportBuilder
-    & HasPasskeyService
-
 /// The default implementation of a container that provides the services used by the application.
 ///
 public class ServiceContainer: Services {
@@ -45,9 +41,24 @@ public class ServiceContainer: Services {
             timeProvider: timeProvider,
         )
 
+        let cipherStorageService = DefaultCipherStorageService()
+        let keychainServiceFacade = DefaultKeychainServiceFacade(
+            appSecAttrAccessGroup: Bundle.main.groupIdentifier,
+            keychainService: DefaultKeychainService(),
+            namespacing: .shared,
+        )
+        let clientService = DefaultClientService(
+            cipherStorageService: cipherStorageService,
+            keychainServiceFacade: keychainServiceFacade,
+        )
+        let passkeyService = DefaultPasskeyService(
+            cipherStorageService: cipherStorageService,
+            clientService: clientService,
+        )
+
         self.init(
             errorReportBuilder: errorReportBuilder,
-            passkeyService: DefaultPasskeyService(),
+            passkeyService: passkeyService,
         )
     }
 }

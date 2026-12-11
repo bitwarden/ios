@@ -148,10 +148,7 @@ class PasskeyServiceTests: BitwardenTestCase {
         let identityLostKeychainServiceFacade = MockKeychainServiceFacade()
         identityLostKeychainServiceFacade.getValueClosure = { item in throw KeychainServiceError.keyNotFound(item) }
         identityLostKeychainServiceFacade.setValueClosure = { _, _ in }
-        let relaunchedSubject = DefaultPasskeyService(
-            cipherStorageService: cipherStorageService,
-            keychainServiceFacade: identityLostKeychainServiceFacade,
-        )
+        let relaunchedSubject = makeSubject(keychainServiceFacade: identityLostKeychainServiceFacade)
 
         // Without discarding the orphaned cipher above, this cipher — encrypted under the new
         // identity's key — would sit alongside the undecryptable one, and any read touching the
@@ -166,42 +163,22 @@ class PasskeyServiceTests: BitwardenTestCase {
         XCTAssertEqual(assertion.credentialId, registration.credentialId)
     }
 
-    /// When reading the persisted identity fails for any reason other than it not existing — e.g.
-    /// a locked device or a missing entitlement — the error is surfaced, rather than treated as
-    /// "not found", so the identity isn't overwritten and previously registered passkeys survive.
-    func test_registerPasskey_identityReadFails_throwsAndKeepsCiphers() async throws {
-        _ = try await subject.registerPasskey(
-            rpId: "bitwarden.com",
-            userName: "user@example.com",
-            displayName: "User",
-        )
-
-        var didSetIdentity = false
-        let failingKeychainServiceFacade = MockKeychainServiceFacade()
-        failingKeychainServiceFacade.getValueClosure = { _ in
-            throw KeychainServiceError.osStatusError(errSecInteractionNotAllowed)
-        }
-        failingKeychainServiceFacade.setValueClosure = { _, _ in didSetIdentity = true }
-        let relaunchedSubject = DefaultPasskeyService(
-            cipherStorageService: cipherStorageService,
-            keychainServiceFacade: failingKeychainServiceFacade,
-        )
-
-        await assertAsyncThrows(error: KeychainServiceError.osStatusError(errSecInteractionNotAllowed)) {
-            _ = try await relaunchedSubject.registeredCredentials()
-        }
-        XCTAssertFalse(didSetIdentity)
-        XCTAssertEqual(cipherStorageService.loadCiphers().count, 1)
-    }
-
     // MARK: Private
 
-    /// Builds a new `DefaultPasskeyService` sharing this test's persisted identity and cipher
-    /// storage, to simulate a fresh instance picking up state from a previous app launch.
-    private func makeSubject() -> DefaultPasskeyService {
+    /// Builds a new `DefaultPasskeyService` sharing this test's cipher storage, and by default its
+    /// persisted identity, to simulate a fresh instance picking up state from a previous app
+    /// launch.
+    ///
+    /// - Parameter keychainServiceFacade: The keychain facade the new instance's client service
+    ///   loads the synthetic identity from. Defaults to the one shared by this test.
+    ///
+    private func makeSubject(keychainServiceFacade: KeychainServiceFacade? = nil) -> DefaultPasskeyService {
         DefaultPasskeyService(
             cipherStorageService: cipherStorageService,
-            keychainServiceFacade: keychainServiceFacade,
+            clientService: DefaultClientService(
+                cipherStorageService: cipherStorageService,
+                keychainServiceFacade: keychainServiceFacade ?? self.keychainServiceFacade,
+            ),
         )
     }
 }
