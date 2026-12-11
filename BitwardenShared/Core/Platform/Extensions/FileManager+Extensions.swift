@@ -2,6 +2,21 @@ import BitwardenKit
 import Foundation
 
 extension FileManager {
+    /// Returns a new URL for saving a downloaded attachment for a user. Each download is saved in its own
+    /// directory, named with a new UUID, so that attachments with the same file name don't replace each
+    /// other, and the attachment's file name can only refer to a file in a directory created for it.
+    ///
+    /// - Parameters:
+    ///   - fileName: The file name to save the attachment with. It must be a single path component.
+    ///   - userId: The user ID of the user that downloaded the attachment.
+    /// - Returns: A new URL for saving the downloaded attachment.
+    ///
+    func attachmentDownloadUrl(fileName: String, userId: String) -> URL {
+        attachmentsUrl(for: userId)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+            .appendingPathComponent(fileName, isDirectory: false)
+    }
+
     /// Returns the URL of the directory that holds the attachments downloaded by all users. Attachments
     /// are decrypted into the temporary directory so that the system can clear them.
     ///
@@ -88,6 +103,17 @@ extension FileManager {
         try removeItems(at: [attachmentsUrl(for: userId)])
     }
 
+    /// Deletes a downloaded file, if it exists. A downloaded attachment is deleted along with the directory
+    /// it was saved in, even if the attachment itself was already deleted. Any other file is deleted on
+    /// its own.
+    ///
+    /// - Parameter url: The url of the downloaded file.
+    /// - Throws: An error if the file could not be deleted.
+    ///
+    func removeDownloadedFile(at url: URL) throws {
+        try removeItems(at: [attachmentDownloadDirectoryUrl(containing: url) ?? url])
+    }
+
     /// Deletes the attachments that older versions of the app stored in the application support
     /// directory, in `<userId>/Attachments` for each user.
     ///
@@ -105,6 +131,23 @@ extension FileManager {
         try removeItems(at: userDirectories.map { userDirectory in
             userDirectory.appendingPathComponent(Constants.attachmentsDirectoryName, isDirectory: true)
         })
+    }
+
+    /// Returns the directory that a downloaded attachment was saved in, if the url is an attachment saved
+    /// at a url from `attachmentDownloadUrl(fileName:userId:)`.
+    ///
+    /// - Parameter url: The url of a downloaded file.
+    /// - Returns: The directory that the attachment was saved in, or `nil` if the url isn't a downloaded
+    ///   attachment.
+    ///
+    private func attachmentDownloadDirectoryUrl(containing url: URL) -> URL? {
+        // A downloaded attachment is saved at `<attachments root>/<user ID>/<UUID>/<file name>`.
+        let directoryUrl = url.deletingLastPathComponent()
+        let rootUrl = directoryUrl.deletingLastPathComponent().deletingLastPathComponent()
+        guard UUID(uuidString: directoryUrl.lastPathComponent) != nil,
+              rootUrl.standardizedFileURL.path == attachmentsRootUrl().standardizedFileURL.path
+        else { return nil }
+        return directoryUrl
     }
 
     /// Deletes the items at the given urls that exist. Every item is attempted, even if an earlier one
