@@ -1,4 +1,3 @@
-import BitwardenKit
 import BitwardenKitMocks
 import Combine
 import Foundation
@@ -23,6 +22,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     var configService: MockConfigService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var syncService: MockSyncService!
     var subject: DefaultBillingService!
@@ -39,6 +39,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         syncService = MockSyncService()
@@ -48,6 +49,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
             debounceInterval: .milliseconds(100),
@@ -55,43 +57,6 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     }
 
     // MARK: Tests
-
-    /// A new server config with the reverse Premium trial flag off clears the user's trial
-    /// without syncing.
-    @Test
-    func configPublisher_premiumTrialDisabled_clearsTrial() async throws {
-        configService.featureFlagsBool[.reversePremiumTrial] = false
-
-        configService.configSubject.send(MetaServerConfig(isPreAuth: false, userId: "1", serverConfig: nil))
-
-        try await waitForAsync { billingStateService.clearPremiumTrialEndDateCallsCount == 1 }
-        #expect(billingStateService.clearPremiumTrialEndDateReceivedUserId == "1")
-        #expect(!syncService.didFetchSync)
-    }
-
-    /// A new server config with the reverse Premium trial flag on leaves the user's trial alone
-    /// and doesn't sync.
-    @Test
-    func configPublisher_premiumTrialEnabled_keepsTrial() async throws {
-        configService.featureFlagsBool[.reversePremiumTrial] = true
-
-        configService.configSubject.send(MetaServerConfig(isPreAuth: false, userId: "1", serverConfig: nil))
-
-        try await Task.sleep(nanoseconds: 200_000_000)
-        #expect(billingStateService.clearPremiumTrialEndDateCallsCount == 0)
-        #expect(!syncService.didFetchSync)
-    }
-
-    /// A pre-auth server config, or one without a user, doesn't clear a trial.
-    @Test(arguments: [(true, "1"), (false, nil)])
-    func configPublisher_premiumTrialDisabled_noUser(isPreAuth: Bool, userId: String?) async throws {
-        configService.featureFlagsBool[.reversePremiumTrial] = false
-
-        configService.configSubject.send(MetaServerConfig(isPreAuth: isPreAuth, userId: userId, serverConfig: nil))
-
-        try await Task.sleep(nanoseconds: 200_000_000)
-        #expect(billingStateService.clearPremiumTrialEndDateCallsCount == 0)
-    }
 
     /// `createCheckoutSession()` returns the URL when it uses HTTPS scheme.
     @Test
@@ -390,7 +355,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// which a Premium account's attention card needs to pick up.
     @Test
     func premiumStatusChanged_alreadyHasPremium_forceSyncs() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         await subject.premiumStatusChanged()
 
@@ -403,9 +368,9 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// even when the sync lands Premium.
     @Test
     func premiumStatusChanged_premiumLanded_onlySyncs() async throws {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         syncService.fetchSyncHandler = {
-            stateService.doesActiveAccountHavePremiumResult = true
+            premiumStatusService.doesActiveAccountHavePremiumResult = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()

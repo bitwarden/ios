@@ -26,6 +26,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
+        & HasPremiumStatusService
         & HasStateService
         & HasStorefrontService
         & HasVaultRepository
@@ -215,7 +216,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     ///
     private func refreshPlanRow() async {
         guard await isPlanRowAvailable(),
-              await services.stateService.doesActiveAccountHavePremiumPersonally()
+              await services.premiumStatusService.doesActiveAccountHavePremiumPersonally()
         else {
             return
         }
@@ -229,8 +230,8 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     ///
     private func updatePlanRow() async {
         let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
-        let hasPremium = await services.stateService.doesActiveAccountHavePremiumBeyondTrial()
-        let hasPremiumPersonally = await services.stateService.doesActiveAccountHavePremiumPersonally()
+        let hasPremium = await services.premiumStatusService.doesActiveAccountHavePremiumBeyondTrial()
+        let hasPremiumPersonally = await services.premiumStatusService.doesActiveAccountHavePremiumPersonally()
         let isPlanRowAvailable = await isPlanRowAvailable()
         let premiumTrialDaysLeft = await premiumTrialDaysLeft()
         state.hasPremium = hasPremium

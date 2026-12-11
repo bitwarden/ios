@@ -32,6 +32,7 @@ final class VaultListProcessor: StateProcessor<
         & HasNotificationService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasSearchProcessorMediatorFactory
         & HasStateService
@@ -248,18 +249,10 @@ extension VaultListProcessor {
     ///
     private func addItem(type: CipherType) {
         setProfileSwitcher(visible: false)
-        switch state.vaultFilterType {
-        case let .organization(organization):
-            coordinator.navigate(
-                to: .addItem(organizationId: organization.id, type: type),
-                context: self,
-            )
-        default:
-            coordinator.navigate(
-                to: .addItem(type: type),
-                context: self,
-            )
-        }
+        coordinator.navigate(
+            to: .addItem(organizationId: state.vaultFilterType.organizationId, type: type),
+            context: self,
+        )
         reviewPromptTask?.cancel()
     }
 
@@ -280,9 +273,10 @@ extension VaultListProcessor {
         await checkPersonalOwnershipPolicy()
         await loadOrganizationUserNotificationBannerData()
 
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
 
-        state.shouldShowArchiveOnboardingActionCard = await services.stateService.shouldDoArchiveOnboarding()
+        let archiveOnboardingShown = await services.stateService.getArchiveOnboardingShown()
+        state.shouldShowArchiveOnboardingActionCard = state.hasPremium && !archiveOnboardingShown
 
         await refreshPremiumTrial()
 
@@ -805,7 +799,7 @@ extension VaultListProcessor {
     ///
     private func handlePremiumUpgradeConfirmed() async {
         await refreshVault(syncWithPeriodicCheck: false)
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
         state.shouldShowPremiumUpgradeActionCard = !state.hasPremium
         state.shouldShowUpgradedToPremiumActionCard = state.hasPremium
     }
@@ -911,7 +905,7 @@ extension VaultListProcessor {
         for await _ in services.syncService.syncCompletePublisher() {
             await loadItemTypesUserCanCreate()
             await refreshPremiumActionCards()
-            state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+            state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
             await refreshPremiumTrial()
         }
     }

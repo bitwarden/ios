@@ -21,6 +21,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     var clientService: MockClientService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var vaultTimeoutService: MockVaultTimeoutService!
     var watchSession: MockWatchSession!
@@ -34,6 +35,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         clientService = MockClientService()
         environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -64,6 +66,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
                 clientService: clientService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
+                premiumStatusService: premiumStatusService,
                 stateService: stateService,
                 watchSessionFactory: watchSessionFactory,
                 vaultTimeoutService: vaultTimeoutService,
@@ -222,7 +225,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     /// Premium features.
     @Test
     func syncWithWatch_noPremium_sendsNeedPremium() async throws {
-        stateService.doesAccountHavePremiumByUserId["1"] = false
+        premiumStatusService.doesAccountHavePremiumByUserId["1"] = false
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }
@@ -239,7 +242,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     /// Premium features.
     @Test
     func syncWithWatch_premium_proceedsToSync() async throws {
-        stateService.doesAccountHavePremiumByUserId["1"] = true
+        premiumStatusService.doesAccountHavePremiumByUserId["1"] = true
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }
