@@ -53,6 +53,7 @@ typealias Services = HasAPIService
     & HasPasteboardService
     & HasPendingAppIntentActionMediator
     & HasPolicyService
+    & HasPremiumStatusService
     & HasRehydrationHelper
     & HasReviewPromptService
     & HasSearchProcessorMediatorFactory
@@ -370,6 +371,13 @@ protocol HasPendingAppIntentActionMediator {
 protocol HasPolicyService {
     /// The service for managing the polices for the user.
     var policyService: PolicyService { get }
+}
+
+/// Protocol for an object that provides a `PremiumStatusService`.
+///
+protocol HasPremiumStatusService {
+    /// The service used to determine whether an account has access to Premium features.
+    var premiumStatusService: PremiumStatusService { get }
 }
 
 /// Protocol for an object that provides a `RehydrationHelper`.

@@ -62,6 +62,14 @@ protocol CipherService {
     ///
     func deleteCipherWithLocalStorage(id: String) async throws
 
+    /// Deletes a cipher for a specific user in local storage.
+    ///
+    /// - Parameters:
+    ///   - id: The id of cipher item to be deleted.
+    ///   - userId: The id of the user whose cipher should be deleted.
+    ///
+    func deleteCipherWithLocalStorage(id: String, userId: String) async throws
+
     /// Download the data of an attachment.
     ///
     /// - Parameters:
@@ -340,6 +348,10 @@ extension DefaultCipherService {
 
     func deleteCipherWithLocalStorage(id: String) async throws {
         let userId = try await stateService.getActiveAccountId()
+        try await deleteCipherWithLocalStorage(id: id, userId: userId)
+    }
+
+    func deleteCipherWithLocalStorage(id: String, userId: String) async throws {
         try await cipherDataStore.deleteCipher(id: id, userId: userId)
     }
 

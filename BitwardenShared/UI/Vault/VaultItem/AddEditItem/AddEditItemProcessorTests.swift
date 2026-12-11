@@ -741,6 +741,14 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertTrue(subject.state.isVfo1FoundationFeatureFlagEnabled)
     }
 
+    /// `perform(_:)` with `.appeared` loads the windows-desktop-autotype-ga feature flag.
+    @MainActor
+    func test_perform_appeared_featureFlags_windowsDesktopAutotypeGA() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.loginState.isAutotypeGAFeatureFlagEnabled)
+    }
+
     /// `perform(_:)` with `.appeared` doesn't show the password autofill alert if it has already been shown.
     @MainActor
     func test_perform_appeared_showPasswordAutofill_alreadyShown() async {
