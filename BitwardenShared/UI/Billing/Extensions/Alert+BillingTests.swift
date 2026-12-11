@@ -11,7 +11,7 @@ import XCTest
 class AlertBillingTests: BitwardenTestCase {
     // MARK: Tests
 
-    /// `paymentNotReceivedYet(goBackHandler:)` builds an `Alert` with the correct title, message, and actions.
+    /// `paymentNotReceivedYet(tryAgainHandler:)` builds an `Alert` with the correct title, message, and actions.
     func test_paymentNotReceivedYet() {
         let subject = Alert.paymentNotReceivedYet {}
 
@@ -24,9 +24,9 @@ class AlertBillingTests: BitwardenTestCase {
         XCTAssertEqual(closeAction.title, Localizations.close)
         XCTAssertEqual(closeAction.style, .cancel)
 
-        let goBackAction = subject.alertActions[1]
-        XCTAssertEqual(goBackAction.title, Localizations.goBack)
-        XCTAssertEqual(goBackAction.style, .default)
+        let tryAgainAction = subject.alertActions[1]
+        XCTAssertEqual(tryAgainAction.title, Localizations.tryAgain)
+        XCTAssertEqual(tryAgainAction.style, .default)
     }
 
     /// `secureCheckoutDidntLoad(tryAgainHandler:)` builds an `Alert` with the correct title, message, and actions.
