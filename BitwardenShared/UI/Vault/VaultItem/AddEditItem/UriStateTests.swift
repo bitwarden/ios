@@ -37,19 +37,12 @@ struct UriStateTests {
         #expect(UriState(uri: uri).desktopAppPairing == nil)
     }
 
-    /// `desktopAppPairing` is updated when `uri` changes.
+    /// `desktopAppPairing` is set from the initial `uri` and isn't changed by editing `uri`, so a
+    /// desktop app URI the user types isn't shown as a desktop app.
     @Test
-    func desktopAppPairing_uriChanged() {
-        var subject = UriState(uri: "https://bitwarden.com")
-        #expect(subject.desktopAppPairing == nil)
-
+    func desktopAppPairing_typedURI() {
+        var subject = UriState()
         subject.uri = DesktopAutotypePairingURI.fixtureURI
-        #expect(subject.desktopAppPairing == .valid(appName: "Microsoft Teams"))
-
-        subject.uri = "desktopapp://invalid"
-        #expect(subject.desktopAppPairing == .invalid)
-
-        subject.uri = ""
         #expect(subject.desktopAppPairing == nil)
     }
 
