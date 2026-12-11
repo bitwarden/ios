@@ -132,6 +132,9 @@ class DefaultSendRepository: SendRepository {
     /// The service used to manage syncing and updates to the user's organizations.
     let organizationService: OrganizationService
 
+    /// The service used to determine whether an account has access to Premium features.
+    let premiumStatusService: PremiumStatusService
+
     /// The service used to sync and store sends.
     let sendService: SendService
 
@@ -149,6 +152,7 @@ class DefaultSendRepository: SendRepository {
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - environmentService: The service used to retrieve urls for the active account's environment.
     ///   - organizationService: The service used to manage syncing and updates to the user's organizations.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - sendService: The service used to sync and store sends.
     ///   - stateService: The service used by the application to manage account state.
     ///   - syncService: The service used to handle syncing vault data with the API.
@@ -157,6 +161,7 @@ class DefaultSendRepository: SendRepository {
         clientService: ClientService,
         environmentService: EnvironmentService,
         organizationService: OrganizationService,
+        premiumStatusService: PremiumStatusService,
         sendService: SendService,
         stateService: StateService,
         syncService: SyncService,
@@ -164,6 +169,7 @@ class DefaultSendRepository: SendRepository {
         self.clientService = clientService
         self.environmentService = environmentService
         self.organizationService = organizationService
+        self.premiumStatusService = premiumStatusService
         self.sendService = sendService
         self.stateService = stateService
         self.syncService = syncService
@@ -172,7 +178,7 @@ class DefaultSendRepository: SendRepository {
     // MARK: Methods
 
     func doesActiveAccountHavePremium() async -> Bool {
-        await stateService.doesActiveAccountHavePremium()
+        await premiumStatusService.doesActiveAccountHavePremium()
     }
 
     // MARK: Data Methods

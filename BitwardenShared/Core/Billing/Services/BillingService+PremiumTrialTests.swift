@@ -21,6 +21,7 @@ struct BillingServicePremiumTrialTests {
     let endDate = Date(year: 2027, month: 1, day: 2)
     let environmentService: MockEnvironmentService
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: DefaultBillingService
     let timeProvider: MockTimeProvider
@@ -29,7 +30,6 @@ struct BillingServicePremiumTrialTests {
 
     init() {
         billingStateService = MockBillingStateService()
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         billingStateService.getPremiumTrialEndAcknowledgedReturnValue = false
         billingStateService.getPremiumTrialLastDayAlertShownReturnValue = false
         billingStateService.getPremiumTrialWelcomeShownReturnValue = false
@@ -38,8 +38,10 @@ struct BillingServicePremiumTrialTests {
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: 30, endDate: endDate)
         stateService = MockStateService()
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = false
         timeProvider = MockTimeProvider(.currentTime)
         subject = DefaultBillingService(
             billingAPIService: MockBillingAPIService(),
@@ -47,6 +49,7 @@ struct BillingServicePremiumTrialTests {
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: MockSyncService(),
             timeProvider: timeProvider,
@@ -83,7 +86,7 @@ struct BillingServicePremiumTrialTests {
     /// `isPremiumTrialEndedNoticeVisible()` returns `true` for seven days after the trial ends.
     @Test
     func isPremiumTrialEndedNoticeVisible() async {
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
         timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 8, hour: 23))
 
         #expect(await subject.isPremiumTrialEndedNoticeVisible())
@@ -94,7 +97,7 @@ struct BillingServicePremiumTrialTests {
     @Test
     func isPremiumTrialEndedNoticeVisible_acknowledged() async {
         billingStateService.getPremiumTrialEndAcknowledgedReturnValue = true
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
         timeProvider.timeConfig = .mockTime(endDate)
 
         #expect(await !subject.isPremiumTrialEndedNoticeVisible())
@@ -103,7 +106,7 @@ struct BillingServicePremiumTrialTests {
     /// `isPremiumTrialEndedNoticeVisible()` returns `false` seven days after the trial ends.
     @Test
     func isPremiumTrialEndedNoticeVisible_afterSevenDays() async {
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
         timeProvider.timeConfig = .mockTime(Date(year: 2027, month: 1, day: 9))
 
         #expect(await !subject.isPremiumTrialEndedNoticeVisible())
@@ -113,7 +116,7 @@ struct BillingServicePremiumTrialTests {
     /// there is no trial.
     @Test(arguments: [PremiumTrialState.active(daysLeft: 1, endDate: Date(year: 2027, month: 1, day: 2)), .noTrial])
     func isPremiumTrialEndedNoticeVisible_notEnded(trialState: PremiumTrialState) async {
-        billingStateService.getPremiumTrialStateReturnValue = trialState
+        premiumStatusService.premiumTrialStateResult = trialState
 
         #expect(await !subject.isPremiumTrialEndedNoticeVisible())
     }
@@ -121,7 +124,7 @@ struct BillingServicePremiumTrialTests {
     /// `isPremiumTrialEndedNoticeVisible()` returns `false` on a self-hosted server.
     @Test
     func isPremiumTrialEndedNoticeVisible_selfHosted() async {
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
         environmentService.region = .selfHosted
         timeProvider.timeConfig = .mockTime(endDate)
 
@@ -154,7 +157,7 @@ struct BillingServicePremiumTrialTests {
     /// `premiumTrialLengthDays()` returns `nil` when the trial isn't running.
     @Test
     func premiumTrialLengthDays_noTrial() async {
-        billingStateService.getPremiumTrialStateReturnValue = .noTrial
+        premiumStatusService.premiumTrialStateResult = .noTrial
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 19)))
 
         let result = await subject.premiumTrialLengthDays()
@@ -171,36 +174,13 @@ struct BillingServicePremiumTrialTests {
         let result = await subject.premiumTrialState()
 
         #expect(result == .active(daysLeft: 30, endDate: endDate))
-        #expect(billingStateService.getPremiumTrialStateReceivedUserId == .some(nil))
-    }
-
-    /// `premiumTrialState()` logs the error and returns `.noTrial` when the state can't be read.
-    @Test
-    func premiumTrialState_error() async {
-        billingStateService.getPremiumTrialStateThrowableError = StateServiceError.noActiveAccount
-
-        let result = await subject.premiumTrialState()
-
-        #expect(result == .noTrial)
-        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
-    }
-
-    /// `premiumTrialState()` returns `.noTrial` when the reverse Premium trial feature flag is off.
-    @Test
-    func premiumTrialState_featureFlagOff() async {
-        configService.featureFlagsBool[.reversePremiumTrial] = false
-
-        let result = await subject.premiumTrialState()
-
-        #expect(result == .noTrial)
-        #expect(billingStateService.getPremiumTrialStateCallsCount == 0)
     }
 
     /// `premiumTrialState()` returns `.noTrial` for an account with Premium personally or from an
     /// organization.
     @Test
     func premiumTrialState_premiumBeyondTrial() async {
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = true
 
         let result = await subject.premiumTrialState()
 
@@ -277,7 +257,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialLastDayAlert()` returns `true` only while the trial has one day left.
     @Test(arguments: [(1, true), (2, false), (30, false)])
     func shouldShowPremiumTrialLastDayAlert_daysLeft(daysLeft: Int, expected: Bool) async {
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: daysLeft, endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: daysLeft, endDate: endDate)
 
         let result = await subject.shouldShowPremiumTrialLastDayAlert()
 
@@ -287,7 +267,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialLastDayAlert()` returns `false` once the trial has ended.
     @Test
     func shouldShowPremiumTrialLastDayAlert_ended() async {
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
 
         let result = await subject.shouldShowPremiumTrialLastDayAlert()
 
@@ -298,7 +278,7 @@ struct BillingServicePremiumTrialTests {
     /// value can't be read.
     @Test
     func shouldShowPremiumTrialLastDayAlert_error() async {
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: 1, endDate: endDate)
         billingStateService.getPremiumTrialLastDayAlertShownThrowableError = StateServiceError.noActiveAccount
 
         let result = await subject.shouldShowPremiumTrialLastDayAlert()
@@ -310,7 +290,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialLastDayAlert()` returns `false` on a self-hosted server.
     @Test
     func shouldShowPremiumTrialLastDayAlert_selfHosted() async {
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: 1, endDate: endDate)
         environmentService.region = .selfHosted
 
         let result = await subject.shouldShowPremiumTrialLastDayAlert()
@@ -321,7 +301,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialLastDayAlert()` returns `false` once the alert has been shown.
     @Test
     func shouldShowPremiumTrialLastDayAlert_shown() async {
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: 1, endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: 1, endDate: endDate)
         billingStateService.getPremiumTrialLastDayAlertShownReturnValue = true
 
         let result = await subject.shouldShowPremiumTrialLastDayAlert()
@@ -335,7 +315,7 @@ struct BillingServicePremiumTrialTests {
     /// than five days left.
     @Test(arguments: [(30, true), (6, true), (5, false), (1, false)])
     func shouldShowPremiumTrialWelcome_daysLeft(daysLeft: Int, expected: Bool) async {
-        billingStateService.getPremiumTrialStateReturnValue = .active(daysLeft: daysLeft, endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .active(daysLeft: daysLeft, endDate: endDate)
 
         let result = await subject.shouldShowPremiumTrialWelcome()
 
@@ -345,7 +325,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialWelcome()` returns `false` once the trial has ended.
     @Test
     func shouldShowPremiumTrialWelcome_ended() async {
-        billingStateService.getPremiumTrialStateReturnValue = .ended(endDate: endDate)
+        premiumStatusService.premiumTrialStateResult = .ended(endDate: endDate)
 
         let result = await subject.shouldShowPremiumTrialWelcome()
 
@@ -367,7 +347,7 @@ struct BillingServicePremiumTrialTests {
     /// `shouldShowPremiumTrialWelcome()` returns `false` for an account without a trial.
     @Test
     func shouldShowPremiumTrialWelcome_noTrial() async {
-        billingStateService.getPremiumTrialStateReturnValue = .noTrial
+        premiumStatusService.premiumTrialStateResult = .noTrial
 
         let result = await subject.shouldShowPremiumTrialWelcome()
 
@@ -378,7 +358,7 @@ struct BillingServicePremiumTrialTests {
     /// from an organization.
     @Test
     func shouldShowPremiumTrialWelcome_premiumBeyondTrial() async {
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = true
 
         let result = await subject.shouldShowPremiumTrialWelcome()
 

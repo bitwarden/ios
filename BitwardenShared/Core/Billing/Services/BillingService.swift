@@ -278,6 +278,9 @@ class DefaultBillingService: BillingService {
     /// Subject that emits the Premium checkout sync status.
     private let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used to manage the app's state.
     private let stateService: StateService
 
@@ -297,7 +300,8 @@ class DefaultBillingService: BillingService {
     ///   - configService: The service used to manage feature flags.
     ///   - environmentService: The service used to manage the app's environment URLs.
     ///   - errorReporter: The service used to report non-fatal errors.
-    ///   - stateService: The service used to query premium account status.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
+    ///   - stateService: The service used to manage the app's state.
     ///   - syncService: The service used to handle syncing vault data with the API.
     ///   - timeProvider: The service used to get the present time.
     ///   - debounceInterval: The debounce interval for the status publisher. Defaults to
@@ -309,6 +313,7 @@ class DefaultBillingService: BillingService {
         configService: ConfigService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
         syncService: SyncService,
         timeProvider: TimeProvider,
@@ -319,12 +324,11 @@ class DefaultBillingService: BillingService {
         self.configService = configService
         self.environmentService = environmentService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
         self.syncService = syncService
         self.timeProvider = timeProvider
         self.debounceInterval = debounceInterval
-
-        clearPremiumTrialWhenDisabled()
     }
 
     // MARK: Methods
@@ -334,7 +338,7 @@ class DefaultBillingService: BillingService {
             // A pending upgrade always comes from a personal checkout, so only personal Premium
             // completes it — an organization grant arriving mid-flight isn't the purchase landing.
             guard try await billingStateService.getPremiumUpgradePending(userId: userId),
-                  await stateService.doesAccountHavePremiumPersonally(userId: userId)
+                  await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
             else {
                 return
             }
@@ -359,7 +363,7 @@ class DefaultBillingService: BillingService {
     func detectOutOfBandUpgrade(userId: String) async {
         do {
             let previous = try await billingStateService.getPreviousPersonalPremium(userId: userId)
-            let current = await stateService.doesAccountHavePremiumPersonally(userId: userId)
+            let current = await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
             if previous != current {
                 try await billingStateService.setPreviousPersonalPremium(current, userId: userId)
             }
@@ -478,7 +482,7 @@ class DefaultBillingService: BillingService {
         // Personal Premium wins over the pending flag. `completeUpgradeIfPending(userId:)` clears
         // the flag in a separate write after a sync reports Premium, so between the two — or if
         // that write fails — the flag is stale.
-        if await stateService.doesAccountHavePremiumPersonally(userId: resolvedUserId) { return .premium }
+        if await premiumStatusService.doesAccountHavePremiumPersonally(userId: resolvedUserId) { return .premium }
 
         // The pending flag wins over organization-granted Premium. Only a personal checkout sets
         // the flag, so an organization grant arriving while that purchase is in flight isn't the
@@ -490,7 +494,8 @@ class DefaultBillingService: BillingService {
         }
 
         // Personal Premium was ruled out above, so any Premium here is organization-granted.
-        return await stateService.doesAccountHavePremiumBeyondTrial(userId: resolvedUserId) ? .premium : .notPremium
+        let hasPremium = await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: resolvedUserId)
+        return hasPremium ? .premium : .notPremium
     }
 
     func refreshSubscriptionStatus(subscription: PremiumSubscription?) async {
@@ -575,15 +580,17 @@ class DefaultBillingService: BillingService {
             return false
         }
     }
+}
 
-    // MARK: Private Methods
+// MARK: - Private Methods
 
+private extension DefaultBillingService {
     /// Reports whether the Premium upgrade path is available, which requires the environment not
     /// to be self-hosted.
     ///
     /// - Returns: Whether the Premium upgrade path is available.
     ///
-    private func isEligibleForPremiumUpgradePath() async -> Bool {
+    func isEligibleForPremiumUpgradePath() async -> Bool {
         await !isSelfHosted()
     }
 
@@ -598,7 +605,7 @@ class DefaultBillingService: BillingService {
     /// - Parameters:
     ///   - userId: The account whose purchased Premium to check for after the sync.
     ///
-    private func syncAndReport(userId: String) async {
+    func syncAndReport(userId: String) async {
         premiumCheckoutStatusSubject.send(.syncing)
         do {
             try await syncService.fetchSync(forceSync: true)
@@ -607,7 +614,7 @@ class DefaultBillingService: BillingService {
             premiumCheckoutStatusSubject.send(.pending)
             return
         }
-        let hasPremium = await stateService.doesAccountHavePremiumPersonally(userId: userId)
+        let hasPremium = await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
         premiumCheckoutStatusSubject.send(hasPremium ? .confirmed : .pending)
     }
 }
@@ -657,18 +664,10 @@ extension DefaultBillingService {
     }
 
     func premiumTrialState() async -> PremiumTrialState {
-        guard await configService.getFeatureFlag(.reversePremiumTrial) else {
+        if await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: nil) {
             return .noTrial
         }
-        do {
-            if await stateService.doesAccountHavePremiumBeyondTrial(userId: nil) {
-                return .noTrial
-            }
-            return try await billingStateService.getPremiumTrialState(userId: nil)
-        } catch {
-            errorReporter.log(error: error)
-            return .noTrial
-        }
+        return await premiumStatusService.premiumTrialState(userId: nil)
     }
 
     func setPremiumTrialEndAcknowledged() async {
@@ -721,27 +720,6 @@ extension DefaultBillingService {
         } catch {
             errorReporter.log(error: error)
             return false
-        }
-    }
-}
-
-// MARK: - Premium Trial
-
-private extension DefaultBillingService {
-    /// Clears a user's reverse Premium trial when a new server config has the trial's feature
-    /// flag off.
-    ///
-    func clearPremiumTrialWhenDisabled() {
-        let billingStateService = billingStateService
-        let configService = configService
-        Task {
-            for await config in await configService.configPublisher() {
-                guard let config, !config.isPreAuth, let userId = config.userId else { continue }
-                if await configService.getFeatureFlag(.reversePremiumTrial) {
-                    continue
-                }
-                await billingStateService.clearPremiumTrialEndDate(userId: userId)
-            }
         }
     }
 }

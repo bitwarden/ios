@@ -21,6 +21,7 @@ class MockClientService: ClientService {
     var mockUserCryptoManagement: MockUserCryptoManagementClientService
     var mockUserCryptoManagementUserId: String?
     var mockVault: MockVaultClientService
+    var mockVaultUserId: String?
     var platformCallCount = 0
     var platformError: Error?
     var policiesError: Error?
@@ -105,6 +106,7 @@ class MockClientService: ClientService {
     }
 
     func vault(for userId: String?) -> VaultClientService {
-        mockVault
+        mockVaultUserId = userId
+        return mockVault
     }
 }

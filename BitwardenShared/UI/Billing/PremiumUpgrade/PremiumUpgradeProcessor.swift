@@ -29,7 +29,7 @@ final class PremiumUpgradeProcessor: StateProcessor<
 
     typealias Services = HasBillingService
         & HasErrorReporter
-        & HasStateService
+        & HasPremiumStatusService
 
     // MARK: Properties
 
@@ -105,7 +105,7 @@ final class PremiumUpgradeProcessor: StateProcessor<
         defer { coordinator.hideLoadingOverlay() }
         coordinator.showLoadingOverlay(title: Localizations.loading)
         do {
-            guard await !services.stateService.doesActiveAccountHavePremiumBeyondTrial() else {
+            guard await !services.premiumStatusService.doesActiveAccountHavePremiumBeyondTrial() else {
                 coordinator.navigate(to: .dismiss)
                 return
             }

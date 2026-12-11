@@ -19,6 +19,7 @@ struct PremiumUpgradeProcessorTests {
     let coordinator: MockCoordinator<BillingRoute, Void>
     let delegate: MockPremiumUpgradeProcessorDelegate
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: PremiumUpgradeProcessor
 
@@ -40,12 +41,14 @@ struct PremiumUpgradeProcessorTests {
         delegate = MockPremiumUpgradeProcessorDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         let services = ServiceContainer.withMocks(
             billingService: billingService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
         )
         subject = PremiumUpgradeProcessor(
@@ -95,8 +98,8 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.appeared` dismisses the view when the user already has Premium.
     @Test
     func perform_appeared_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         await subject.perform(.appeared)
 
@@ -108,8 +111,8 @@ struct PremiumUpgradeProcessorTests {
     /// Premium trial user.
     @Test
     func perform_appeared_premiumTrial_fetchesPremiumPrice() async {
-        stateService.doesActiveAccountHavePremiumResult = true
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = false
 
         await subject.perform(.appeared)
 
@@ -162,8 +165,8 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.retryFetchPriceTapped` dismisses the view when the user already has Premium.
     @Test
     func perform_retryFetchPriceTapped_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumBeyondTrialResult = true
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         await subject.perform(.retryFetchPriceTapped)
 

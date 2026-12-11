@@ -858,6 +858,18 @@ class CipherItemStateTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertTrue(subject.cardItemState.isCardScannerPresented)
     }
 
+    /// `update(from:)` preserves the windows-desktop-autotype-ga feature flag in the login state,
+    /// which isn't derived from the `CipherView`.
+    func test_updateFromCipherView_windowsDesktopAutotypeGAFeatureFlag() throws {
+        var subject = try XCTUnwrap(CipherItemState(existing: .loginFixture(), hasPremium: true))
+        subject.loginState.isAutotypeGAFeatureFlagEnabled = true
+
+        subject.update(from: .loginFixture(login: .fixture(username: "updated")))
+
+        XCTAssertEqual(subject.loginState.username, "updated")
+        XCTAssertTrue(subject.loginState.isAutotypeGAFeatureFlagEnabled)
+    }
+
     /// `update(from:)` updates the state from an updated identity `CipherView`.
     func test_updateFromCipherView_identity() {
         var subject = CipherItemState(existing: .fixture(type: .identity), hasPremium: true)

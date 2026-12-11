@@ -30,6 +30,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var subject: VaultGroupProcessor!
     var syncService: MockSyncService!
@@ -58,6 +59,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         searchProcessorMediatorFactory.makeReturnValue = searchProcessorMediator
 
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(fixedDate))
@@ -76,6 +78,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 stateService: stateService,
                 syncService: syncService,
@@ -106,6 +109,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         policyService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
+        premiumStatusService = nil
         stateService = nil
         subject = nil
         syncService = nil
@@ -260,7 +264,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     /// `perform(_:)` with `.appeared` updates the state depending on if the user has Premium account.
     @MainActor
     func test_perform_appeared_hasPremiumAccount() {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         let task = Task {
             await subject.perform(.appeared)
@@ -853,6 +857,38 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
     }
 
+    /// `receive(_:)` with `.addItemPressed` when an organization was selected in the vault filter
+    /// navigates to the `.addItem` route with the corresponding organization id.
+    @MainActor
+    func test_receive_addItemPressed_organizationFilter() {
+        subject = VaultGroupProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            masterPasswordRepromptHelper: masterPasswordRepromptHelper,
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
+                searchProcessorMediatorFactory: searchProcessorMediatorFactory,
+                timeProvider: timeProvider,
+                vaultRepository: vaultRepository,
+            ),
+            state: VaultGroupState(
+                group: .login,
+                searchVaultFilterType: .allVaults,
+                vaultFilterType: .organization(.fixture(id: "organization-1")),
+            ),
+            vaultItemMoreOptionsHelper: vaultItemMoreOptionsHelper,
+        )
+
+        subject.receive(.addItemPressed(.login))
+
+        XCTAssertEqual(
+            coordinator.routes.last,
+            .addItem(group: .login, organizationId: "organization-1", type: .login),
+        )
+        XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
+    }
+
     /// TOTP Code expiration updates the state's TOTP codes.
     @MainActor
     func test_receive_appeared_totpExpired_single() throws {
@@ -898,6 +934,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 timeProvider: timeProvider,
                 vaultRepository: vaultRepository,
@@ -1113,6 +1150,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 vaultRepository: vaultRepository,
             ),

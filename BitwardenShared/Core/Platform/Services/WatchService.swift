@@ -31,6 +31,9 @@ class DefaultWatchService: NSObject, WatchService {
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The watch connect session.
     private var session: (any WatchSession)?
 
@@ -56,6 +59,7 @@ class DefaultWatchService: NSObject, WatchService {
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - environmentService: The service used by the application to manage the environment settings.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - stateService: The service used by the application to manage account state.
     ///   - vaultTimeoutService: The service used by the application to manage vault access.
     ///   - watchSessionFactory: The factory used to create and check support for watch sessions.
@@ -65,6 +69,7 @@ class DefaultWatchService: NSObject, WatchService {
         clientService: ClientService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
         watchSessionFactory: WatchSessionFactory = DefaultWatchSessionFactory(),
         vaultTimeoutService: VaultTimeoutService,
@@ -73,6 +78,7 @@ class DefaultWatchService: NSObject, WatchService {
         self.clientService = clientService
         self.environmentService = environmentService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
         self.vaultTimeoutService = vaultTimeoutService
         self.watchSessionFactory = watchSessionFactory
@@ -154,7 +160,7 @@ class DefaultWatchService: NSObject, WatchService {
         guard shouldConnect else { return (nil, .needSetup) }
 
         // Ensure the user has access to Premium features or sync the invalid state to the watch.
-        guard await stateService.doesAccountHavePremium(userId: account.profile.userId) else {
+        guard await premiumStatusService.doesAccountHavePremium(userId: account.profile.userId) else {
             return (nil, .needPremium)
         }
 
