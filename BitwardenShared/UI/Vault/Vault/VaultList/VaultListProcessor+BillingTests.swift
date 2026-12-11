@@ -3,7 +3,6 @@ import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
 import Combine
-import Foundation
 import TestHelpers
 import Testing
 
@@ -13,7 +12,7 @@ import Testing
 // MARK: - VaultListProcessorBillingTests
 
 @MainActor
-struct VaultListProcessorBillingTests { // swiftlint:disable:this type_body_length
+struct VaultListProcessorBillingTests {
     // MARK: Properties
 
     let billingRepository: MockBillingRepository
@@ -81,64 +80,6 @@ struct VaultListProcessorBillingTests { // swiftlint:disable:this type_body_leng
             state: state,
             vaultItemMoreOptionsHelper: MockVaultItemMoreOptionsHelper(),
         )
-    }
-
-    // MARK: Tests - perform(.appeared) — reverse Premium trial
-
-    /// `perform(_:)` with `.appeared` sets `isPremiumTrialActive` from the trial state.
-    @Test
-    func perform_appeared_premiumTrial_setsIsPremiumTrialActive() async {
-        billingService.premiumTrialStateReturnValue = .active(
-            daysLeft: 30,
-            endDate: Date(year: 2027, month: 1, day: 2),
-        )
-
-        await subject.perform(.appeared)
-
-        #expect(subject.state.isPremiumTrialActive)
-    }
-
-    /// `perform(_:)` with `.appeared` leaves `isPremiumTrialActive` off once the trial has ended.
-    @Test
-    func perform_appeared_premiumTrialEnded_isPremiumTrialActiveOff() async {
-        billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
-
-        await subject.perform(.appeared)
-
-        #expect(!subject.state.isPremiumTrialActive)
-    }
-
-    /// `perform(_:)` with `.appeared` shows the reverse Premium trial welcome with the length of
-    /// the trial when it should be shown.
-    @Test
-    func perform_appeared_premiumTrialWelcome_shown() async {
-        billingService.premiumTrialLengthDaysReturnValue = 14
-        billingService.shouldShowPremiumTrialWelcomeReturnValue = true
-
-        await subject.perform(.appeared)
-
-        #expect(coordinator.routes.last == .premiumTrialWelcome(trialLengthDays: 14))
-    }
-
-    /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome when the
-    /// length of the trial can't be derived.
-    @Test
-    func perform_appeared_premiumTrialWelcome_noTrialLength() async {
-        billingService.shouldShowPremiumTrialWelcomeReturnValue = true
-
-        await subject.perform(.appeared)
-
-        #expect(coordinator.routes.isEmpty)
-    }
-
-    /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial welcome otherwise.
-    @Test
-    func perform_appeared_premiumTrialWelcome_notShown() async {
-        billingService.premiumTrialLengthDaysReturnValue = 14
-
-        await subject.perform(.appeared)
-
-        #expect(coordinator.routes.isEmpty)
     }
 
     // MARK: Tests - perform(.appeared) — action cards

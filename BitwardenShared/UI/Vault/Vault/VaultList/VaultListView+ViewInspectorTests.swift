@@ -184,6 +184,23 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertThrowsError(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
     }
 
+    /// The Premium trial row shows the days left in the user's reverse Premium trial and tapping
+    /// it dispatches the `.premiumTrialRowTapped` action.
+    @MainActor
+    func test_premiumTrialRow() throws {
+        processor.state.loadingState = .data([
+            VaultListSection(id: "1", items: [.fixture()], name: "Section"),
+        ])
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow"))
+
+        processor.state.premiumTrialDaysLeft = 30
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.premiumTrial))
+        XCTAssertNoThrow(try row.find(text: "30 days left"))
+        try row.button().tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .premiumTrialRowTapped)
+    }
+
     /// Tapping the dismiss button in the import logins action card sends the
     /// `.dismissImportLoginsActionCard` effect.
     @MainActor

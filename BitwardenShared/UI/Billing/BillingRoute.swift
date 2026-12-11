@@ -9,6 +9,9 @@ enum BillingRoute: Equatable {
     /// A route to the Premium plan screen.
     case premiumPlan(PremiumSubscription?)
 
+    /// A route to the reverse Premium trial details screen.
+    case premiumTrialPlan
+
     /// A route to the reverse Premium trial welcome screen as the sole content of the stack.
     ///
     /// - Parameter trialLengthDays: The length of the trial in days.
