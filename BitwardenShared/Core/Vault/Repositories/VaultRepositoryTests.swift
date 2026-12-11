@@ -973,6 +973,62 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertNil(result)
     }
 
+    /// `existingLogin(matchingUri:username:password:)` skips desktop app URIs when the
+    /// windows-desktop-autotype-ga feature flag is enabled, since no identity is registered for
+    /// them, but still matches the login by its other URIs.
+    func test_existingLogin_desktopAppURI_flagEnabled() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        let match = Cipher.fixture(
+            id: "1",
+            login: .fixture(
+                password: "pass",
+                uris: [
+                    .fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc"),
+                    .fixture(uri: "https://example.com"),
+                ],
+                username: "user",
+            ),
+        )
+        prepareExistingLoginCiphers([match])
+
+        var result = await subject.existingLogin(
+            matchingUri: "desktopapp://autotype?version=1.0.0&data=abc",
+            username: "user",
+            password: "pass",
+        )
+        XCTAssertNil(result)
+
+        result = await subject.existingLogin(
+            matchingUri: "https://example.com",
+            username: "user",
+            password: "pass",
+        )
+        XCTAssertEqual(result, CipherView(cipher: match))
+    }
+
+    /// `existingLogin(matchingUri:username:password:)` matches a desktop app URI like any other URI
+    /// when the windows-desktop-autotype-ga feature flag is disabled.
+    func test_existingLogin_desktopAppURI_flagDisabled() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
+        let match = Cipher.fixture(
+            id: "1",
+            login: .fixture(
+                password: "pass",
+                uris: [.fixture(uri: "desktopapp://autotype?version=1.0.0&data=abc")],
+                username: "user",
+            ),
+        )
+        prepareExistingLoginCiphers([match])
+
+        let result = await subject.existingLogin(
+            matchingUri: "desktopapp://autotype?version=1.0.0&data=abc",
+            username: "user",
+            password: "pass",
+        )
+
+        XCTAssertEqual(result, CipherView(cipher: match))
+    }
+
     /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose URI is matched
     /// exactly to a request with a different path.
     func test_existingLogin_exactMatchDifferentPath() async {

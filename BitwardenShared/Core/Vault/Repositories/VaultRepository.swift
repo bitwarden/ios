@@ -486,6 +486,8 @@ class DefaultVaultRepository {
         }
         guard !logins.isEmpty else { return nil }
 
+        let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
+
         // Use the lightweight list views to narrow down candidates before fully decrypting any cipher.
         let candidateIds = try await clientService.vault().ciphers()
             .decryptListWithFailures(ciphers: logins)
@@ -497,11 +499,13 @@ class DefaultVaultRepository {
                 // credential identities, so a login is found when the system already has an identity
                 // for the request's site under any of its AutoFill URIs (e.g. a login saved as
                 // `www.example.com` or `https://www.example.com/login` matches a request for
-                // `https://www.example.com`).
+                // `https://www.example.com`). Desktop app URIs are skipped when the
+                // `windows-desktop-autotype-ga` feature flag excludes them from the identities.
                 guard let login = cipherListView.type.loginListView,
                       (login.username ?? "").utf8.elementsEqual(username.utf8),
                       login.uris?.contains(where: { loginUri in
-                          loginUri.credentialServiceIdentifier?.matches(uri: uri) == true
+                          !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
+                              && loginUri.credentialServiceIdentifier?.matches(uri: uri) == true
                       }) == true else {
                     return nil
                 }
