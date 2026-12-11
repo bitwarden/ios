@@ -17,7 +17,7 @@ public final class SdkLogCallback: LogCallback {
 
     /// The minimum level of SDK log events to forward. Events below this level are dropped by the
     /// SDK. This can be overridden at runtime with the `RUST_LOG` environment variable (e.g.
-    /// `RUST_LOG=info,bitwarden_core::client::tracing_middleware=trace` to log the SDK's network
+    /// `RUST_LOG=debug,bitwarden_core::client::tracing_middleware=trace` to log the SDK's network
     /// requests).
     static var logLevel: LogLevel {
         #if DEBUG
