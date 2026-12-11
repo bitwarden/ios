@@ -21,9 +21,6 @@ enum BillingRoute: Equatable {
     /// A route to the Premium upgrade screen.
     case premiumUpgrade
 
-    /// A route to the Premium upgrade screen that starts the checkout as soon as it appears.
-    case premiumUpgradeCheckout
-
     /// A route to the Premium upgrade complete screen.
     case premiumUpgradeComplete
 

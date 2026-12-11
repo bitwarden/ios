@@ -8,4 +8,7 @@ enum PremiumTrialPlanEffect: Equatable {
 
     /// The button to stay on the Free plan was tapped.
     case continueWithFreePlanTapped
+
+    /// The keep Premium button was tapped.
+    case keepPremiumTapped
 }

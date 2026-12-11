@@ -1,6 +1,5 @@
 import BitwardenKit
 import BitwardenResources
-import Combine
 import Foundation
 
 // MARK: - PremiumUpgradeProcessorDelegate
@@ -37,11 +36,8 @@ final class PremiumUpgradeProcessor: StateProcessor<
     /// The coordinator used to manage navigation.
     private let coordinator: AnyCoordinator<BillingRoute, Void>
 
-    /// A delegate used to start the Stripe web authentication session.
-    private weak var delegate: PremiumUpgradeProcessorDelegate?
-
-    /// Cancellable for the Premium checkout status subscription.
-    private var premiumStatusChangedCancellable: AnyCancellable?
+    /// The helper used to run the Stripe checkout.
+    private let checkoutHelper: PremiumCheckoutHelper
 
     /// The services used by this processor.
     private let services: Services
@@ -62,10 +58,13 @@ final class PremiumUpgradeProcessor: StateProcessor<
         services: Services,
         state: PremiumUpgradeState,
     ) {
+        checkoutHelper = PremiumCheckoutHelper(coordinator: coordinator, delegate: delegate, services: services)
         self.coordinator = coordinator
-        self.delegate = delegate
         self.services = services
         super.init(state: state)
+        checkoutHelper.onLoadingChanged = { [weak self] isLoading in
+            self?.state.isLoading = isLoading
+        }
     }
 
     // MARK: Methods
@@ -78,15 +77,11 @@ final class PremiumUpgradeProcessor: StateProcessor<
             if !state.isSelfHosted {
                 await fetchPremiumPrice()
             }
-            if state.startCheckoutOnAppear {
-                state.startCheckoutOnAppear = false
-                await createCheckoutSession()
-            }
         case .retryFetchPriceTapped:
             state.showPricingErrorBanner = false
             await fetchPremiumPrice()
         case .upgradeNowTapped:
-            await createCheckoutSession()
+            await checkoutHelper.startCheckout()
         }
     }
 
@@ -120,82 +115,6 @@ final class PremiumUpgradeProcessor: StateProcessor<
         } catch {
             services.errorReporter.log(error: error)
             state.showPricingErrorBanner = true
-        }
-    }
-
-    /// Subscribes to Premium checkout status updates and reacts accordingly.
-    ///
-    private func subscribeToPremiumCheckoutStatus() {
-        premiumStatusChangedCancellable = services.billingService
-            .premiumCheckoutStatusPublisher()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] status in
-                guard let self else { return }
-                switch status {
-                case .canceled:
-                    coordinator.showAlert(.paymentNotReceivedYet {
-                        await self.createCheckoutSession()
-                    })
-                case .syncing:
-                    coordinator.showLoadingOverlay(title: Localizations.confirmingYourUpgrade)
-                case .confirmed:
-                    premiumStatusChangedCancellable = nil
-                    coordinator.hideLoadingOverlay()
-                    coordinator.navigate(to: .premiumUpgradeComplete)
-                case .pending:
-                    premiumStatusChangedCancellable = nil
-                    coordinator.hideLoadingOverlay()
-                    // Vault processors own the dismiss and alert for .pending.
-                }
-            }
-    }
-
-    /// Creates a checkout session, opens it via `ASWebAuthenticationSession`, and handles the result.
-    ///
-    private func createCheckoutSession() async {
-        do {
-            state.isLoading = true
-            coordinator.showLoadingOverlay(title: Localizations.openingCheckout)
-            let url = try await services.billingService.createCheckoutSession()
-            coordinator.hideLoadingOverlay()
-            state.isLoading = false
-            subscribeToPremiumCheckoutStatus()
-            switch await delegate?.performCheckoutWebAuthSession(url: url) {
-            case let .success(callbackURL)?:
-                await handleCheckoutCallback(callbackURL)
-            case let .failure(error)? where !(error is CancellationError):
-                services.errorReporter.log(error: error)
-                coordinator.showAlert(.paymentNotReceivedYet {
-                    await self.createCheckoutSession()
-                })
-            default:
-                coordinator.showAlert(.paymentNotReceivedYet {
-                    await self.createCheckoutSession()
-                })
-            }
-        } catch {
-            coordinator.hideLoadingOverlay()
-            state.isLoading = false
-            services.errorReporter.log(error: error)
-            coordinator.showAlert(.secureCheckoutDidntLoad {
-                await self.createCheckoutSession()
-            })
-        }
-    }
-
-    /// Routes the Stripe callback URL to the appropriate billing service method.
-    ///
-    private func handleCheckoutCallback(_ callbackURL: URL) async {
-        let components = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)
-        let result = components?.queryItems?.first(where: { item in
-            item.name == BitwardenDeepLinkConstants.PremiumCheckoutResultQuery.parameterName
-        })?.value
-
-        if callbackURL.host == BitwardenDeepLinkConstants.premiumCheckoutResultHost,
-           result == BitwardenDeepLinkConstants.PremiumCheckoutResultQuery.successValue {
-            await services.billingService.premiumCheckoutSucceeded()
-        } else {
-            services.billingService.premiumCheckoutCanceled()
         }
     }
 }

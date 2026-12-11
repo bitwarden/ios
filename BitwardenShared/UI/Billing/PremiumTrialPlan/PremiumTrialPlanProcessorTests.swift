@@ -1,6 +1,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import Combine
 import Foundation
 import TestHelpers
 import Testing
@@ -16,8 +17,10 @@ struct PremiumTrialPlanProcessorTests {
 
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
+    let delegate: MockPremiumUpgradeProcessorDelegate
     let endDate = Date(year: 2027, month: 1, day: 2)
     let errorReporter: MockErrorReporter
+    let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
     let stateService: MockStateService
     let storefrontService: MockStorefrontService
     let subject: PremiumTrialPlanProcessor
@@ -35,8 +38,11 @@ struct PremiumTrialPlanProcessorTests {
         )
         billingService.isPremiumTrialEndAcknowledgedReturnValue = false
         billingService.isSelfHostedReturnValue = false
+        billingService.premiumCheckoutStatusPublisherReturnValue = premiumCheckoutStatusSubject.eraseToAnyPublisher()
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         coordinator = MockCoordinator<BillingRoute, Void>()
+        delegate = MockPremiumUpgradeProcessorDelegate()
+        delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 3)))
@@ -44,6 +50,7 @@ struct PremiumTrialPlanProcessorTests {
         storefrontService.isUSStorefrontReturnValue = true
         subject = PremiumTrialPlanProcessor(
             coordinator: coordinator.asAnyCoordinator(),
+            delegate: delegate,
             services: ServiceContainer.withMocks(
                 billingService: billingService,
                 errorReporter: errorReporter,
@@ -172,13 +179,65 @@ struct PremiumTrialPlanProcessorTests {
         #expect(subject.state.startDate == nil)
     }
 
-    /// `receive(_:)` with `.keepPremiumTapped` navigates to the Premium upgrade screen and starts
-    /// the checkout.
+    /// `perform(_:)` with `.keepPremiumTapped` opens the Stripe checkout.
     @Test
-    func receive_keepPremiumTapped() {
-        subject.receive(.keepPremiumTapped)
+    func perform_keepPremiumTapped() async {
+        billingService.createCheckoutSessionReturnValue = .example
 
-        #expect(coordinator.routes.last == .premiumUpgradeCheckout)
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(delegate.performCheckoutWebAuthSessionReceivedUrl == .example)
+        #expect(coordinator.isLoadingOverlayShowing == false)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` stays on the view and shows the payment not
+    /// received alert when the checkout is canceled.
+    @Test
+    func perform_keepPremiumTapped_canceled() async {
+        billingService.createCheckoutSessionReturnValue = .example
+
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(coordinator.alertShown.last?.title == Localizations.paymentNotReceivedYet)
+        #expect(coordinator.routes.isEmpty)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` navigates to the Premium upgrade complete screen
+    /// once the upgrade is confirmed.
+    @Test
+    func perform_keepPremiumTapped_confirmed() async throws {
+        billingService.createCheckoutSessionReturnValue = .example
+        await subject.perform(.keepPremiumTapped)
+
+        premiumCheckoutStatusSubject.send(.confirmed)
+
+        try await waitForAsync { coordinator.routes.last == .premiumUpgradeComplete }
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` logs the error and shows the secure checkout
+    /// alert when the checkout session can't be created.
+    @Test
+    func perform_keepPremiumTapped_error() async {
+        billingService.createCheckoutSessionThrowableError = BitwardenTestError.example
+
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
+        #expect(coordinator.alertShown.last?.title == Localizations.secureCheckoutDidntLoad)
+        #expect(delegate.performCheckoutWebAuthSessionCallsCount == 0)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` reports a successful checkout to the billing service.
+    @Test
+    func perform_keepPremiumTapped_success() async {
+        billingService.createCheckoutSessionReturnValue = .example
+        delegate.performCheckoutWebAuthSessionReturnValue = .success(
+            URL(string: "bitwarden://premium-checkout-result?result=success")!,
+        )
+
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(billingService.premiumCheckoutSucceededCallsCount == 1)
     }
 
     /// `receive(_:)` with `.upgradeToPremiumTapped` navigates to the Premium upgrade screen.
