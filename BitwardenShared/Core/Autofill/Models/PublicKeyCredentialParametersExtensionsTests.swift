@@ -18,6 +18,11 @@ class PublicKeyCredentialParametersExtensionsTests: BitwardenTestCase {
         XCTAssertEqual(PublicKeyCredentialParameters.es384Algorithm, -35)
     }
 
+    /// `es512Algorithm` returns -36.
+    func test_es512Algorithm() throws {
+        XCTAssertEqual(PublicKeyCredentialParameters.es512Algorithm, -36)
+    }
+
     /// `rs256Algorithm` returns -257.
     func test_rs256Algorithm() throws {
         XCTAssertEqual(PublicKeyCredentialParameters.rs256Algorithm, -257)
@@ -35,6 +40,13 @@ class PublicKeyCredentialParametersExtensionsTests: BitwardenTestCase {
         let result = PublicKeyCredentialParameters.es384()
         XCTAssertEqual(result.ty, publicKeyType)
         XCTAssertEqual(result.alg, -35)
+    }
+
+    /// `static es384()` returns an object with "public-key" and ES384 algorithm (-35).
+    func test_es512() throws {
+        let result = PublicKeyCredentialParameters.es512()
+        XCTAssertEqual(result.ty, publicKeyType)
+        XCTAssertEqual(result.alg, -36)
     }
 
     /// `static rs256()` returns an object with "public-key" and RS256 algorithm (-257).

@@ -360,9 +360,11 @@ actor DefaultClientService: ClientService {
             }
 
             let p384PasskeysEnabled: Bool = await configService.getFeatureFlag(.p384Passkeys)
+            let p521PasskeysEnabled: Bool = await configService.getFeatureFlag(.p521Passkeys)
             try await client.platform().loadFlags(flags: [
                 FeatureFlag.enableCipherKeyEncryption.rawValue: true,
                 FeatureFlag.p384Passkeys.rawValue: p384PasskeysEnabled,
+                FeatureFlag.p521Passkeys.rawValue: p521PasskeysEnabled,
             ])
         } catch {
             errorReporter.log(error: error)
