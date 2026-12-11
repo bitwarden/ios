@@ -57,7 +57,8 @@ struct StateServicePremiumStatusStateServiceTests {
         #expect(try await subject.getHasPremiumPersonally(userId: "2"))
     }
 
-    /// `getHasPremiumPersonally(userId:)` throws when there is no active account.
+    /// `getHasPremiumPersonally(userId:)` with a `nil` user ID throws `noActiveAccount` when no
+    /// account exists.
     @Test
     func getHasPremiumPersonally_noActiveAccount() async {
         await #expect(throws: StateServiceError.noActiveAccount) {
