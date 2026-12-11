@@ -143,7 +143,7 @@ public extension LoginUriView {
     ///
     /// Desktop app URIs start with the exact, lowercase `desktopapp://` prefix. Unlike the
     /// clients, case and surrounding whitespace aren't ignored: the desktop app always writes the
-    /// exact prefix, and users can't type desktop app URIs.
+    /// exact prefix.
     ///
     var isDesktopAppURI: Bool {
         uri?.hasPrefix(DesktopAutotypePairingURI.desktopAppURIPrefix) ?? false

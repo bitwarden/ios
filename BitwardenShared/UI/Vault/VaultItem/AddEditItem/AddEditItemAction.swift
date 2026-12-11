@@ -107,8 +107,8 @@ enum AddEditItemAction: Equatable, Sendable {
     /// The uri field's match type was changed.
     case uriTypeChanged(DefaultableType<UriMatchType>, index: Int)
 
-    /// The remove uri button was pressed.
-    case removeUriPressed(index: Int)
+    /// The remove uri button was pressed for the URI with the given ID.
+    case removeUriPressed(id: UriState.ID)
 
     /// The remove passkey button was pressed.
     case removePasskeyPressed
