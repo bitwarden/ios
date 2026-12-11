@@ -1317,3 +1317,11 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send name";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Free Premium Trial";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+/* Premium benefit list item. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+/* Message on the import card on an empty vault during a Premium trial. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
