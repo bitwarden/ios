@@ -21,6 +21,13 @@ public protocol PasskeyService: AnyObject { // sourcery: AutoMockable
     ///
     func assertPasskey(credentialId: Data?, rpId: String) async throws -> GetAssertionResult
 
+    /// Deletes a previously registered credential.
+    ///
+    /// - Parameter cipherId: The ID of the cipher — from `Fido2CredentialAutofillView.cipherId` —
+    ///   backing the credential to delete.
+    ///
+    func deleteCredential(cipherId: String) async throws
+
     /// Lists the credentials registered so far, across app launches.
     ///
     /// - Returns: The registered credentials' autofill-ready metadata.
@@ -105,6 +112,10 @@ actor DefaultPasskeyService: PasskeyService {
             extensions: nil,
         )
         return try await authenticator().getAssertion(request: request)
+    }
+
+    func deleteCredential(cipherId: String) async throws {
+        try await credentialStore().deleteCredential(cipherId: cipherId)
     }
 
     func registeredCredentials() async throws -> [Fido2CredentialAutofillView] {
