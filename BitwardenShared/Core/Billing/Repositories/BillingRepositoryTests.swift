@@ -21,7 +21,7 @@ struct BillingRepositoryTests {
     init() {
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         storefrontService = MockStorefrontService()
         vaultRepository = MockVaultRepository()
 
@@ -54,7 +54,7 @@ struct BillingRepositoryTests {
     func isPremiumUpgradeBannerAvailable_cipherCountThrows() async {
         storefrontService.isUSStorefrontReturnValue = true
         billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = true
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         vaultRepository.hasMinimumCipherCountResult = .failure(BitwardenTestError.example)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -81,7 +81,7 @@ struct BillingRepositoryTests {
     ) async {
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
         billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = isOldEnough
-        premiumStatusService.doesActiveAccountHavePremiumResult = hasPremium
+        premiumStatusService.doesAccountHavePremiumReturnValue = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()

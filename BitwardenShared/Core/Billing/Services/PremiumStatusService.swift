@@ -4,7 +4,7 @@ import BitwardenKit
 
 /// A service that determines whether an account has access to Premium features.
 ///
-protocol PremiumStatusService: AnyObject {
+protocol PremiumStatusService: AnyObject { // sourcery: AutoMockable
     /// Returns whether an account has access to Premium features, either personally or via an
     /// enabled organization that grants it.
     ///

@@ -33,7 +33,7 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         environmentService = MockEnvironmentService.withDefaults()
         organizationService = MockOrganizationService()
         sendService = MockSendService()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         syncService = MockSyncService()
         subject = DefaultSendRepository(
@@ -136,11 +136,11 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
     /// `doesActiveAccountHavePremium()` returns whether the active account has access to Premium features.
     func test_doesActiveAccountHavePremium() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         var hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertTrue(hasPremium)
 
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertFalse(hasPremium)
     }

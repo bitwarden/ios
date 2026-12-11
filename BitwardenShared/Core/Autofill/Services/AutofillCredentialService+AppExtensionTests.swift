@@ -67,7 +67,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         identityStore = MockCredentialIdentityStore()
         notificationCenterService = MockNotificationCenterService()
         pasteboardService = MockPasteboardService()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
         totpService = MockTOTPService()
@@ -149,7 +149,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
             return identityStore.saveCredentialIdentitiesCalled
         }
 
-        XCTAssertTrue(premiumStatusService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertTrue(identityStore.saveCredentialIdentitiesCalled)
         XCTAssertEqual(
             identityStore.saveCredentialIdentitiesIdentities,

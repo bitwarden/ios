@@ -59,7 +59,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         searchProcessorMediatorFactory.makeReturnValue = searchProcessorMediator
 
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(fixedDate))
@@ -264,7 +264,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     /// `perform(_:)` with `.appeared` updates the state depending on if the user has Premium account.
     @MainActor
     func test_perform_appeared_hasPremiumAccount() {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         let task = Task {
             await subject.perform(.appeared)

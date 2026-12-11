@@ -39,7 +39,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
         reviewPromptService = MockReviewPromptService()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
 
         setUpSubject()
@@ -642,13 +642,13 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// password prefilled and the user's premium status.
     @MainActor
     func test_perform_createLoginPressed_password() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         subject.state.generatorType = .password
         subject.state.generatedValue = "password"
 
         await subject.perform(.createLoginPressed)
 
-        XCTAssertTrue(premiumStatusService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertEqual(
             coordinator.routes.last,
             .addLogin(hasPremium: false, newCipherOptions: NewCipherOptions(password: "password")),
