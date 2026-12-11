@@ -41,11 +41,16 @@ public class ServiceContainer: Services {
             timeProvider: timeProvider,
         )
 
+        let appIDService = AppIDService(appIDSettingsStore: DefaultAppSettingsStore())
         let cipherStorageService = DefaultCipherStorageService()
         let keychainServiceFacade = DefaultKeychainServiceFacade(
             appSecAttrAccessGroup: Bundle.main.groupIdentifier,
             keychainService: DefaultKeychainService(),
-            namespacing: .shared,
+            namespacing: .appScoped(
+                appIDService: appIDService,
+                appSecAttrService: Bundle.main.appIdentifier,
+                storageKeyPrefix: Constants.keychainStorageKeyPrefix,
+            ),
         )
         let clientService = DefaultClientService(
             cipherStorageService: cipherStorageService,

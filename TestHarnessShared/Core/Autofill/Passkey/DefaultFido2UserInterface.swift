@@ -10,6 +10,11 @@ import Foundation
 final class DefaultFido2UserInterface: Fido2UserInterface, Sendable {
     // MARK: Methods
 
+    /// Always reports the user as present and verified, so the SDK's ceremonies can complete
+    /// without a real verification prompt. The user-verified (UV) flag in the resulting
+    /// authenticator data is therefore synthetic. That's fine here because these assertions never
+    /// reach a real relying party, but this must not be copied into code whose assertions do.
+    ///
     func checkUser(options: CheckUserOptions, hint: UiHint) async throws -> CheckUserResult {
         CheckUserResult(userPresent: true, userVerified: true)
     }
@@ -66,6 +71,10 @@ final class DefaultFido2UserInterface: Fido2UserInterface, Sendable {
         )
     }
 
+    /// Reports that no user-verification method (biometrics, PIN or master password) is set up,
+    /// since the TestHarness has none. This doesn't stop `checkUser` from reporting the user as
+    /// verified; see its documentation for why that's acceptable here.
+    ///
     func isVerificationEnabled() -> Bool {
         false
     }

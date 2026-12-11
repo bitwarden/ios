@@ -151,11 +151,20 @@ actor DefaultClientService: ClientService {
     }
 
     /// Builds a new, uninitialized SDK client. Only local-only SDK operations are used, so the
-    /// client is never asked to reach a server.
+    /// client is pointed at an unreachable server rather than the SDK's production defaults. An
+    /// unexpected network call fails instead of reaching a real Bitwarden server.
     private func makeSdkClient() -> BitwardenSdk.Client {
         BitwardenSdk.Client(
             tokenProvider: ClientManagedTokensProvider(),
-            settings: nil,
+            settings: ClientSettings(
+                identityUrl: "\(Constants.sdkUnreachableServerURL)/identity",
+                apiUrl: "\(Constants.sdkUnreachableServerURL)/api",
+                userAgent: "Bitwarden_TestHarness",
+                deviceType: .iOs,
+                deviceIdentifier: nil,
+                bitwardenClientVersion: nil,
+                bitwardenPackageType: nil,
+            ),
             managedSettings: ManagedSettingsBindingClient(),
         )
     }
