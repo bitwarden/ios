@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-mail (obligatoriu)";
 "DomainNameRequiredParenthesis" = "Nume de domeniu (obligatoriu)";
 "APIKeyRequiredParenthesis" = "Cheia API (necesară)";
+"DomainName" = "Domain name";
+"APIKey" = "Cheie API";
 "Service" = "Serviciu";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arhivarea elementelor este o funcție Premium. Planul tău actual nu include acces la această funcție.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Adăugarea de atașamente este o funcție Premium. Planul tău actual nu include acces la această funcție.";
 "UpgradeToPremium" = "Actualizează la Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Acest element este arhivat.";
 "YourPremiumSubscriptionEnded" = "Abonamentul tău Premium s-a încheiat";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Pentru a recăpăta accesul la arhivă, reia abonamentul Premium. Dacă editezi detaliile unui element arhivat înainte de reluare, acesta va fi mutat înapoi în seiful tău.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "Confirmă exportul";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Acest export conține datele dvs. din seif în format necriptat. Nu ar trebui să stocați sau să trimiteți fișierul pe canale nesecurizate (cum ar fi e-mail). Ștergeți-l imediat după ce nu îl mai folosiți.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

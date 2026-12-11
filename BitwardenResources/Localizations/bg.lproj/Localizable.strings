@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Е-поща (задължително)";
 "DomainNameRequiredParenthesis" = "Име на домейн (задължително)";
 "APIKeyRequiredParenthesis" = "Ключ за API (задължително)";
+"DomainName" = "Име на домейн";
+"APIKey" = "Ключ за ППИ";
 "Service" = "Услуга";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Архивирането на елементи е платена функционалност. Текущият Ви план не включва достъп до нея.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Прикачването на файлове е платена функционалност. Текущият Ви план не включва достъп до нея.";
 "UpgradeToPremium" = "Надградете до Платения план";
+"ExplorePremium" = "Разгледайте платения план";
 "ThisItemIsArchived" = "Този елемент е архивиран.";
 "YourPremiumSubscriptionEnded" = "Вашият абонамент за платения план е приключил";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Ако искате отново да получите достъп до архива си, трябва да подновите платения си абонамент. Ако редактирате данните за архивиран елемент преди подновяването, той ще бъде върнат в трезора.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Само съхраняваните на това устройство кодове ще бъдат изнесени. Синхронизираните кодове няма да бъдат включени.";
 "ConfirmExport" = "Потвърждаване на изнасянето";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Данните от трезора ви ще се изнесат в незащитен формат. Не го пращайте по незащитени канали като е-поща. Изтрийте файла незабавно след като свършите работата си с него.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Създаване на запис за вписване";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Да не се напомня повече";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте ползването на биометрични данни, за да получавате бързо достъп до трезора си и да попълвате автоматично данните си за вписване. Идете в Настройките за още възможности за отключване.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Име на Изпращането";

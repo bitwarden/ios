@@ -1,7 +1,7 @@
 "About" = "O aplikácii";
 "Add" = "Pridať";
 "AddFolder" = "Pridať priečinok";
-"AnErrorHasOccurred" = "Vyskytla sa chyba.";
+"AnErrorHasOccurred" = "Vyskytla sa chyba";
 "Back" = "Späť";
 "Bitwarden" = "Bitwarden";
 "Cancel" = "Zrušiť";
@@ -338,15 +338,15 @@
 "Share" = "Zdieľať";
 "ShareAll" = "Zdieľať všetko";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
-"MoveToOrganization" = "Presunúť do Organizácie";
+"MoveToOrganization" = "Presunúť do organizácie";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Nie sú žiadne trezory na zobrazenie.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
-"NoOrgsToList" = "Nenašli sa žiadne organizácie.";
+"NoOrgsToList" = "Žiadne organizácie na zobrazenie.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Vyberte trezor, do ktorého chcete túto položku presunúť. Presunutím do iného trezoru sa vlastníctvo položky prevedie na danú organizáciu. Po presunutí už nebudete priamym vlastníkom tejto položky.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
-"MoveToOrgDesc" = "Vyberte organizáciu, do ktorej chcete presunúť túto položku. Presunom do organizácie sa vlastníctvo položky prenáša na túto organizáciu. Po presunutí už nebudete priamym vlastníkom danej položky.";
+"MoveToOrgDesc" = "Vyberte organizáciu, do ktorej chcete túto položku presunúť. Presunutím do organizácie sa vlastníctvo položky prevedie na túto organizáciu. Po presunutí už nebudete priamym vlastníkom tejto položky.";
 "NumberOfWords" = "Počet slov";
 "Passphrase" = "Prístupová fráza";
 "WordSeparator" = "Oddeľovač slov";
@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-mail (povinné)";
 "DomainNameRequiredParenthesis" = "Názov domény (povinné)";
 "APIKeyRequiredParenthesis" = "Kľúč API (povinné)";
+"DomainName" = "Názov domény";
+"APIKey" = "Kľúč API";
 "Service" = "Služba";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Archivovanie položiek je prémiová funkcia. Váš aktuálny plán nezahŕňa prístup k tejto funkcii.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Pridávanie príloh je prémiová funkcia. Váš aktuálny plán nezahŕňa prístup k tejto funkcii.";
 "UpgradeToPremium" = "Upgradovať na Prémium";
+"ExplorePremium" = "Preskúmať Prémium";
 "ThisItemIsArchived" = "Táto položka je archivovaná.";
 "YourPremiumSubscriptionEnded" = "Vaše predplatné Prémium skončilo";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Ak chcete obnoviť prístup k svojmu archívu, reštartujte predplatné Prémium. Ak pred reštartom upravíte podrobnosti archivovanej položky, bude presunutá späť do trezoru.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Exportovať sa budú len miestne kódy v tomto zariadení. Synchronizované kódy nie sú zahrnuté.";
 "ConfirmExport" = "Potvrdiť export";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "V záujme bezpečnosti nezdieľajte ani neposielajte tento súbor nezabezpečenými kanálmi (napríklad e-mailom) a po skončení ho odstráňte.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Vytvoriť prihlasovacie údaje";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Už viac nepripomínať";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v Nastavenia > Zabezpečenie účtu.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Názov Sendu";

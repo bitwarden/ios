@@ -290,7 +290,7 @@
 "StartsWith" = "দিয়ে শুরু হয়";
 "MatchDetection" = "মিল সনাক্তকরণ";
 /* Field label on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Vault" when enabled. */
-"Organization" = "সংগঠন";
+"Organization" = "সংস্থা";
 "HoldYubikeyNearTop" = "আপনার Yubikey ডিভাইসের শীর্ষের কাছে ধরে রাখুন।";
 "TryAgain" = "আবার চেষ্টা করুন";
 "YubiKeyInstructionIos" = "চালিয়ে যেতে, আপনার YubiKey NEO ডিভাইসের পিছনে ধরে রাখুন।";
@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "ইমেল (প্রয়োজনীয়)";
 "DomainNameRequiredParenthesis" = "ডোমেইন নাম (প্রয়োজনীয়)";
 "APIKeyRequiredParenthesis" = "API কী (প্রয়োজনীয়)";
+"DomainName" = "Domain name";
+"APIKey" = "API কী";
 "Service" = "পরিষেবা";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "আইটেম আর্কাইভ করা একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "সংযুক্তি যোগ করা একটি প্রিমিয়াম বৈশিষ্ট্য। আপনার বর্তমান প্ল্যানে এই বৈশিষ্ট্যটিতে অ্যাক্সেস অন্তর্ভুক্ত নয়।";
 "UpgradeToPremium" = "প্রিমিয়ামে আপগ্রেড করুন";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "এই আইটেমটি আর্কাইভ করা হয়েছে।";
 "YourPremiumSubscriptionEnded" = "আপনার প্রিমিয়াম সাবস্ক্রিপশন শেষ হয়েছে";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "আপনার আর্কাইভে অ্যাক্সেস পুনরুদ্ধার করতে, আপনার প্রিমিয়াম সাবস্ক্রিপশন পুনরায় শুরু করুন। পুনরায় শুরু করার আগে আপনি যদি একটি আর্কাইভ করা আইটেমের বিবরণ সম্পাদনা করেন, তবে এটি আপনার ভল্টে ফিরিয়ে দেওয়া হবে।";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "রপ্তানি নিশ্চিত করুন";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "এই রফতানীতে একটি বিনা-এনক্রিপ্টেড করা বিন্যাসে আপনার ভল্ট তথ্য রয়েছে। আপনার রফতানিকৃত হওয়া ফাইল নিরাপত্তাহীন চ্যানেলগুলির মাধ্যমে (যেমন ইমেল) সংরক্ষণ বা প্রেরণ করা উচিত নয়। আপনি এটি ব্যবহার করে কাজ শেষ করার পর সাথে সাথে মুছে ফেলুন।";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

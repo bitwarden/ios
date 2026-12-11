@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email (obbligatoria)";
 "DomainNameRequiredParenthesis" = "Nome dominio (obbligatorio)";
 "APIKeyRequiredParenthesis" = "Chiave API (obbligatoria)";
+"DomainName" = "Domain name";
+"APIKey" = "Chiave API";
 "Service" = "Servizio";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "FirefoxRelay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "L'archiviazione è una funzionalità Premium. Il tuo piano attuale non include questa funzionalità.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Aggiungere allegati è una funzionalità premium. Il tuo piano corrente non include accesso a questa funzionalità.";
 "UpgradeToPremium" = "Passa a Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Questo elemento è archiviato.";
 "YourPremiumSubscriptionEnded" = "Il tuo abbonamento Premium è terminato";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Per recuperare l'accesso al tuo archivio, riavvia il tuo abbonamento Premium. Se modifichi i dettagli di un elemento archiviato prima del riavvio, sarà spostato nella tua cassaforte.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "Conferma esportazione";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Questa esportazione contiene i dati della cassaforte in un formato non crittografato. Non salvare, inviare o condividere il file esportato tramite mezzi non protetti (come le email). Elimina il file il prima possibile.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Crea login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

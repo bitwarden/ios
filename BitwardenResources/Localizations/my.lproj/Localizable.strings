@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "အီးမေးလ် (လိုအပ်သည်)";
 "DomainNameRequiredParenthesis" = "ဒိုမိန်းအမည် (လိုအပ်သည်)";
 "APIKeyRequiredParenthesis" = "API သော့ (လိုအပ်သည်)";
+"DomainName" = "Domain name";
+"APIKey" = "API သော့";
 "Service" = "ဝန်ဆောင်မှု";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ပစ္စည်းများကို archive သို့ထည့်ခြင်းသည် အဆင့်မြင့် အင်္ဂါရပ်တစ်ခုဖြစ်သည်။ သင့်လက်ရှိအစီအစဉ်တွင် ဤအင်္ဂါရပ်သို့ ဝင်ရောက်ခွင့် မပါဝင်ပါ။";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "ပူးတွဲပစ္စည်းများထည့်ခြင်းသည် အဆင့်မြင့် အင်္ဂါရပ်တစ်ခုဖြစ်သည်။ သင့်လက်ရှိအစီအစဉ်တွင် ဤအင်္ဂါရပ်သို့ ဝင်ရောက်ခွင့် မပါဝင်ပါ။";
 "UpgradeToPremium" = "အဆင့်မြင့်သို့ အဆင့်မြှင့်ပါ";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ဤပစ္စည်းကို archive သို့ထည့်ထားသည်။";
 "YourPremiumSubscriptionEnded" = "သင့် အဆင့်မြင့် စာရင်းသွင်းမှု ပြီးဆုံးသွားသည်";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "သင့် archive သို့ ဝင်ရောက်ခွင့် ပြန်လည်ရရန်၊ သင့် အဆင့်မြင့် စာရင်းသွင်းမှုကို ပြန်လည်စတင်ပါ။ ပြန်လည်မစတင်မီ archive သို့ထည့်ထားသော ပစ္စည်းတစ်ခု၏ အသေးစိတ်ကို သင်ပြင်ဆင်ပါက၊ ၎င်းကို သင့်ဗော်လ်တ်သို့ ပြန်ရွှေ့မည်။";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "တင်ပို့မှုကို အတည်ပြုပါ";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "သင့်လုံခြုံရေးအတွက်၊ ဤဖိုင်ကို လုံခြုံမှုမရှိသော လမ်းကြောင်းများ (ဥပမာ အီးမေးလ်) မှတစ်ဆင့် မျှဝေခြင်း သို့မဟုတ် ပေးပို့ခြင်း မပြုပါနှင့်၊ ပြီးသောအခါ ဖျက်ပါ။";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

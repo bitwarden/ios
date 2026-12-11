@@ -81,6 +81,16 @@ protocol AutofillCredentialService: AnyObject {
     /// for the current user.
     ///
     func updateCredentialsInStore() async
+
+    /// Adds or updates the credential identities for a single cipher in the identity store.
+    ///
+    /// Errors are logged rather than thrown, since a failure to update the identity store
+    /// shouldn't fail the operation that changed the cipher.
+    ///
+    /// - Parameter cipherId: The identifier of the cipher whose credential identities should be
+    ///     added or updated.
+    ///
+    func upsertCredentialsInStore(forCipherId cipherId: String) async
 }
 
 /// A default implementation of an `AutofillCredentialService`.
@@ -338,7 +348,7 @@ class DefaultAutofillCredentialService {
     ///
     /// - Parameter userId: The ID of the user whose ciphers and device auth key should be added to the identity store.
     ///
-    private func replaceAllIdentities(userId: String) async {
+    private func replaceAllIdentities(userId: String) async { // swiftlint:disable:this function_body_length
         guard await identityStore.state().isEnabled else { return }
 
         do {
@@ -349,6 +359,7 @@ class DefaultAutofillCredentialService {
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
+            let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
@@ -357,6 +368,7 @@ class DefaultAutofillCredentialService {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
                         accountHasPremium: accountHasPremium,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
                     )
                     identities.append(contentsOf: newIdentities)
                 }
@@ -385,7 +397,10 @@ class DefaultAutofillCredentialService {
                 )
             } else {
                 let identities = decryptedCiphers.compactMap { cipher in
-                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: cipher)
+                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(
+                        from: cipher,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
+                    )
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
                 await flightRecorder.log(
@@ -609,6 +624,16 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
     }
 
+    func upsertCredentialsInStore(forCipherId cipherId: String) async {
+        guard #available(iOS 17.0, *) else { return }
+        do {
+            guard let cipher = try await cipherService.fetchCipher(withId: cipherId) else { return }
+            await upsertCredentialsInStore(for: cipher)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
     // MARK: Private
 
     /// Checks if the vault is locked, unlocking if never session timeout and gets the decrypted cipher
@@ -645,6 +670,7 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,
+            excludeDesktopAppURIs: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
         )
         identities.append(contentsOf: newIdentities)
 

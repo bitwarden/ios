@@ -520,7 +520,7 @@
 "NeverLockWarning" = "Wenn du deine Sperroptionen auf „Nie“ einstellst, bleibt dein Tresor für jeden zugänglich, der Zugriff auf dein Gerät hat. Wenn du diese Option verwendest, solltest du sicherstellen, dass du dein Gerät angemessen schützt.";
 "EnvironmentPageUrlsError" = "Eine oder mehrere der eingegebenen URLs sind ungültig. Bitte überarbeite diese und versuche erneut zu speichern.";
 "GenericErrorMessage" = "Wir konnten deine Anfrage nicht bearbeiten. Bitte versuche es erneut oder kontaktiere uns.";
-"LogInRequested" = "Anmeldung angefordert";
+"LogInRequested" = "Anmeldung angefragt";
 "AreYouTryingToLogIn" = "Versuchst du dich anzumelden?";
 "LogInAttemptByXOnY" = "Anmeldeversuch von %1$@ auf %2$@";
 "DeviceType" = "Gerätetyp";
@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-Mail-Adresse (erforderlich)";
 "DomainNameRequiredParenthesis" = "Domainname (erforderlich)";
 "APIKeyRequiredParenthesis" = "API-Schlüssel (erforderlich)";
+"DomainName" = "Domainname";
+"APIKey" = "API-Schlüssel";
 "Service" = "Dienst";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Das Archivieren von Einträgen ist eine Premium-Funktion. Dein aktueller Tarif umfasst keinen Zugriff auf diese Funktion.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Das Hinzufügen von Anhängen ist eine Premium-Funktion. Dein aktueller Tarif umfasst keinen Zugriff auf diese Funktion.";
 "UpgradeToPremium" = "Auf Premium upgraden";
+"ExplorePremium" = "Premium entdecken";
 "ThisItemIsArchived" = "Dieser Eintrag ist archiviert.";
 "YourPremiumSubscriptionEnded" = "Dein Premium-Abonnement ist abgelaufen";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Starte dein Premium-Abonnement neu, um den Zugriff auf dein Archiv wiederherzustellen. Wenn du die Details für einen archivierten Eintrag vor dem Neustart bearbeitest, wird er wieder zurück in deinen Tresor verschoben.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Es werden nur lokal auf diesem Gerät gespeicherte Codes exportiert. Synchronisierte Codes sind nicht enthalten.";
 "ConfirmExport" = "Export bestätigen";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Dieser Export enthält deine Tresordaten in einem unverschlüsseltem Format. Du solltest sie nicht speichern oder über unsichere Kanäle (z. B. E-Mail) senden. Lösche sie sofort nach ihrer Verwendung.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Zugangsdaten erstellen";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Mich nicht erneut erinnern";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Zugangsdaten auszufüllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send-Name";

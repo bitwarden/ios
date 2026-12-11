@@ -133,6 +133,18 @@ protocol AuthService {
     ///
     func answerLoginRequest(_ request: LoginRequest, approve: Bool) async throws
 
+    /// Checks the supplied master password against any active organization Master Password
+    /// policy after the vault has been unlocked with it, setting `forcePasswordResetReason` if
+    /// the password does not satisfy the policy. Uses the policy captured during the most recent
+    /// SSO/TDE login for this email if one is cached, otherwise falls back to whatever policy
+    /// data is already available via `PolicyService`.
+    ///
+    /// - Parameters:
+    ///   - email: The email of the account that was unlocked.
+    ///   - masterPassword: The master password used to unlock the vault.
+    ///
+    func checkMasterPasswordPolicyAfterUnlock(email: String, masterPassword: String) async throws
+
     /// Check the status of the pending login request for the unauthenticated user.
     ///
     func checkPendingLoginRequest(withId id: String) async throws -> LoginRequest
@@ -307,6 +319,9 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     /// The API service used to make calls related to the account process.
     private let accountAPIService: AccountAPIService
 
+    /// The helper used to know the context the app is running in.
+    private let appContextHelper: AppContextHelper
+
     /// The service used by the application to manage the app's ID.
     private let appIDService: AppIDService
 
@@ -355,6 +370,12 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     /// the callback the `ASWebAuthenticationSession` is configured to match.
     private var singleSignOnCallbackUrl: String { callbackUrl(for: .singleSignOn) }
 
+    /// The master password policy captured from the identity token response during an SSO/TDE
+    /// login, cached (keyed by email) until the user unlocks the vault with their master
+    /// password. Only consumed when the email matches the account being unlocked, to avoid a
+    /// stale policy from one account leaking into a later unlock for a different account.
+    private(set) var ssoMasterPasswordPolicy: (email: String, policy: MasterPasswordPolicyResponseModel?)?
+
     /// The service used by the application to manage account state.
     private let stateService: StateService
 
@@ -372,6 +393,11 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     /// complete the login process after the request is approved.
     private var loginWithDeviceData: AuthRequestResponse?
 
+    /// A task that clears `ssoMasterPasswordPolicy` whenever the active account changes, so a
+    /// policy cached for one account can't be left around after the user switches away without
+    /// unlocking (e.g. to another account, or to no account at all).
+    private var ssoMasterPasswordPolicyResetTask: Task<Void, Never>?
+
     // MARK: Computed Properties
 
     /// The deeplink scheme (`https` or `bitwarden`) the server should use when building auth
@@ -381,9 +407,13 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     }
 
     /// Whether the current environment and OS support the HTTPS auth connector callback — Cloud
-    /// regions (those exposing an `authCallbackHost`) on iOS 17.4+.
+    /// regions (those exposing an `authCallbackHost`) on iOS 17.4+, in the main app only. App
+    /// extensions don't have the Associated Domains the HTTPS callback requires, so
+    /// `ASWebAuthenticationSession` would reject it; they use the `bitwarden://` custom scheme.
     private var supportsHttpsAuthCallback: Bool {
         guard #available(iOS 17.4, *) else { return false }
+        // TODO: PM-47970 Remove once the extensions have Associated Domains and are listed in the AASA files.
+        guard appContextHelper.appContext == .mainApp else { return false }
         return environmentService.region.authCallbackHost != nil
     }
 
@@ -393,6 +423,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     ///
     /// - Parameters:
     ///   - accountAPIService: The API service used to make calls related to the account process.
+    ///   - appContextHelper: The helper used to know the context the app is running in.
     ///   - appIDService: The service used by the application to manage the app's ID.
     ///   - authAPIService: The API service used to make calls related to the auth process.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
@@ -409,6 +440,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     ///
     init(
         accountAPIService: AccountAPIService,
+        appContextHelper: AppContextHelper,
         appIDService: AppIDService,
         authAPIService: AuthAPIService,
         clientService: ClientService,
@@ -423,6 +455,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
         trustDeviceService: TrustDeviceService,
     ) {
         self.accountAPIService = accountAPIService
+        self.appContextHelper = appContextHelper
         self.appIDService = appIDService
         self.authAPIService = authAPIService
         self.clientService = clientService
@@ -435,6 +468,18 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
         self.stateService = stateService
         self.systemDevice = systemDevice
         self.trustDeviceService = trustDeviceService
+
+        // Clear the cached SSO/TDE master password policy whenever the active account changes,
+        // so it doesn't linger if the user switches away (or logs out) without unlocking.
+        ssoMasterPasswordPolicyResetTask = Task { [weak self, stateService] in
+            for await _ in await stateService.activeAccountIdPublisher().values {
+                self?.ssoMasterPasswordPolicy = nil
+            }
+        }
+    }
+
+    deinit {
+        ssoMasterPasswordPolicyResetTask?.cancel()
     }
 
     // MARK: Methods
@@ -454,6 +499,19 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             requestApproved: approve,
         )
         _ = try await authAPIService.answerLoginRequest(loginRequest.id, requestModel: requestModel)
+    }
+
+    func checkMasterPasswordPolicyAfterUnlock(email: String, masterPassword: String) async throws {
+        let cached = ssoMasterPasswordPolicy
+        ssoMasterPasswordPolicy = nil
+        let policy = cached?.email == email ? cached?.policy : nil
+
+        try await checkMasterPasswordPolicies(
+            isPreAuth: false,
+            masterPassword: masterPassword,
+            masterPasswordPolicy: policy,
+            username: email,
+        )
     }
 
     func checkPendingLoginRequest(withId id: String) async throws -> LoginRequest {
@@ -770,6 +828,12 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             email: email,
         )
 
+        // Cache the master password policy so it can be checked once the user unlocks the vault
+        // with their master password (covers both the direct master password unlock method and
+        // the TDE "approve with master password" flow, which is reached via the
+        // `AuthError.requireDecryptionOptions` throw below).
+        ssoMasterPasswordPolicy = (email, response.masterPasswordPolicy)
+
         return try await unlockMethod(for: response)
     }
 
@@ -792,6 +856,17 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
 
         // Get the identity token to log in to Bitwarden.
         let response = try await getIdentityTokenResponse(email: email, request: twoFactorRequest)
+
+        // Cache the master password policy so it can be checked once the user unlocks the vault
+        // with their master password. Only applies to SSO/TDE logins that also required two-factor
+        // authentication, where the policy from the first (pre-2FA) identity token response was
+        // never captured because that attempt threw `twoFactorRequired` before reaching the
+        // caching in `loginWithSingleSignOn`. Plain password logins already have their policy
+        // checked above via `preAuthForcePasswordResetReason`, so caching it again here would
+        // just cause it to be redundantly re-checked once the vault is unlocked.
+        if case .authorizationCode = twoFactorRequest.authenticationMethod {
+            ssoMasterPasswordPolicy = (email, response.masterPasswordPolicy)
+        }
 
         // If it's assigned then we need to update the required reset password and remove the cache.
         if preAuthForcePasswordResetReason != nil {
@@ -993,12 +1068,14 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             }
 
             // Create the account.
-            let urls = await stateService.getPreAuthEnvironmentURLs()
+            let urls = await environmentService.getPreAuthURLs()
             let account = try Account(identityTokenResponseModel: identityTokenResponse, environmentURLs: urls)
             try await saveAccount(account, identityTokenResponse: identityTokenResponse)
 
             // Get the config so it gets updated for this particular user.
             await configService.getConfig(forceRefresh: true, isPreAuth: false)
+
+            await markAccountSetupOnboardingPendingIfNeeded(userId: account.profile.userId)
 
             return identityTokenResponse
         } catch let error as IdentityTokenRequestError {
@@ -1049,6 +1126,22 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             }
             // Re-throw the error.
             throw error
+        }
+    }
+
+    /// Marks account setup onboarding as pending if this is the first login for the account on this
+    /// device, so the onboarding steps are evaluated once the user completes authentication.
+    ///
+    /// - Parameter userId: The user ID of the account that logged in.
+    ///
+    private func markAccountSetupOnboardingPendingIfNeeded(userId: String) async {
+        guard await configService.getFeatureFlag(.accountSetupOnboardingOnSignIn) else { return }
+        do {
+            if try await stateService.getPendingAccountSetupOnboarding(userId: userId) == nil {
+                try await stateService.setPendingAccountSetupOnboarding(true, userId: userId)
+            }
+        } catch {
+            errorReporter.log(error: error)
         }
     }
 

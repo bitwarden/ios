@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "El. paštas (būtinas)";
 "DomainNameRequiredParenthesis" = "Domeno vardas (būtina)";
 "APIKeyRequiredParenthesis" = "API raktas (būtinas)";
+"DomainName" = "Domain name";
+"APIKey" = "API raktas";
 "Service" = "Paslauga";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "„Firefox Relay“";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Elementų archyvavimas yra „Premium“ funkcija. Jūsų dabartinis planas nesuteikia prieigos prie šios funkcijos.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Priedų pridėjimas yra „Premium“ funkcija. Jūsų dabartinis planas nesuteikia prieigos prie šios funkcijos.";
 "UpgradeToPremium" = "Atnaujinti į „Premium“";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Šis elementas yra archyvuotas.";
 "YourPremiumSubscriptionEnded" = "Jūsų „Premium“ prenumerata baigėsi";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Norėdami atgauti prieigą prie savo archyvo, atnaujinkite „Premium“ prenumeratą. Jei prieš atnaujindami redaguosite archyvuoto elemento duomenis, jis bus perkeltas atgal į jūsų saugyklą.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "Patvirtinti eksportavimą";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Šiame eksporte yra jūsų saugyklos duomenys nešifruotu formatu. Neturėtumėte saugoti ar siųsti eksportuoto failo nesaugiais kanalais (pvz., el. paštu). Ištrinkite jį iš karto, kai baigsite naudoti.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

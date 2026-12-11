@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email (kinakailangan)";
 "DomainNameRequiredParenthesis" = "Pangalan ng domain (kinakailangan)";
 "APIKeyRequiredParenthesis" = "API key (kinakailangan)";
+"DomainName" = "Domain name";
+"APIKey" = "API key";
 "Service" = "Serbisyo";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Ang pag-archive ng mga item ay isang Premium na feature. Ang iyong kasalukuyang plano ay hindi kasama ang access sa feature na ito.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Ang pagdaragdag ng mga attachment ay isang Premium na feature. Ang iyong kasalukuyang plano ay hindi kasama ang access sa feature na ito.";
 "UpgradeToPremium" = "Mag-upgrade sa Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Ang item na ito ay naka-archive.";
 "YourPremiumSubscriptionEnded" = "Natapos ang iyong Premium subscription";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Upang mabawi ang access sa iyong archive, i-restart ang iyong Premium subscription. Kung mag-e-edit ka ng mga detalye para sa isang naka-archive na item bago mag-restart, ililipat ito pabalik sa iyong baul.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "Kumpirmahin ang pag-export";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Naglalaman ng unencrypted vault data mo ang export na ito. Hindi mo dapat ilagay o ipadala ang file gamit ang hindi ligtas na mga paraan (tulad ng email). Burahin ito kaagad pagkagamit.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

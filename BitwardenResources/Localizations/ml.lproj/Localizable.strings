@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "ഇമെയിൽ (ആവശ്യമാണ്)";
 "DomainNameRequiredParenthesis" = "ഡൊമെയ്ൻ നാമം (ആവശ്യമാണ്)";
 "APIKeyRequiredParenthesis" = "API കീ (ആവശ്യമാണ്)";
+"DomainName" = "Domain name";
+"APIKey" = "API കീ";
 "Service" = "സേവനം";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "ഇനങ്ങൾ ആർക്കൈവ് ചെയ്യുന്നത് ഒരു പ്രീമിയം സവിശേഷതയാണ്. നിങ്ങളുടെ നിലവിലെ പ്ലാനിൽ ഈ സവിശേഷതയിലേക്കുള്ള ആക്സസ് ഉൾപ്പെടുന്നില്ല.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "അറ്റാച്ച്മെന്റുകൾ ചേർക്കുന്നത് ഒരു പ്രീമിയം സവിശേഷതയാണ്. നിങ്ങളുടെ നിലവിലെ പ്ലാനിൽ ഈ സവിശേഷതയിലേക്കുള്ള ആക്സസ് ഉൾപ്പെടുന്നില്ല.";
 "UpgradeToPremium" = "പ്രീമിയത്തിലേക്ക് അപ്ഗ്രേഡ് ചെയ്യുക";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "ഈ ഇനം ആർക്കൈവ് ചെയ്തിരിക്കുന്നു.";
 "YourPremiumSubscriptionEnded" = "നിങ്ങളുടെ പ്രീമിയം സബ്സ്ക്രിപ്ഷൻ അവസാനിച്ചു";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "നിങ്ങളുടെ ആർക്കൈവിലേക്കുള്ള ആക്സസ് വീണ്ടെടുക്കുന്നതിന്, നിങ്ങളുടെ പ്രീമിയം സബ്സ്ക്രിപ്ഷൻ പുനരാരംഭിക്കുക. പുനരാരംഭിക്കുന്നതിന് മുമ്പ് നിങ്ങൾ ഒരു ആർക്കൈവ് ചെയ്ത ഇനത്തിന്റെ വിശദാംശങ്ങൾ എഡിറ്റ് ചെയ്യുകയാണെങ്കിൽ, അത് നിങ്ങളുടെ വോൾട്ടിലേക്ക് തിരികെ മാറ്റപ്പെടും.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "കയറ്റുമതി സ്ഥിരീകരിക്കുക";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "ഈ എക്‌സ്‌പോർട്ടിൽ എൻക്രിപ്റ്റ് ചെയ്യാത്ത ഫോർമാറ്റിൽ നിങ്ങളുടെ വാൾട് ഡാറ്റ അടങ്ങിയിരിക്കുന്നു. എക്‌സ്‌പോർട് ചെയ്ത ഫയൽ സുരക്ഷിതമല്ലാത്ത ചാനലുകളിൽ (ഇമെയിൽ പോലുള്ളവ) നിങ്ങൾ സംഭരിക്കുകയോ അയയ്ക്കുകയോ ചെയ്യരുത്. നിങ്ങൾ ഇത് ഉപയോഗിച്ചുകഴിഞ്ഞാലുടൻ അത് മായ്ച്ചുകളയണം.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

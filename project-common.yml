@@ -2,7 +2,7 @@ options:
   createIntermediateGroups: true
   deploymentTarget:
     iOS: 15.0
-    watchOS: 8.0
+    watchOS: 9.0
   groupSortPosition: top
   usesTabs: false
   indentWidth: 4
@@ -14,13 +14,13 @@ include:
 packages:
   BitwardenSdk:
     url: https://github.com/bitwarden/sdk-swift
-    revision: 677a979e8f137f67979cabed9a88e9805009e80e # 4.0.0-9039-365fb98
+    revision: a1344e32c2b8937bfb05c27a549b87f025a02eba # 4.0.0-10167-569e775
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    exactVersion: 12.14.0
+    exactVersion: 13.2.0
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
-    exactVersion: 1.19.4
+    exactVersion: 1.19.7
   ViewInspector:
     url: https://github.com/nalexn/ViewInspector
     exactVersion: 0.10.5

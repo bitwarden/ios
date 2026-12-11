@@ -25,6 +25,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var clientService: MockClientService!
     var configService: MockConfigService!
     var environmentService: MockEnvironmentService!
+    var environmentStateService: MockEnvironmentStateService!
     var errorReporter: MockErrorReporter!
     var fillAssistRepository: MockFillAssistRepository!
     var flightRecorder: MockFlightRecorder!
@@ -112,7 +113,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         clientCertificateService = MockClientCertificateService()
         clientRegistration = MockRegistrationClientProtocol()
         configService = MockConfigService()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
+        environmentStateService = MockEnvironmentStateService()
         errorReporter = MockErrorReporter()
         fillAssistRepository = MockFillAssistRepository()
         flightRecorder = MockFlightRecorder()
@@ -152,6 +154,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             clientService: clientService,
             configService: configService,
             environmentService: environmentService,
+            environmentStateService: environmentStateService,
             errorReporter: errorReporter,
             fillAssistRepository: fillAssistRepository,
             flightRecorder: flightRecorder,
@@ -185,6 +188,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         clientService = nil
         configService = nil
         environmentService = nil
+        environmentStateService = nil
         errorReporter = nil
         fillAssistRepository = nil
         keychainService = nil
@@ -539,7 +543,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -552,7 +560,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_getEnvironmentURLsError() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLsError = StateServiceError.noAccounts
+        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noAccounts
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -565,7 +573,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_isAuthenticatedError() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticatedError = BitwardenTestError.example
         stateService.userIds = ["1"]
 
@@ -580,7 +592,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_matchingAccountDifferentBaseURL() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultEU.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -593,8 +609,14 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     /// there are multiple matches for the user's email.
     func test_existingAccountUserId_multipleMatching() async throws {
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
-        stateService.environmentURLs["2"] = .defaultEU
+        let environmentURLsByUserId: [String: EnvironmentURLData] = [
+            "1": .defaultUS,
+            "2": .defaultEU,
+        ]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.isAuthenticated["2"] = true
         stateService.userIds = ["1", "2"]
@@ -613,7 +635,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_notAuthenticated() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = false
         stateService.userIds = ["1"]
 
@@ -2200,7 +2226,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         let account = Account.fixture(settings: .fixture(environmentURLs: urls))
         stateService.accounts = [account]
         _ = try await subject.setActiveAccount(userId: account.profile.userId)
-        XCTAssertTrue(environmentService.didLoadURLsForActiveAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
     }
 
     /// `setActiveAccount(userId: )` succeeds when there is a match.
@@ -2863,6 +2889,51 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertTrue(changeKdfService.needsKdfUpdateToMinimumsCalled)
         XCTAssertFalse(changeKdfService.updateKdfToMinimumsCalled)
         XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `unlockVaultWithPassword(password:)` checks the entered master password against any
+    /// active organization Master Password policy after a successful unlock.
+    func test_unlockVaultWithPassword_checksMasterPasswordPolicy() async throws {
+        let account = Account.fixture(profile: .fixture(
+            userDecryptionOptions: UserDecryptionOptions(
+                hasMasterPassword: true,
+                masterPasswordUnlock: .fixture(),
+                keyConnectorOption: nil,
+                trustedDeviceOption: nil,
+            ),
+        ))
+        stateService.activeAccount = account
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+
+        try await subject.unlockVaultWithPassword(password: "password")
+
+        XCTAssertEqual(authService.checkMasterPasswordPolicyAfterUnlockEmail, "user@bitwarden.com")
+        XCTAssertEqual(authService.checkMasterPasswordPolicyAfterUnlockMasterPassword, "password")
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `unlockVaultWithPassword(password:)` does not let a failure in the Master Password policy
+    /// check propagate out or block an unlock that already succeeded — it logs the error instead.
+    func test_unlockVaultWithPassword_masterPasswordPolicyCheckError_doesNotThrow() async throws {
+        let account = Account.fixture(profile: .fixture(
+            userDecryptionOptions: UserDecryptionOptions(
+                hasMasterPassword: true,
+                masterPasswordUnlock: .fixture(),
+                keyConnectorOption: nil,
+                trustedDeviceOption: nil,
+            ),
+        ))
+        stateService.activeAccount = account
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+        authService.checkMasterPasswordPolicyAfterUnlockResult = .failure(BitwardenTestError.example)
+
+        await assertAsyncDoesNotThrow {
+            try await subject.unlockVaultWithPassword(password: "password")
+        }
+
+        XCTAssertFalse(vaultTimeoutService.isLocked(userId: "1"))
+        XCTAssertEqual(stateService.masterPasswordHashes["1"], "hashed")
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
     }
 
     /// `logout` throws an error with no accounts.
@@ -3563,6 +3634,19 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.email, "UNLOCK_SALT")
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.kdfParams, .pbkdf2(iterations: 600_000))
+
+        XCTAssertEqual(client.requests.count, 1)
+        let body = try XCTUnwrap(client.requests[0].body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let authenticationData = try XCTUnwrap(json["authenticationData"] as? [String: Any])
+        let authenticationKdf = try XCTUnwrap(authenticationData["kdf"] as? [String: Any])
+        XCTAssertEqual(authenticationData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(authenticationKdf["iterations"] as? Int, 600_000)
+        let unlockData = try XCTUnwrap(json["unlockData"] as? [String: Any])
+        let unlockKdf = try XCTUnwrap(unlockData["kdf"] as? [String: Any])
+        XCTAssertEqual(unlockData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(unlockKdf["iterations"] as? Int, 600_000)
+
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(

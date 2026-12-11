@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-pošta (obavezno)";
 "DomainNameRequiredParenthesis" = "Naziv domene (obavezno)";
 "APIKeyRequiredParenthesis" = "API ključ (obavezno)";
+"DomainName" = "Domain name";
+"APIKey" = "API ključ";
 "Service" = "Usluga";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arhiviranje stavki je Premium značajka. Vaš trenutni plan ne uključuje pristup ovoj značajki.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Dodavanje privitaka je Premium značajka. Vaš trenutni plan ne uključuje pristup ovoj značajki.";
 "UpgradeToPremium" = "Nadogradi na Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Ova stavka je arhivirana.";
 "YourPremiumSubscriptionEnded" = "Vaša Premium pretplata je završila";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Za povratak pristupa svojoj arhivi, ponovo pokrenite svoju Premium pretplatu. Ako uredite detalje arhivirane stavke prije ponovnog pokretanja, bit će vraćena u vaš trezor.";
@@ -1306,3 +1309,11 @@
 "OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
 "ConfirmExport" = "Potvrdi izvoz";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Ovaj izvoz sadrži podatke trezora u nešifriranom obliku! Izvezenu datoteku se ne bi smjelo pohranjivati ili slati putem nesigurnih kanala (npr. e-poštom). Izbrišite je odmah nakon završetka korištenja.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
