@@ -47,6 +47,22 @@ struct UriStateTests {
         #expect(UriState(uri: uri).desktopAppPairing == nil)
     }
 
+    /// `desktopAppPairing` is updated when `uri` changes.
+    @Test
+    func desktopAppPairing_uriChanged() {
+        var subject = UriState(uri: "https://bitwarden.com")
+        #expect(subject.desktopAppPairing == nil)
+
+        subject.uri = DesktopAutotypePairingURI.fixtureURI
+        #expect(subject.desktopAppPairing == .valid(appName: "Microsoft Teams"))
+
+        subject.uri = "desktopapp://invalid"
+        #expect(subject.desktopAppPairing == .invalid)
+
+        subject.uri = ""
+        #expect(subject.desktopAppPairing == nil)
+    }
+
     /// `isDesktopAppURI` returns `true` for desktop app URIs, whether or not they're valid
     /// pairings.
     @Test(arguments: [
