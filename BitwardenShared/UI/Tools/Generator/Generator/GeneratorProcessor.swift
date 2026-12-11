@@ -16,6 +16,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
         & HasGeneratorRepository
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasStateService
 
@@ -259,7 +260,7 @@ final class GeneratorProcessor: StateProcessor<GeneratorState, GeneratorAction, 
         case .username:
             NewCipherOptions(username: state.generatedValue)
         }
-        let hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        let hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
         coordinator.navigate(to: .addLogin(hasPremium: hasPremium, newCipherOptions: newCipherOptions))
     }
 

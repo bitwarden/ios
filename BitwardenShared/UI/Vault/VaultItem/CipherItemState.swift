@@ -497,6 +497,7 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
         if let overrideTOTPState {
             newLoginState.totpState = overrideTOTPState
         }
+        newLoginState.isAutotypeGAFeatureFlagEnabled = loginState.isAutotypeGAFeatureFlagEnabled
         loginState = newLoginState
         name = overrideName ?? cipherView.name
         notes = cipherView.notes ?? ""

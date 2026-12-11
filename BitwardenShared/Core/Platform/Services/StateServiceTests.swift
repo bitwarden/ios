@@ -270,209 +270,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(didSwitch)
     }
 
-    /// `doesAccountHavePremium(userId:)` checks the given account regardless of which account is
-    /// currently active.
-    func test_doesAccountHavePremium_checksExplicitAccountNotActiveAccount() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "1")))
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "2")))
-        try await subject.setActiveAccount(userId: "1")
-
-        let activeAccountHasPremium = await subject.doesAccountHavePremium(userId: "1")
-        let otherAccountHasPremium = await subject.doesAccountHavePremium(userId: "2")
-
-        XCTAssertFalse(activeAccountHasPremium)
-        XCTAssertTrue(otherAccountHasPremium)
-    }
-
-    /// `doesAccountHavePremium(userId:)` resolves Premium granted by an organization against the
-    /// given account's organizations, not the active account's.
-    func test_doesAccountHavePremium_explicitAccountOrganizationTrue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "1")))
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "2")))
-        try await subject.setActiveAccount(userId: "1")
-        try await dataStore.replaceOrganizations([.fixture(enabled: true, usersGetPremium: true)], userId: "2")
-
-        let activeAccountHasPremium = await subject.doesAccountHavePremium(userId: "1")
-        let otherAccountHasPremium = await subject.doesAccountHavePremium(userId: "2")
-
-        XCTAssertFalse(activeAccountHasPremium)
-        XCTAssertTrue(otherAccountHasPremium)
-    }
-
-    /// `doesAccountHavePremium(userId:)` checks the active account when passed `nil`.
-    func test_doesAccountHavePremium_nilUserIdChecksActiveAccount() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "1")))
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "2")))
-        try await subject.setActiveAccount(userId: "2")
-
-        let hasPremium = await subject.doesAccountHavePremium(userId: nil)
-
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesAccountHavePremium(userId:)` with a user ID that has no account throws an error
-    /// internally which is logged and returns `false` as default.
-    func test_doesAccountHavePremium_unknownUserIdLogsErrorAndReturnsFalse() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "1")))
-
-        let hasPremium = await subject.doesAccountHavePremium(userId: "2")
-
-        XCTAssertFalse(hasPremium)
-        XCTAssertEqual(errorReporter.errors as? [StateServiceError], [.noAccounts])
-    }
-
-    /// `doesAccountHavePremiumPersonally(userId:)` checks the given account regardless of which
-    /// account is currently active.
-    func test_doesAccountHavePremiumPersonally_checksExplicitAccountNotActiveAccount() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "1")))
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "2")))
-        try await subject.setActiveAccount(userId: "1")
-
-        let activeAccountHasPremium = await subject.doesAccountHavePremiumPersonally(userId: "1")
-        let otherAccountHasPremium = await subject.doesAccountHavePremiumPersonally(userId: "2")
-
-        XCTAssertFalse(activeAccountHasPremium)
-        XCTAssertTrue(otherAccountHasPremium)
-    }
-
-    /// `doesAccountHavePremiumPersonally(userId:)` checks the active account when passed `nil`.
-    func test_doesAccountHavePremiumPersonally_nilUserIdChecksActiveAccount() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false, userId: "1")))
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "2")))
-        try await subject.setActiveAccount(userId: "2")
-
-        let hasPremium = await subject.doesAccountHavePremiumPersonally(userId: nil)
-
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesAccountHavePremiumPersonally(userId:)` with a user ID that has no account throws an
-    /// error internally which is logged and returns `false` as default.
-    func test_doesAccountHavePremiumPersonally_unknownUserIdLogsErrorAndReturnsFalse() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true, userId: "1")))
-
-        let hasPremium = await subject.doesAccountHavePremiumPersonally(userId: "2")
-
-        XCTAssertFalse(hasPremium)
-        XCTAssertEqual(errorReporter.errors as? [StateServiceError], [.noAccounts])
-    }
-
-    /// `doesActiveAccountHavePremium()` with Premium personally and no organizations returns true.
-    func test_doesActiveAccountHavePremium_personalTrue_noOrganization() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with no Premium personally and no organizations returns
-    /// false.
-    func test_doesActiveAccountHavePremium_personalFalse_noOrganization() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with nil Premium personally and no organizations returns
-    /// false.
-    func test_doesActiveAccountHavePremium_personalNil_noOrganization() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: nil)))
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with Premium personally and an organization without Premium
-    /// returns true.
-    func test_doesActiveAccountHavePremium_personalTrue_organizationFalse() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        try await dataStore.replaceOrganizations([.fixture(usersGetPremium: false)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with no Premium personally and an organization with Premium
-    /// returns true.
-    func test_doesActiveAccountHavePremium_personalFalse_organizationTrue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        try await dataStore.replaceOrganizations([.fixture(usersGetPremium: true)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with Premium personally and an organization with Premium
-    /// returns true.
-    func test_doesActiveAccountHavePremium_personalTrue_organizationTrue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        try await dataStore.replaceOrganizations([.fixture(usersGetPremium: true)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with Premium personally and an organization with Premium
-    /// but disabled returns true.
-    func test_doesActiveAccountHavePremium_personalTrue_organizationTrueDisabled() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        try await dataStore.replaceOrganizations([.fixture(enabled: false, usersGetPremium: true)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with no Premium personally and an organization with Premium
-    /// but disabled returns false.
-    func test_doesActiveAccountHavePremium_personalFalse_organizationTrueDisabled() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        try await dataStore.replaceOrganizations([.fixture(enabled: false, usersGetPremium: true)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with no Premium personally and an organization with Premium
-    /// for a different user returns false.
-    func test_doesActiveAccountHavePremium_personalFalse_organizationTrueForOtherUser() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        try await dataStore.replaceOrganizations([.fixture(enabled: true, usersGetPremium: true)], userId: "2")
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremium()` with no accounts throws error internally which is logged and returns
-    /// `false` as default.
-    func test_doesActiveAccountHavePremium_throwsNoAccountLogsErrorAndReturnsFalse() async throws {
-        let hasPremium = await subject.doesActiveAccountHavePremium()
-        XCTAssertFalse(hasPremium)
-        XCTAssertEqual(errorReporter.errors as? [StateServiceError], [.noActiveAccount])
-    }
-
-    /// `doesActiveAccountHavePremiumPersonally()` returns true when the user has Premium personally.
-    func test_doesActiveAccountHavePremiumPersonally_personalTrue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        let hasPremium = await subject.doesActiveAccountHavePremiumPersonally()
-        XCTAssertTrue(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremiumPersonally()` returns false when the user has no personal
-    /// Premium, even when an organization grants Premium.
-    func test_doesActiveAccountHavePremiumPersonally_personalFalse_organizationTrue() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        try await dataStore.replaceOrganizations([.fixture(usersGetPremium: true)], userId: "1")
-        let hasPremium = await subject.doesActiveAccountHavePremiumPersonally()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremiumPersonally()` returns false when personal Premium is nil.
-    func test_doesActiveAccountHavePremiumPersonally_personalNil() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: nil)))
-        let hasPremium = await subject.doesActiveAccountHavePremiumPersonally()
-        XCTAssertFalse(hasPremium)
-    }
-
-    /// `doesActiveAccountHavePremiumPersonally()` with no accounts throws error internally which is
-    /// logged and returns `false` as default.
-    func test_doesActiveAccountHavePremiumPersonally_throwsNoAccountLogsErrorAndReturnsFalse() async throws {
-        let hasPremium = await subject.doesActiveAccountHavePremiumPersonally()
-        XCTAssertFalse(hasPremium)
-        XCTAssertEqual(errorReporter.errors as? [StateServiceError], [.noActiveAccount])
-    }
-
     /// `getAccessTokenExpirationDate(userId:)` gets the user's access token expiration date.
     func test_getAccessTokenExpirationDate() async throws {
         let date1 = Date(year: 2025, month: 1, day: 1)
@@ -3088,33 +2885,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(appSettingsStore.usesKeyConnector["1"], true)
     }
 
-    /// `shouldDoArchiveOnboarding()` returns `true` when active account is Premium
-    /// and the archive onboarding has not been shown yet.
-    func test_shouldDoArchiveOnboarding_true() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        appSettingsStore.archiveOnboardingShown = false
-        let shouldDoArchiveOnboarding = await subject.shouldDoArchiveOnboarding()
-        XCTAssertTrue(shouldDoArchiveOnboarding)
-    }
-
-    /// `shouldDoArchiveOnboarding()` returns `false` when active account is Premium
-    /// and the archive onboarding has already been shown.
-    func test_shouldDoArchiveOnboarding_onboardingAlreadyShown() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-        appSettingsStore.archiveOnboardingShown = true
-        let shouldDoArchiveOnboarding = await subject.shouldDoArchiveOnboarding()
-        XCTAssertFalse(shouldDoArchiveOnboarding)
-    }
-
-    /// `shouldDoArchiveOnboarding()` returns `false` when active account is not Premium
-    /// and the archive onboarding has not been shown yet.
-    func test_shouldDoArchiveOnboarding_noPremium() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        appSettingsStore.archiveOnboardingShown = false
-        let shouldDoArchiveOnboarding = await subject.shouldDoArchiveOnboarding()
-        XCTAssertFalse(shouldDoArchiveOnboarding)
-    }
-
     /// `syncToAuthenticatorPublisher()` returns a publisher for the user's sync to authenticator settings.
     func test_syncToAuthenticatorPublisher() async throws {
         await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
@@ -3199,7 +2969,7 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(publishedValues, [true, false])
     }
 
-    /// `updateProfile(from:isPremiumTrialEnabled:userId:)` updates the user's profile from the
+    /// `updateProfile(from:userId:)` updates the user's profile from the
     /// profile response.
     func test_updateProfile() async throws {
         await subject.addAccount(
@@ -3230,7 +3000,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 securityStamp: "new stamp",
                 twoFactorEnabled: true,
             ),
-            isPremiumTrialEnabled: true,
             userId: "1",
         )
 
@@ -3252,24 +3021,6 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 ),
             ),
         )
-    }
-
-    /// `updateProfile(from:isPremiumTrialEnabled:userId:)` doesn't store the profile's reverse
-    /// Premium trial end date, and clears a stored one, when the trial isn't enabled.
-    func test_updateProfile_premiumTrialNotEnabled() async throws {
-        await subject.addAccount(.fixture(profile: .fixture(
-            premiumTrialEndDate: Date(year: 2025, month: 1, day: 24),
-            userId: "1",
-        )))
-
-        await subject.updateProfile(
-            from: .fixture(premiumTrialEndDate: Date(year: 2025, month: 2, day: 24)),
-            isPremiumTrialEnabled: false,
-            userId: "1",
-        )
-
-        let updatedAccount = try await subject.getActiveAccount()
-        XCTAssertNil(updatedAccount.profile.premiumTrialEndDate)
     }
 }
 

@@ -212,6 +212,16 @@ class CipherServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertEqual(cipherDataStore.deleteCipherUserId, "1")
     }
 
+    /// `deleteCipherWithLocalStorage(id:userId:)` deletes the cipher from the data store for the
+    /// specified user.
+    func test_deleteCipherWithLocalStorage_userId() async throws {
+        stateService.activeAccount = .fixture()
+        try await subject.deleteCipherWithLocalStorage(id: "id", userId: "2")
+
+        XCTAssertEqual(cipherDataStore.deleteCipherId, "id")
+        XCTAssertEqual(cipherDataStore.deleteCipherUserId, "2")
+    }
+
     /// `downloadAttachment(withId:cipherId:)` downloads the attachment and returns the associated data.
     func test_downloadAttachment() async throws {
         client.result = .httpSuccess(testData: .downloadAttachment)
