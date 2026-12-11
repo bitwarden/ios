@@ -15,6 +15,9 @@ struct SendListState: Sendable {
         sendPolicyOptions.enforcedAccessType != nil
     }
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive: Bool = false
+
     /// Is the view searching.
     var isSearching: Bool = false
 

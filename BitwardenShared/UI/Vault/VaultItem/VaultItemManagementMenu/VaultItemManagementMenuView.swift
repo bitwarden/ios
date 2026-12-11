@@ -24,6 +24,9 @@ struct VaultItemManagementMenuView: View {
     /// The flag for whether to show the move to organization options.
     let isMoveToOrganizationEnabled: Bool
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive = false
+
     /// The flag for whether to show the restore option.
     let isRestoreEnabled: Bool
 
@@ -45,8 +48,10 @@ struct VaultItemManagementMenuView: View {
                 .accessibilityIdentifier("RestoreButton")
             }
 
-            Button(Localizations.attachments) {
+            Button {
                 store.send(.attachments)
+            } label: {
+                PremiumTrialMenuLabel(isPremiumTrialActive: isPremiumTrialActive, title: Localizations.attachments)
             }
 
             if isCloneEnabled {
@@ -68,8 +73,10 @@ struct VaultItemManagementMenuView: View {
             }
 
             if isArchiveEnabled {
-                AsyncButton(Localizations.archive) {
+                AsyncButton {
                     await store.perform(.archiveItem)
+                } label: {
+                    PremiumTrialMenuLabel(isPremiumTrialActive: isPremiumTrialActive, title: Localizations.archive)
                 }
             } else if isUnarchiveEnabled {
                 AsyncButton(Localizations.unarchive) {
@@ -98,6 +105,7 @@ struct VaultItemManagementMenuView: View {
         isCollectionsEnabled: true,
         isDeleteEnabled: true,
         isMoveToOrganizationEnabled: true,
+        isPremiumTrialActive: true,
         isRestoreEnabled: true,
         isUnarchiveEnabled: false,
         isVfo1FoundationFeatureFlagEnabled: false,

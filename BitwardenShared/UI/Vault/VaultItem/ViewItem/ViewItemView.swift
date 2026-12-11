@@ -89,6 +89,7 @@ struct ViewItemView: View {
                     isCollectionsEnabled: isCollectionsEnabled,
                     isDeleteEnabled: isDeleteEnabled,
                     isMoveToOrganizationEnabled: isMoveToOrganizationEnabled,
+                    isPremiumTrialActive: store.state.loadingState.data?.isPremiumTrialActive ?? false,
                     isRestoreEnabled: isRestoredEnabled,
                     isUnarchiveEnabled: isUnarchiveEnabled,
                     isVfo1FoundationFeatureFlagEnabled: isVfo1FoundationFeatureFlagEnabled,

@@ -701,6 +701,7 @@ private extension ViewItemProcessor {
                     itemState.loginState.totpState = totpState
                     itemState.allUserCollections = collections
                     itemState.folderName = folder?.name
+                    itemState.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
                     itemState.isVfo1FoundationFeatureFlagEnabled = isVfo1FoundationFeatureFlagEnabled
                     itemState.organizationName = organization?.name
                     itemState.ownershipOptions = ownershipOptions

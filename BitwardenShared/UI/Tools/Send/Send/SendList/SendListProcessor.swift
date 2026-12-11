@@ -61,6 +61,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         case let .addItemPressed(sendType):
             await addNewSend(sendType: sendType)
         case .appeared:
+            state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
             state.shouldShowUpgradedToPremiumActionCard = await services.billingService
                 .shouldShowUpgradedToPremiumActionCard()
         case .dismissUpgradedToPremiumActionCard:

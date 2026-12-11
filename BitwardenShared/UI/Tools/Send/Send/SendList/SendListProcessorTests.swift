@@ -32,6 +32,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         billingRepository = MockBillingRepository()
         billingRepository.isInAppUpgradeAvailableReturnValue = false
         billingService = MockBillingService()
+        billingService.premiumTrialStateReturnValue = .noTrial
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
@@ -655,6 +656,30 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     func test_sendItemDeleted() {
         subject.sendItemDeleted()
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.sendDeleted))
+    }
+
+    // MARK: Reverse Premium Trial Tests
+
+    /// `perform(.appeared)` sets `isPremiumTrialActive` while the user's reverse Premium trial is
+    /// running.
+    @MainActor
+    func test_perform_appeared_premiumTrial_active() async {
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+
+        await subject.perform(.appeared)
+
+        XCTAssertTrue(subject.state.isPremiumTrialActive)
+    }
+
+    /// `perform(.appeared)` leaves `isPremiumTrialActive` off without a running trial.
+    @MainActor
+    func test_perform_appeared_premiumTrial_notActive() async {
+        await subject.perform(.appeared)
+
+        XCTAssertFalse(subject.state.isPremiumTrialActive)
     }
 
     // MARK: Upgraded to Premium Action Card Tests
