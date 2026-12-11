@@ -22,6 +22,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     var configService: MockConfigService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var syncService: MockSyncService!
     var subject: DefaultBillingService!
@@ -38,6 +39,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         syncService = MockSyncService()
@@ -47,6 +49,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
             debounceInterval: .milliseconds(100),
@@ -352,7 +355,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// which a Premium account's attention card needs to pick up.
     @Test
     func premiumStatusChanged_alreadyHasPremium_forceSyncs() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         await subject.premiumStatusChanged()
 
@@ -365,9 +368,9 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// even when the sync lands Premium.
     @Test
     func premiumStatusChanged_premiumLanded_onlySyncs() async throws {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         syncService.fetchSyncHandler = {
-            stateService.doesActiveAccountHavePremiumResult = true
+            premiumStatusService.doesActiveAccountHavePremiumResult = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()

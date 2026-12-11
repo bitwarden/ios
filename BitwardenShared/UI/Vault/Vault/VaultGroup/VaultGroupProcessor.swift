@@ -23,6 +23,7 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         & HasEventService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasSearchProcessorMediatorFactory
         & HasStateService
         & HasSyncService
@@ -220,7 +221,7 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// Loads whether the current account has Premium subscription.
     ///
     private func loadHasPremiumAccount() async {
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
     }
 
     /// Checks available item types user can create.

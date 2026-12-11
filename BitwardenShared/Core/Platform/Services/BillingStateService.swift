@@ -48,11 +48,11 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Upgrade Eligibility
 
-    /// Returns whether the user meets the eligibility criteria for the Premium upgrade.
+    /// Returns whether the active account is old enough to be offered the Premium upgrade.
     ///
-    /// - Returns: `true` if the user is eligible for the Premium upgrade.
+    /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
     ///
-    func isPremiumUpgradeEligible() async -> Bool
+    func isAccountOldEnoughForPremiumUpgrade() async -> Bool
 
     // MARK: Premium Upgrade Pending
 

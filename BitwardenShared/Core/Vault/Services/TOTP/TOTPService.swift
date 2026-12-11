@@ -29,6 +29,9 @@ struct DefaultTOTPService: TOTPService {
     private let clientService: ClientService
     /// The service used by the application for sharing data with other apps.
     private let pasteboardService: PasteboardService
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used by the application to manage account state.
     private let stateService: StateService
 
@@ -38,14 +41,17 @@ struct DefaultTOTPService: TOTPService {
     /// - Parameters:
     ///   - clientService: The service used by the application to handle encryption and decryption tasks.
     ///   - pasteboardService: The service used by the application for sharing data with other apps.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - stateService: The service used by the application to manage account state.
     init(
         clientService: ClientService,
         pasteboardService: PasteboardService,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
     ) {
         self.clientService = clientService
         self.pasteboardService = pasteboardService
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
     }
 
@@ -78,7 +84,7 @@ struct DefaultTOTPService: TOTPService {
     }
 
     func isTotpAuthorized(for cipher: CipherWithOrgTOTPStatus) async -> Bool {
-        let accountHasPremium = await stateService.doesActiveAccountHavePremium()
+        let accountHasPremium = await premiumStatusService.doesActiveAccountHavePremium()
         return cipher.organizationUseTotp || accountHasPremium
     }
 }

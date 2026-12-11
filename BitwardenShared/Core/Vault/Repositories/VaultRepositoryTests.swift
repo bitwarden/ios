@@ -34,6 +34,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     var premiumAccount = Account.fixture(profile: .fixture(hasPremiumPersonally: true))
     var organizationService: MockOrganizationService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var subject: DefaultVaultRepository!
     var syncService: MockSyncService!
@@ -76,6 +77,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         totpService = MockTOTPService()
         vaultListDirectorStrategyFactory = MockVaultListDirectorStrategyFactory()
         vaultTimeoutService = MockVaultTimeoutService()
+        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
 
         clientAttachments = clientService.mockVault.clientAttachments
@@ -99,6 +101,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             folderService: folderService,
             organizationService: organizationService,
             policyService: policyService,
+            premiumStatusService: premiumStatusService,
             settingsService: MockSettingsService(),
             stateService: stateService,
             syncService: syncService,
@@ -129,6 +132,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         organizationService = nil
         policyService = nil
         now = nil
+        premiumStatusService = nil
         stateService = nil
         subject = nil
         timeProvider = nil
@@ -907,11 +911,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
     /// `doesActiveAccountHavePremium()` returns whether the active account has access to Premium features.
     func test_doesActiveAccountHavePremium() async throws {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
         var hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertTrue(hasPremium)
 
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertFalse(hasPremium)
     }
@@ -1661,7 +1665,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_getTOTPKeyIfAllowedToCopy_accountHasPremium() async throws {
         stateService.activeAccount = .fixture()
         stateService.disableAutoTotpCopyByUserId["1"] = false
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
         let totpKey = try await subject.getTOTPKeyIfAllowedToCopy(cipher: .fixture(
             login: .fixture(totp: "123"),
             organizationUseTotp: false,
@@ -1675,7 +1679,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_getTOTPKeyIfAllowedToCopy_orgUsesTOTPAndAccountHasPremium() async throws {
         stateService.activeAccount = .fixture()
         stateService.disableAutoTotpCopyByUserId["1"] = false
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
         let totpKey = try await subject.getTOTPKeyIfAllowedToCopy(cipher: .fixture(
             login: .fixture(totp: "123"),
             organizationUseTotp: true,
@@ -2191,7 +2195,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipherCollections_unarchivesNonPremiumUser() async throws {
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
 
         let archivedCipher = CipherView.fixture(archivedDate: .now, id: "123")
         try await subject.updateCipherCollections(archivedCipher)
@@ -2209,7 +2213,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipherCollections_doesNotUnarchivePremiumUser() async throws {
         stateService.activeAccount = premiumAccount
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
 
         let archivedCipher = CipherView.fixture(archivedDate: .now, id: "123")
         try await subject.updateCipherCollections(archivedCipher)
@@ -2226,7 +2230,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipherCollections_notArchivedCipher() async throws {
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
 
         let cipher = CipherView.fixture(archivedDate: nil, id: "123")
         try await subject.updateCipherCollections(cipher)
@@ -2307,7 +2311,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_updateCipherCollections_sdkCipherOperations_unarchivesNonPremiumUser() async throws {
         configService.featureFlagsBool[.sdkCipherOperations] = true
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         let archivedCipher = CipherView.fixture(archivedDate: .now, collectionIds: ["1"], id: "123")
         clientCiphers.updateCollectionReturnValue = archivedCipher
 
@@ -2343,7 +2347,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipher_unarchivesNonPremiumUser() async throws {
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         client.result = .httpSuccess(testData: .cipherResponse)
 
         let archivedCipher = CipherView.fixture(archivedDate: .now, id: "123")
@@ -2360,7 +2364,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipher_doesNotUnarchivePremiumUser() async throws {
         stateService.activeAccount = premiumAccount
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = true
         client.result = .httpSuccess(testData: .cipherResponse)
 
         let archivedCipher = CipherView.fixture(archivedDate: .now, id: "123")
@@ -2376,7 +2380,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     @MainActor
     func test_updateCipher_notArchivedCipher() async throws {
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         client.result = .httpSuccess(testData: .cipherResponse)
 
         let cipher = CipherView.fixture(archivedDate: nil, id: "123")
@@ -2424,7 +2428,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_updateCipher_sdkCipherOperations_unarchivesNonPremiumUser() async throws {
         configService.featureFlagsBool[.sdkCipherOperations] = true
         stateService.activeAccount = nonPremiumAccount
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         let archivedCipher = CipherView.fixture(archivedDate: .now, id: "123", login: .fixture())
         clientCiphers.editReturnValue = archivedCipher
 

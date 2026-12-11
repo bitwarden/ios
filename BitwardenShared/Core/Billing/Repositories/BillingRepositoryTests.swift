@@ -11,6 +11,7 @@ struct BillingRepositoryTests {
 
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let storefrontService: MockStorefrontService
     let subject: DefaultBillingRepository
     let vaultRepository: MockVaultRepository
@@ -20,12 +21,14 @@ struct BillingRepositoryTests {
     init() {
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService()
         storefrontService = MockStorefrontService()
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
             billingStateService: billingStateService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             storefrontService: storefrontService,
             vaultRepository: vaultRepository,
         )
@@ -50,7 +53,8 @@ struct BillingRepositoryTests {
     @Test
     func isPremiumUpgradeBannerAvailable_cipherCountThrows() async {
         storefrontService.isUSStorefrontReturnValue = true
-        billingStateService.isPremiumUpgradeEligibleReturnValue = true
+        billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = true
+        premiumStatusService.doesActiveAccountHavePremiumResult = false
         vaultRepository.hasMinimumCipherCountResult = .failure(BitwardenTestError.example)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -60,25 +64,28 @@ struct BillingRepositoryTests {
     }
 
     /// `isPremiumUpgradeBannerAvailable()` returns `true` only when the vault has the minimum cipher count,
-    /// the user is eligible for Premium upgrade, and the storefront is US.
+    /// the account is old enough, the user doesn't have Premium, and the storefront is US.
     @Test(arguments: [
-        (hasMinimumCipherCount: false, isEligible: true, isUSStorefront: true, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: false, isUSStorefront: true, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: true, isUSStorefront: false, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: true, isUSStorefront: true, expectedResult: true),
+        (hasMinimumCipherCount: false, hasPremium: false, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: true, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: false, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: true, isUSStorefront: false, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: true, isUSStorefront: true, expected: true),
     ])
     func isPremiumUpgradeBannerAvailable_conditions(
         hasMinimumCipherCount: Bool,
-        isEligible: Bool,
+        hasPremium: Bool,
+        isOldEnough: Bool,
         isUSStorefront: Bool,
-        expectedResult: Bool,
+        expected: Bool,
     ) async {
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
-        billingStateService.isPremiumUpgradeEligibleReturnValue = isEligible
+        billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = isOldEnough
+        premiumStatusService.doesActiveAccountHavePremiumResult = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
-        #expect(result == expectedResult)
+        #expect(result == expected)
     }
 }
