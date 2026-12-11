@@ -143,67 +143,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         }
     }
 
-    // MARK: Premium Upgrade Eligibility
-
-    /// `isAccountOldEnoughForPremiumUpgrade()` returns `true` when the account is 7+ days old.
-    @Test
-    func isAccountOldEnoughForPremiumUpgrade_true() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
-
-        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
-        #expect(isOldEnough)
-    }
-
-    /// `isAccountOldEnoughForPremiumUpgrade()` returns `true` even when the banner has been dismissed,
-    /// since dismissal is a separate concern checked via `getPremiumUpgradeBannerDismissed(userId:)`.
-    @Test
-    func isAccountOldEnoughForPremiumUpgrade_bannerDismissed() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
-        appSettingsStore.premiumUpgradeBannerDismissedByUserId["1"] = true
-
-        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
-        #expect(isOldEnough)
-    }
-
-    /// `isAccountOldEnoughForPremiumUpgrade()` returns `false` when account is less than 7 days old.
-    @Test
-    func isAccountOldEnoughForPremiumUpgrade_accountTooNew() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge + 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
-
-        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
-        #expect(!isOldEnough)
-    }
-
-    /// `isAccountOldEnoughForPremiumUpgrade()` returns `false` when account has no creation date.
-    @Test
-    func isAccountOldEnoughForPremiumUpgrade_noCreationDate() async {
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: nil,
-            hasPremiumPersonally: false,
-        )))
-
-        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
-        #expect(!isOldEnough)
-    }
-
     // MARK: Premium Upgrade Pending
 
     /// `getPremiumUpgradePending()` returns `false` when no value has been set.

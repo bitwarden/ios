@@ -2497,15 +2497,6 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPremiumUpgradeBannerDismissed(dismissed, userId: userId)
     }
 
-    // MARK: Premium Upgrade Eligibility
-
-    func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
-    }
-
     // MARK: Premium Upgrade Pending
 
     func getPremiumUpgradePending(userId: String?) async throws -> Bool {
