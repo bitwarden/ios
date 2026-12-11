@@ -172,7 +172,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
             buttonWithAccessibilityLabel: Localizations.removeDesktopAppX(Localizations.invalidAppPairing),
         )
         try button.tap()
-        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 0))
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "desktop"))
     }
 
     /// A desktop app URI is shown as a desktop app with a remove button, rather than as an editable
@@ -197,7 +197,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
             buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
         )
         try button.tap()
-        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 1))
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "desktop"))
     }
 
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.
@@ -437,7 +437,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
         let button = try subject.inspect().find(button: Localizations.remove)
         try button.tap()
-        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 0))
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "id"))
     }
 
     /// Updating the uri text field dispatches the `.uriChanged()` action.

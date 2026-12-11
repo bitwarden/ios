@@ -167,7 +167,7 @@ struct AddEditLoginItemView: View {
             ContentBlock {
                 ForEachIndexed(store.state.uris) { index, uriState in
                     if let desktopAppPairing = store.state.desktopAppPairing(for: uriState) {
-                        desktopAppField(desktopAppPairing, index: index)
+                        desktopAppField(desktopAppPairing, id: uriState.id)
                     } else {
                         uriField(uriState, index: index)
                     }
@@ -225,9 +225,9 @@ struct AddEditLoginItemView: View {
     ///
     /// - Parameters:
     ///   - pairing: The desktop app pairing to display.
-    ///   - index: The index of the URI in the login's URIs.
+    ///   - id: The ID of the URI.
     ///
-    private func desktopAppField(_ pairing: UriState.DesktopAppPairing, index: Int) -> some View {
+    private func desktopAppField(_ pairing: UriState.DesktopAppPairing, id: UriState.ID) -> some View {
         BitwardenTextValueField(
             title: Localizations.desktopApp,
             value: pairing.appName,
@@ -239,7 +239,7 @@ struct AddEditLoginItemView: View {
             if store.state.editView {
                 Button {
                     withAnimation {
-                        store.send(.removeUriPressed(index: index))
+                        store.send(.removeUriPressed(id: id))
                     }
                 } label: {
                     SharedAsset.Icons.minusCircle24.swiftUIImage
@@ -288,7 +288,7 @@ struct AddEditLoginItemView: View {
                 }
                 Button(Localizations.remove, role: .destructive) {
                     withAnimation {
-                        store.send(.removeUriPressed(index: index))
+                        store.send(.removeUriPressed(id: uriState.id))
                     }
                 }
             } label: {

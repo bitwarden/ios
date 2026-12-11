@@ -2642,6 +2642,32 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.loginState.fido2Credentials, [])
     }
 
+    /// `receive(_:)` with `.removeUriPressed` removes the URI with the matching ID.
+    @MainActor
+    func test_receive_removeUriPressed() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
+    }
+
+    /// `receive(_:)` with `.removeUriPressed` for a URI that was already removed doesn't remove
+    /// another URI, e.g. when a remove button is tapped twice quickly.
+    @MainActor
+    func test_receive_removeUriPressed_alreadyRemoved() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
+    }
+
     /// `receive(_:)` with `.collectionToggleChanged` updates the selected collection IDs for the cipher.
     @MainActor
     func test_receive_collectionToggleChanged() {
