@@ -33,11 +33,11 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var notificationService: MockNotificationService!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var reviewPromptService: MockReviewPromptService!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
-    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var storefrontService: MockStorefrontService!
     var subject: VaultListProcessor!
@@ -76,13 +76,13 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         notificationService = MockNotificationService()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         reviewPromptService = MockReviewPromptService()
 
         searchProcessorMediator = MockSearchProcessorMediator()
         searchProcessorMediatorFactory = MockSearchProcessorMediatorFactory()
         searchProcessorMediatorFactory.makeReturnValue = searchProcessorMediator
 
-        premiumStatusService = MockPremiumStatusService()
         stateService = MockStateService()
         storefrontService = MockStorefrontService()
         syncService = MockSyncService()
@@ -140,11 +140,11 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         masterPasswordRepromptHelper = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         premiumUpgradeHelper = nil
         reviewPromptService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
-        premiumStatusService = nil
         stateService = nil
         storefrontService = nil
         subject = nil
@@ -568,7 +568,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// once a sync reveals that the user has Premium.
     @MainActor
     func test_perform_streamSyncComplete_archiveGroupNavigatesAfterPremiumGranted() async throws {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         let archiveItem = VaultListItem(id: "Archive", hasPremium: true, itemType: .group(.archive, 0))
 
         let task = Task { [subject = self.subject] in
@@ -630,7 +630,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     @MainActor
     func test_perform_streamSyncComplete_updatesHasPremium() {
         subject.state.hasPremium = false
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let task = Task { [subject = self.subject] in
             await subject?.perform(.streamSyncComplete)
@@ -638,10 +638,10 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         defer { task.cancel() }
         // The sync-complete subject replays on subscribe, so wait for that emission to be handled
         // before sending a real one.
-        waitFor(premiumStatusService.doesActiveAccountHavePremiumCalled)
+        waitFor(premiumStatusService.doesAccountHavePremiumCalled)
 
-        premiumStatusService.doesActiveAccountHavePremiumCalled = false
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumCallsCount = 0
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         syncService.syncCompleteSubject.send(())
 
         waitFor(subject.state.hasPremium)
@@ -861,7 +861,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` updates whether to show the archive onboarding card.
     @MainActor
     func test_perform_appeared_loadArchiveOnboarding() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         stateService.archiveOnboardingShown = false
 
         await subject.perform(.appeared)
@@ -872,7 +872,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` loads hasPremium state when user has Premium.
     @MainActor
     func test_perform_appeared_hasPremium_true() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.appeared)
 
@@ -882,7 +882,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` loads hasPremium state when user doesn't have Premium.
     @MainActor
     func test_perform_appeared_hasPremium_false() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         await subject.perform(.appeared)
 

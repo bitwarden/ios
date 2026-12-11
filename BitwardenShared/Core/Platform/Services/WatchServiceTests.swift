@@ -35,7 +35,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         clientService = MockClientService()
         environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -225,7 +225,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     /// Premium features.
     @Test
     func syncWithWatch_noPremium_sendsNeedPremium() async throws {
-        premiumStatusService.doesAccountHavePremiumByUserId["1"] = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }
@@ -242,7 +242,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     /// Premium features.
     @Test
     func syncWithWatch_premium_proceedsToSync() async throws {
-        premiumStatusService.doesAccountHavePremiumByUserId["1"] = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }

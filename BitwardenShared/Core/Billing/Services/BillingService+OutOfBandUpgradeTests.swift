@@ -51,7 +51,7 @@ struct BillingServiceOutOfBandUpgradeTests {
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         subject = DefaultBillingService(
@@ -127,11 +127,16 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_transitions(testCase: TransitionTestCase) async {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         billingStateService.getPreviousPersonalPremiumReturnValue = testCase.previous
-        premiumStatusService.doesAccountHavePremiumPersonallyByUserId["1"] = testCase.personalPremium
         let hasPremium = testCase.personalPremium || testCase.organizationPremium
-        premiumStatusService.doesAccountHavePremiumBeyondTrialByUserId["1"] = hasPremium
-        premiumStatusService.doesAccountHavePremiumByUserId["1"] = hasPremium
-        premiumStatusService.setPersonalPremium(!testCase.personalPremium, userId: "2")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialClosure = { userId in
+            userId == "1" ? hasPremium : !testCase.personalPremium
+        }
+        premiumStatusService.doesAccountHavePremiumClosure = { userId in
+            userId == "1" ? hasPremium : !testCase.personalPremium
+        }
+        premiumStatusService.doesAccountHavePremiumPersonallyClosure = { userId in
+            userId == "1" ? testCase.personalPremium : !testCase.personalPremium
+        }
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -149,7 +154,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withCardWriteError_logsError() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setUpgradedToPremiumActionCardVisibleThrowableError = BitwardenTestError.example
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -163,7 +170,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withGrant_selfHosted_recordsWithoutCard() async {
         environmentService.region = .selfHosted
         billingStateService.getPreviousPersonalPremiumReturnValue = false
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -176,7 +185,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     @Test
     func detectOutOfBandUpgrade_withReadError_logsError() async {
         billingStateService.getPreviousPersonalPremiumThrowableError = BitwardenTestError.example
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -191,7 +202,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withSaveError_logsErrorWithoutCard() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setPreviousPersonalPremiumThrowableError = BitwardenTestError.example
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 

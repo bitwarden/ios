@@ -152,14 +152,14 @@ class DefaultAutofillCredentialService {
     /// The service used to manage copy/pasting from the device's clipboard.
     private let pasteboardService: PasteboardService
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// Provides the present time.
     private let timeProvider: TimeProvider
 
     /// The service used by the application to validate TOTP keys and produce TOTP values
     private let totpService: TOTPService
-
-    /// The service used to determine whether an account has access to Premium features.
-    private let premiumStatusService: PremiumStatusService
 
     /// The service used by the application to manage account state.
     private let stateService: StateService
