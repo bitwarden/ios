@@ -18,6 +18,7 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var clientService: MockClientService!
     var environmentService: MockEnvironmentService!
     var organizationService: MockOrganizationService!
+    var premiumStatusService: MockPremiumStatusService!
     var sendService: MockSendService!
     var stateService: MockStateService!
     var syncService: MockSyncService!
@@ -31,6 +32,7 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         clientService = MockClientService()
         environmentService = MockEnvironmentService.withDefaults()
         organizationService = MockOrganizationService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         sendService = MockSendService()
         stateService = MockStateService()
         syncService = MockSyncService()
@@ -38,6 +40,7 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             clientService: clientService,
             environmentService: environmentService,
             organizationService: organizationService,
+            premiumStatusService: premiumStatusService,
             sendService: sendService,
             stateService: stateService,
             syncService: syncService,
@@ -49,6 +52,7 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         client = nil
         clientService = nil
         organizationService = nil
+        premiumStatusService = nil
         sendService = nil
         stateService = nil
         syncService = nil
@@ -132,11 +136,11 @@ class SendRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
     /// `doesActiveAccountHavePremium()` returns whether the active account has access to Premium features.
     func test_doesActiveAccountHavePremium() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         var hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertTrue(hasPremium)
 
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         hasPremium = await subject.doesActiveAccountHavePremium()
         XCTAssertFalse(hasPremium)
     }

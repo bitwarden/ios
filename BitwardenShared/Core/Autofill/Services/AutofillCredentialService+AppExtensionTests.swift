@@ -37,6 +37,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
     var identityStore: MockCredentialIdentityStore!
     var notificationCenterService: MockNotificationCenterService!
     var pasteboardService: MockPasteboardService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var timeProvider: MockTimeProvider!
     var totpService: MockTOTPService!
@@ -66,6 +67,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         identityStore = MockCredentialIdentityStore()
         notificationCenterService = MockNotificationCenterService()
         pasteboardService = MockPasteboardService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
         totpService = MockTOTPService()
@@ -86,6 +88,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
             identityStore: identityStore,
             notificationCenterService: notificationCenterService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             timeProvider: timeProvider,
             totpService: totpService,
@@ -112,6 +115,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         identityStore = nil
         notificationCenterService = nil
         pasteboardService = nil
+        premiumStatusService = nil
         stateService = nil
         timeProvider = nil
         totpService = nil
@@ -145,7 +149,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
             return identityStore.saveCredentialIdentitiesCalled
         }
 
-        XCTAssertTrue(stateService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertTrue(identityStore.saveCredentialIdentitiesCalled)
         XCTAssertEqual(
             identityStore.saveCredentialIdentitiesIdentities,

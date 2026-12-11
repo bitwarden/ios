@@ -27,6 +27,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     var masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
@@ -52,6 +53,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         masterPasswordRepromptHelper = MockMasterPasswordRepromptHelper()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
 
         searchProcessorMediator = MockSearchProcessorMediator()
         searchProcessorMediatorFactory = MockSearchProcessorMediatorFactory()
@@ -76,6 +78,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 stateService: stateService,
                 syncService: syncService,
@@ -104,6 +107,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         premiumUpgradeHelper = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
         stateService = nil
@@ -260,7 +264,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     /// `perform(_:)` with `.appeared` updates the state depending on if the user has Premium account.
     @MainActor
     func test_perform_appeared_hasPremiumAccount() {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         let task = Task {
             await subject.perform(.appeared)
@@ -863,6 +867,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 timeProvider: timeProvider,
                 vaultRepository: vaultRepository,
@@ -929,6 +934,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 timeProvider: timeProvider,
                 vaultRepository: vaultRepository,
@@ -1144,6 +1150,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 vaultRepository: vaultRepository,
             ),

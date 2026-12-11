@@ -20,6 +20,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var generatorRepository: MockGeneratorRepository!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var reviewPromptService: MockReviewPromptService!
     var stateService: MockStateService!
     var subject: GeneratorProcessor!
@@ -37,6 +38,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = MockGeneratorRepository()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         reviewPromptService = MockReviewPromptService()
         stateService = MockStateService()
 
@@ -53,6 +55,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         reviewPromptService = nil
         stateService = nil
         subject = nil
@@ -69,6 +72,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
                 generatorRepository: generatorRepository,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
+                premiumStatusService: premiumStatusService,
                 reviewPromptService: reviewPromptService,
                 stateService: stateService,
             ),
@@ -638,13 +642,13 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// password prefilled and the user's premium status.
     @MainActor
     func test_perform_createLoginPressed_password() async {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         subject.state.generatorType = .password
         subject.state.generatedValue = "password"
 
         await subject.perform(.createLoginPressed)
 
-        XCTAssertTrue(stateService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertEqual(
             coordinator.routes.last,
             .addLogin(hasPremium: false, newCipherOptions: NewCipherOptions(password: "password")),
@@ -1204,6 +1208,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 generatorRepository: generatorRepository,
+                premiumStatusService: premiumStatusService,
             ),
             state: GeneratorState(savePasswordHistory: false),
         )

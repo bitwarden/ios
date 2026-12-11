@@ -38,6 +38,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
 
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: DefaultBillingService
 
@@ -47,6 +48,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
         billingStateService = MockBillingStateService()
         billingStateService.getPremiumUpgradePendingReturnValue = false
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         subject = DefaultBillingService(
@@ -55,6 +57,7 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
             configService: MockConfigService(),
             environmentService: MockEnvironmentService.withDefaults(),
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: MockSyncService(),
             debounceInterval: .milliseconds(100),
@@ -119,8 +122,8 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
         ),
     ])
     func premiumUpgradeLifecycleState_derivation(testCase: DerivationTestCase) async {
-        stateService.doesActiveAccountHavePremiumPersonallyResult = testCase.personalPremium
-        stateService.doesActiveAccountHavePremiumResult = testCase.personalPremium
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.personalPremium
+        premiumStatusService.doesAccountHavePremiumReturnValue = testCase.personalPremium
             || testCase.organizationPremium
         billingStateService.getPremiumUpgradePendingReturnValue = testCase.pending
 
@@ -133,8 +136,8 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
     /// parameter, not the active account.
     @Test
     func premiumUpgradeLifecycleState_givenUserId_derivesThatAccount() async {
-        stateService.setActiveAccountPersonalPremium(true)
-        stateService.setPersonalPremium(false, userId: "2")
+        premiumStatusService.doesAccountHavePremiumClosure = { userId in userId != "2" }
+        premiumStatusService.doesAccountHavePremiumPersonallyClosure = { userId in userId != "2" }
         billingStateService.getPremiumUpgradePendingClosure = { userId in userId == "2" }
 
         let result = await subject.premiumUpgradeLifecycleState(userId: "2")
@@ -160,7 +163,8 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
     /// flag can't be read for an account without Premium.
     @Test
     func premiumUpgradeLifecycleState_pendingReadError_noPremium() async {
-        stateService.setActiveAccountPersonalPremium(false)
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         billingStateService.getPremiumUpgradePendingThrowableError = BitwardenTestError.example
 
         let result = await subject.premiumUpgradeLifecycleState()
@@ -174,8 +178,8 @@ struct BillingServicePremiumUpgradeLifecycleStateTests {
     /// demonstrably has.
     @Test
     func premiumUpgradeLifecycleState_pendingReadError_organizationPremium() async {
-        stateService.doesActiveAccountHavePremiumPersonallyResult = false
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         billingStateService.getPremiumUpgradePendingThrowableError = BitwardenTestError.example
 
         let result = await subject.premiumUpgradeLifecycleState()

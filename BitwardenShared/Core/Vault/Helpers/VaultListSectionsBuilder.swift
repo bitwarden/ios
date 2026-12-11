@@ -102,10 +102,10 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     let configService: ConfigService
     /// The service used by the application to report non-fatal errors.
     let errorReporter: ErrorReporter
+    /// The service used to determine whether an account has access to Premium features.
+    let premiumStatusService: PremiumStatusService
     /// Vault list data prepared to  be used by the builder.
     var preparedData: VaultListPreparedData
-    /// The service used by the application to manage account state.
-    let stateService: StateService
     /// The vault list data to build.
     private var vaultListData = VaultListData()
 
@@ -117,23 +117,23 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     ///   - collectionHelper: The helper functions for collections.
     ///   - configService: The service used by the application to determine feature flag state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - preparedData: `VaultListPreparedData` to be used as input to build the sections where the caller
     ///   decides which to include depending on the builder methods called.
-    ///   - stateService: The service used by the application to manage account state.
     init(
         clientService: ClientService,
         collectionHelper: CollectionHelper,
         configService: ConfigService,
         errorReporter: ErrorReporter,
-        stateService: StateService,
+        premiumStatusService: PremiumStatusService,
         withData preparedData: VaultListPreparedData,
     ) {
         self.clientService = clientService
         self.collectionHelper = collectionHelper
         self.configService = configService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.preparedData = preparedData
-        self.stateService = stateService
     }
 
     // MARK: Methods
@@ -352,7 +352,7 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     func addHiddenItemsSection() async -> VaultListSectionsBuilder {
         var items: [VaultListItem] = []
 
-        let hasPremium = await stateService.doesActiveAccountHavePremium()
+        let hasPremium = await premiumStatusService.doesActiveAccountHavePremium()
         items.append(
             VaultListItem(
                 id: "Archive",

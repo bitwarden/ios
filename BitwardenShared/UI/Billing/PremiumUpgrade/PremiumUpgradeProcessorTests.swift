@@ -19,6 +19,7 @@ struct PremiumUpgradeProcessorTests {
     let coordinator: MockCoordinator<BillingRoute, Void>
     let delegate: MockPremiumUpgradeProcessorDelegate
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: PremiumUpgradeProcessor
 
@@ -40,11 +41,13 @@ struct PremiumUpgradeProcessorTests {
         delegate = MockPremiumUpgradeProcessorDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         let services = ServiceContainer.withMocks(
             billingService: billingService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
         )
         subject = PremiumUpgradeProcessor(
@@ -94,7 +97,7 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.appeared` dismisses the view when the user already has Premium.
     @Test
     func perform_appeared_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.appeared)
 
@@ -147,7 +150,7 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.retryFetchPriceTapped` dismisses the view when the user already has Premium.
     @Test
     func perform_retryFetchPriceTapped_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.retryFetchPriceTapped)
 
