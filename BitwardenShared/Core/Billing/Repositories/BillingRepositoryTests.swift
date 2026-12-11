@@ -105,7 +105,7 @@ struct BillingRepositoryTests {
     ) async {
         setUpAvailableBanner(accountAge: isOldEnough ? Constants.premiumUpgradeBannerAccountAge : 0)
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
-        premiumStatusService.doesAccountHavePremiumReturnValue = hasPremium
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -142,7 +142,7 @@ struct BillingRepositoryTests {
     /// - Parameter accountAge: The age of the active account.
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
-        premiumStatusService.doesAccountHavePremiumReturnValue = false
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: now.addingTimeInterval(-accountAge)))
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)

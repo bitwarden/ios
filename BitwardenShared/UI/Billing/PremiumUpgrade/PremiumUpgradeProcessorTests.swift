@@ -43,6 +43,7 @@ struct PremiumUpgradeProcessorTests {
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         premiumStatusService.doesAccountHavePremiumReturnValue = false
         let services = ServiceContainer.withMocks(
             billingService: billingService,
@@ -97,12 +98,26 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.appeared` dismisses the view when the user already has Premium.
     @Test
     func perform_appeared_hasPremium_dismisses() async {
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.appeared)
 
         #expect(coordinator.routes.last == .dismiss)
         #expect(!billingService.getPremiumPlanCalled)
+    }
+
+    /// `perform(_:)` with `.appeared` keeps the view open and fetches the price for a reverse
+    /// Premium trial user.
+    @Test
+    func perform_appeared_premiumTrial_fetchesPremiumPrice() async {
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes.isEmpty)
+        #expect(billingService.getPremiumPlanCalled)
     }
 
     /// `perform(_:)` with `.appeared` sets `isSelfHosted` to `false` when the billing service reports not self-hosted.
@@ -150,6 +165,7 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.retryFetchPriceTapped` dismisses the view when the user already has Premium.
     @Test
     func perform_retryFetchPriceTapped_hasPremium_dismisses() async {
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.retryFetchPriceTapped)

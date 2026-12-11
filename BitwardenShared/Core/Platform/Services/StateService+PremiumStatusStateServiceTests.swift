@@ -2,6 +2,7 @@
 
 import BitwardenKit
 import BitwardenKitMocks
+import Foundation
 import Testing
 
 @testable import BitwardenShared
@@ -71,6 +72,27 @@ struct StateServicePremiumStatusStateServiceTests {
     func getHasPremiumPersonally_unknownUserId() async {
         await #expect(throws: StateServiceError.noAccounts) {
             try await subject.getHasPremiumPersonally(userId: "unknown")
+        }
+    }
+
+    /// `getPremiumTrialEndDate(userId:)` returns the reverse Premium trial end date stored with
+    /// the given account, or with the active account when no account is given.
+    @Test
+    func getPremiumTrialEndDate() async throws {
+        let endDate = Date(year: 2027, month: 1, day: 2)
+        await subject.addAccount(.fixture(profile: .fixture(premiumTrialEndDate: nil, userId: "1")))
+        await subject.addAccount(.fixture(profile: .fixture(premiumTrialEndDate: endDate, userId: "2")))
+        try await subject.setActiveAccount(userId: "1")
+
+        #expect(try await subject.getPremiumTrialEndDate(userId: nil) == nil)
+        #expect(try await subject.getPremiumTrialEndDate(userId: "2") == endDate)
+    }
+
+    /// `getPremiumTrialEndDate(userId:)` throws when there is no active account.
+    @Test
+    func getPremiumTrialEndDate_noActiveAccount() async {
+        await #expect(throws: StateServiceError.noActiveAccount) {
+            try await subject.getPremiumTrialEndDate(userId: nil)
         }
     }
 }

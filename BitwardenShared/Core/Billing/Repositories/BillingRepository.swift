@@ -88,7 +88,7 @@ class DefaultBillingRepository: BillingRepository {
 
     func isPremiumUpgradeBannerAvailable() async -> Bool {
         guard await isInAppUpgradeAvailable(),
-              await !premiumStatusService.doesActiveAccountHavePremium(),
+              await !premiumStatusService.doesActiveAccountHavePremiumBeyondTrial(),
               await isAccountOldEnoughForPremiumUpgrade()
         else { return false }
         do {

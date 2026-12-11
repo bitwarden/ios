@@ -162,6 +162,7 @@ class SyncAPIServiceTests: BitwardenTestCase {
                     email: "user@bitwarden.com",
                     id: "c8aa1e36-4427-11ee-be56-0242ac120002",
                     organizations: [],
+                    premiumTrialEndDate: Date(year: 2027, month: 1, day: 2),
                     privateKey: "private key",
                     providerOrganizations: [],
                     securityStamp: "stamp",

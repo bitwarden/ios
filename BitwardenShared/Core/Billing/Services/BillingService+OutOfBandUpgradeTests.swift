@@ -128,6 +128,9 @@ struct BillingServiceOutOfBandUpgradeTests {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         billingStateService.getPreviousPersonalPremiumReturnValue = testCase.previous
         let hasPremium = testCase.personalPremium || testCase.organizationPremium
+        premiumStatusService.doesAccountHavePremiumBeyondTrialClosure = { userId in
+            userId == "1" ? hasPremium : !testCase.personalPremium
+        }
         premiumStatusService.doesAccountHavePremiumClosure = { userId in
             userId == "1" ? hasPremium : !testCase.personalPremium
         }
@@ -151,6 +154,7 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withCardWriteError_logsError() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setUpgradedToPremiumActionCardVisibleThrowableError = BitwardenTestError.example
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 
@@ -166,6 +170,7 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withGrant_selfHosted_recordsWithoutCard() async {
         environmentService.region = .selfHosted
         billingStateService.getPreviousPersonalPremiumReturnValue = false
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 
@@ -180,6 +185,7 @@ struct BillingServiceOutOfBandUpgradeTests {
     @Test
     func detectOutOfBandUpgrade_withReadError_logsError() async {
         billingStateService.getPreviousPersonalPremiumThrowableError = BitwardenTestError.example
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 
@@ -196,6 +202,7 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withSaveError_logsErrorWithoutCard() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setPreviousPersonalPremiumThrowableError = BitwardenTestError.example
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
         premiumStatusService.doesAccountHavePremiumReturnValue = true
 

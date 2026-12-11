@@ -6,6 +6,7 @@
     "emailVerified": false,
     "premium": false,
     "premiumFromOrganization": false,
+    "premiumTrialEndDate": "2027-01-02T00:00:00Z",
     "masterPasswordHint": null,
     "culture": "en-US",
     "twoFactorEnabled": false,

@@ -713,9 +713,11 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         )
 
         let premiumStatusService = DefaultPremiumStatusService(
+            configService: configService,
             errorReporter: errorReporter,
             organizationService: organizationService,
             premiumStatusStateService: stateService,
+            timeProvider: timeProvider,
         )
 
         let policyService = DefaultPolicyService(
@@ -797,7 +799,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             clientService: clientService,
             environmentService: environmentService,
             errorReporter: errorReporter,
-            organizationService: organizationService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             vaultTimeoutService: vaultTimeoutService,
         )
