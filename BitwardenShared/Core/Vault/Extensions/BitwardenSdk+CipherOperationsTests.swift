@@ -12,7 +12,7 @@ import Testing
 
 // MARK: - BitwardenSdkCipherOperationsTests
 
-struct BitwardenSdkCipherOperationsTests {
+struct BitwardenSdkCipherOperationsTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
     /// An SDK API error message for an out of date cipher, in the format the SDK produces.
@@ -230,6 +230,28 @@ struct BitwardenSdkCipherOperationsTests {
         }
     }
 
+    /// `deleteCipher(id:)` permanently deletes the cipher with the SDK.
+    @Test
+    func deleteCipher() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+
+        try await ciphersClient.deleteCipher(id: "1")
+
+        #expect(ciphersClient.deleteReceivedCipherId == "1")
+    }
+
+    /// `deleteCipher(id:)` converts a server error response to a `ServerError`.
+    @Test
+    func deleteCipher_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.deleteThrowableError = BitwardenSdk.BitwardenError.DeleteCipher(.Api(message: outOfDateMessage))
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.deleteCipher(id: "1")
+        }
+    }
+
     /// `editCipher(_:)` edits the cipher with the SDK when the user can edit the cipher.
     @Test
     func editCipher() async throws {
@@ -290,4 +312,169 @@ struct BitwardenSdkCipherOperationsTests {
             try await ciphersClient.editCipher(.fixture(edit: false, id: "1"))
         }
     }
-}
+
+    /// `restoreCipher(id:)` restores the cipher with the SDK and returns the restored cipher.
+    @Test
+    func restoreCipher() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        let restoredCipher = CipherView.fixture(id: "1")
+        ciphersClient.restoreReturnValue = restoredCipher
+
+        let result = try await ciphersClient.restoreCipher(id: "1")
+
+        #expect(result == restoredCipher)
+        #expect(ciphersClient.restoreReceivedCipherId == "1")
+    }
+
+    /// `restoreCipher(id:)` converts a server error response to a `ServerError`.
+    @Test
+    func restoreCipher_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.restoreThrowableError = BitwardenSdk.BitwardenError.RestoreCipher(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.restoreCipher(id: "1")
+        }
+    }
+
+    /// `shareCipher(_:organizationId:collectionIds:)` shares the cipher with the SDK, letting the SDK
+    /// use the cipher in local storage as the original cipher, and returns the shared cipher.
+    @Test
+    func shareCipher() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        let sharedCipher = CipherView.fixture(id: "1", organizationId: "org-1")
+        ciphersClient.shareCipherReturnValue = sharedCipher
+        let cipherView = CipherView.fixture(id: "1")
+
+        let result = try await ciphersClient.shareCipher(
+            cipherView,
+            organizationId: "org-1",
+            collectionIds: ["col-1"],
+        )
+
+        #expect(result == sharedCipher)
+        #expect(ciphersClient.shareCipherReceivedArguments?.cipherView == cipherView)
+        #expect(ciphersClient.shareCipherReceivedArguments?.organizationId == "org-1")
+        #expect(ciphersClient.shareCipherReceivedArguments?.collectionIds == ["col-1"])
+        #expect(ciphersClient.shareCipherReceivedArguments?.originalCipherView == nil)
+    }
+
+    /// `shareCipher(_:organizationId:collectionIds:)` converts a server error response to a
+    /// `ServerError`.
+    @Test
+    func shareCipher_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.shareCipherThrowableError = BitwardenSdk.BitwardenError.Cipher(.Api(message: outOfDateMessage))
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.shareCipher(.fixture(id: "1"), organizationId: "org-1", collectionIds: [])
+        }
+    }
+
+    /// `shareCiphers(_:organizationId:collectionIds:)` shares the ciphers with the SDK and returns
+    /// the shared ciphers.
+    @Test
+    func shareCiphers() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        let sharedCiphers = [CipherView.fixture(id: "1", organizationId: "org-1")]
+        ciphersClient.shareCiphersBulkReturnValue = sharedCiphers
+        let cipherViews = [CipherView.fixture(id: "1")]
+
+        let result = try await ciphersClient.shareCiphers(
+            cipherViews,
+            organizationId: "org-1",
+            collectionIds: ["col-1"],
+        )
+
+        #expect(result == sharedCiphers)
+        #expect(ciphersClient.shareCiphersBulkReceivedArguments?.cipherViews == cipherViews)
+        #expect(ciphersClient.shareCiphersBulkReceivedArguments?.organizationId == "org-1")
+        #expect(ciphersClient.shareCiphersBulkReceivedArguments?.collectionIds == ["col-1"])
+    }
+
+    /// `shareCiphers(_:organizationId:collectionIds:)` converts a server error response to a
+    /// `ServerError`.
+    @Test
+    func shareCiphers_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.shareCiphersBulkThrowableError = BitwardenSdk.BitwardenError.Cipher(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.shareCiphers([.fixture(id: "1")], organizationId: "org-1", collectionIds: [])
+        }
+    }
+
+    /// `softDeleteCipher(id:)` moves the cipher to the trash with the SDK.
+    @Test
+    func softDeleteCipher() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+
+        try await ciphersClient.softDeleteCipher(id: "1")
+
+        #expect(ciphersClient.softDeleteReceivedCipherId == "1")
+    }
+
+    /// `softDeleteCipher(id:)` converts a server error response to a `ServerError`.
+    @Test
+    func softDeleteCipher_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.softDeleteThrowableError = BitwardenSdk.BitwardenError.DeleteCipher(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.softDeleteCipher(id: "1")
+        }
+    }
+
+    /// `updateCipherCollections(id:collectionIds:)` updates the cipher's collections with the SDK
+    /// and returns the updated cipher.
+    @Test
+    func updateCipherCollections() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        let updatedCipher = CipherView.fixture(collectionIds: ["col-1"], id: "1")
+        ciphersClient.updateCollectionReturnValue = updatedCipher
+
+        let result = try await ciphersClient.updateCipherCollections(id: "1", collectionIds: ["col-1"])
+
+        #expect(result == updatedCipher)
+        #expect(ciphersClient.updateCollectionReceivedArguments?.cipherId == "1")
+        #expect(ciphersClient.updateCollectionReceivedArguments?.collectionIds == ["col-1"])
+    }
+
+    /// `updateCipherCollections(id:collectionIds:)` rethrows the SDK's error when the user no
+    /// longer has access to the cipher, so the caller can remove it from local storage.
+    @Test
+    func updateCipherCollections_missingField() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        let error = BitwardenSdk.BitwardenError.EditCipher(.MissingField(message: "Missing field cipher"))
+        ciphersClient.updateCollectionThrowableError = error
+
+        await #expect(throws: error) {
+            try await ciphersClient.updateCipherCollections(id: "1", collectionIds: [])
+        }
+    }
+
+    /// `updateCipherCollections(id:collectionIds:)` converts a server error response to a
+    /// `ServerError`.
+    @Test
+    func updateCipherCollections_serverError() async throws {
+        let ciphersClient = MockCiphersClientProtocol()
+        ciphersClient.updateCollectionThrowableError = BitwardenSdk.BitwardenError.EditCipher(
+            .Api(message: outOfDateMessage),
+        )
+        let serverError = try #require(ServerError(sdkApiErrorMessage: outOfDateMessage))
+
+        await #expect(throws: serverError) {
+            try await ciphersClient.updateCipherCollections(id: "1", collectionIds: [])
+        }
+    }
+} // swiftlint:disable:this file_length

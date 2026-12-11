@@ -123,6 +123,17 @@ extension CiphersClientProtocol {
         }
     }
 
+    /// Permanently deletes a cipher with the SDK, which deletes it from the server and local storage.
+    ///
+    /// - Parameter id: The ID of the cipher to delete.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    func deleteCipher(id: String) async throws {
+        try await ServerError.mappingSdkApiErrors {
+            try await delete(cipherId: id)
+        }
+    }
+
     /// Saves the edits to an existing cipher with the SDK, which saves it to the server and local
     /// storage. If the user doesn't have permission to edit the cipher, only the folder and
     /// favorite status are updated.
@@ -143,6 +154,102 @@ extension CiphersClientProtocol {
             return try await ServerError.mappingSdkApiErrors {
                 try await editPartial(request: request)
             }
+        }
+    }
+
+    /// Restores a cipher from the trash with the SDK, which saves it to the server and local storage.
+    ///
+    /// - Parameter id: The ID of the cipher to restore.
+    /// - Returns: The restored cipher.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    @discardableResult
+    func restoreCipher(id: String) async throws -> CipherView {
+        try await ServerError.mappingSdkApiErrors {
+            try await restore(cipherId: id)
+        }
+    }
+
+    /// Shares a cipher with an organization using the SDK. The SDK moves the cipher to the
+    /// organization, adds it to the collections, and saves it to the server and local storage.
+    ///
+    /// The SDK uses the cipher in local storage as the original cipher when updating the cipher's
+    /// password history.
+    ///
+    /// - Parameters:
+    ///   - cipherView: The cipher to share.
+    ///   - organizationId: The ID of the organization to share the cipher with.
+    ///   - collectionIds: The IDs of the collections to add the cipher to.
+    /// - Returns: The shared cipher.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    @discardableResult
+    func shareCipher(
+        _ cipherView: CipherView,
+        organizationId: String,
+        collectionIds: [String],
+    ) async throws -> CipherView {
+        try await ServerError.mappingSdkApiErrors {
+            try await shareCipher(
+                cipherView: cipherView,
+                organizationId: organizationId,
+                collectionIds: collectionIds,
+                originalCipherView: nil,
+            )
+        }
+    }
+
+    /// Shares multiple ciphers with an organization using the SDK. The SDK moves the ciphers to the
+    /// organization, adds them to the collections, and saves them to the server and local storage.
+    ///
+    /// - Parameters:
+    ///   - cipherViews: The ciphers to share.
+    ///   - organizationId: The ID of the organization to share the ciphers with.
+    ///   - collectionIds: The IDs of the collections to add the ciphers to.
+    /// - Returns: The shared ciphers.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    @discardableResult
+    func shareCiphers(
+        _ cipherViews: [CipherView],
+        organizationId: String,
+        collectionIds: [String],
+    ) async throws -> [CipherView] {
+        try await ServerError.mappingSdkApiErrors {
+            try await shareCiphersBulk(
+                cipherViews: cipherViews,
+                organizationId: organizationId,
+                collectionIds: collectionIds,
+            )
+        }
+    }
+
+    /// Moves a cipher to the trash with the SDK, which saves it to the server and local storage.
+    ///
+    /// - Parameter id: The ID of the cipher to move to the trash.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///
+    func softDeleteCipher(id: String) async throws {
+        try await ServerError.mappingSdkApiErrors {
+            try await softDelete(cipherId: id)
+        }
+    }
+
+    /// Updates the collections of a cipher with the SDK, which saves it to the server and local
+    /// storage.
+    ///
+    /// - Parameters:
+    ///   - id: The ID of the cipher to update.
+    ///   - collectionIds: The IDs of the collections the cipher should be in.
+    /// - Returns: The updated cipher.
+    /// - Throws: A `ServerError` if the server rejected the request, otherwise the underlying error.
+    ///   If the user no longer has access to the cipher after the update, the server doesn't return
+    ///   it and the SDK throws `BitwardenError.EditCipher(.MissingField)`.
+    ///
+    @discardableResult
+    func updateCipherCollections(id: String, collectionIds: [String]) async throws -> CipherView {
+        try await ServerError.mappingSdkApiErrors {
+            try await updateCollection(cipherId: id, collectionIds: collectionIds)
         }
     }
 }
