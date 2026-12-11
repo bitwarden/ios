@@ -58,6 +58,7 @@ final class DefaultFido2UserInterface: Fido2UserInterface, Sendable {
             deletedDate: nil,
             revisionDate: newCredential.creationDate,
             archivedDate: nil,
+            partial: false,
         )
         return CheckUserAndPickCredentialForCreationResult(
             cipher: CipherViewWrapper(cipher: cipherView),

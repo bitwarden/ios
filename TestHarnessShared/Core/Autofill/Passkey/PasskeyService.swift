@@ -168,7 +168,11 @@ actor DefaultPasskeyService: PasskeyService {
             return identity
         }
 
-        let client = BitwardenSdk.Client(tokenProvider: ClientManagedTokensProvider(), settings: nil)
+        let client = BitwardenSdk.Client(
+            tokenProvider: ClientManagedTokensProvider(),
+            settings: nil,
+            managedSettings: ManagedSettingsBindingClient(),
+        )
         let email = "sdk-passkey-playground@bitwarden.com"
         let password = UUID().uuidString
         let keys = try client.auth().makeRegisterKeys(
@@ -212,7 +216,11 @@ actor DefaultPasskeyService: PasskeyService {
     /// Builds and crypto-initializes the SDK client and credential store for this session.
     private func makeSession() async throws -> (BitwardenSdk.Client, DefaultFido2CredentialStore) {
         let identity = try await loadOrCreateIdentity()
-        let client = BitwardenSdk.Client(tokenProvider: ClientManagedTokensProvider(), settings: nil)
+        let client = BitwardenSdk.Client(
+            tokenProvider: ClientManagedTokensProvider(),
+            settings: nil,
+            managedSettings: ManagedSettingsBindingClient(),
+        )
         let kdf = Kdf.pbkdf2(iterations: identity.kdfIterations)
         try await client.crypto().initializeUserCrypto(
             req: InitUserCryptoRequest(

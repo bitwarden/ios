@@ -59,7 +59,7 @@ class DefaultFido2CredentialStoreTests: BitwardenTestCase {
         try await subject.saveCredential(
             cred: EncryptionContext(encryptedFor: "1", cipher: Cipher(cipherView: .fixture(name: "Other"))),
         )
-        clientFido2Service.decryptFido2AutofillCredentialsClosure = { _ in [.fixture(rpId: "other.com")] }
+        clientFido2Service.getFido2AutofillCredentialsClosure = { _ in [.fixture(rpId: "other.com")] }
 
         let result = try await subject.findCredentials(ids: nil, ripId: "bitwarden.com", userHandle: nil)
 
@@ -72,7 +72,7 @@ class DefaultFido2CredentialStoreTests: BitwardenTestCase {
         try await subject.saveCredential(
             cred: EncryptionContext(encryptedFor: "1", cipher: Cipher(cipherView: .fixture(name: "Match"))),
         )
-        clientFido2Service.decryptFido2AutofillCredentialsClosure = { _ in [.fixture(rpId: "bitwarden.com")] }
+        clientFido2Service.getFido2AutofillCredentialsClosure = { _ in [.fixture(rpId: "bitwarden.com")] }
 
         let result = try await subject.findCredentials(ids: nil, ripId: "bitwarden.com", userHandle: nil)
 
@@ -90,7 +90,7 @@ class DefaultFido2CredentialStoreTests: BitwardenTestCase {
         )
         let firstCredentialId = Data([0x01])
         let secondCredentialId = Data([0x02])
-        clientFido2Service.decryptFido2AutofillCredentialsClosure = { cipherView in
+        clientFido2Service.getFido2AutofillCredentialsClosure = { cipherView in
             let credentialId = cipherView.name == "First" ? firstCredentialId : secondCredentialId
             return [.fixture(credentialId: credentialId, rpId: "bitwarden.com")]
         }
@@ -115,7 +115,7 @@ class DefaultFido2CredentialStoreTests: BitwardenTestCase {
         )
         let firstUserHandle = Data([0x01])
         let secondUserHandle = Data([0x02])
-        clientFido2Service.decryptFido2AutofillCredentialsClosure = { cipherView in
+        clientFido2Service.getFido2AutofillCredentialsClosure = { cipherView in
             let userHandle = cipherView.name == "First" ? firstUserHandle : secondUserHandle
             return [.fixture(rpId: "bitwarden.com", userHandle: userHandle)]
         }

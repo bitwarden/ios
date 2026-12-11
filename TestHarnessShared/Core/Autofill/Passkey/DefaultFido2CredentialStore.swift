@@ -54,7 +54,7 @@ actor DefaultFido2CredentialStore: Fido2CredentialStore {
         for cipher in ciphers {
             let cipherView = try await vaultClientService.ciphers().decrypt(cipher: cipher)
             let autofillCredentials = try platformClientService.fido2()
-                .decryptFido2AutofillCredentials(cipherView: cipherView)
+                .getFido2AutofillCredentials(cipherView: cipherView)
             let isMatch = autofillCredentials.contains { credential in
                 guard credential.rpId == ripId else { return false }
                 if let ids, !ids.contains(credential.credentialId) { return false }
