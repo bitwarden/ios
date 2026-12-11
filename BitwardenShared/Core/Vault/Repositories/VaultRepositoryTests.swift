@@ -302,10 +302,9 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         cipherService.downloadAttachmentResult = .success(downloadUrl)
 
         // Decrypted download file (would normally be created by the SDK when decrypting the attachment).
-        let attachmentsUrl = FileManager.default.attachmentsUrl(for: account.profile.userId)
-        try FileManager.default.createDirectory(at: attachmentsUrl, withIntermediateDirectories: true)
-        let decryptUrl = attachmentsUrl.appendingPathComponent("file.txt")
-        try Data("🗂️".utf8).write(to: decryptUrl)
+        clientService.mockVault.clientAttachments.decryptFileClosure = { _, _, _, decryptedFilePath in
+            try Data("🗂️".utf8).write(to: URL(fileURLWithPath: decryptedFilePath))
+        }
 
         clientService.mockVault.clientAttachments.encryptBufferReturnValue = AttachmentEncryptResult(
             attachment: .fixture(),
@@ -328,7 +327,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(cipherService.saveAttachmentWithServerCipher, Cipher(cipherView: cipherViewOriginal))
         XCTAssertEqual(cipherService.deleteAttachmentWithServerAttachmentId, "1")
         XCTAssertThrowsError(try Data(contentsOf: downloadUrl))
-        XCTAssertThrowsError(try Data(contentsOf: decryptUrl))
+        let decryptedFilePath = try XCTUnwrap(
+            clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
+        )
+        let decryptedDirectoryUrl = URL(fileURLWithPath: decryptedFilePath).deletingLastPathComponent()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: decryptedDirectoryUrl.path))
 
         // Verify bulk share was called.
         XCTAssertEqual(cipherService.bulkShareCiphersEncryptionContexts.last, encryptionContexts)
@@ -916,10 +919,12 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertFalse(hasPremium)
     }
 
-    /// `downloadAttachment(_:cipher:)` downloads the attachment data and saves the result to the documents directory.
+    /// `downloadAttachment(_:cipher:)` downloads the attachment data and saves the result, with the
+    /// attachment's file name, in a new directory within the user's attachments directory.
     func test_downloadAttachment() async throws {
         // Set up the mock data.
-        stateService.activeAccount = .fixture()
+        let account = Account.fixture()
+        stateService.activeAccount = account
         let downloadUrl = FileManager.default.temporaryDirectory.appendingPathComponent("sillyGoose.txt")
         try Data("🪿".utf8).write(to: downloadUrl)
         cipherService.downloadAttachmentResult = .success(downloadUrl)
@@ -936,18 +941,30 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         cipherService.fetchCipherResult = .success(cipher)
         // Test.
-        let resultUrl = try await subject.downloadAttachment(attachment, cipher: cipherView)
+        let result = try await subject.downloadAttachment(attachment, cipher: cipherView)
 
         // Confirm the results.
-
+        let resultUrl = try XCTUnwrap(result)
         XCTAssertEqual(cipherService.downloadAttachmentId, attachment.id)
         XCTAssertEqual(cipherService.fetchCipherId, cipher.id)
         XCTAssertEqual(
             clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.encryptedFilePath,
             downloadUrl.path,
         )
-        XCTAssertEqual(resultUrl?.lastPathComponent, "sillyGoose.txt")
+        XCTAssertEqual(
+            clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
+            resultUrl.path,
+        )
+        let directoryUrl = resultUrl.deletingLastPathComponent()
+        XCTAssertEqual(resultUrl.lastPathComponent, "sillyGoose.txt")
+        XCTAssertNotNil(UUID(uuidString: directoryUrl.lastPathComponent))
+        XCTAssertEqual(
+            directoryUrl.deletingLastPathComponent().path,
+            FileManager.default.attachmentsUrl(for: account.profile.userId).path,
+        )
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directoryUrl.path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
+        try FileManager.default.removeAttachments(for: account.profile.userId)
     }
 
     /// `downloadAttachment(_:cipher:)` throws an error and removes the attachments of the account if the
@@ -992,14 +1009,18 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
     }
 
-    /// `downloadAttachment(_:cipher:)` throws the error and removes the encrypted download if the attachment
-    /// can't be decrypted, so that the encrypted file isn't left in the temporary directory.
-    func test_downloadAttachment_decryptFails_removesEncryptedDownload() async throws {
+    /// `downloadAttachment(_:cipher:)` throws the error and removes the encrypted download, and the
+    /// directory created for the decrypted file along with anything partially written to it, if the
+    /// attachment can't be decrypted.
+    func test_downloadAttachment_decryptFails_removesDownloadedFiles() async throws {
         stateService.activeAccount = .fixture()
         let downloadUrl = FileManager.default.temporaryDirectory.appendingPathComponent("sadGoose.txt")
         try Data("🪿".utf8).write(to: downloadUrl)
         cipherService.downloadAttachmentResult = .success(downloadUrl)
-        clientService.mockVault.clientAttachments.decryptFileThrowableError = BitwardenTestError.example
+        clientService.mockVault.clientAttachments.decryptFileClosure = { _, _, _, decryptedFilePath in
+            try Data("🗂️".utf8).write(to: URL(fileURLWithPath: decryptedFilePath))
+            throw BitwardenTestError.example
+        }
 
         let attachment = AttachmentView.fixture(fileName: "sadGoose.txt")
         let cipherView = CipherView.fixture(attachments: [attachment], id: "2")
@@ -1014,6 +1035,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             _ = try await subject.downloadAttachment(attachment, cipher: cipherView)
         }
 
+        let decryptedFilePath = try XCTUnwrap(
+            clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
+        )
+        let decryptedDirectoryUrl = URL(fileURLWithPath: decryptedFilePath).deletingLastPathComponent()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: decryptedDirectoryUrl.path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
     }
 
@@ -1035,14 +1061,17 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         cipherService.fetchCipherResult = .success(cipher)
 
-        let resultUrl = try await subject.downloadAttachment(attachment, cipher: cipherView)
+        let result = try await subject.downloadAttachment(attachment, cipher: cipherView)
 
+        let resultUrl = try XCTUnwrap(result)
         let attachmentsUrl = FileManager.default.attachmentsUrl(for: account.profile.userId)
-        XCTAssertEqual(resultUrl, attachmentsUrl.appendingPathComponent("sillyGoose.txt"))
+        XCTAssertEqual(resultUrl.lastPathComponent, "sillyGoose.txt")
+        XCTAssertEqual(resultUrl.deletingLastPathComponent().deletingLastPathComponent().path, attachmentsUrl.path)
         XCTAssertEqual(
             clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
-            resultUrl?.path,
+            resultUrl.path,
         )
+        try FileManager.default.removeAttachments(for: account.profile.userId)
     }
 
     /// `downloadAttachment(_:cipher:)` throws an error, without downloading anything, if the attachment's
@@ -1065,6 +1094,39 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             stateService.activeAccount = .fixture()
             _ = try await subject.downloadAttachment(.fixture(id: nil), cipher: .fixture(id: nil))
         }
+    }
+
+    /// `downloadAttachment(_:cipher:)` saves each download in its own directory, so that two attachments
+    /// with the same file name don't replace each other.
+    func test_downloadAttachment_sameFileName_savesInSeparateDirectories() async throws {
+        let account = Account.fixture()
+        stateService.activeAccount = account
+        clientService.mockVault.clientAttachments.decryptFileClosure = { _, attachment, _, decryptedFilePath in
+            try Data((attachment.id ?? "").utf8).write(to: URL(fileURLWithPath: decryptedFilePath))
+        }
+
+        let firstAttachment = AttachmentView.fixture(fileName: "photo.jpg", id: "1")
+        let secondAttachment = AttachmentView.fixture(fileName: "photo.jpg", id: "2")
+        let cipherView = CipherView.fixture(attachments: [firstAttachment, secondAttachment], id: "2")
+        cipherService.fetchCipherResult = .success(Cipher.fixture(
+            attachments: [Attachment(attachmentView: firstAttachment), Attachment(attachmentView: secondAttachment)],
+            id: "2",
+            key: "new key",
+        ))
+
+        var resultUrls = [URL]()
+        for attachment in [firstAttachment, secondAttachment] {
+            let downloadUrl = FileManager.default.temporaryDirectory.appendingPathComponent("photo.jpg")
+            try Data("🪿".utf8).write(to: downloadUrl)
+            cipherService.downloadAttachmentResult = .success(downloadUrl)
+            let result = try await subject.downloadAttachment(attachment, cipher: cipherView)
+            try resultUrls.append(XCTUnwrap(result))
+        }
+
+        XCTAssertNotEqual(resultUrls[0], resultUrls[1])
+        XCTAssertEqual(try Data(contentsOf: resultUrls[0]), Data("1".utf8))
+        XCTAssertEqual(try Data(contentsOf: resultUrls[1]), Data("2".utf8))
+        try FileManager.default.removeAttachments(for: account.profile.userId)
     }
 
     /// `downloadAttachment(_:cipher:)` throws an error if the cipher can't be found in local data storage.
@@ -2164,10 +2226,9 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         cipherService.downloadAttachmentResult = .success(downloadUrl)
 
         // Decrypted download file (would normally be created by the SDK when decrypting the attachment).
-        let attachmentsUrl = FileManager.default.attachmentsUrl(for: account.profile.userId)
-        try FileManager.default.createDirectory(at: attachmentsUrl, withIntermediateDirectories: true)
-        let decryptUrl = attachmentsUrl.appendingPathComponent("file.txt")
-        try Data("🗂️".utf8).write(to: decryptUrl)
+        clientService.mockVault.clientAttachments.decryptFileClosure = { _, _, _, decryptedFilePath in
+            try Data("🗂️".utf8).write(to: URL(fileURLWithPath: decryptedFilePath))
+        }
 
         clientService.mockVault.clientAttachments.encryptBufferReturnValue = AttachmentEncryptResult(
             attachment: .fixture(),
@@ -2183,7 +2244,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(cipherService.saveAttachmentWithServerCipher, Cipher(cipherView: cipherViewOriginal))
         XCTAssertEqual(cipherService.deleteAttachmentWithServerAttachmentId, "1")
         XCTAssertThrowsError(try Data(contentsOf: downloadUrl))
-        XCTAssertThrowsError(try Data(contentsOf: decryptUrl))
+        let decryptedFilePath = try XCTUnwrap(
+            clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
+        )
+        let decryptedDirectoryUrl = URL(fileURLWithPath: decryptedFilePath).deletingLastPathComponent()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: decryptedDirectoryUrl.path))
 
         // Share cipher with updated attachments.
         XCTAssertEqual(cipherService.shareCipherWithServerCiphers, [Cipher(cipherView: updatedCipherView)])

@@ -194,7 +194,8 @@ public protocol VaultRepository: AnyObject {
     ///
     func refreshTOTPCodes(for items: [VaultListItem]) async throws -> [VaultListItem]
 
-    /// Removes a temporarily downloaded attachment, if the file still exists.
+    /// Removes a temporarily downloaded attachment, if the file still exists. A decrypted attachment is
+    /// removed along with the directory it was saved in.
     ///
     /// - Parameter url: The url where the downloaded attachment is stored.
     ///
@@ -558,7 +559,7 @@ class DefaultVaultRepository {
 
         let attachmentData = try Data(contentsOf: downloadUrl)
         var updatedCipher = try await saveAttachment(cipherView: cipher, fileData: attachmentData, fileName: fileName)
-        try FileManager.default.removeItem(at: downloadUrl)
+        try FileManager.default.removeDownloadedFile(at: downloadUrl)
 
         if let attachmentId = attachment.id,
            let cipher = try await deleteAttachment(withId: attachmentId, cipherId: cipherId) {
@@ -862,19 +863,26 @@ extension DefaultVaultRepository: VaultRepository {
         // anything fails along the way, since the cleanup of downloaded attachments doesn't cover it.
         defer { removeTemporaryDownload(at: downloadedUrl) }
 
-        // Create a temporary location to write the decrypted data to.
-        let storageUrl = FileManager.default.attachmentsUrl(for: userId)
-
-        try FileManager.default.createDirectory(at: storageUrl, withIntermediateDirectories: true)
-        let temporaryUrl = storageUrl.appendingPathComponent(fileName)
-
-        // Decrypt the downloaded data and move it to the specified temporary location.
-        try await clientService.vault().attachments().decryptFile(
-            cipher: encryptedCipher,
-            attachment: attachmentView,
-            encryptedFilePath: downloadedUrl.path,
-            decryptedFilePath: temporaryUrl.path,
+        // Create a temporary location to write the decrypted data to, in a new directory for this download.
+        let temporaryUrl = FileManager.default.attachmentDownloadUrl(fileName: fileName, userId: userId)
+        try FileManager.default.createDirectory(
+            at: temporaryUrl.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
         )
+
+        // Decrypt the downloaded data and move it to the specified temporary location. If that fails,
+        // remove the directory created for it, along with anything that was partially written.
+        do {
+            try await clientService.vault().attachments().decryptFile(
+                cipher: encryptedCipher,
+                attachment: attachmentView,
+                encryptedFilePath: downloadedUrl.path,
+                decryptedFilePath: temporaryUrl.path,
+            )
+        } catch {
+            removeTemporaryDownload(at: temporaryUrl)
+            throw error
+        }
 
         // The file must not outlive its account. If the account was logged out, deleted, or switched
         // while the attachment was downloading, its attachments were already removed, so remove this
@@ -1019,8 +1027,7 @@ extension DefaultVaultRepository: VaultRepository {
 
     func removeTemporaryDownload(at url: URL) {
         do {
-            guard FileManager.default.fileExists(atPath: url.path) else { return }
-            try FileManager.default.removeItem(at: url)
+            try FileManager.default.removeDownloadedFile(at: url)
         } catch {
             errorReporter.log(error: error)
         }

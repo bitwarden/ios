@@ -12,6 +12,23 @@ struct FileManagerExtensionsTests {
 
     // MARK: Tests
 
+    /// `attachmentDownloadUrl(fileName:userId:)` returns a url with the file name in a new directory, named
+    /// with a UUID, within the user's attachments directory, so that downloads with the same file name
+    /// don't replace each other.
+    @Test
+    func attachmentDownloadUrl_isInNewDirectoryForEachDownload() {
+        let url = fileManager.attachmentDownloadUrl(fileName: "photo.jpg", userId: "user-1")
+        let otherUrl = fileManager.attachmentDownloadUrl(fileName: "photo.jpg", userId: "user-1")
+
+        #expect(url.lastPathComponent == "photo.jpg")
+        #expect(UUID(uuidString: url.deletingLastPathComponent().lastPathComponent) != nil)
+        #expect(
+            url.deletingLastPathComponent().deletingLastPathComponent().path
+                == fileManager.attachmentsUrl(for: "user-1").path,
+        )
+        #expect(url.deletingLastPathComponent() != otherUrl.deletingLastPathComponent())
+    }
+
     /// `attachmentsUrl(for:)` returns a directory for the user within the temporary directory.
     @Test
     func attachmentsUrl_isInTemporaryDirectoryForUser() {
@@ -88,6 +105,63 @@ struct FileManagerExtensionsTests {
         #expect(throws: Never.self) {
             try fileManager.removeAttachments(for: UUID().uuidString)
         }
+    }
+
+    /// `removeDownloadedFile(at:)` deletes a downloaded attachment along with the directory it was saved
+    /// in, and leaves the user's other downloads.
+    @Test
+    func removeDownloadedFile_attachment_removesItsDirectory() throws {
+        let userId = UUID().uuidString
+        defer { try? fileManager.removeAttachments(for: userId) }
+        let fileUrl = fileManager.attachmentDownloadUrl(fileName: "photo.jpg", userId: userId)
+        let otherFileUrl = fileManager.attachmentDownloadUrl(fileName: "photo.jpg", userId: userId)
+        try writeFile(at: fileUrl)
+        try writeFile(at: otherFileUrl)
+
+        try fileManager.removeDownloadedFile(at: fileUrl)
+
+        #expect(!fileManager.fileExists(atPath: fileUrl.deletingLastPathComponent().path))
+        #expect(fileManager.fileExists(atPath: otherFileUrl.path))
+    }
+
+    /// `removeDownloadedFile(at:)` deletes the directory that a downloaded attachment was saved in, even
+    /// if the attachment was already deleted.
+    @Test
+    func removeDownloadedFile_deletedAttachment_removesItsDirectory() throws {
+        let userId = UUID().uuidString
+        defer { try? fileManager.removeAttachments(for: userId) }
+        let fileUrl = fileManager.attachmentDownloadUrl(fileName: "photo.jpg", userId: userId)
+        try fileManager.createDirectory(at: fileUrl.deletingLastPathComponent(), withIntermediateDirectories: true)
+
+        try fileManager.removeDownloadedFile(at: fileUrl)
+
+        #expect(!fileManager.fileExists(atPath: fileUrl.deletingLastPathComponent().path))
+        #expect(fileManager.fileExists(atPath: fileManager.attachmentsUrl(for: userId).path))
+    }
+
+    /// `removeDownloadedFile(at:)` does nothing when the file doesn't exist.
+    @Test
+    func removeDownloadedFile_missingFile_doesNotThrow() {
+        let missingUrl = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+        #expect(throws: Never.self) {
+            try fileManager.removeDownloadedFile(at: missingUrl)
+        }
+    }
+
+    /// `removeDownloadedFile(at:)` deletes only the file when it isn't a downloaded attachment, such as the
+    /// encrypted download, even if its directory is named with a UUID.
+    @Test
+    func removeDownloadedFile_otherFile_removesOnlyTheFile() throws {
+        let directoryUrl = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? fileManager.removeItem(at: directoryUrl) }
+        let fileUrl = directoryUrl.appendingPathComponent("photo.jpg")
+        try writeFile(at: fileUrl)
+
+        try fileManager.removeDownloadedFile(at: fileUrl)
+
+        #expect(!fileManager.fileExists(atPath: fileUrl.path))
+        #expect(fileManager.fileExists(atPath: directoryUrl.path))
     }
 
     /// `removeLegacyAttachments(applicationSupportUrl:)` does nothing when the directory doesn't exist.
