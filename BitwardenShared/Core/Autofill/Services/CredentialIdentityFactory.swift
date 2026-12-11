@@ -1,4 +1,5 @@
 import AuthenticationServices
+import BitwardenKit
 import BitwardenSdk
 
 /// Protocol of the factory to create credential identities.
@@ -11,27 +12,45 @@ protocol CredentialIdentityFactory {
     /// - Parameters:
     ///   - cipher: The cipher to get the identities from.
     ///   - accountHasPremium: Whether the active account has Premium access.
+    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped, which is the case
+    ///     when the `windows-desktop-autotype-ga` feature flag is enabled.
     /// - Returns: An array of `ASCredentialIdentity` (password or one time code)
     @available(iOS 17.0, *)
-    func createCredentialIdentities(from cipher: CipherView, accountHasPremium: Bool) async -> [ASCredentialIdentity]
+    func createCredentialIdentities(
+        from cipher: CipherView,
+        accountHasPremium: Bool,
+        excludeDesktopAppURIs: Bool,
+    ) async -> [ASCredentialIdentity]
 
     /// Creates an `ASPasswordCredentialIdentity` for each of the `cipher`'s login URIs that's used
     /// for AutoFill.
     ///
-    /// - Parameter cipher: Cipher to create the password identities.
+    /// - Parameters:
+    ///   - cipher: Cipher to create the password identities.
+    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped, which is the case
+    ///     when the `windows-desktop-autotype-ga` feature flag is enabled.
     /// - Returns: The password credential identities, or an empty array if they can't be created.
-    func createPasswordCredentialIdentities(from cipher: CipherView) -> [ASPasswordCredentialIdentity]
+    func createPasswordCredentialIdentities(
+        from cipher: CipherView,
+        excludeDesktopAppURIs: Bool,
+    ) -> [ASPasswordCredentialIdentity]
 }
 
 /// Default implementation of `CredentialIdentityFactory` to create credential identities.
 struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
     @available(iOS 17.0, *)
-    func createCredentialIdentities(from cipher: CipherView, accountHasPremium: Bool) async -> [ASCredentialIdentity] {
+    func createCredentialIdentities(
+        from cipher: CipherView,
+        accountHasPremium: Bool,
+        excludeDesktopAppURIs: Bool,
+    ) async -> [ASCredentialIdentity] {
         var identities = [ASCredentialIdentity]()
 
         let isTotpAuthorized = accountHasPremium || cipher.organizationUseTotp
         if isTotpAuthorized {
-            identities.append(contentsOf: createOneTimeCodeIdentities(from: cipher))
+            identities.append(
+                contentsOf: createOneTimeCodeIdentities(from: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs),
+            )
         }
 
         guard !cipher.hasFido2Credentials || cipher.login?.password != nil else {
@@ -40,16 +59,22 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
             return identities
         }
 
-        identities.append(contentsOf: createPasswordCredentialIdentities(from: cipher))
+        identities.append(
+            contentsOf: createPasswordCredentialIdentities(from: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs),
+        )
         return identities
     }
 
-    func createPasswordCredentialIdentities(from cipher: BitwardenSdk.CipherView) -> [ASPasswordCredentialIdentity] {
+    func createPasswordCredentialIdentities(
+        from cipher: BitwardenSdk.CipherView,
+        excludeDesktopAppURIs: Bool,
+    ) -> [ASPasswordCredentialIdentity] {
         guard let username = cipher.login?.username, !username.isEmpty else {
             return []
         }
 
-        return createServiceIdentifiers(of: cipher).map { serviceIdentifier in
+        let serviceIdentifiers = createServiceIdentifiers(of: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs)
+        return serviceIdentifiers.map { serviceIdentifier in
             ASPasswordCredentialIdentity(
                 serviceIdentifier: serviceIdentifier,
                 user: username,
@@ -63,15 +88,21 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
     /// Creates an `ASOneTimeCodeCredentialIdentity` for each of the `cipher`'s login URIs that's
     /// used for AutoFill, if the cipher has a TOTP.
     ///
-    /// - Parameter cipher: The cipher to get the one time code identities.
+    /// - Parameters:
+    ///   - cipher: The cipher to get the one time code identities.
+    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped.
     /// - Returns: The one time code credential identities, or an empty array if they can't be created.
     @available(iOS 17.0, *)
-    private func createOneTimeCodeIdentities(from cipher: CipherView) -> [ASCredentialIdentity] {
+    private func createOneTimeCodeIdentities(
+        from cipher: CipherView,
+        excludeDesktopAppURIs: Bool,
+    ) -> [ASCredentialIdentity] {
         guard #available(iOSApplicationExtension 18.0, *), cipher.login?.totp != nil else {
             return []
         }
 
-        return createServiceIdentifiers(of: cipher).map { serviceIdentifier in
+        let serviceIdentifiers = createServiceIdentifiers(of: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs)
+        return serviceIdentifiers.map { serviceIdentifier in
             ASOneTimeCodeCredentialIdentity(
                 serviceIdentifier: serviceIdentifier,
                 label: cipher.name,
@@ -88,11 +119,20 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
     /// (e.g. `www.example.com` or `https://example.com/login` when `example.com` is registered) is
     /// skipped, since the system would otherwise list the login once for each matching identifier.
     ///
-    /// - Parameter cipher: The cipher to get the service identifiers from.
+    /// - Parameters:
+    ///   - cipher: The cipher to get the service identifiers from.
+    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped.
     /// - Returns: The unique service identifiers, in the order of the login's URIs.
     ///
-    private func createServiceIdentifiers(of cipher: CipherView) -> [ASCredentialServiceIdentifier] {
-        let allServiceIdentifiers = cipher.login?.uris?.compactMap(\.credentialServiceIdentifier) ?? []
+    private func createServiceIdentifiers(
+        of cipher: CipherView,
+        excludeDesktopAppURIs: Bool,
+    ) -> [ASCredentialServiceIdentifier] {
+        // Desktop app URIs pair the login with an app on the Bitwarden desktop app and aren't used
+        // to autofill on mobile.
+        let allServiceIdentifiers = (cipher.login?.uris ?? [])
+            .filter { loginUri in !(excludeDesktopAppURIs && loginUri.isDesktopAppURI) }
+            .compactMap(\.credentialServiceIdentifier)
         let domainServiceIdentifiers = allServiceIdentifiers.filter { $0.type == .domain }
 
         var serviceIdentifiers = [ASCredentialServiceIdentifier]()
