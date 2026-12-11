@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-mail (obrigatório)";
 "DomainNameRequiredParenthesis" = "Nome do domínio (obrigatório)";
 "APIKeyRequiredParenthesis" = "Chave de API (obrigatório)";
+"DomainName" = "Nome do domínio";
+"APIKey" = "Chave API";
 "Service" = "Serviço";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,7 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Para sua segurança, não partilhe nem envie este ficheiro por canais não seguros (como e-mail) e elimine-o quando terminar.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Criar credencial";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Não voltar a lembrar-me";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Configure a biometria para aceder rapidamente ao seu cofre e preencher automaticamente as suas credenciais. Aceda às Definições para ver outras opções de desbloqueio.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Nome do Send";

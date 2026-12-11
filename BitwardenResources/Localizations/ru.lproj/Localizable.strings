@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email (требуется)";
 "DomainNameRequiredParenthesis" = "Доменное имя (требуется)";
 "APIKeyRequiredParenthesis" = "Ключ API (требуется)";
+"DomainName" = "Доменное имя";
+"APIKey" = "Ключ API";
 "Service" = "Служба";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,6 +1311,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "В целях безопасности не передавайте и не отправляйте этот файл по незащищенным каналам (например, по электронной почте) и удалите его после использования.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Создать логин";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Больше не напоминать";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте биометрическую аутентификацию, чтобы быстро получать доступ к своему хранилищу и автоматически заполнять логины. Перейдите в Настройки, чтобы ознакомиться с дополнительными вариантами разблокировки.";
 /* Field name used in the validation alert shown when saving a Send without a name. */

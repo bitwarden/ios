@@ -647,6 +647,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let clientBuilder = DefaultClientBuilder(
             appIDService: appIDService,
             environmentService: environmentService,
+            flightRecorder: flightRecorder,
             tokenProvider: apiService.accountTokenProvider,
             userAgentBuilder: userAgentBuilder,
         )
@@ -996,6 +997,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             ),
             vaultListDataPreparator: DefaultVaultListDataPreparator(
                 cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
+                    configService: configService,
                     settingsService: settingsService,
                     stateService: stateService,
                 ),
@@ -1022,6 +1024,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let cipherEncryptionMediator = DefaultCipherEncryptionMediator(
             cipherService: cipherService,
             clientService: clientService,
+            configService: configService,
         )
 
         let vaultRepository = DefaultVaultRepository(
@@ -1033,6 +1036,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            fileAPIService: apiService,
             folderService: folderService,
             organizationService: organizationService,
             policyService: policyService,
@@ -1049,7 +1053,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
 
         let billingRepository = DefaultBillingRepository(
             billingStateService: stateService,
-            configService: configService,
             errorReporter: errorReporter,
             storefrontService: storefrontService,
             vaultRepository: vaultRepository,
@@ -1066,6 +1069,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             fido2CredentialStore: Fido2CredentialStoreService(
                 cipherService: cipherService,
                 clientService: clientService,
+                configService: configService,
                 errorReporter: errorReporter,
                 stateService: stateService,
                 syncService: syncService,
@@ -1075,6 +1079,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let fido2CredentialStore = Fido2CredentialStoreService(
             cipherService: cipherService,
             clientService: clientService,
+            configService: configService,
             errorReporter: errorReporter,
             stateService: stateService,
             syncService: syncService,

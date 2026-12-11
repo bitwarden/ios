@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-mail (povinné)";
 "DomainNameRequiredParenthesis" = "Názov domény (povinné)";
 "APIKeyRequiredParenthesis" = "Kľúč API (povinné)";
+"DomainName" = "Názov domény";
+"APIKey" = "Kľúč API";
 "Service" = "Služba";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,6 +1311,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "V záujme bezpečnosti nezdieľajte ani neposielajte tento súbor nezabezpečenými kanálmi (napríklad e-mailom) a po skončení ho odstráňte.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Vytvoriť prihlasovacie údaje";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Už viac nepripomínať";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v Nastavenia > Zabezpečenie účtu.";
 /* Field name used in the validation alert shown when saving a Send without a name. */

@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "အီးမေးလ် (လိုအပ်သည်)";
 "DomainNameRequiredParenthesis" = "ဒိုမိန်းအမည် (လိုအပ်သည်)";
 "APIKeyRequiredParenthesis" = "API သော့ (လိုအပ်သည်)";
+"DomainName" = "Domain name";
+"APIKey" = "API သော့";
 "Service" = "ဝန်ဆောင်မှု";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1309,6 +1311,8 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "သင့်လုံခြုံရေးအတွက်၊ ဤဖိုင်ကို လုံခြုံမှုမရှိသော လမ်းကြောင်းများ (ဥပမာ အီးမေးလ်) မှတစ်ဆင့် မျှဝေခြင်း သို့မဟုတ် ပေးပို့ခြင်း မပြုပါနှင့်၊ ပြီးသောအခါ ဖျက်ပါ။";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
