@@ -11,7 +11,7 @@ import Testing
 struct PolicyServiceSdkMappingTests {
     // MARK: Properties
 
-    /// Every iOS `PolicyType` (except `.unknown`) paired with its SDK equivalent.
+    /// Every iOS `PolicyType` paired with its SDK equivalent.
     static let policyTypePairs: [(BitwardenShared.PolicyType, BitwardenSdk.PolicyType)] = [
         (.twoFactorAuthentication, .twoFactorAuthentication),
         (.masterPassword, .masterPassword),
@@ -57,12 +57,38 @@ struct PolicyServiceSdkMappingTests {
         #expect(convertedType == iosType)
     }
 
+    /// Every iOS policy type round-trips through its SDK equivalent.
+    @Test(arguments: BitwardenShared.PolicyType.allCases)
+    func policyType_roundTrip(iosType: BitwardenShared.PolicyType) {
+        #expect(BitwardenShared.PolicyType(BitwardenSdk.PolicyType(iosType)) == iosType)
+    }
+
+    /// `policyTypePairs` covers every iOS policy type exactly once.
+    @Test
+    func policyTypePairs_coverAllCases() {
+        let iosTypes = Self.policyTypePairs.map(\.0)
+        #expect(Set(iosTypes) == Set(BitwardenShared.PolicyType.allCases))
+        #expect(iosTypes.count == BitwardenShared.PolicyType.allCases.count)
+    }
+
     // MARK: Tests - Policy
 
-    /// `BitwardenSdk.Policy.init(_:)` returns `nil` for a policy with an unknown type.
-    @Test
-    func sdkPolicy_init_unknown() {
-        let sdkPolicy = BitwardenSdk.Policy(BitwardenShared.Policy.fixture(type: .unknown))
-        #expect(sdkPolicy == nil)
+    /// `BitwardenSdk.Policy.init(_:)` converts a policy of every type, preserving its properties.
+    @Test(arguments: policyTypePairs)
+    func sdkPolicy_init(iosType: BitwardenShared.PolicyType, sdkType: BitwardenSdk.PolicyType) {
+        let policy = BitwardenShared.Policy.fixture(
+            enabled: false,
+            id: "policy-1",
+            organizationId: "org-1",
+            type: iosType,
+        )
+
+        let sdkPolicy = BitwardenSdk.Policy(policy)
+
+        #expect(sdkPolicy.id == "policy-1")
+        #expect(sdkPolicy.organizationId == "org-1")
+        #expect(sdkPolicy.type == sdkType)
+        #expect(sdkPolicy.enabled == false)
+        #expect(BitwardenShared.Policy(sdkPolicy) == policy)
     }
 }

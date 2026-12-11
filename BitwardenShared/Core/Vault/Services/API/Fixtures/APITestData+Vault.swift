@@ -23,6 +23,7 @@ public extension APITestData {
     static let syncWithProfileSingleOrg = loadFromJsonBundle(resource: "syncWithProfileSingleOrg")
     static let syncWithProviderOrganization = loadFromJsonBundle(resource: "syncWithProviderOrganization")
     static let syncWithSends = loadFromJsonBundle(resource: "syncWithSends")
+    static let syncWithUnknownPolicyType = loadFromJsonBundle(resource: "syncWithUnknownPolicyType")
     static let syncWithUserDecryption = loadFromJsonBundle(resource: "syncWithUserDecryption")
     static let updateCipherCollectionsResponse = loadFromJsonBundle(resource: "updateCipherCollectionsResponse")
 }

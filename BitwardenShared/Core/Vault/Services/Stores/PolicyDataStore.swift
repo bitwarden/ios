@@ -1,3 +1,4 @@
+import BitwardenKit
 import CoreData
 
 /// A protocol for a data store that handles performing data requests for policies.
@@ -34,7 +35,15 @@ extension DataStore: PolicyDataStore {
     func fetchAllPolicies(userId: String) async throws -> [Policy] {
         try await backgroundContext.perform {
             let fetchRequest = PolicyData.fetchByUserIdRequest(userId: userId)
-            return try self.backgroundContext.fetch(fetchRequest).compactMap(Policy.init)
+            return try self.backgroundContext.fetch(fetchRequest).compactMap { policyData in
+                do {
+                    return try Policy(policyData: policyData)
+                } catch is UnknownEnumValueError {
+                    // Policies with an unrecognized type are skipped. These were already reported
+                    // when the policies were synced, so they aren't reported again here.
+                    return nil
+                }
+            }
         }
     }
 
