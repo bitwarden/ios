@@ -60,6 +60,25 @@ class RegisterPasskeyProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.userName, "testuser")
     }
 
+    /// Changing a field clears a previous registration result.
+    @MainActor
+    func test_receive_fieldChanged_resetsCompletedStatus() {
+        subject.state.status = .success(credentialId: "credential-id")
+        subject.receive(.rpIdChanged("bitwarden.com"))
+        XCTAssertEqual(subject.state.status, .idle)
+    }
+
+    /// Changing a field while a registration is in flight leaves the status `.inProgress`, so the
+    /// Register button stays disabled and a second registration can't be started concurrently.
+    @MainActor
+    func test_receive_fieldChanged_whileInProgress_keepsInProgress() {
+        subject.state.status = .inProgress
+        subject.receive(.displayNameChanged("Test User"))
+        subject.receive(.rpIdChanged("bitwarden.com"))
+        subject.receive(.userNameChanged("testuser"))
+        XCTAssertEqual(subject.state.status, .inProgress)
+    }
+
     // MARK: Effect Tests
 
     /// `perform(.registerPasskey)` passes the current state values to the SDK passkey service.

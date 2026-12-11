@@ -48,12 +48,14 @@ final class RegisterPasskeyProcessor: StateProcessor<
         switch action {
         case let .displayNameChanged(newValue):
             state.displayName = newValue
-            state.status = .idle
         case let .rpIdChanged(newValue):
             state.rpId = newValue
-            state.status = .idle
         case let .userNameChanged(newValue):
             state.userName = newValue
+        }
+        // Clear a previous result once the inputs change, but leave an in-flight registration's
+        // status alone so the Register button stays disabled until it completes.
+        if state.status != .inProgress {
             state.status = .idle
         }
     }
