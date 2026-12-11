@@ -63,11 +63,11 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
     /// The delegate that is notified when delete cipher item have occurred.
     private weak var delegate: CipherItemOperationDelegate?
 
-    /// Whether the `vfo1-foundation` feature flag is enabled.
-    private var isVfo1FoundationFeatureFlagEnabled = false
-
     /// Whether the `windows-desktop-autotype-ga` feature flag is enabled.
     private var isAutotypeGAFeatureFlagEnabled = false
+
+    /// Whether the `vfo1-foundation` feature flag is enabled.
+    private var isVfo1FoundationFeatureFlagEnabled = false
 
     /// The ID of the item being viewed.
     private let itemId: String
