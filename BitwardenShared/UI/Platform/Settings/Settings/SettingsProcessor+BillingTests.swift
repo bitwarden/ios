@@ -296,8 +296,8 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
             daysLeft: 30,
             endDate: Date(year: 2027, month: 1, day: 2),
         )
-        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = false
-        premiumStatusService.doesActiveAccountHavePremiumPersonallyResult = false
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
 
         await subject.perform(.appeared)
@@ -317,8 +317,8 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
             daysLeft: 30,
             endDate: Date(year: 2027, month: 1, day: 2),
         )
-        premiumStatusService.doesActiveAccountHavePremiumBeyondTrialResult = false
-        premiumStatusService.doesActiveAccountHavePremiumPersonallyResult = false
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
 
         await subject.perform(.appeared)
 
