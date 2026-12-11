@@ -33,6 +33,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     init() {
         billingService = MockBillingService()
         billingService.isPlanBadgeDismissedReturnValue = false
+        billingService.isPremiumTrialEndedNoticeVisibleReturnValue = false
         billingService.isSelfHostedReturnValue = false
         billingService.premiumTrialStateReturnValue = .noTrial
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
@@ -308,6 +309,42 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(subject.state.showPlanRow)
     }
 
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialEnded` and shows the Plan row without
+    /// its badge while the notice that the reverse Premium trial has ended is showing, including
+    /// outside the US storefront where the Plan row is otherwise hidden.
+    @Test(arguments: [true, false])
+    func perform_appeared_premiumTrialEnded(isUSStorefront: Bool) async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        billingService.isPremiumTrialEndedNoticeVisibleReturnValue = true
+        billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.isPremiumTrialEnded)
+        #expect(subject.state.premiumTrialDaysLeft == nil)
+        #expect(!subject.state.showPlanBadge)
+        #expect(subject.state.showPlanRow)
+    }
+
+    /// `perform(_:)` with `.appeared` goes back to the usual Plan row once the notice that the
+    /// reverse Premium trial has ended is no longer showing.
+    @Test(arguments: [true, false])
+    func perform_appeared_premiumTrialEnded_noticeHidden(isUSStorefront: Bool) async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+
+        await subject.perform(.appeared)
+
+        #expect(!subject.state.isPremiumTrialEnded)
+        #expect(subject.state.showPlanRow == isUSStorefront)
+    }
+
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial on a self-hosted server.
     @Test
     func perform_appeared_planRow_premiumTrial_selfHosted() async {
@@ -388,6 +425,18 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     @Test
     func perform_planPressed_premiumTrial() async {
         subject.state.premiumTrialDaysLeft = 30
+
+        await subject.perform(.planPressed)
+
+        #expect(coordinator.routes.last == .premiumTrialPlan)
+        #expect(coordinator.loadingOverlaysShown.isEmpty)
+    }
+
+    /// `perform(_:)` with `.planPressed` navigates to the reverse Premium trial details while the
+    /// user is being told that the trial has ended.
+    @Test
+    func perform_planPressed_premiumTrialEnded() async {
+        subject.state.isPremiumTrialEnded = true
 
         await subject.perform(.planPressed)
 

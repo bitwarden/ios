@@ -1347,3 +1347,33 @@
 "SeeWhatsIncluded" = "See what’s included";
 /* Button on the Premium trial screen that starts the Premium purchase. */
 "KeepPremium" = "Keep Premium";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Premium trial ends soon";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Premium trial has ended";
+/* Message of the Premium trial last-day alert. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+/* Label for the date a Premium trial ended. */
+"TrialEnded" = "Trial ended";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. */
+"TrialEndedFreePlan" = "Trial ended · Free plan";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+/* Button on the Premium trial screen after the trial has ended. */
+"DowngradeToFree" = "Downgrade to Free";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Continue with Free plan";
+/* Title of the alert shown after the user stays on the Free plan. */
+"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";

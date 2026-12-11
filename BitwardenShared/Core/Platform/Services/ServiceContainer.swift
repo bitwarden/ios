@@ -942,6 +942,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
+            timeProvider: timeProvider,
         )
 
         let notificationService = DefaultNotificationService(

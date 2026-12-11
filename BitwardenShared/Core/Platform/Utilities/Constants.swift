@@ -114,6 +114,9 @@ extension Constants {
     /// The Premium checkout status publisher debounce interval.
     static let premiumCheckoutStatusDebounceInterval: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(300)
 
+    /// The number of days after a reverse Premium trial ends that the vault shows it has ended.
+    static let premiumTrialEndedNoticeDays = 7
+
     /// The number of days left at or below which a reverse Premium trial is ending soon.
     static let premiumTrialEndingSoonDaysLeft = 5
 

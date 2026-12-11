@@ -52,6 +52,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
             premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
+            timeProvider: MockTimeProvider(.currentTime),
             debounceInterval: .milliseconds(100),
         )
     }
