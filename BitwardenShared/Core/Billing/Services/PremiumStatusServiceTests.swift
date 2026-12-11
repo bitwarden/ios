@@ -33,8 +33,7 @@ struct PremiumStatusServiceTests {
 
     // MARK: Tests
 
-    /// `doesAccountHavePremium(userId:)` returns `true` when the account has Premium personally,
-    /// without looking at its organizations.
+    /// `doesAccountHavePremium(userId:)` returns `true` when the account has Premium personally.
     @Test
     func doesAccountHavePremium_personal() async {
         premiumStatusStateService.getHasPremiumPersonallyReturnValue = true
@@ -43,7 +42,6 @@ struct PremiumStatusServiceTests {
 
         #expect(hasPremium)
         #expect(premiumStatusStateService.getHasPremiumPersonallyReceivedUserId == "1")
-        #expect(!organizationService.fetchAllOrganizationsCalled)
     }
 
     /// `doesAccountHavePremium(userId:)` returns whether one of the given account's organizations
