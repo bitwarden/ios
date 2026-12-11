@@ -5,12 +5,11 @@ import Foundation
 
 // MARK: - PasskeyService
 
-// sourcery: AutoMockable
 /// A service that performs passkey registration and authentication directly through
 /// `BitwardenSdk`'s Fido2 client — the same way the main Bitwarden app and its AutoFill
 /// extension do — without going through the OS's passkey UI or a real vault.
 ///
-public protocol PasskeyService: AnyObject {
+public protocol PasskeyService: AnyObject { // sourcery: AutoMockable
     /// Asserts a passkey for `rpId` against previously registered credentials.
     ///
     /// - Parameters:
@@ -60,9 +59,6 @@ protocol HasPasskeyService {
 actor DefaultPasskeyService: PasskeyService {
     // MARK: Private Properties
 
-    /// The number of PBKDF2 iterations used to derive this session's synthetic identity's keys.
-    private static let kdfIterations: UInt32 = 600_000
-
     /// Used to persist ciphers across app relaunches.
     private let cipherStorageService: CipherStorageService
 
@@ -102,14 +98,14 @@ actor DefaultPasskeyService: PasskeyService {
     /// Builds a synthetic WebAuthn `clientDataJSON` for `type`/`rpId` and returns its SHA-256
     /// hash, since these scenarios simulate the relying party's browser step in-process rather
     /// than delegating to a real one.
-    private static func clientDataHash(type: String, rpId: String) -> Data {
+    private static func clientDataHash(type: String, rpId: String) throws -> Data {
         let challenge = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
         let clientData = [
             "type": type,
             "challenge": challenge.base64EncodedString(),
             "origin": "https://\(rpId)",
         ]
-        let clientDataJSON = (try? JSONSerialization.data(withJSONObject: clientData, options: [.sortedKeys])) ?? Data()
+        let clientDataJSON = try JSONSerialization.data(withJSONObject: clientData, options: [.sortedKeys])
         return Data(SHA256.hash(data: clientDataJSON))
     }
 
@@ -118,9 +114,10 @@ actor DefaultPasskeyService: PasskeyService {
     func assertPasskey(credentialId: Data?, rpId: String) async throws -> GetAssertionResult {
         let (client, credentialStore) = try await session()
         let allowList = credentialId.map { [PublicKeyCredentialDescriptor(ty: "public-key", id: $0, transports: nil)] }
+        let clientDataHash = try Self.clientDataHash(type: "webauthn.get", rpId: rpId)
         let request = GetAssertionRequest(
             rpId: rpId,
-            clientDataHash: Self.clientDataHash(type: "webauthn.get", rpId: rpId),
+            clientDataHash: clientDataHash,
             allowList: allowList,
             options: Options(rk: false, uv: .preferred),
             extensions: nil,
@@ -139,8 +136,9 @@ actor DefaultPasskeyService: PasskeyService {
 
     func registerPasskey(rpId: String, userName: String, displayName: String) async throws -> MakeCredentialResult {
         let (client, credentialStore) = try await session()
+        let clientDataHash = try Self.clientDataHash(type: "webauthn.create", rpId: rpId)
         let request = MakeCredentialRequest(
-            clientDataHash: Self.clientDataHash(type: "webauthn.create", rpId: rpId),
+            clientDataHash: clientDataHash,
             rp: PublicKeyCredentialRpEntity(id: rpId, name: rpId),
             user: PublicKeyCredentialUserEntity(
                 id: Data(UUID().uuidString.utf8),
@@ -162,10 +160,15 @@ actor DefaultPasskeyService: PasskeyService {
     /// Loads the synthetic identity persisted from a previous launch, or generates and persists a
     /// new one via the SDK's local-only key-generation primitive if none exists yet.
     private func loadOrCreateIdentity() async throws -> SyntheticIdentity {
-        if let identity: SyntheticIdentity = try? await keychainServiceFacade.getValue(
-            for: PasskeyKeychainItem.syntheticIdentity,
-        ) {
+        do {
+            let identity: SyntheticIdentity = try await keychainServiceFacade.getValue(
+                for: PasskeyKeychainItem.syntheticIdentity,
+            )
             return identity
+        } catch KeychainServiceError.keyNotFound {
+            // No identity yet, so fall through and create one. Any other error (a locked device,
+            // a missing entitlement, a decode failure) is rethrown rather than treated as "not
+            // found", which would otherwise overwrite the identity and wipe stored passkeys.
         }
 
         let client = BitwardenSdk.Client(
@@ -173,17 +176,17 @@ actor DefaultPasskeyService: PasskeyService {
             settings: nil,
             managedSettings: ManagedSettingsBindingClient(),
         )
-        let email = "sdk-passkey-playground@bitwarden.com"
+        let email = Constants.syntheticIdentityEmail
         let password = UUID().uuidString
         let keys = try client.auth().makeRegisterKeys(
             email: email,
             password: password,
-            kdf: Kdf.pbkdf2(iterations: Self.kdfIterations),
+            kdf: Kdf.pbkdf2(iterations: Constants.syntheticIdentityKdfIterations),
         )
         let identity = SyntheticIdentity(
             email: email,
             encryptedUserKey: keys.encryptedUserKey,
-            kdfIterations: Self.kdfIterations,
+            kdfIterations: Constants.syntheticIdentityKdfIterations,
             password: password,
             privateKey: keys.keys.private,
             userId: UUID().uuidString,

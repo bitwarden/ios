@@ -166,6 +166,34 @@ class PasskeyServiceTests: BitwardenTestCase {
         XCTAssertEqual(assertion.credentialId, registration.credentialId)
     }
 
+    /// When reading the persisted identity fails for any reason other than it not existing — e.g.
+    /// a locked device or a missing entitlement — the error is surfaced, rather than treated as
+    /// "not found", so the identity isn't overwritten and previously registered passkeys survive.
+    func test_registerPasskey_identityReadFails_throwsAndKeepsCiphers() async throws {
+        _ = try await subject.registerPasskey(
+            rpId: "bitwarden.com",
+            userName: "user@example.com",
+            displayName: "User",
+        )
+
+        var didSetIdentity = false
+        let failingKeychainServiceFacade = MockKeychainServiceFacade()
+        failingKeychainServiceFacade.getValueClosure = { _ in
+            throw KeychainServiceError.osStatusError(errSecInteractionNotAllowed)
+        }
+        failingKeychainServiceFacade.setValueClosure = { _, _ in didSetIdentity = true }
+        let relaunchedSubject = DefaultPasskeyService(
+            cipherStorageService: cipherStorageService,
+            keychainServiceFacade: failingKeychainServiceFacade,
+        )
+
+        await assertAsyncThrows(error: KeychainServiceError.osStatusError(errSecInteractionNotAllowed)) {
+            _ = try await relaunchedSubject.registeredCredentials()
+        }
+        XCTAssertFalse(didSetIdentity)
+        XCTAssertEqual(cipherStorageService.loadCiphers().count, 1)
+    }
+
     // MARK: Private
 
     /// Builds a new `DefaultPasskeyService` sharing this test's persisted identity and cipher
