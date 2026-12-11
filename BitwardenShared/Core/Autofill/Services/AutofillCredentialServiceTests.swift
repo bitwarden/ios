@@ -63,7 +63,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         identityStore = MockCredentialIdentityStore()
         notificationCenterService = MockNotificationCenterService()
         pasteboardService = MockPasteboardService()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
         totpService = MockTOTPService()
@@ -1059,7 +1059,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
         waitFor(identityStore.replaceCredentialIdentitiesIdentities != nil)
 
-        XCTAssertTrue(premiumStatusService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertEqual(
             identityStore.replaceCredentialIdentitiesIdentities,
             [

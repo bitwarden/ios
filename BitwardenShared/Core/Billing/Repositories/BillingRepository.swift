@@ -34,17 +34,20 @@ protocol BillingRepository { // sourcery: AutoMockable
 class DefaultBillingRepository: BillingRepository {
     // MARK: Properties
 
-    /// The service used to manage the app's billing state.
-    private let billingStateService: BillingStateService
-
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
     /// The service used to determine whether an account has access to Premium features.
     private let premiumStatusService: PremiumStatusService
 
+    /// The service used by the application to manage account state.
+    private let stateService: StateService
+
     /// The service used to retrieve App Store storefront information.
     private let storefrontService: StorefrontService
+
+    /// The service used to get the present time.
+    private let timeProvider: TimeProvider
 
     /// The repository used to manage vault data.
     private let vaultRepository: VaultRepository
@@ -54,23 +57,26 @@ class DefaultBillingRepository: BillingRepository {
     /// Creates a new `DefaultBillingRepository`.
     ///
     /// - Parameters:
-    ///   - billingStateService: The service used to manage the app's billing state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
+    ///   - stateService: The service used by the application to manage account state.
     ///   - storefrontService: The service used to retrieve App Store storefront information.
+    ///   - timeProvider: The service used to get the present time.
     ///   - vaultRepository: The repository used to manage vault data.
     ///
     init(
-        billingStateService: BillingStateService,
         errorReporter: ErrorReporter,
         premiumStatusService: PremiumStatusService,
+        stateService: StateService,
         storefrontService: StorefrontService,
+        timeProvider: TimeProvider,
         vaultRepository: VaultRepository,
     ) {
-        self.billingStateService = billingStateService
         self.errorReporter = errorReporter
         self.premiumStatusService = premiumStatusService
+        self.stateService = stateService
         self.storefrontService = storefrontService
+        self.timeProvider = timeProvider
         self.vaultRepository = vaultRepository
     }
 
@@ -83,7 +89,7 @@ class DefaultBillingRepository: BillingRepository {
     func isPremiumUpgradeBannerAvailable() async -> Bool {
         guard await isInAppUpgradeAvailable(),
               await !premiumStatusService.doesActiveAccountHavePremiumBeyondTrial(),
-              await billingStateService.isAccountOldEnoughForPremiumUpgrade()
+              await isAccountOldEnoughForPremiumUpgrade()
         else { return false }
         do {
             guard try await vaultRepository
@@ -94,5 +100,17 @@ class DefaultBillingRepository: BillingRepository {
             return false
         }
         return true
+    }
+
+    // MARK: Private
+
+    /// Returns whether the active account is old enough to be offered the Premium upgrade.
+    ///
+    /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
+    ///
+    private func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
+        guard let account = try? await stateService.getActiveAccount(),
+              let creationDate = account.profile.creationDate else { return false }
+        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 }

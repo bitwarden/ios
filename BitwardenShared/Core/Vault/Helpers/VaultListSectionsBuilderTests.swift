@@ -25,7 +25,7 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
         clientService = MockClientService()
         configService = MockConfigService()
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
     }
 
     override func tearDown() {
@@ -371,7 +371,7 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
     /// `addHiddenItemsSection()` adds the hidden items section with archive when the user has Premium.
     @MainActor
     func test_addHiddenItemsSection_hasPremium() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         setUpSubject(withData: VaultListPreparedData(
             ciphersArchivedCount: 5,
             ciphersDeletedCount: 10,
@@ -396,7 +396,7 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
     /// archived items, showing Premium required UI.
     @MainActor
     func test_addHiddenItemsSection_noPremium_noArchivedItems() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         setUpSubject(withData: VaultListPreparedData(
             ciphersArchivedCount: 0,
             ciphersDeletedCount: 10,
@@ -425,7 +425,7 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
     /// archived items.
     @MainActor
     func test_addHiddenItemsSection_noPremium_hasArchivedItems() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         setUpSubject(withData: VaultListPreparedData(
             ciphersArchivedCount: 3,
             ciphersDeletedCount: 10,

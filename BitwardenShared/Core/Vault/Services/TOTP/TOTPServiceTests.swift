@@ -24,7 +24,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         clientService = MockClientService()
         pasteboardService = MockPasteboardService()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
 
         subject = DefaultTOTPService(
@@ -72,7 +72,7 @@ final class TOTPServiceTests: BitwardenTestCase {
             organizationUseTotp: true,
         )
         stateService.activeAccount = .fixture()
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
@@ -129,7 +129,7 @@ final class TOTPServiceTests: BitwardenTestCase {
             ),
         )
         stateService.activeAccount = .fixture()
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
@@ -200,7 +200,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_noPremiumNorOrgUseTotp() async {
         let cipher = CipherView.fixture(organizationUseTotp: false)
         stateService.activeAccount = .fixture()
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let result = await subject.isTotpAuthorized(for: cipher)
 
@@ -212,7 +212,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_organizationUseTotp() async {
         let cipher = CipherView.fixture(organizationUseTotp: true)
         stateService.activeAccount = .fixture()
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let result = await subject.isTotpAuthorized(for: cipher)
 
@@ -223,7 +223,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_premium() async {
         let cipher = CipherView.fixture()
         stateService.activeAccount = .fixture()
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         let result = await subject.isTotpAuthorized(for: cipher)
 
