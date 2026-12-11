@@ -66,7 +66,7 @@ class PremiumTrialPlanViewTests: BitwardenTestCase {
         XCTAssertNoThrow(try subject.inspect().find(text: Localizations.trialStarted))
         XCTAssertNoThrow(try subject.inspect().find(text: Localizations.afterTheTrial))
         XCTAssertThrowsError(try subject.inspect().find(text: Localizations.premiumPrice))
-        XCTAssertThrowsError(try subject.inspect().find(button: Localizations.keepPremium))
+        XCTAssertThrowsError(try subject.inspect().find(asyncButton: Localizations.keepPremium))
         XCTAssertThrowsError(try subject.inspect().find(button: Localizations.seeWhatsIncluded))
     }
 
@@ -78,12 +78,12 @@ class PremiumTrialPlanViewTests: BitwardenTestCase {
         XCTAssertThrowsError(try subject.inspect().find(text: Localizations.trialStarted))
     }
 
-    /// Tapping the keep Premium button dispatches the `.keepPremiumTapped` action.
+    /// Tapping the keep Premium button performs the `.keepPremiumTapped` effect.
     @MainActor
-    func test_keepPremiumButton_tap() throws {
-        let button = try subject.inspect().find(button: Localizations.keepPremium)
-        try button.tap()
-        XCTAssertEqual(processor.dispatchedActions.last, .keepPremiumTapped)
+    func test_keepPremiumButton_tap() async throws {
+        let button = try subject.inspect().find(asyncButton: Localizations.keepPremium)
+        try await button.tap()
+        XCTAssertEqual(processor.effects.last, .keepPremiumTapped)
     }
 
     /// Tapping the see what's included button dispatches the `.seeWhatsIncludedTapped` action.

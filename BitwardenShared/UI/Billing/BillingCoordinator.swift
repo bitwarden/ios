@@ -75,8 +75,6 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
             showPremiumTrialWelcome(trialLengthDays: trialLengthDays)
         case .premiumUpgrade:
             showPremiumUpgrade()
-        case .premiumUpgradeCheckout:
-            showPremiumUpgrade(startCheckoutOnAppear: true)
         }
     }
 
@@ -134,8 +132,10 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
     /// Shows the reverse Premium trial details screen.
     ///
     private func showPremiumTrialPlan() {
+        isUpgradeAsModalRoot = false
         let processor = PremiumTrialPlanProcessor(
             coordinator: asAnyCoordinator(),
+            delegate: self,
             services: services,
             state: PremiumTrialPlanState(),
         )
@@ -161,14 +161,11 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
 
     /// Shows the Premium upgrade screen.
     ///
-    /// - Parameter startCheckoutOnAppear: Whether the screen starts the checkout as soon as it appears.
-    ///
-    private func showPremiumUpgrade(startCheckoutOnAppear: Bool = false) {
+    private func showPremiumUpgrade() {
         let shouldReplaceStack = stackNavigator?.isEmpty == true
         isUpgradeAsModalRoot = shouldReplaceStack
         var state = PremiumUpgradeState()
         state.showCancelButton = shouldReplaceStack
-        state.startCheckoutOnAppear = startCheckoutOnAppear
         let processor = PremiumUpgradeProcessor(
             coordinator: asAnyCoordinator(),
             delegate: self,

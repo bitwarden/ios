@@ -89,8 +89,8 @@ struct PremiumTrialPlanView: View {
 
     /// The keep Premium button.
     private var keepPremiumButton: some View {
-        Button {
-            store.send(.keepPremiumTapped)
+        AsyncButton {
+            await store.perform(.keepPremiumTapped)
         } label: {
             HStack(spacing: 8) {
                 Image(asset: SharedAsset.Icons.externalLink24)

@@ -19,6 +19,9 @@ final class PremiumTrialPlanProcessor: StateProcessor<
 
     // MARK: Properties
 
+    /// The helper used to run the Stripe checkout.
+    private let checkoutHelper: PremiumCheckoutHelper
+
     /// The coordinator used to manage navigation.
     private let coordinator: AnyCoordinator<BillingRoute, Void>
 
@@ -31,14 +34,17 @@ final class PremiumTrialPlanProcessor: StateProcessor<
     ///
     /// - Parameters:
     ///   - coordinator: The coordinator used for navigation.
+    ///   - delegate: The delegate used to start the Stripe web authentication session.
     ///   - services: The services used by this processor.
     ///   - state: The initial state of the processor.
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
+        delegate: PremiumUpgradeProcessorDelegate?,
         services: Services,
         state: PremiumTrialPlanState,
     ) {
+        checkoutHelper = PremiumCheckoutHelper(coordinator: coordinator, delegate: delegate, services: services)
         self.coordinator = coordinator
         self.services = services
         super.init(state: state)
@@ -50,13 +56,13 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         switch effect {
         case .appeared:
             await loadTrial()
+        case .keepPremiumTapped:
+            await checkoutHelper.startCheckout()
         }
     }
 
     override func receive(_ action: PremiumTrialPlanAction) {
         switch action {
-        case .keepPremiumTapped:
-            coordinator.navigate(to: .premiumUpgradeCheckout)
         case .seeWhatsIncludedTapped:
             coordinator.navigate(to: .premiumUpgrade)
         }

@@ -190,19 +190,6 @@ struct BillingCoordinatorTests {
         #expect(action.view is UIHostingController<PremiumTrialPlanView>)
     }
 
-    /// `navigate(to:)` with `.premiumUpgradeCheckout` pushes the Premium upgrade view set to start
-    /// the checkout when it appears.
-    @Test
-    func navigate_premiumUpgradeCheckout() throws {
-        stackNavigator.isEmpty = false
-        subject.navigate(to: .premiumUpgradeCheckout)
-
-        let action = try #require(stackNavigator.actions.last)
-        #expect(action.type == .pushed)
-        let viewController = try #require(action.view as? UIHostingController<PremiumUpgradeView>)
-        #expect(viewController.rootView.store.state.startCheckoutOnAppear)
-    }
-
     /// `navigate(to:)` with `.premiumUpgrade` pushes the Premium upgrade view when the stack is non-empty
     /// (settings push flow) and hides the cancel button.
     @Test
@@ -215,7 +202,6 @@ struct BillingCoordinatorTests {
         #expect(action.type == .pushed)
         let viewController = try #require(action.view as? UIHostingController<PremiumUpgradeView>)
         #expect(viewController.rootView.store.state.showCancelButton == false)
-        #expect(!viewController.rootView.store.state.startCheckoutOnAppear)
     }
 
     /// `navigate(to:)` with `.premiumUpgrade` replaces the stack when the navigator is empty
