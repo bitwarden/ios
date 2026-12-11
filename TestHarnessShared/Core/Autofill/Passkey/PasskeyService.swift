@@ -115,8 +115,7 @@ actor DefaultPasskeyService: PasskeyService {
     }
 
     func deleteCredential(cipherId: String) async throws {
-        let (_, credentialStore) = try await session()
-        await credentialStore.deleteCredential(cipherId: cipherId)
+        try await credentialStore().deleteCredential(cipherId: cipherId)
     }
 
     func registeredCredentials() async throws -> [Fido2CredentialAutofillView] {
