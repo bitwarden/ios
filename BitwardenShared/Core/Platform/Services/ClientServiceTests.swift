@@ -340,6 +340,17 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertNotIdentical(crypto, user2Crypto)
     }
 
+    /// `cryptoSyncHandler(for:)` returns a new `CryptoSyncHandlerClientProtocol` for every user.
+    func test_cryptoSyncHandler() async throws {
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+
+        let cryptoSyncHandler = try await subject.cryptoSyncHandler(for: nil)
+        XCTAssertIdentical(cryptoSyncHandler, clientBuilder.clients.first?.cryptoSyncHandlerClient)
+
+        let user2CryptoSyncHandler = try await subject.cryptoSyncHandler(for: "2")
+        XCTAssertNotIdentical(cryptoSyncHandler, user2CryptoSyncHandler)
+    }
+
     /// `exporters(for:)` returns a new `ExporterClientProtocol` for every user.
     func test_exporters() async throws {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))

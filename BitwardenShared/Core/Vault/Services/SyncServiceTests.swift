@@ -17,6 +17,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     var client: MockHTTPClient!
     var clientService: MockClientService!
     var collectionService: MockCollectionService!
+    var configService: MockConfigService!
     var errorReporter: MockErrorReporter!
     var fillAssistRepository: MockFillAssistRepository!
     var flightRecorder: MockFlightRecorder!
@@ -35,7 +36,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: Setup & Teardown
 
-    override func setUp() {
+    override func setUp() { // swiftlint:disable:this function_body_length
         super.setUp()
 
         appContextHelper = MockAppContextHelper()
@@ -43,6 +44,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = MockHTTPClient()
         clientService = MockClientService()
         collectionService = MockCollectionService()
+        configService = MockConfigService()
         errorReporter = MockErrorReporter()
         fillAssistRepository = MockFillAssistRepository()
         flightRecorder = MockFlightRecorder()
@@ -74,6 +76,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             cipherService: cipherService,
             clientService: clientService,
             collectionService: collectionService,
+            configService: configService,
             errorReporter: errorReporter,
             fillAssistRepository: fillAssistRepository,
             flightRecorder: flightRecorder,
@@ -100,6 +103,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = nil
         clientService = nil
         collectionService = nil
+        configService = nil
         errorReporter = nil
         fillAssistRepository = nil
         flightRecorder = nil
@@ -1180,6 +1184,50 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
         XCTAssertFalse(clientService.mockCrypto.reinitUserCryptoCalled)
         XCTAssertTrue(flightRecorder.logMessages.isEmpty)
+    }
+
+    /// `fetchSync()` passes the account cryptographic state to the SDK's crypto sync handler
+    /// instead of storing it when the `sdkCryptoSyncHandler` feature flag is enabled.
+    func test_fetchSync_sdkCryptoSyncHandler_accountCryptographicState() async throws {
+        client.result = .httpSuccess(testData: .syncWithAccountKeysV2Profile)
+        configService.featureFlagsBool[.sdkCryptoSyncHandler] = true
+        stateService.activeAccount = .fixture()
+
+        try await subject.fetchSync(forceSync: false)
+
+        XCTAssertEqual(clientService.mockCryptoSyncHandler.onSyncCallsCount, 1)
+        XCTAssertEqual(clientService.mockCryptoSyncHandlerUserId, "1")
+        XCTAssertEqual(
+            clientService.mockCryptoSyncHandler.onSyncReceivedData,
+            CryptoSyncData(userDecryption: nil, accountCryptographicState: .fixtureV2()),
+        )
+        XCTAssertNil(stateService.accountCryptographicStates["1"])
+    }
+
+    /// `fetchSync()` passes the user decryption options to the SDK's crypto sync handler instead
+    /// of storing them or re-initializing the user crypto itself when the `sdkCryptoSyncHandler`
+    /// feature flag is enabled.
+    func test_fetchSync_sdkCryptoSyncHandler_userDecryption() async throws {
+        client.result = .httpSuccess(testData: .syncWithUserDecryption)
+        configService.featureFlagsBool[.sdkCryptoSyncHandler] = true
+        stateService.activeAccount = .fixture()
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+
+        try await subject.fetchSync(forceSync: false)
+
+        let response = try JSONDecoder.defaultDecoder.decode(
+            SyncResponseModel.self,
+            from: APITestData.syncWithUserDecryption.data,
+        )
+        XCTAssertEqual(clientService.mockCryptoSyncHandler.onSyncCallsCount, 1)
+        XCTAssertEqual(clientService.mockCryptoSyncHandlerUserId, "1")
+        XCTAssertEqual(
+            clientService.mockCryptoSyncHandler.onSyncReceivedData,
+            CryptoSyncData(responseModel: response),
+        )
+        XCTAssertNil(stateService.masterPasswordUnlockByUserId["1"])
+        XCTAssertNil(stateService.v2UpgradeTokens["1"])
+        XCTAssertFalse(clientService.mockCrypto.reinitUserCryptoCalled)
     }
 
     /// `fetchSync()` updates the user's master password unlock decryption options.
