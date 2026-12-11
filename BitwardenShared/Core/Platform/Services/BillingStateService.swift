@@ -26,22 +26,6 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String?) async throws
 
-    // MARK: Premium Trial
-
-    /// Clears the end date of the account's reverse Premium trial.
-    ///
-    /// - Parameter userId: The user ID of the account.
-    ///
-    func clearPremiumTrialEndDate(userId: String) async
-
-    /// Returns the state of the account's reverse Premium trial.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
-    /// - Returns: The state of the account's reverse Premium trial.
-    ///
-    func getPremiumTrialState(userId: String?) async throws -> PremiumTrialState
-
     // MARK: Premium Upgrade Banner
 
     /// Gets whether the Premium upgrade banner has been dismissed.
@@ -64,11 +48,11 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Upgrade Eligibility
 
-    /// Returns whether the user meets the eligibility criteria for the Premium upgrade.
+    /// Returns whether the active account is old enough to be offered the Premium upgrade.
     ///
-    /// - Returns: `true` if the user is eligible for the Premium upgrade.
+    /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
     ///
-    func isPremiumUpgradeEligible() async -> Bool
+    func isAccountOldEnoughForPremiumUpgrade() async -> Bool
 
     // MARK: Premium Upgrade Pending
 

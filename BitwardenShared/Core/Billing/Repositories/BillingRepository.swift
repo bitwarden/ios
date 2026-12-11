@@ -40,6 +40,9 @@ class DefaultBillingRepository: BillingRepository {
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used to retrieve App Store storefront information.
     private let storefrontService: StorefrontService
 
@@ -53,17 +56,20 @@ class DefaultBillingRepository: BillingRepository {
     /// - Parameters:
     ///   - billingStateService: The service used to manage the app's billing state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - storefrontService: The service used to retrieve App Store storefront information.
     ///   - vaultRepository: The repository used to manage vault data.
     ///
     init(
         billingStateService: BillingStateService,
         errorReporter: ErrorReporter,
+        premiumStatusService: PremiumStatusService,
         storefrontService: StorefrontService,
         vaultRepository: VaultRepository,
     ) {
         self.billingStateService = billingStateService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.storefrontService = storefrontService
         self.vaultRepository = vaultRepository
     }
@@ -76,7 +82,8 @@ class DefaultBillingRepository: BillingRepository {
 
     func isPremiumUpgradeBannerAvailable() async -> Bool {
         guard await isInAppUpgradeAvailable(),
-              await billingStateService.isPremiumUpgradeEligible()
+              await !premiumStatusService.doesActiveAccountHavePremiumBeyondTrial(),
+              await billingStateService.isAccountOldEnoughForPremiumUpgrade()
         else { return false }
         do {
             guard try await vaultRepository

@@ -99,144 +99,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         }
     }
 
-    // MARK: Premium Trial
-
-    /// `clearPremiumTrialEndDate(userId:)` clears the account's trial end date.
-    @Test
-    func clearPremiumTrialEndDate() async throws {
-        await addPremiumTrialAccount(endDate: Date(year: 2027, month: 1, day: 2))
-
-        await subject.clearPremiumTrialEndDate(userId: "1")
-
-        #expect(appSettingsStore.state?.accounts["1"]?.profile.premiumTrialEndDate == nil)
-        #expect(try await subject.getPremiumTrialState(userId: "1") == .noTrial)
-    }
-
-    /// `clearPremiumTrialEndDate(userId:)` leaves other accounts' trial end dates in place.
-    @Test
-    func clearPremiumTrialEndDate_otherAccount() async {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, userId: "1")
-        await addPremiumTrialAccount(endDate: endDate, userId: "2")
-
-        await subject.clearPremiumTrialEndDate(userId: "1")
-
-        #expect(appSettingsStore.state?.accounts["2"]?.profile.premiumTrialEndDate == endDate)
-    }
-
-    /// `doesAccountHavePremium(userId:)` returns `true` while the reverse Premium trial is running
-    /// and `false` once it ends.
-    @Test
-    func doesAccountHavePremium_premiumTrial() async {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate)
-
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-        #expect(await subject.doesAccountHavePremium(userId: "1"))
-        #expect(await subject.doesActiveAccountHavePremium())
-
-        timeProvider.timeConfig = .mockTime(endDate)
-        #expect(await !subject.doesAccountHavePremium(userId: "1"))
-        #expect(await !subject.doesActiveAccountHavePremium())
-    }
-
-    /// `doesAccountHavePremiumBeyondTrial(userId:)` returns `false` for an account whose only
-    /// Premium access is a running reverse Premium trial.
-    @Test
-    func doesAccountHavePremiumBeyondTrial_premiumTrial() async {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-
-        #expect(await !subject.doesAccountHavePremiumBeyondTrial(userId: "1"))
-        #expect(await !subject.doesActiveAccountHavePremiumBeyondTrial())
-    }
-
-    /// `doesAccountHavePremiumBeyondTrial(userId:)` returns `true` for an account with Premium
-    /// personally.
-    @Test
-    func doesAccountHavePremiumBeyondTrial_premiumPersonally() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-
-        #expect(await subject.doesAccountHavePremiumBeyondTrial(userId: "1"))
-        #expect(await subject.doesActiveAccountHavePremiumBeyondTrial())
-    }
-
-    /// `doesAccountHavePremiumBeyondTrial(userId:)` logs an error and returns `false` if the
-    /// account doesn't exist.
-    @Test
-    func doesAccountHavePremiumBeyondTrial_error() async {
-        #expect(await !subject.doesAccountHavePremiumBeyondTrial(userId: nil))
-        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
-    }
-
-    /// `getPremiumTrialState(userId:)` returns the running trial with the days left rounded up.
-    @Test
-    func getPremiumTrialState_active() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(Date(year: 2026, month: 12, day: 3, hour: 12))
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .active(daysLeft: 30, endDate: endDate))
-    }
-
-    /// `getPremiumTrialState(userId:)` returns the ended trial once the end date passes.
-    @Test
-    func getPremiumTrialState_ended() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate)
-        timeProvider.timeConfig = .mockTime(endDate)
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .ended(endDate: endDate))
-    }
-
-    /// `getPremiumTrialState(userId:)` throws errors if no user exists.
-    @Test
-    func getPremiumTrialState_error() async {
-        await #expect(throws: StateServiceError.noActiveAccount) {
-            _ = try await subject.getPremiumTrialState(userId: nil)
-        }
-    }
-
-    /// `getPremiumTrialState(userId:)` returns no trial for an account without a trial end date.
-    @Test
-    func getPremiumTrialState_noTrial() async throws {
-        await addPremiumTrialAccount(endDate: nil)
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .noTrial)
-    }
-
-    /// `getPremiumTrialState(userId:)` returns no trial for an account with Premium personally.
-    @Test
-    func getPremiumTrialState_premiumPersonally() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, hasPremiumPersonally: true)
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-
-        let state = try await subject.getPremiumTrialState(userId: nil)
-
-        #expect(state == .noTrial)
-    }
-
-    /// `getPremiumTrialState(userId:)` returns the trial of the given user instead of the active
-    /// account.
-    @Test
-    func getPremiumTrialState_userId() async throws {
-        let endDate = Date(year: 2027, month: 1, day: 2)
-        await addPremiumTrialAccount(endDate: endDate, userId: "2")
-        await addPremiumTrialAccount(endDate: nil, userId: "1")
-        timeProvider.timeConfig = .mockTime(endDate.addingTimeInterval(-1))
-
-        #expect(try await subject.getPremiumTrialState(userId: nil) == .noTrial)
-        #expect(try await subject.getPremiumTrialState(userId: "2") == .active(daysLeft: 1, endDate: endDate))
-    }
-
     // MARK: Premium Upgrade Banner
 
     /// `getPremiumUpgradeBannerDismissed(userId:)` returns whether the Premium upgrade banner has
@@ -283,9 +145,9 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
 
     // MARK: Premium Upgrade Eligibility
 
-    /// `isPremiumUpgradeEligible()` returns `true` when user is free and account is 7+ days old.
+    /// `isAccountOldEnoughForPremiumUpgrade()` returns `true` when the account is 7+ days old.
     @Test
-    func isPremiumUpgradeEligible_true() async {
+    func isAccountOldEnoughForPremiumUpgrade_true() async {
         let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
         timeProvider.timeConfig = .mockTime(fixedDate)
         let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
@@ -294,43 +156,14 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
             hasPremiumPersonally: false,
         )))
 
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(isEligible)
+        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
+        #expect(isOldEnough)
     }
 
-    /// `isPremiumUpgradeEligible()` returns `false` when user has Premium.
-    @Test
-    func isPremiumUpgradeEligible_hasPremium() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: true,
-        )))
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `true` for a reverse Premium trial user.
-    @Test
-    func isPremiumUpgradeEligible_premiumTrial() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        await addPremiumTrialAccount(
-            creationDate: fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1),
-            endDate: fixedDate.addingTimeInterval(1),
-        )
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `true` even when the banner has been dismissed,
+    /// `isAccountOldEnoughForPremiumUpgrade()` returns `true` even when the banner has been dismissed,
     /// since dismissal is a separate concern checked via `getPremiumUpgradeBannerDismissed(userId:)`.
     @Test
-    func isPremiumUpgradeEligible_bannerDismissedDoesNotAffectEligibility() async {
+    func isAccountOldEnoughForPremiumUpgrade_bannerDismissed() async {
         let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
         timeProvider.timeConfig = .mockTime(fixedDate)
         let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
@@ -340,13 +173,13 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         )))
         appSettingsStore.premiumUpgradeBannerDismissedByUserId["1"] = true
 
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(isEligible)
+        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
+        #expect(isOldEnough)
     }
 
-    /// `isPremiumUpgradeEligible()` returns `false` when account is less than 7 days old.
+    /// `isAccountOldEnoughForPremiumUpgrade()` returns `false` when account is less than 7 days old.
     @Test
-    func isPremiumUpgradeEligible_accountTooNew() async {
+    func isAccountOldEnoughForPremiumUpgrade_accountTooNew() async {
         let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
         timeProvider.timeConfig = .mockTime(fixedDate)
         let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge + 1)
@@ -355,20 +188,20 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
             hasPremiumPersonally: false,
         )))
 
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
+        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
+        #expect(!isOldEnough)
     }
 
-    /// `isPremiumUpgradeEligible()` returns `false` when account has no creation date.
+    /// `isAccountOldEnoughForPremiumUpgrade()` returns `false` when account has no creation date.
     @Test
-    func isPremiumUpgradeEligible_noCreationDate() async {
+    func isAccountOldEnoughForPremiumUpgrade_noCreationDate() async {
         await subject.addAccount(.fixture(profile: .fixture(
             creationDate: nil,
             hasPremiumPersonally: false,
         )))
 
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
+        let isOldEnough = await subject.isAccountOldEnoughForPremiumUpgrade()
+        #expect(!isOldEnough)
     }
 
     // MARK: Premium Upgrade Pending
@@ -625,29 +458,5 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         let otherAccountVisible = try await subject.getUpgradedToPremiumActionCardVisible(userId: "2")
         #expect(!activeAccountVisible)
         #expect(otherAccountVisible)
-    }
-
-    // MARK: Private
-
-    /// Adds an account with a reverse Premium trial.
-    ///
-    /// - Parameters:
-    ///   - creationDate: The date the account was created.
-    ///   - endDate: The date the trial ends, or `nil` for an account without a trial.
-    ///   - hasPremiumPersonally: Whether the account has Premium personally.
-    ///   - userId: The account's user ID.
-    ///
-    private func addPremiumTrialAccount(
-        creationDate: Date? = nil,
-        endDate: Date?,
-        hasPremiumPersonally: Bool = false,
-        userId: String = "1",
-    ) async {
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: hasPremiumPersonally,
-            premiumTrialEndDate: endDate,
-            userId: userId,
-        )))
     }
 } // swiftlint:disable:this file_length

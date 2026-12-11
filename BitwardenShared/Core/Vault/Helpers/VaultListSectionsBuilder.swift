@@ -104,8 +104,8 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     let errorReporter: ErrorReporter
     /// Vault list data prepared to  be used by the builder.
     var preparedData: VaultListPreparedData
-    /// The service used by the application to manage account state.
-    let stateService: StateService
+    /// The service used to determine whether an account has access to Premium features.
+    let premiumStatusService: PremiumStatusService
     /// The vault list data to build.
     private var vaultListData = VaultListData()
 
@@ -119,13 +119,13 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - preparedData: `VaultListPreparedData` to be used as input to build the sections where the caller
     ///   decides which to include depending on the builder methods called.
-    ///   - stateService: The service used by the application to manage account state.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     init(
         clientService: ClientService,
         collectionHelper: CollectionHelper,
         configService: ConfigService,
         errorReporter: ErrorReporter,
-        stateService: StateService,
+        premiumStatusService: PremiumStatusService,
         withData preparedData: VaultListPreparedData,
     ) {
         self.clientService = clientService
@@ -133,7 +133,7 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
         self.configService = configService
         self.errorReporter = errorReporter
         self.preparedData = preparedData
-        self.stateService = stateService
+        self.premiumStatusService = premiumStatusService
     }
 
     // MARK: Methods
@@ -352,7 +352,7 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     func addHiddenItemsSection() async -> VaultListSectionsBuilder {
         var items: [VaultListItem] = []
 
-        let hasPremium = await stateService.doesActiveAccountHavePremium()
+        let hasPremium = await premiumStatusService.doesActiveAccountHavePremium()
         items.append(
             VaultListItem(
                 id: "Archive",

@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import Foundation
 
@@ -19,6 +20,12 @@ struct UriState: Equatable, Hashable, Identifiable {
 
     /// The URI's checksum.
     let uriChecksum: String?
+
+    /// Whether this is a desktop app URI, which pairs the login with an app on the Bitwarden
+    /// desktop app.
+    var isDesktopAppURI: Bool {
+        loginUriView?.isDesktopAppURI ?? false
+    }
 
     /// Creates a `LoginUriView` from this object.
     ///
