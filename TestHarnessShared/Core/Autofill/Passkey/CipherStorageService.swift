@@ -1,13 +1,14 @@
+import BitwardenKit
 import BitwardenSdk
 import Foundation
+import OSLog
 
 // MARK: - CipherStorageService
 
-// sourcery: AutoMockable
 /// A service that locally persists the SDK-encrypted `Cipher`s created by the SDK-backed passkey
 /// scenarios, so they survive app relaunches.
 ///
-protocol CipherStorageService: AnyObject {
+protocol CipherStorageService: AnyObject { // sourcery: AutoMockable
     /// Loads the persisted ciphers, if any.
     ///
     /// - Returns: The persisted ciphers, in the order they were saved. Empty if none are stored.
@@ -32,7 +33,7 @@ final class DefaultCipherStorageService: CipherStorageService {
     // MARK: Private Properties
 
     /// The `UserDefaults` key under which the persisted ciphers are stored.
-    private static let storageKey = "PasskeyStoredCiphers"
+    private static let storageKey = "thPreferencesStorage:passkeyStoredCiphers"
 
     /// The `UserDefaults` instance used for persistence.
     private let userDefaults: UserDefaults
@@ -50,16 +51,22 @@ final class DefaultCipherStorageService: CipherStorageService {
     // MARK: Methods
 
     func loadCiphers() -> [Cipher] {
-        guard let data = userDefaults.data(forKey: Self.storageKey),
-              let storedCiphers = try? JSONDecoder().decode([StoredCipher].self, from: data) else {
+        guard let data = userDefaults.data(forKey: Self.storageKey) else { return [] }
+        do {
+            return try JSONDecoder().decode([StoredCipher].self, from: data).map(\.cipher)
+        } catch {
+            Logger.application.error("Failed to decode persisted passkey ciphers: \(error)")
             return []
         }
-        return storedCiphers.map(\.cipher)
     }
 
     func save(ciphers: [Cipher]) {
         let storedCiphers = ciphers.compactMap(StoredCipher.init(cipher:))
-        guard let data = try? JSONEncoder().encode(storedCiphers) else { return }
-        userDefaults.set(data, forKey: Self.storageKey)
+        do {
+            let data = try JSONEncoder().encode(storedCiphers)
+            userDefaults.set(data, forKey: Self.storageKey)
+        } catch {
+            Logger.application.error("Failed to encode passkey ciphers for persistence: \(error)")
+        }
     }
 }
