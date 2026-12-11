@@ -275,11 +275,19 @@ class DefaultClientBuilder: ClientBuilder {
     ///
     /// - Parameters:
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - flightRecorder: The service used by the application for recording temporary debug logs.
     ///   - settings: The settings applied to the client.
     ///
-    init(errorReporter: ErrorReporter, settings: ClientSettings? = nil) {
+    init(
+        errorReporter: ErrorReporter,
+        flightRecorder: FlightRecorder,
+        settings: ClientSettings? = nil,
+    ) {
         self.errorReporter = errorReporter
         self.settings = settings
+
+        // The SDK's logger must be initialized before the first client is created.
+        SdkLogCallback.initializeSdkLogger(flightRecorder: flightRecorder)
     }
 
     // MARK: Methods
