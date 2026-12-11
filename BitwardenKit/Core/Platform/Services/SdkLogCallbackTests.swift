@@ -19,10 +19,28 @@ struct SdkLogCallbackTests {
 
     init() {
         flightRecorder = MockFlightRecorder()
-        subject = SdkLogCallback(flightRecorder: flightRecorder)
+        subject = SdkLogCallback()
+        subject.flightRecorder = flightRecorder
     }
 
     // MARK: Tests
+
+    /// `initializeSdkLogger(flightRecorder:)` replaces the flight recorder that the shared callback
+    /// forwards log events to on each call, since the SDK only registers the first callback.
+    @Test
+    func initializeSdkLogger_replacesFlightRecorder() async throws {
+        defer { SdkLogCallback.shared.flightRecorder = nil }
+        let firstFlightRecorder = MockFlightRecorder()
+        let secondFlightRecorder = MockFlightRecorder()
+
+        SdkLogCallback.initializeSdkLogger(flightRecorder: firstFlightRecorder)
+        SdkLogCallback.initializeSdkLogger(flightRecorder: secondFlightRecorder)
+        try SdkLogCallback.shared.onLog(level: .info, target: "bitwarden_core::test", message: "message")
+
+        try await waitForAsync { !secondFlightRecorder.logMessages.isEmpty }
+        #expect(secondFlightRecorder.logMessages == ["[SDK] bitwarden_core::test - message"])
+        #expect(firstFlightRecorder.logMessages.isEmpty)
+    }
 
     /// `logLevel` is `.debug` in debug builds and `.info` otherwise.
     @Test
