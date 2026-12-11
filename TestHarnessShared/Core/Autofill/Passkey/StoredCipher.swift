@@ -127,6 +127,7 @@ extension StoredCipher {
             revisionDate: revisionDate,
             archivedDate: nil,
             data: nil,
+            partialData: nil,
         )
     }
 

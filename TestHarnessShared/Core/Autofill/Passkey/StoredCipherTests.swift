@@ -26,7 +26,7 @@ class StoredCipherTests: BitwardenTestCase {
 
     /// `init(cipher:)` followed by `.cipher` round-trips back to an equal `Cipher`.
     func test_init_thenCipher_roundTrips() throws {
-        let fido2Credential = Fido2Credential(fido2CredentialView: .fixture())
+        let fido2Credential = Fido2CredentialView.fixture()
         let originalCipher = Cipher(cipherView: .fixture(
             id: "cipher-id",
             login: .fixture(fido2Credentials: [fido2Credential]),
@@ -40,7 +40,7 @@ class StoredCipherTests: BitwardenTestCase {
 
     /// An `StoredCipher` round-trips through JSON encoding/decoding unchanged.
     func test_codable_roundTrips() throws {
-        let fido2Credential = Fido2Credential(fido2CredentialView: .fixture())
+        let fido2Credential = Fido2CredentialView.fixture()
         let cipher = Cipher(cipherView: .fixture(login: .fixture(fido2Credentials: [fido2Credential])))
         let storedCipher = try XCTUnwrap(StoredCipher(cipher: cipher))
 

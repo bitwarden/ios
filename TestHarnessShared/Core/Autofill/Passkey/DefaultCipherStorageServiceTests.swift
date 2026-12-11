@@ -41,7 +41,7 @@ class DefaultCipherStorageServiceTests: BitwardenTestCase {
     /// `save(ciphers:)` followed by `loadCiphers()` returns the persisted ciphers.
     func test_save_thenLoadCiphers_returnsPersistedCiphers() {
         let cipher = Cipher(cipherView: .fixture(
-            login: .fixture(fido2Credentials: [Fido2Credential(fido2CredentialView: .fixture())]),
+            login: .fixture(fido2Credentials: [.fixture()]),
         ))
 
         subject.save(ciphers: [cipher])
@@ -63,7 +63,7 @@ class DefaultCipherStorageServiceTests: BitwardenTestCase {
     /// backed by the same `UserDefaults`, simulating an app relaunch.
     func test_save_persistsAcrossInstances() {
         let cipher = Cipher(cipherView: .fixture(
-            login: .fixture(fido2Credentials: [Fido2Credential(fido2CredentialView: .fixture())]),
+            login: .fixture(fido2Credentials: [.fixture()]),
         ))
         subject.save(ciphers: [cipher])
 

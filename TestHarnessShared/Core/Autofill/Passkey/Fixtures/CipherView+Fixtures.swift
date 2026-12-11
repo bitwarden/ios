@@ -39,13 +39,14 @@ extension CipherView {
             deletedDate: nil,
             revisionDate: Date(timeIntervalSince1970: 0),
             archivedDate: nil,
+            partial: false,
         )
     }
 }
 
 extension LoginView {
     static func fixture(
-        fido2Credentials: [Fido2Credential]? = nil,
+        fido2Credentials: [Fido2CredentialView]? = nil,
         username: String? = "user@example.com",
     ) -> LoginView {
         LoginView(
