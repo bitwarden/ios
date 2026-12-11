@@ -256,7 +256,7 @@ class VaultListSectionsBuilderCollectionTests: BitwardenTestCase {
             collectionHelper: collectionHelper,
             configService: configService,
             errorReporter: errorReporter,
-            premiumStatusService: MockPremiumStatusService(),
+            premiumStatusService: MockPremiumStatusService.withDefaults(),
             withData: withData,
         )
     }

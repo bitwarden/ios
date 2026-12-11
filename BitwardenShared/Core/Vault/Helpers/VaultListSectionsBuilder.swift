@@ -102,10 +102,10 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     let configService: ConfigService
     /// The service used by the application to report non-fatal errors.
     let errorReporter: ErrorReporter
-    /// Vault list data prepared to  be used by the builder.
-    var preparedData: VaultListPreparedData
     /// The service used to determine whether an account has access to Premium features.
     let premiumStatusService: PremiumStatusService
+    /// Vault list data prepared to  be used by the builder.
+    var preparedData: VaultListPreparedData
     /// The vault list data to build.
     private var vaultListData = VaultListData()
 
@@ -117,9 +117,9 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
     ///   - collectionHelper: The helper functions for collections.
     ///   - configService: The service used by the application to determine feature flag state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - preparedData: `VaultListPreparedData` to be used as input to build the sections where the caller
     ///   decides which to include depending on the builder methods called.
-    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     init(
         clientService: ClientService,
         collectionHelper: CollectionHelper,
@@ -132,8 +132,8 @@ class DefaultVaultListSectionsBuilder: VaultListSectionsBuilder { // swiftlint:d
         self.collectionHelper = collectionHelper
         self.configService = configService
         self.errorReporter = errorReporter
-        self.preparedData = preparedData
         self.premiumStatusService = premiumStatusService
+        self.preparedData = preparedData
     }
 
     // MARK: Methods
