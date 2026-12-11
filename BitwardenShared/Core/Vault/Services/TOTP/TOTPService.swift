@@ -31,7 +31,6 @@ struct DefaultTOTPService: TOTPService {
     private let pasteboardService: PasteboardService
     /// The service used to determine whether an account has access to Premium features.
     private let premiumStatusService: PremiumStatusService
-
     /// The service used by the application to manage account state.
     private let stateService: StateService
 
