@@ -60,7 +60,7 @@ extension ServiceContainer {
         pasteboardService: PasteboardService = MockPasteboardService(),
         pendingAppIntentActionMediator: PendingAppIntentActionMediator = MockPendingAppIntentActionMediator(),
         policyService: PolicyService = MockPolicyService(),
-        premiumStatusService: PremiumStatusService = MockPremiumStatusService(),
+        premiumStatusService: PremiumStatusService = MockPremiumStatusService.withDefaults(),
         notificationCenterService: NotificationCenterService = MockNotificationCenterService(),
         rehydrationHelper: RehydrationHelper = MockRehydrationHelper(),
         reviewPromptService: ReviewPromptService = MockReviewPromptService(),
