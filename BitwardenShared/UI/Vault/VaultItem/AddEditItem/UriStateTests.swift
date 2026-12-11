@@ -12,16 +12,6 @@ import Testing
 struct UriStateTests {
     // MARK: Tests
 
-    /// `desktopAppPairing` returns a valid pairing with the paired app's name for a valid desktop
-    /// app pairing URI.
-    @Test
-    func desktopAppPairing_validPairing() {
-        let subject = UriState(uri: DesktopAutotypePairingURI.fixtureURI)
-        #expect(subject.desktopAppPairing == .valid(appName: "Microsoft Teams"))
-        #expect(subject.desktopAppPairing?.appName == "Microsoft Teams")
-        #expect(subject.desktopAppPairing?.message == nil)
-    }
-
     /// `desktopAppPairing` returns `.invalid`, displayed as "Invalid app pairing" with a message
     /// explaining how to fix it, for a desktop app URI that isn't a valid pairing.
     @Test(arguments: [
@@ -61,6 +51,16 @@ struct UriStateTests {
 
         subject.uri = ""
         #expect(subject.desktopAppPairing == nil)
+    }
+
+    /// `desktopAppPairing` returns a valid pairing with the paired app's name for a valid desktop
+    /// app pairing URI.
+    @Test
+    func desktopAppPairing_validPairing() {
+        let subject = UriState(uri: DesktopAutotypePairingURI.fixtureURI)
+        #expect(subject.desktopAppPairing == .valid(appName: "Microsoft Teams"))
+        #expect(subject.desktopAppPairing?.appName == "Microsoft Teams")
+        #expect(subject.desktopAppPairing?.message == nil)
     }
 
     /// `isDesktopAppURI` returns `true` for desktop app URIs, whether or not they're valid
