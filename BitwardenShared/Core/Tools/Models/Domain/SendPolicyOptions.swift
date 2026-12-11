@@ -19,7 +19,8 @@ struct SendPolicyOptions: Equatable, Sendable {
     /// `nil` if the deletion date is unrestricted.
     var enforcedDeletionDateHours: Int?
 
-    /// The Send type the user is required to use, or `nil` if both types are allowed (unrestricted).
+    /// The Send type the user is required to use, or `nil` if both types are allowed (unrestricted)
+    /// or no type is allowed (in which case `isSendDisabled` is `true`).
     var enforcedSendType: SendType?
 
     /// Whether the hide-email option is disabled.
@@ -38,8 +39,8 @@ extension SendPolicyOptions {
     ///   (email verification > password protection > no access control).
     /// - The enforced access control (`whoCanAccess`) values are ordered by restrictiveness and the
     ///   highest value wins.
-    /// - The enforced Send type is the most restrictive across all applying policies (per the order
-    ///   text > file > both/unrestricted).
+    /// - The allowed Send types are the intersection of every policy's `allowedSendTypes`. When
+    ///   exactly one type remains, it's enforced; when none remain, Sends are disabled.
     /// - The enforced deletion date is the most restrictive (shortest timeframe, i.e. the minimum
     ///   number of hours) across all applying policies.
     ///
@@ -52,14 +53,16 @@ extension SendPolicyOptions {
         let enforcedAccessType = SendAccessType(
             whoCanAccessPolicyValue: policies.compactMap { $0[.whoCanAccess]?.intValue }.max(),
         )
+        let allowedSendTypes = Self.allowedSendTypes(from: policies)
 
         self.init(
             allowedDomains: enforcedAccessType == .specificPeople ? Self.allowedDomains(from: policies) : [],
             enforcedAccessType: enforcedAccessType,
             enforcedDeletionDateHours: policies.compactMap { $0[.deletionHours]?.intValue }.min(),
-            enforcedSendType: Self.enforcedSendType(from: policies),
+            enforcedSendType: allowedSendTypes?.count == 1 ? allowedSendTypes?.first : nil,
             isHideEmailDisabled: policies.contains { $0[.disableHideEmail]?.boolValue == true },
-            isSendDisabled: policies.contains { $0[.disableSend]?.boolValue == true },
+            isSendDisabled: policies.contains { $0[.disableSend]?.boolValue == true }
+                || allowedSendTypes?.isEmpty == true,
         )
     }
 
@@ -84,25 +87,27 @@ extension SendPolicyOptions {
             .filter { !$0.isEmpty && seenDomains.insert($0.lowercased()).inserted }
     }
 
-    /// Determines the Send type the user is restricted to from the applying `sendControls` policies.
+    /// Determines the Send types the user is allowed to create from the applying `sendControls`
+    /// policies.
     ///
     /// The server sends `allowedSendTypes` as an array of `SendType` raw values (`0` = text,
-    /// `1` = file); a policy restricts the type when it allows exactly one type. When multiple
-    /// policies apply, the most restrictive wins per the order text > file > both/unrestricted.
+    /// `1` = file). The allowed types are the intersection across every policy that specifies
+    /// `allowedSendTypes`, so the user can only create types that every organization allows.
+    /// Policies without `allowedSendTypes` don't restrict the type and are excluded. Raw values
+    /// this app doesn't recognize are dropped, so a policy allowing only unknown types contributes
+    /// an empty set.
     ///
     /// - Parameter policies: The `sendControls` policies applying to the active user.
-    /// - Returns: The enforced `SendType`, or `nil` if both types are allowed (unrestricted).
+    /// - Returns: The allowed `SendType`s, or `nil` if no policy restricts the type. An empty set
+    ///   means no supported type is allowed.
     ///
-    private static func enforcedSendType(from policies: [Policy]) -> SendType? {
-        let restrictedTypes = policies.compactMap { policy -> SendType? in
-            guard let rawTypes = policy[.allowedSendTypes]?.arrayValue else { return nil }
-            let allowedTypes = Set(rawTypes.compactMap(\.intValue).compactMap(SendType.init(rawValue:)))
-            return allowedTypes.count == 1 ? allowedTypes.first : nil
-        }
-
-        if restrictedTypes.contains(.text) { return .text }
-        if restrictedTypes.contains(.file) { return .file }
-        return nil
+    private static func allowedSendTypes(from policies: [Policy]) -> Set<SendType>? {
+        policies
+            .compactMap { $0[.allowedSendTypes]?.arrayValue }
+            .map { Set($0.compactMap(\.intValue).compactMap(SendType.init(rawValue:))) }
+            .reduce(nil as Set<SendType>?) { result, allowedTypes in
+                result?.intersection(allowedTypes) ?? allowedTypes
+            }
     }
 
     /// Determines whether the given `sendView`'s type is restricted by these Send policy options.
