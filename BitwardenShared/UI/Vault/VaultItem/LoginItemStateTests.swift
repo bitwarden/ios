@@ -36,7 +36,8 @@ struct LoginItemStateTests {
     }
 
     /// `generatorEmailWebsite` uses the host of the first URI, even if it's a desktop app URI, when
-    /// the windows-desktop-autotype-ga feature flag is disabled.
+    /// the windows-desktop-autotype-ga feature flag is disabled. The URI's scheme is kept, so the
+    /// host of `desktopapp://autotype?…` is `autotype`.
     @Test
     func generatorEmailWebsite_flagDisabled_usesFirstURI() {
         let subject = LoginItemState.fixture(
@@ -46,6 +47,6 @@ struct LoginItemStateTests {
                 UriState(uri: "https://example.com/login"),
             ],
         )
-        #expect(subject.generatorEmailWebsite == "desktopapp")
+        #expect(subject.generatorEmailWebsite == "autotype")
     }
 }
