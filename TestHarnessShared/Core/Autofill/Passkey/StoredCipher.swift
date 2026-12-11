@@ -9,6 +9,16 @@ import Foundation
 /// so the remaining `Cipher` fields are reconstructed with the same fixed defaults used when the
 /// cipher was originally created rather than persisted.
 ///
+/// That round-trip is lossy for any other cipher shape:
+/// - Protection and permission flags (`reprompt`, `edit`, `viewPassword`,
+///   `organizationUseTotp`) come back as fixed defaults. A cipher saved with master password
+///   reprompt, for example, reloads with `reprompt: .none`.
+/// - The SDK's blob-format `Cipher.data` isn't persisted, so a blob-format cipher can't be
+///   reconstructed.
+/// - Ciphers that aren't a login with a Fido2 credential are skipped by `init?(cipher:)`.
+///
+/// Add the field here before relying on it if these scenarios ever create a different shape.
+///
 struct StoredCipher: Codable, Equatable {
     /// The Fido2 credential's signature counter.
     let counter: String
