@@ -787,7 +787,7 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
         }
     }
 
-    /// `addSearchResultsSection(options:)` sorts exact and fuzzy match items together alphabetically by name.
+    /// `addSearchResultsSection(options:)` lists exact (name) matches before fuzzy matches, alphabetically within each.
     func test_addSearchResultsSection_sortingOrder() {
         setUpSubject(withData: VaultListPreparedData(
             exactMatchItems: [
@@ -809,10 +809,41 @@ class VaultListSectionsBuilderTests: BitwardenTestCase { // swiftlint:disable:th
             Section[SearchResults]: 
               - Cipher: Apple
               - Cipher: Banana
+              - Cipher: Zebra
               - Cipher: Cherry
               - Cipher: Mango
               - Cipher: Xylophone
-              - Cipher: Zebra
+            """
+        }
+    }
+
+    /// `addSearchResultsSection(options:)` ranks name matches by how well the name matches the search text.
+    func test_addSearchResultsSection_rankedByName() {
+        setUpSubject(withData: VaultListPreparedData(
+            exactMatchItems: [
+                .fixture(cipherListView: .fixture(id: "1", name: "Allbank")),
+                .fixture(cipherListView: .fixture(id: "2", name: "My Bank")),
+                .fixture(cipherListView: .fixture(id: "3", name: "Banking App")),
+                .fixture(cipherListView: .fixture(id: "4", name: "Bank")),
+                .fixture(cipherListView: .fixture(id: "5", name: "Another Bank")),
+            ],
+            fuzzyMatchItems: [
+                .fixture(cipherListView: .fixture(id: "6", name: "Aardvark")),
+            ],
+            searchText: "bank",
+        ))
+
+        let vaultListData = subject.addSearchResultsSection(options: []).build()
+
+        assertInlineSnapshot(of: vaultListData.sections.dump(), as: .lines) {
+            """
+            Section[SearchResults]: 
+              - Cipher: Bank
+              - Cipher: Banking App
+              - Cipher: Another Bank
+              - Cipher: My Bank
+              - Cipher: Allbank
+              - Cipher: Aardvark
             """
         }
     }
