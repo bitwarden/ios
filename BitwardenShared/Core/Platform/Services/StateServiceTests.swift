@@ -1698,6 +1698,28 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         }
     }
 
+    /// `resetPremiumTrialNoticesForActiveAccount()` resets the reverse Premium trial notices for
+    /// the active account without affecting other accounts.
+    func test_resetPremiumTrialNoticesForActiveAccount() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        appSettingsStore.premiumTrialEndAcknowledgedByUserId = ["1": true, "2": true]
+        appSettingsStore.premiumTrialLastDayAlertShownByUserId = ["1": true, "2": true]
+        appSettingsStore.premiumTrialWelcomeShownByUserId = ["1": true, "2": true]
+
+        try await subject.resetPremiumTrialNoticesForActiveAccount()
+
+        XCTAssertEqual(appSettingsStore.premiumTrialEndAcknowledgedByUserId, ["1": false, "2": true])
+        XCTAssertEqual(appSettingsStore.premiumTrialLastDayAlertShownByUserId, ["1": false, "2": true])
+        XCTAssertEqual(appSettingsStore.premiumTrialWelcomeShownByUserId, ["1": false, "2": true])
+    }
+
+    /// `resetPremiumTrialNoticesForActiveAccount()` throws an error if there's no active account.
+    func test_resetPremiumTrialNoticesForActiveAccount_noAccount() async {
+        await assertAsyncThrows(error: StateServiceError.noActiveAccount) {
+            try await subject.resetPremiumTrialNoticesForActiveAccount()
+        }
+    }
+
     /// `pendingAppIntentActionsPublisher()` returns a publisher for the pending App Intent actions.
     func test_pendingAppIntentActionsPublisher() async throws {
         var publishedValues: [[PendingAppIntentAction]?] = []

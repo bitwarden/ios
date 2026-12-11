@@ -26,6 +26,62 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String?) async throws
 
+    // MARK: Premium Trial
+
+    /// Gets whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the acknowledged value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool
+
+    /// Gets whether the reverse Premium trial last day alert has been shown.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the last day alert shown value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the reverse Premium trial last day alert has been shown.
+    ///
+    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool
+
+    /// Gets whether the reverse Premium trial welcome has been shown.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the reverse Premium trial welcome has been shown.
+    ///
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool
+
+    /// Sets whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    /// - Parameters:
+    ///   - acknowledged: Whether the user has acknowledged the end of their reverse Premium trial.
+    ///   - userId: The user ID associated with the acknowledged value. Defaults to the active
+    ///     account if `nil`.
+    ///
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws
+
+    /// Sets whether the reverse Premium trial last day alert has been shown.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial last day alert has been shown.
+    ///   - userId: The user ID associated with the last day alert shown value. Defaults to the active
+    ///     account if `nil`.
+    ///
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws
+
+    /// Sets whether the reverse Premium trial welcome has been shown.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial welcome has been shown.
+    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
+    ///     account if `nil`.
+    ///
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws
+
     // MARK: Premium Upgrade Banner
 
     /// Gets whether the Premium upgrade banner has been dismissed.

@@ -114,6 +114,10 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var accountCreationEnvironmentURLs = [String: EnvironmentURLData]()
     var preAuthServerConfig: ServerConfig?
     var rememberedOrgIdentifier: String?
+    // swiftlint:disable:next identifier_name
+    var resetPremiumTrialNoticesForActiveAccountCalled = false
+    // swiftlint:disable:next identifier_name
+    var resetPremiumTrialNoticesForActiveAccountResult: Result<Void, Error> = .success(())
     var reviewPromptData: ReviewPromptData?
     var setHasPerformedSyncAfterLoginError: Error?
     var setManuallyLockedAccountError: Error?
@@ -543,6 +547,11 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func pinUnlockRequiresPasswordAfterRestart() async throws -> Bool {
         pinUnlockRequiresPasswordAfterRestartValue
+    }
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {
+        resetPremiumTrialNoticesForActiveAccountCalled = true
+        try resetPremiumTrialNoticesForActiveAccountResult.get()
     }
 
     func setAccessTokenExpirationDate(_ expirationDate: Date?, userId: String) async {
