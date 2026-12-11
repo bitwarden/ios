@@ -64,7 +64,8 @@ struct PremiumTrialWelcomeView: View {
     private func benefitRow(_ text: String) -> some View {
         HStack(spacing: 8) {
             SharedAsset.Icons.check16.swiftUIImage
-                .foregroundColor(Color(asset: SharedAsset.Colors.textPrimary))
+                .scaledFrame(width: 16, height: 16)
+                .foregroundColor(SharedAsset.Colors.iconSecondary.swiftUIColor)
                 .accessibilityHidden(true)
 
             Text(text)
