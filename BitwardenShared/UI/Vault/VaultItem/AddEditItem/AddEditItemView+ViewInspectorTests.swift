@@ -138,16 +138,24 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .uriChanged("https://example.com", index: 0))
     }
 
-    /// A desktop app URI is shown without a remove button when the user can only view the item.
+    /// A desktop app URI is shown disabled, without a remove button, when the user can only view
+    /// the item.
     @MainActor
     func test_desktopAppURI_readOnly() throws {
-        processor.state.loginState.editView = false
-        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
-        processor.state.loginState.uris = [
-            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
-        ]
+        var state = CipherItemState(
+            existing: .loginFixture(
+                edit: false,
+                login: .fixture(uris: [.fixture(uri: DesktopAutotypePairingURI.fixtureURI)]),
+            ),
+            hasPremium: true,
+        )!
+        state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state = state
+        XCTAssertFalse(processor.state.loginState.editView)
+        XCTAssertTrue(processor.state.isReadOnly)
 
-        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertTrue(row.isDisabled())
         XCTAssertThrowsError(
             try subject.inspect().find(
                 buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
@@ -177,7 +185,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
     /// A desktop app URI is shown as a desktop app with a remove button, rather than as an editable
     /// website with a match detection menu. Tapping the remove button dispatches the
-    /// `.removeUriPressed` action.
+    /// `.removeUriPressed` action with the URI's ID.
     @MainActor
     func test_desktopAppURIRemoveButton_tap() throws {
         processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
@@ -191,9 +199,20 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
             try view.accessibilityIdentifier() == "DesktopAppRow"
         }
         XCTAssertEqual(desktopAppRows.count, 1)
-        XCTAssertNoThrow(try subject.inspect().find(button: Localizations.remove))
+        XCTAssertThrowsError(try desktopAppRows[0].find(ViewType.TextField.self))
+        XCTAssertThrowsError(try desktopAppRows[0].find(viewWithAccessibilityIdentifier: "LoginUriOptionsButton"))
 
-        let button = try subject.inspect().find(
+        // Only the website URI is shown as an editable field with a match detection menu.
+        let uriFields = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "LoginUriEntry"
+        }
+        XCTAssertEqual(uriFields.count, 1)
+        let optionsButtons = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "LoginUriOptionsButton"
+        }
+        XCTAssertEqual(optionsButtons.count, 1)
+
+        let button = try desktopAppRows[0].find(
             buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
         )
         try button.tap()
