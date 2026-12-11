@@ -69,6 +69,31 @@ struct ConfigAPIServiceTests {
         #expect(request.headers["Authorization"] == nil)
     }
 
+    /// `getConfig(forceRefresh:isPreAuth:)` performs the pre-auth config request unauthenticated
+    /// even when the active account is authenticated.
+    @Test
+    func getConfig_preAuth_unauthenticatedWithAuthenticatedAccount() async throws {
+        let account = Account.fixture()
+        stateService.activeAccount = account
+        stateService.isAuthenticated[account.profile.userId] = true
+        client.result = .httpSuccess(testData: .validServerConfig)
+        let configService = DefaultConfigService(
+            appSettingsStore: MockConfigSettingsStore(),
+            configApiService: subject,
+            errorReporter: MockErrorReporter(),
+            stateService: MockConfigStateService(),
+            timeProvider: MockTimeProvider(.currentTime),
+        )
+
+        _ = await configService.getConfig(forceRefresh: true, isPreAuth: true)
+
+        let request = try #require(client.requests.last)
+        #expect(request.method == .get)
+        #expect(request.url.absoluteString == "https://example.com/api/config")
+        #expect(request.headers["Authorization"] == nil)
+        #expect(!accountTokenProvider.getTokenCalled)
+    }
+
     /// `getConfig()` performs the config request unauthenticated because there is no active account.
     @Test
     func getConfig_unauthenticatedNoAccount() async throws {
