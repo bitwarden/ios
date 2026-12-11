@@ -39,7 +39,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         syncService = MockSyncService()
@@ -356,7 +356,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// which a Premium account's attention card needs to pick up.
     @Test
     func premiumStatusChanged_alreadyHasPremium_forceSyncs() async {
-        premiumStatusService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.premiumStatusChanged()
 
@@ -369,9 +369,9 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// even when the sync lands Premium.
     @Test
     func premiumStatusChanged_premiumLanded_onlySyncs() async throws {
-        premiumStatusService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.doesActiveAccountHavePremiumResult = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()

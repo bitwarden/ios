@@ -38,7 +38,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
         environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
-        premiumStatusService = MockPremiumStatusService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         syncService = MockSyncService()
@@ -65,7 +65,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     func completeUpgradeIfPending_completesGivenAccountNotActiveAccount() async {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.completeUpgradeIfPending(userId: "1")
 
@@ -81,14 +83,20 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     @Test
     func completeUpgradeIfPending_completesPendingUpgradeOnDelayedSync() async {
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         await subject.completeUpgradeIfPending(userId: "1")
 
         #expect(!billingStateService.setPremiumUpgradePendingCalled)
         #expect(!billingStateService.setUpgradedToPremiumActionCardVisibleCalled)
 
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.completeUpgradeIfPending(userId: "1")
 
@@ -100,7 +108,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// so a routine sync for a long-since-Premium or free account never touches the flag.
     @Test
     func completeUpgradeIfPending_withNoPendingUpgrade_doesNothing() async {
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.completeUpgradeIfPending(userId: "1")
 
@@ -114,9 +124,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     @Test
     func completeUpgradeIfPending_withOrganizationPremiumOnly_staysPending() async {
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.doesAccountHavePremiumPersonallyByUserId["1"] = false
-        premiumStatusService.doesAccountHavePremiumBeyondTrialByUserId["1"] = true
-        premiumStatusService.doesAccountHavePremiumByUserId["1"] = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.completeUpgradeIfPending(userId: "1")
 
@@ -142,7 +152,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     func completeUpgradeIfPending_withWriteError_logsError() async {
         billingStateService.getPremiumUpgradePendingReturnValue = true
         billingStateService.setPremiumUpgradePendingThrowableError = BitwardenTestError.example
-        premiumStatusService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.completeUpgradeIfPending(userId: "1")
 
@@ -157,10 +169,13 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// account pending.
     @Test
     func premiumCheckoutSucceeded_accountSwitchedDuringSync_reportsOriginalAccount() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
-        premiumStatusService.setPersonalPremium(false, userId: "2")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.setPersonalPremium(true, userId: "1")
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
             stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         }
         var statuses = [PremiumCheckoutStatus]()
@@ -175,6 +190,7 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
         #expect(billingStateService.setPremiumUpgradePendingCallsCount == 1)
         #expect(billingStateService.setPremiumUpgradePendingReceivedArguments?.pending == true)
         #expect(billingStateService.setPremiumUpgradePendingReceivedArguments?.userId == "1")
+        #expect(premiumStatusService.doesAccountHavePremiumPersonallyReceivedUserId == "1")
     }
 
     /// `premiumCheckoutSucceeded()` marks the upgrade pending, force-syncs, and publishes
@@ -182,9 +198,13 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// completion handling.
     @Test
     func premiumCheckoutSucceeded_confirmed() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.setPersonalPremium(true, userId: "1")
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -224,10 +244,12 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// organization-granted Premium — that isn't the personal purchase landing.
     @Test
     func premiumCheckoutSucceeded_organizationPremiumOnly_publishesPending() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.doesAccountHavePremiumBeyondTrialByUserId["1"] = true
-            premiumStatusService.doesAccountHavePremiumByUserId["1"] = true
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -245,7 +267,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// sync succeeds but Premium hasn't been granted yet.
     @Test
     func premiumCheckoutSucceeded_pending() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
             .sink { statuses.append($0) }
@@ -273,7 +297,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// logs the error, and publishes `.pending` when the forced sync throws.
     @Test
     func premiumCheckoutSucceeded_syncError() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncResult = .failure(URLError(.notConnectedToInternet))
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -293,9 +319,13 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// handling, so the upgrade stays pending for the next successful sync to complete.
     @Test
     func premiumCheckoutSucceeded_syncErrorAfterPremiumLanded_publishesPending() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.setPersonalPremium(true, userId: "1")
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         syncService.fetchSyncResult = .failure(URLError(.notConnectedToInternet))
         var statuses = [PremiumCheckoutStatus]()
@@ -315,7 +345,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// when marking the upgrade pending throws and the sync doesn't land Premium.
     @Test
     func premiumCheckoutSucceeded_withWriteError_logsErrorAndPublishesPending() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         billingStateService.setPremiumUpgradePendingThrowableError = BitwardenTestError.example
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -335,10 +367,14 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// the user already paid for.
     @Test
     func premiumCheckoutSucceeded_withWriteError_premiumLanded_publishesConfirmed() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         billingStateService.setPremiumUpgradePendingThrowableError = BitwardenTestError.example
         syncService.fetchSyncHandler = {
-            premiumStatusService.setPersonalPremium(true, userId: "1")
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -360,9 +396,13 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     @Test
     func retryPendingUpgrade_confirmed() async throws {
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            premiumStatusService.setPersonalPremium(true, userId: "1")
+            premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+            premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -403,7 +443,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     @Test
     func retryPendingUpgrade_pending() async throws {
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
             .sink { statuses.append($0) }
@@ -431,7 +473,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     @Test
     func retryPendingUpgrade_syncError() async throws {
         billingStateService.getPremiumUpgradePendingReturnValue = true
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncResult = .failure(URLError(.notConnectedToInternet))
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -450,7 +494,9 @@ struct BillingServicePremiumUpgradePendingTests { // swiftlint:disable:this type
     /// follow a real checkout can't latch the account into a pending state it can never leave.
     @Test
     func retryPendingUpgrade_withNoPendingUpgrade_doesNotMarkPending() async throws {
-        premiumStatusService.setPersonalPremium(false, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
             .sink { statuses.append($0) }
