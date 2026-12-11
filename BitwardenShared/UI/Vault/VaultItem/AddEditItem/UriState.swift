@@ -21,6 +21,14 @@ struct UriState: Equatable, Hashable, Identifiable {
     /// The URI's checksum.
     let uriChecksum: String?
 
+    /// The text shown for this URI when viewing a login. A web URI shows its host (e.g.
+    /// `www.example.com` for `https://www.example.com/login`). A URI with another scheme (e.g.
+    /// `walmart://checkin`) shows the full URI, so its scheme and path aren't hidden.
+    var displayValue: String {
+        guard let url = URL(string: uri), url.hasHTTPScheme, let host = url.host else { return uri }
+        return host
+    }
+
     /// Whether this is a desktop app URI, which pairs the login with an app on the Bitwarden
     /// desktop app.
     var isDesktopAppURI: Bool {
