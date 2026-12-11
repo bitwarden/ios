@@ -27,10 +27,10 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     var masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
-    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var subject: VaultGroupProcessor!
     var syncService: MockSyncService!
@@ -53,13 +53,13 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         masterPasswordRepromptHelper = MockMasterPasswordRepromptHelper()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
 
         searchProcessorMediator = MockSearchProcessorMediator()
         searchProcessorMediatorFactory = MockSearchProcessorMediatorFactory()
         searchProcessorMediatorFactory.makeReturnValue = searchProcessorMediator
 
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
-        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(fixedDate))
@@ -107,9 +107,9 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         premiumUpgradeHelper = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
-        premiumStatusService = nil
         stateService = nil
         subject = nil
         syncService = nil

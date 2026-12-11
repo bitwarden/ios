@@ -20,8 +20,8 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var generatorRepository: MockGeneratorRepository!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
-    var reviewPromptService: MockReviewPromptService!
     var premiumStatusService: MockPremiumStatusService!
+    var reviewPromptService: MockReviewPromptService!
     var stateService: MockStateService!
     var subject: GeneratorProcessor!
 
@@ -38,8 +38,8 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = MockGeneratorRepository()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
-        reviewPromptService = MockReviewPromptService()
         premiumStatusService = MockPremiumStatusService.withDefaults()
+        reviewPromptService = MockReviewPromptService()
         stateService = MockStateService()
 
         setUpSubject()
@@ -55,8 +55,8 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = nil
         pasteboardService = nil
         policyService = nil
-        reviewPromptService = nil
         premiumStatusService = nil
+        reviewPromptService = nil
         stateService = nil
         subject = nil
     }

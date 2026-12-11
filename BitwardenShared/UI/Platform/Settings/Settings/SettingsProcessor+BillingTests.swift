@@ -20,8 +20,8 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     let coordinator: MockCoordinator<SettingsRoute, SettingsEvent>
     let delegate: MockSettingsProcessorDelegate
     let errorReporter: MockErrorReporter
-    let premiumUpgradeHelper: MockPremiumUpgradeHelper
     let premiumStatusService: MockPremiumStatusService
+    let premiumUpgradeHelper: MockPremiumUpgradeHelper
     let stateService: MockStateService
     let storefrontService: MockStorefrontService
     let subject: SettingsProcessor
@@ -37,8 +37,8 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         coordinator = MockCoordinator()
         delegate = MockSettingsProcessorDelegate()
         errorReporter = MockErrorReporter()
-        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         premiumStatusService = MockPremiumStatusService.withDefaults()
+        premiumUpgradeHelper = MockPremiumUpgradeHelper()
         stateService = MockStateService()
         storefrontService = MockStorefrontService()
         storefrontService.isUSStorefrontReturnValue = true

@@ -72,12 +72,12 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         now = Date(year: 2024, month: 1, day: 18)
         organizationService = MockOrganizationService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(now))
         totpService = MockTOTPService()
         vaultListDirectorStrategyFactory = MockVaultListDirectorStrategyFactory()
         vaultTimeoutService = MockVaultTimeoutService()
-        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
 
         clientAttachments = clientService.mockVault.clientAttachments
