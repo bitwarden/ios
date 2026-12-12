@@ -35,6 +35,9 @@ protocol ViewVaultItemState: Sendable, VaultItemWithDecorativeIcon {
     /// The custom fields state.
     var customFieldsState: AddEditCustomFieldsState { get set }
 
+    /// The TOTP states generated from supported custom fields.
+    var customFieldTOTPStates: [String: LoginTOTPState] { get set }
+
     /// The driver's license item state.
     var driversLicenseItemState: DriversLicenseItemState { get set }
 

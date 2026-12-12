@@ -416,6 +416,87 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(processor.dispatchedActions.last, .premiumSubscriptionRequiredTapped)
     }
 
+    /// A supported custom field displays its generated TOTP code, countdown timer, and copies the code.
+    @MainActor
+    func test_customFieldTOTPCode_copy() throws {
+        var cipherState = loginState(hasTotp: false)
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .text,
+            value: "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        cipherState.customFieldTOTPStates[customField.id] = try LoginTOTPState(
+            authKeyModel: XCTUnwrap(customField.totpKey),
+            codeModel: TOTPCodeModel(
+                code: "123456",
+                codeGenerationDate: mockPresentTime,
+                period: 30,
+            ),
+        )
+        processor.state.loadingState = .data(cipherState)
+
+        XCTAssertNoThrow(try subject.inspect().find(text: "123 456"))
+        XCTAssertNoThrow(try subject.inspect().find(TOTPCountdownTimerView.self))
+        let button = try subject.inspect().find(
+            viewWithAccessibilityIdentifier: "CopyCustomFieldTotpValueButton",
+        ).button()
+        try button.tap()
+        XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: "123456", field: .totp)))
+    }
+
+    /// A hidden custom field that stores a TOTP key copies the generated code.
+    @MainActor
+    func test_customFieldTOTPCode_hiddenField_copy() throws {
+        var cipherState = loginState(hasTotp: false)
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .hidden,
+            value: "steam://JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        cipherState.customFieldTOTPStates[customField.id] = try LoginTOTPState(
+            authKeyModel: XCTUnwrap(customField.totpKey),
+            codeModel: TOTPCodeModel(
+                code: "12345",
+                codeGenerationDate: mockPresentTime,
+                period: 30,
+            ),
+        )
+        processor.state.loadingState = .data(cipherState)
+
+        XCTAssertNoThrow(try subject.inspect().find(text: "123 45"))
+        let button = try subject.inspect().find(
+            viewWithAccessibilityIdentifier: "CopyCustomFieldTotpValueButton",
+        ).button()
+        try button.tap()
+        XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: "12345", field: .totp)))
+    }
+
+    /// A custom field storing a TOTP key renders as a normal custom field when no TOTP code state exists.
+    @MainActor
+    func test_customFieldTOTPCode_unavailable_rendersAsRegularField() throws {
+        var cipherState = loginState(hasPremium: false, hasTotp: false)
+        let otpValue = "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP"
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .text,
+            value: otpValue,
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        processor.state.loadingState = .data(cipherState)
+
+        XCTAssertThrowsError(
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "CustomFieldTotpEntry"),
+        )
+        XCTAssertNoThrow(try subject.inspect().find(text: otpValue))
+        let button = try subject.inspect().find(
+            viewWithAccessibilityIdentifier: "TextCustomFieldCopyValueButton",
+        ).button()
+        try button.tap()
+        XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: otpValue, field: .customTextField)))
+    }
+
     // MARK: Snapshots
 
     func identityState() -> CipherItemState {

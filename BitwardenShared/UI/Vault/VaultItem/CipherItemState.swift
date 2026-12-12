@@ -59,6 +59,9 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
     /// The custom fields state.
     var customFieldsState: AddEditCustomFieldsState
 
+    /// The TOTP states generated from supported custom fields.
+    var customFieldTOTPStates = [String: LoginTOTPState]()
+
     /// The driver's license item state.
     var driversLicenseItemState = DriversLicenseItemState()
 
@@ -485,6 +488,7 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
         driversLicenseItemState = cipherView.driversLicenseItemState()
         collectionIds = cipherView.collectionIds
         customFieldsState = AddEditCustomFieldsState(cipherType: type, customFields: cipherView.customFields)
+        customFieldTOTPStates = [:]
         folderId = cipherView.folderId
         identityState = cipherView.identityItemState()
         isFavoriteOn = cipherView.favorite

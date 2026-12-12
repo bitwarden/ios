@@ -146,6 +146,8 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
             }
         case .archivedPressed:
             await archiveItem()
+        case let .customFieldTOTPCodeExpired(fieldId):
+            await updateCustomFieldTOTPCode(fieldId: fieldId)
         case .deletePressed:
             guard case let .data(cipherState) = state.loadingState else { return }
             if cipherState.cipher.deletedDate == nil {
@@ -704,6 +706,10 @@ private extension ViewItemProcessor {
                 if case var .data(itemState) = newState.loadingState {
                     itemState.loginState.isAutotypeGAFeatureFlagEnabled = isAutotypeGAFeatureFlagEnabled
                     itemState.loginState.totpState = totpState
+                    itemState.customFieldTOTPStates = await refreshCustomFieldTOTPStates(
+                        itemState.customFieldsState.customFields,
+                        isTOTPAvailable: itemState.accountHasPremium || cipher.organizationUseTotp,
+                    )
                     itemState.allUserCollections = collections
                     itemState.folderName = folder?.name
                     itemState.isVfo1FoundationFeatureFlagEnabled = isVfo1FoundationFeatureFlagEnabled
@@ -770,6 +776,45 @@ private extension ViewItemProcessor {
             updatedState.loginState.totpState = newLoginTOTP
 
             // Set the loading state with the updated model.
+            state.loadingState = .data(updatedState)
+        } catch {
+            services.errorReporter.log(error: error)
+        }
+    }
+
+    /// Refreshes TOTP codes represented by supported custom fields.
+    func refreshCustomFieldTOTPStates(
+        _ customFields: [CustomFieldState],
+        isTOTPAvailable: Bool,
+    ) async -> [String: LoginTOTPState] {
+        guard isTOTPAvailable else { return [:] }
+
+        var states = [String: LoginTOTPState]()
+        for customField in customFields {
+            guard let key = customField.totpKey,
+                  states[customField.id] == nil,
+                  let state = try? await services.vaultRepository.refreshTOTPCode(for: key)
+            else { continue }
+            states[customField.id] = state
+        }
+        return states
+    }
+
+    /// Updates the TOTP code represented by a custom field.
+    func updateCustomFieldTOTPCode(fieldId: String) async {
+        guard case let .data(cipherItemState) = state.loadingState,
+              cipherItemState.accountHasPremium || cipherItemState.cipher.organizationUseTotp,
+              let customField = cipherItemState.customFieldsState.customFields.first(where: { $0.id == fieldId }),
+              let key = customField.totpKey
+        else { return }
+
+        do {
+            let updatedTOTPState = try await services.vaultRepository.refreshTOTPCode(for: key)
+            guard case let .data(currentState) = state.loadingState,
+                  currentState.customFieldsState.customFields.contains(where: { $0.id == fieldId })
+            else { return }
+            var updatedState = currentState
+            updatedState.customFieldTOTPStates[fieldId] = updatedTOTPState
             state.loadingState = .data(updatedState)
         } catch {
             services.errorReporter.log(error: error)

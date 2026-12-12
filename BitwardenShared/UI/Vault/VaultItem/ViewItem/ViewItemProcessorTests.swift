@@ -675,6 +675,180 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
     }
 
+    /// `perform(_:)` with `.customFieldTOTPCodeExpired` updates the custom field TOTP code.
+    @MainActor
+    func test_perform_customFieldTOTPCodeExpired() async throws {
+        var cipherState = try XCTUnwrap(
+            CipherItemState(existing: .loginFixture(), hasPremium: true),
+        )
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .text,
+            value: "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        subject.state.loadingState = .data(cipherState)
+        vaultRepository.refreshTOTPCodeResult = .success(LoginTOTPState("Test"))
+
+        await subject.perform(.customFieldTOTPCodeExpired(customField.id))
+
+        XCTAssertEqual(
+            subject.state.loadingState.data?.customFieldTOTPStates[customField.id],
+            LoginTOTPState("Test"),
+        )
+        XCTAssertEqual(
+            vaultRepository.refreshedTOTPKeyConfig?.rawAuthenticatorKey,
+            customField.totpKey?.rawAuthenticatorKey,
+        )
+    }
+
+    /// `perform(_:)` with `.customFieldTOTPCodeExpired` records any errors.
+    @MainActor
+    func test_perform_customFieldTOTPCodeExpired_error() async throws {
+        var cipherState = try XCTUnwrap(
+            CipherItemState(existing: .loginFixture(), hasPremium: true),
+        )
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .hidden,
+            value: "steam://JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        subject.state.loadingState = .data(cipherState)
+        vaultRepository.refreshTOTPCodeResult = .failure(BitwardenTestError.example)
+
+        await subject.perform(.customFieldTOTPCodeExpired(customField.id))
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertNil(subject.state.loadingState.data?.customFieldTOTPStates[customField.id])
+    }
+
+    /// `perform(_:)` with `.customFieldTOTPCodeExpired` updates the custom field TOTP code when
+    /// the organization uses TOTP without personal Premium.
+    @MainActor
+    func test_perform_customFieldTOTPCodeExpired_organizationUseTotp() async throws {
+        var cipherState = try XCTUnwrap(
+            CipherItemState(existing: .loginFixture(organizationUseTotp: true), hasPremium: false),
+        )
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .hidden,
+            value: "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        subject.state.loadingState = .data(cipherState)
+        vaultRepository.refreshTOTPCodeResult = .success(LoginTOTPState("Test"))
+
+        await subject.perform(.customFieldTOTPCodeExpired(customField.id))
+
+        XCTAssertEqual(
+            subject.state.loadingState.data?.customFieldTOTPStates[customField.id],
+            LoginTOTPState("Test"),
+        )
+        XCTAssertEqual(
+            vaultRepository.refreshedTOTPKeyConfig?.rawAuthenticatorKey,
+            customField.totpKey?.rawAuthenticatorKey,
+        )
+    }
+
+    /// `perform(_:)` with `.customFieldTOTPCodeExpired` does nothing when TOTP is unavailable.
+    @MainActor
+    func test_perform_customFieldTOTPCodeExpired_unavailable() async throws {
+        var cipherState = try XCTUnwrap(
+            CipherItemState(existing: .loginFixture(organizationUseTotp: false), hasPremium: false),
+        )
+        let customField = CustomFieldState(
+            name: "Extra OTP",
+            type: .text,
+            value: "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP",
+        )
+        cipherState.customFieldsState.customFields = [customField]
+        subject.state.loadingState = .data(cipherState)
+
+        await subject.perform(.customFieldTOTPCodeExpired(customField.id))
+
+        XCTAssertNil(vaultRepository.refreshedTOTPKeyConfig)
+        XCTAssertEqual(subject.state.loadingState.data?.customFieldTOTPStates, [:])
+    }
+
+    /// `perform(_:)` with `.appeared` generates codes for custom fields when the organization
+    /// uses TOTP without personal Premium.
+    @MainActor
+    func test_perform_appeared_customFieldTOTP_organizationUseTotp() {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        vaultRepository.refreshTOTPCodeResult = .success(LoginTOTPState("Test"))
+        let otpValue = "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP"
+        let cipherItem = CipherView.loginFixture(
+            fields: [
+                .fixture(name: "Extra OTP", value: otpValue, type: .hidden),
+            ],
+            id: "id",
+            organizationUseTotp: true,
+        )
+        vaultRepository.cipherDetailsSubject.send(cipherItem)
+
+        let task = Task {
+            await subject.perform(.appeared)
+        }
+        waitFor(subject.state.loadingState.data?.customFieldTOTPStates.isEmpty == false)
+        task.cancel()
+
+        let states = subject.state.loadingState.data?.customFieldTOTPStates
+        XCTAssertEqual(states?.values.first, LoginTOTPState("Test"))
+        XCTAssertEqual(vaultRepository.refreshedTOTPKeyConfig?.rawAuthenticatorKey, otpValue)
+    }
+
+    /// `perform(_:)` with `.appeared` generates codes for custom fields that store a TOTP key.
+    @MainActor
+    func test_perform_appeared_customFieldTOTP() {
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+        vaultRepository.refreshTOTPCodeResult = .success(LoginTOTPState("Test"))
+        let otpValue = "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP"
+        let cipherItem = CipherView.loginFixture(
+            fields: [
+                .fixture(name: "Extra OTP", value: otpValue, type: .text),
+            ],
+            id: "id",
+        )
+        vaultRepository.cipherDetailsSubject.send(cipherItem)
+
+        let task = Task {
+            await subject.perform(.appeared)
+        }
+        waitFor(subject.state.loadingState.data?.customFieldTOTPStates.isEmpty == false)
+        task.cancel()
+
+        let states = subject.state.loadingState.data?.customFieldTOTPStates
+        XCTAssertEqual(states?.values.first, LoginTOTPState("Test"))
+        XCTAssertEqual(vaultRepository.refreshedTOTPKeyConfig?.rawAuthenticatorKey, otpValue)
+    }
+
+    /// `perform(_:)` with `.appeared` leaves a TOTP custom field as text when TOTP is unavailable.
+    @MainActor
+    func test_perform_appeared_customFieldTOTP_unavailable() {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let cipherItem = CipherView.loginFixture(
+            fields: [
+                .fixture(
+                    name: "Extra OTP",
+                    value: "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP",
+                    type: .text,
+                ),
+            ],
+            id: "id",
+        )
+        vaultRepository.cipherDetailsSubject.send(cipherItem)
+
+        let task = Task {
+            await subject.perform(.appeared)
+        }
+        waitFor(subject.state.loadingState != .loading(nil))
+        task.cancel()
+
+        XCTAssertEqual(subject.state.loadingState.data?.customFieldTOTPStates, [:])
+        XCTAssertNil(vaultRepository.refreshedTOTPKeyConfig)
+    }
+
     /// `receive` with `.cardItemAction` while loading logs an error.
     @MainActor
     func test_receive_cardItemAction_impossible_loading() throws {
