@@ -182,19 +182,19 @@
         <string>从您的订阅到期之日起，您有 %1$d 天的宽限期。</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ 您的 PIN 设置将在您完全注销应用程序后被重置。</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ 您的 PIN 设置将在您完全注销应用程序时被重置。</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>other</key>
-        <string>您的 PIN 码必须至少包含 %d 个字符。</string>
+        <string>您的 PIN 码必须至少为 %d 位数字。</string>
       </dict>
     </dict>
   </dict>

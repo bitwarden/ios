@@ -206,21 +206,21 @@
         <string>ನಿಮ್ಮ ಚಂದಾದಾರಿಕೆ ಅವಧಿ ಮೀರುವ ದಿನಾಂಕದಿಂದ ನೀವು %1$d ದಿನಗಳ ಗ್ರೇಸ್ ಅವಧಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ ನೀವು ಅಪ್ಲಿಕೇಶನ್ನಿಂದ ಸಂಪೂರ್ಣವಾಗಿ ಲಾಗ್ ಔಟ್ ಮಾಡಿದರೆ ನಿಮ್ಮ PIN ಸೆಟ್ಟಿಂಗ್ಗಳು ಮರುಹೊಂದಿಸಲ್ಪಡುತ್ತವೆ.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>ನಿಮ್ಮ PIN ಕನಿಷ್ಠ %d ಅಕ್ಷರವಾಗಿರಬೇಕು.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>ನಿಮ್ಮ PIN ಕನಿಷ್ಠ %d ಅಕ್ಷರಗಳಾಗಿರಬೇಕು.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

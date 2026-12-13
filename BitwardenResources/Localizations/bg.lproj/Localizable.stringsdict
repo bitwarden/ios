@@ -206,21 +206,21 @@
         <string>Имате гратисен период от %1$d дни, считано от датата, на която изтича абонаментът Ви.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Настройките за ПИН се изчистват при всяко пълно излизане от програмата.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Настройките за ПИН се изчистват при всяко пълно излизане от програмата.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Вашият ПИН трябва да бъде с дължина поне %d знак.</string>
+        <string>Вашият ПИН трябва да бъде с поне %d цифра.</string>
         <key>other</key>
-        <string>Вашият ПИН трябва да бъде с дължина поне %d знака.</string>
+        <string>Вашият ПИН трябва да бъде с поне %d цифри.</string>
       </dict>
     </dict>
   </dict>

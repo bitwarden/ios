@@ -254,25 +254,25 @@
         <string>Jūs turite %1$d dienų lengvatinį laikotarpį nuo prenumeratos pabaigos datos.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Jūsų PIN nustatymai bus iš naujo nustatyti, jei kada nors visiškai atsijungsite nuo programos.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Jūsų PIN kodas turi būti bent %d simbolio ilgio.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>few</key>
-        <string>Jūsų PIN kodas turi būti bent %d simbolių ilgio.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>Jūsų PIN kodas turi būti bent %d simbolių ilgio.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Jūsų PIN kodas turi būti bent %d simbolių ilgio.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

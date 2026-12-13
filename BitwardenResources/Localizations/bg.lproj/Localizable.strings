@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте ползването на биометрични данни, за да получавате бързо достъп до трезора си и да попълвате автоматично данните си за вписване. Идете в Настройките за още възможности за отключване.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Име на Изпращането";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Настолно приложение";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Неправилно сдвояване на приложението";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Автоматичното попълване чрез настолното приложение може да бъде ползвано само в настолното приложение на Битуорден. [Научете повече](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Премахване на настолното приложение %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Това сдвояване не може да бъде прочетено. Премахнете го, а след това сдвоете приложението отново в настолното приложение на Битуорден.";

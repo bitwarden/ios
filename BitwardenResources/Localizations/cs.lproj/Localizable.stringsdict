@@ -254,25 +254,25 @@
         <string>Máte k dispozici odkladnou lhůtu v délce %1$d dnů od data vypršení platnosti předplatného.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Pokud se z aplikace odhlásíte, nastavení PINu bude resetováno.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Pokud se z aplikace úplně odhlásíte, nastavení PIN kódu se resetuje.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Váš PIN musí mít alespoň %d znak.</string>
+        <string>Váš PIN musí mít alespoň %d číslici.</string>
         <key>few</key>
-        <string>Váš PIN musí mít alespoň %d znaky.</string>
+        <string>Váš PIN musí mít alespoň %d číslice.</string>
         <key>many</key>
-        <string>Váš PIN musí mít alespoň %d znaků.</string>
+        <string>Váš PIN musí mít alespoň %d číslic.</string>
         <key>other</key>
-        <string>Váš PIN musí mít alespoň %d znaků.</string>
+        <string>Váš PIN musí mít alespoň %d číslic.</string>
       </dict>
     </dict>
   </dict>

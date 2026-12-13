@@ -183,7 +183,7 @@
 "Camera" = "相机";
 "Photos" = "照片";
 "CopyTotp" = "复制 TOTP";
-"CopyTotpAutomaticallyDescription" = "如果登录项目包含验证器密钥，当自动填充此登录时，TOTP 验证码将复制到剪贴板。";
+"CopyTotpAutomaticallyDescription" = "如果登录包含验证器密钥，当自动填充此登录时，将 TOTP 验证码复制到剪贴板。";
 "CopyTotpAutomatically" = "自动复制 TOTP";
 "AttachementAdded" = "附件已添加";
 "AttachmentDeleted" = "附件已删除";
@@ -539,7 +539,7 @@
 "EmailRequiredParenthesis" = "电子邮箱（必填）";
 "DomainNameRequiredParenthesis" = "域名（必填）";
 "APIKeyRequiredParenthesis" = "API 密钥（必填）";
-"DomainName" = "Domain name";
+"DomainName" = "域名";
 "APIKey" = "API 密钥";
 "Service" = "服务";
 "AddyIo" = "addy.io";
@@ -1197,7 +1197,7 @@
 "OpeningCheckout" = "正在打开结账页面…";
 "UpgradePending" = "升级待处理";
 "YourUpgradeIsBeingProcessedDescriptionLong" = "您的升级正在处理中。完成之前，您将继续使用免费版方案。立即同步以检查升级进度，或继续操作，它将自动更新。";
-"UpgradedToPremium" = "升级到高级版";
+"UpgradedToPremium" = "已升级为高级版";
 "SubscriptionNeedsAttention" = "您的订阅需要关注";
 "CheckYourPlanForDetails" = "检查您的方案以了解详细信息。";
 "ViewPlan" = "查看方案";
@@ -1312,8 +1312,18 @@
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "创建登录";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "不再提醒";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "设置生物识别以快速访问您的密码库以及自动填充您的登录。前往「设置」获取更多解锁选项。";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Send 名称";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "桌面 App";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "无效的 App 配对";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "桌面 App 自动填充只能在 Bitwarden 桌面 App 上使用。[进一步了解](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "移除桌面 App %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "此配对无法读取。请移除它，然后在 Bitwarden 桌面 App 上重新配对此 App。";

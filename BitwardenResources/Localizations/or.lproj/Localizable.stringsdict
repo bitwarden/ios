@@ -206,21 +206,21 @@
         <string>ଆପଣଙ୍କ ସବସ୍କ୍ରିପସନ୍ ମୁଦତ ଶେଷ ତାରିଖରୁ %1$d ଦିନର ଗ୍ରାସ ଅବଧି ଅଛି।</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ ଯଦି ଆପଣ ଆପ୍ଲିକେସନରୁ ସମ୍ପୂର୍ଣ୍ଣ ଭାବରେ ବାହାର ହୁଅନ୍ତି ତେବେ ଆପଣଙ୍କ PIN ସେଟିଂ ରିସେଟ୍ ହେବ।</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>ଆପଣଙ୍କ PIN ଅତି କମରେ %d ଅକ୍ଷର ହେବା ଆବଶ୍ୟକ।</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>ଆପଣଙ୍କ PIN ଅତି କମରେ %d ଅକ୍ଷର ହେବା ଆବଶ୍ୟକ।</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

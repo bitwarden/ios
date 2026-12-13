@@ -230,23 +230,23 @@
         <string>Imate period od %1$d dana od datuma isteka pretplate.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Подешавања вашег ПИН-а ће бити ресетована ако се икада у потпуности одјавите из апликације.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Vaš PIN mora imati najmanje %d karakter.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>few</key>
-        <string>Vaš PIN mora imati najmanje %d karaktera.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Vaš PIN mora imati najmanje %d karaktera.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

@@ -452,9 +452,9 @@
 "SendOptionsPolicyInEffect" = "Una o más políticas de organización están afectando sus opciones del Send.";
 "SendFilePremiumRequired" = "Las cuentas gratuitas están restringidas a compartir texto solamente. Se requiere una membresía premium para usar archivos con Send.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Debido a una política empresarial, solo puedes crear Sends de archivo.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Debido a una política empresarial, solo puedes crear Sends de texto.";
 "OrganizationPolicyRestriction" = "Restricción de la política de la organización";
 "TextSendsAreNotAllowedDescriptionLong" = "No se permiten los envíos de mensajes de texto en tu organización y este envío caducará automáticamente en la fecha de eliminación establecida.";
 "ThisSendIsNotCompliantDescriptionLong" = "Este envío no cumple con la política de envíos de tu organización y caducará automáticamente en la fecha de eliminación establecida.";
@@ -501,8 +501,8 @@
 "SpecialCharacters" = "Carácteres especiales (!@#$%^&*)";
 "PasswordIsVisibleTapToHide" = "La contraseña es visible, toque para ocultar.";
 "PasswordIsNotVisibleTapToShow" = "La contraseña no está visible, toque para mostrar.";
-"FieldValueIsVisibleTapToHide" = "%1$@ is visible, tap to hide.";
-"FieldValueIsNotVisibleTapToShow" = "%1$@ is not visible, tap to show.";
+"FieldValueIsVisibleTapToHide" = "%1$@ está visible; toca para ocultarlo.";
+"FieldValueIsNotVisibleTapToShow" = "%1$@ no está visible; toca para mostrarlo.";
 "FilterByVault" = "Filtrar elementos por caja fuerte";
 "AllVaults" = "Todas las cajas fuertes";
 "Vaults" = "Cajas fuertes";
@@ -539,7 +539,7 @@
 "EmailRequiredParenthesis" = "Email (obligatorio)";
 "DomainNameRequiredParenthesis" = "Nombre de dominio (requerido)";
 "APIKeyRequiredParenthesis" = "Clave API (requerida)";
-"DomainName" = "Domain name";
+"DomainName" = "Nombre de dominio";
 "APIKey" = "Clave de la API";
 "Service" = "Servicio";
 "AddyIo" = "addy.io";
@@ -1088,7 +1088,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "El archivado de elementos es una funcionalidad Premium. Tu plan actual no incluye acceso a esta función.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Añadir adjuntos es una función Premium. Tu plan actual no incluye acceso a esta función.";
 "UpgradeToPremium" = "Mejorar a premium";
-"ExplorePremium" = "Explore Premium";
+"ExplorePremium" = "Descubrir Premium";
 "ThisItemIsArchived" = "Este elemento está archivado.";
 "YourPremiumSubscriptionEnded" = "Tu suscripción Premium ha finalizado";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para volver a acceder a tu archivo, reinicia tu suscripción Premium. Si editas los detalles de un elemento archivado antes de reiniciar, se volverá a mover a tu caja fuerte.";
@@ -1279,9 +1279,9 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "Borrar %1$@";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "Toca dos veces para activar el selector";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "Toca dos veces para cerrar el selector";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "Fechas futuras no disponibles";
 "PremiumRequiredTOTPDescriptionLong" = "La clave de autenticador (TOTP) es una función Premium. Tu plan actual no incluye acceso a esta función.";
@@ -1304,17 +1304,27 @@
 "NotNow" = "Ahora no";
 "SyncUnsuccessful" = "Sincronización fallida";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "No pudimos sincronizar tu caja fuerte con el servidor. Es posible que tu caja fuerte no refleje tus últimos cambios. Puedes intentarlo de nuevo ahora o se sincronizará automáticamente más tarde.";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "Texto para compartir (obligatorio)";
 /* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"IncludedInThisReport" = "Incluido en este informe";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Solo se exportarán los códigos guardados localmente en este dispositivo. Los códigos sincronizados no se incluyen.";
 "ConfirmExport" = "Confirmar exportación";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Ésta exportación contiene sus datos de la caja fuerte en un formato no cifrado. No debería almacenar o enviar el archivo exportado por canales no seguros (como el correo electrónico). Elimínelo inmediatamente cuando termine de utilizarlo.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
-"CreateLogin" = "Create login";
+"CreateLogin" = "Crear inicio de sesión";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "No volver a recordármelo";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
-"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Configura la biometría para acceder rápidamente a tu caja fuerte y autocompletar tus inicios de sesión. Ve a Ajustes para ver más opciones de desbloqueo.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Nombre del Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Invalid app pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Desktop app autofill can only be used on the Bitwarden desktop app. [Learn more](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remove desktop app %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";

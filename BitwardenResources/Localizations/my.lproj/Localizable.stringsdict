@@ -182,19 +182,19 @@
         <string>သင့်စာရင်းသွင်းမှု သက်တမ်းကုန်ဆုံးသည့်ရက်မှ ကရုဏာကာလ %1$d ရက်ရှိသည်။</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ အက်ပ်မှ အပြည့်အဝ ထွက်ပါက သင့် PIN ဆက်တင်များကို ပြန်လည်သတ်မှတ်မည်။</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>other</key>
-        <string>သင့် PIN သည် အနည်းဆုံး စာလုံး %d ရှိရပါမည်။</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

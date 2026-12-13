@@ -254,25 +254,25 @@
         <string>У вас есть льготный период продолжительностью %1$d дня с даты истечения срока действия подписки.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Настройки PIN-кода будут сброшены, если вы полностью выйдете из приложения.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Настройки PIN-кода будут сброшены, если вы полностью выйдете из приложения.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Ваш PIN-код должен содержать не менее %d символа.</string>
+        <string>Ваш PIN-код должен содержать не менее %d цифры.</string>
         <key>few</key>
-        <string>Ваш PIN-код должен содержать не менее %d символов.</string>
+        <string>Ваш PIN-код должен содержать не менее %d цифр.</string>
         <key>many</key>
-        <string>Ваш PIN-код должен содержать не менее %d символов.</string>
+        <string>Ваш PIN-код должен содержать не менее %d цифр.</string>
         <key>other</key>
-        <string>Ваш PIN-код должен содержать не менее %d символов.</string>
+        <string>Ваш PIN-код должен содержать не менее %d цифр.</string>
       </dict>
     </dict>
   </dict>

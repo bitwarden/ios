@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Configure a biometria para aceder rapidamente ao seu cofre e preencher automaticamente as suas credenciais. Aceda às Definições para ver outras opções de desbloqueio.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Nome do Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "App para computador";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Emparelhamento com a app inválido";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "O preenchimento automático da aplicação para computador só pode ser utilizado na aplicação para computador do Bitwarden. [Saiba mais](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remover aplicação para computador %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Não é possível ler este emparelhamento. Remova-o e volte a emparelhar a app através da aplicação para computador do Bitwarden.";

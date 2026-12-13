@@ -206,21 +206,21 @@
         <string>Du hues eng Nofrist vu(n) %1$d Deeg nom Oflaf vun dengem Abonnement.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Deng PIN-Astellunge ginn zeréckgesat, wann s du dech jee vollstänneg vun der Applikatioun ofmells.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Deng PIN muss mindestens %d Zeechen hunn.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>Deng PIN muss mindestens %d Zeechen hunn.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

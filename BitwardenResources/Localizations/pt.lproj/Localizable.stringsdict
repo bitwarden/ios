@@ -206,21 +206,21 @@
         <string>Tem um período de tolerância de %1$d dias após a data de expiração da sua subscrição.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ As suas definições de PIN serão repostas se alguma vez terminar completamente a sessão na aplicação.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ As suas definições de PIN serão repostas se alguma vez terminar completamente a sessão na aplicação.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>O seu PIN deve ter pelo menos %d carácter.</string>
+        <string>O PIN tem de ter pelo menos %d dígito.</string>
         <key>other</key>
-        <string>O seu PIN deve ter pelo menos %d caracteres.</string>
+        <string>O PIN tem de ter pelo menos %d dígitos.</string>
       </dict>
     </dict>
   </dict>

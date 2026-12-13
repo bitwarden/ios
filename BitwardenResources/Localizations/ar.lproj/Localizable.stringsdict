@@ -302,29 +302,29 @@
         <string>لديك فترة سماح مدتها %1$d يوماً من تاريخ انتهاء اشتراكك.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ سيتم إعادة تعيين إعدادات رمز PIN في حال سجلت الخروج الكامل من التطبيق.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>zero</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من %d حرف على الأقل.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من حرف %d على الأقل.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>two</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من حرفين %d على الأقل.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>few</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من %d أحرف على الأقل.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من %d حرفاً على الأقل.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>يجب أن يتكون رمز PIN الخاص بك من %d حرف على الأقل.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

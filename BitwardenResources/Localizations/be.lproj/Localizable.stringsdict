@@ -254,25 +254,25 @@
         <string>У вас ёсць ільготны перыяд у %1$d дзён з даты заканчэння падпіскі.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Вашы налады PIN будуць скінуты, калі вы калі-небудзь поўнасцю выйдзеце з праграмы.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Ваш PIN павінен утрымліваць не менш за %d знак.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>few</key>
-        <string>Ваш PIN павінен утрымліваць не менш за %d знакі.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>Ваш PIN павінен утрымліваць не менш за %d знакаў.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Ваш PIN павінен утрымліваць не менш за %d знакаў.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

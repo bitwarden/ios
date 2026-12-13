@@ -230,23 +230,23 @@
         <string>Ai o perioadă de grație de %1$d zile de la data expirării abonamentului.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Setările PIN-ului tău vor fi resetate dacă te deconectezi complet din aplicație.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>PIN-ul tău trebuie să aibă cel puțin %d caracter.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>few</key>
-        <string>PIN-ul tău trebuie să aibă cel puțin %d caractere.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>PIN-ul tău trebuie să aibă cel puțin %d caractere.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

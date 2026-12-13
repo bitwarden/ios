@@ -8,12 +8,12 @@
 "Copy" = "Copia";
 "CopyLicenseNumber" = "Copia el número de llicència";
 "CopyPassportNumber" = "Copia el número de passaport";
-"CopyPassphrase" = "Copy passphrase";
+"CopyPassphrase" = "Copia la frase de contrasenya";
 "CopyPassword" = "Copia contrasenya";
 "CopyUsername" = "Copia el nom d'usuari";
-"UseThisPassphrase" = "Use this passphrase";
-"UseThisPassword" = "Use this password";
-"UseThisUsername" = "Use this username";
+"UseThisPassphrase" = "Fes servir aquesta frase de contrasenya";
+"UseThisPassword" = "Fes servir aquesta contrasenya";
+"UseThisUsername" = "Fes servir aquest nom d'usuari";
 "Delete" = "Suprimeix";
 "DeleteAll" = "Suprimeix-ho tot";
 "Deleting" = "Suprimint…";
@@ -310,7 +310,7 @@
 "NoEmailAddressesEntered" = "No s'han introduït adreces de correu electrònic";
 "EnterAtLeastOneValidEmailToShareSend" = "Introdueix almenys una adreça de correu electrònic vàlida per compartir aquest enviament.";
 "OneOrMoreEmailAddressesIncorrect" = "Una o més adreces de correu electrònic són incorrectes. Revisa-les i torna a intentar-ho.";
-"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Only include the following domains: %1$@. Please review and try again.";
+"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Incloeu només els dominis següents: %1$@. Reviseu-ho i torneu-ho a provar.";
 "Cards" = "Targetes";
 "Identities" = "Identitats";
 "Logins" = "Inicis de sessió";
@@ -446,20 +446,20 @@
 "NewSendCreated" = "S'ha creat un Send nou";
 "Custom" = "Personalitzat";
 "SendDisabledWarning" = "A causa d'una política empresarial, només podeu suprimir un Send existent.";
-"ThisDateIsEnforcedByYourOrganization" = "This date is enforced by your organization";
+"ThisDateIsEnforcedByYourOrganization" = "Aquesta data l'imposa la vostra organització";
 "AboutSend" = "Quant a Send";
 "HideEmail" = "Amagueu la meua adreça de correu electrònic als destinataris.";
 "SendOptionsPolicyInEffect" = "Una o més polítiques d'organització afecten les vostres opcions del Send.";
 "SendFilePremiumRequired" = "Els comptes gratuïts només es poden compartir text. Cal utilitzar una subscripció premium per utilitzar fitxers amb Send.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "A causa d'una política empresarial, només podeu crear Sends de fitxer.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
-"OrganizationPolicyRestriction" = "Organization policy restriction";
-"TextSendsAreNotAllowedDescriptionLong" = "Text Sends are not allowed for your organization and this Send will automatically expire at the set deletion date.";
-"ThisSendIsNotCompliantDescriptionLong" = "This Send is not compliant with your organization's Send policy and will automatically expire at the set deletion date.";
-"ToEditThisSendMakeACopyDescriptionLong" = "To edit this Send, make a copy. If this Send can expire at the set deletion date, no action is needed.";
-"MakeACopy" = "Make a copy";
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "A causa d'una política empresarial, només podeu crear Sends de text.";
+"OrganizationPolicyRestriction" = "Restricció de la política de l'organització";
+"TextSendsAreNotAllowedDescriptionLong" = "La vostra organització no permet els Sends de text, i aquest Send caducarà automàticament en la data de supressió establerta.";
+"ThisSendIsNotCompliantDescriptionLong" = "Aquest Send no compleix la política de Send de la vostra organització i caducarà automàticament en la data de supressió establerta.";
+"ToEditThisSendMakeACopyDescriptionLong" = "Per editar aquest Send, feu-ne una còpia. Si aquest Send pot caducar en la data de supressió establerta, no cal fer res.";
+"MakeACopy" = "Fes una còpia";
 "PasswordPrompt" = "Re-sol·licitud de la contrasenya mestra";
 "PasswordConfirmation" = "Confirmació de la contrasenya mestra";
 "PasswordConfirmationDesc" = "Aquesta acció està protegida. Per continuar, torneu a introduir la contrasenya principal per verificar la vostra identitat.";
@@ -501,8 +501,8 @@
 "SpecialCharacters" = "Caràcters especials (!@#$%^&*)";
 "PasswordIsVisibleTapToHide" = "La contrasenya és visible, toqueu per amagar-la.";
 "PasswordIsNotVisibleTapToShow" = "La contrasenya no és visible, toqueu per mostrar-la.";
-"FieldValueIsVisibleTapToHide" = "%1$@ is visible, tap to hide.";
-"FieldValueIsNotVisibleTapToShow" = "%1$@ is not visible, tap to show.";
+"FieldValueIsVisibleTapToHide" = "%1$@ és visible; toqueu per amagar-lo.";
+"FieldValueIsNotVisibleTapToShow" = "%1$@ no és visible; toqueu per mostrar-lo.";
 "FilterByVault" = "Filtra artícless per caixa forta";
 "AllVaults" = "Totes les caixes fortes";
 "Vaults" = "Caixes fortes";
@@ -539,7 +539,7 @@
 "EmailRequiredParenthesis" = "Correu electrònic (obligatori)";
 "DomainNameRequiredParenthesis" = "Nom de domini (obligatori)";
 "APIKeyRequiredParenthesis" = "Clau API (obligatòria)";
-"DomainName" = "Domain name";
+"DomainName" = "Nom de domini";
 "APIKey" = "Clau API";
 "Service" = "Servei";
 "AddyIo" = "addy.io";
@@ -894,10 +894,10 @@
 "Identification" = "Identificació";
 "Owner" = "Propietari";
 "VerifyYourIdentity" = "Verifica la teva identitat";
-"ThisOperationIsNotAllowedOnThisAccount" = "This operation is not allowed on this account";
-"AnErrorOccurredWhileTryingToLockTheCurrentUser" = "An error occurred while trying to lock the current user";
-"LockAllAccounts" = "Lock all accounts";
-"AllAccountsHaveBeenLocked" = "All accounts have been locked";
+"ThisOperationIsNotAllowedOnThisAccount" = "Aquesta operació no està permesa en aquest compte";
+"AnErrorOccurredWhileTryingToLockTheCurrentUser" = "S'ha produït un error en intentar bloquejar l'usuari actual";
+"LockAllAccounts" = "Bloqueja tots els comptes";
+"AllAccountsHaveBeenLocked" = "S'han bloquejat tots els comptes";
 "ShareErrorDetails" = "Comparteix els detalls de l'error";
 "FlightRecorder" = "Registrador al vol";
 "EnableFlightRecorder" = "Habilita el Registrador al vol";
@@ -917,7 +917,7 @@
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
 "SharedFolderX" = "Carpeta compartida, %1$@";
 "FolderX" = "Carpeta, %1$@";
-"MyFolderX" = "My folder, %1$@";
+"MyFolderX" = "La meva carpeta, %1$@";
 "ItemXOfY" = "Element %1$@ de %2$@";
 "ViewRecordedLogs" = "Veure els registres enregistrats";
 "RecordedLogs" = "Registres enregistrats";
@@ -926,13 +926,13 @@
 "ExpiresOnXDate" = "Caduca el %1$@";
 "ExpiresTomorrow" = "Caduca demà";
 "DateRangeXToY" = "de %1$@ a %2$@";
-"LogOutAllAccounts" = "Log out all accounts";
-"AllAccountsHaveBeenLoggedOut" = "All accounts have been logged out";
-"AnErrorOccurredWhileTryingToLogOutAllAccounts" = "An error occurred while trying to log out all accounts";
+"LogOutAllAccounts" = "Tanca la sessió de tots els comptes";
+"AllAccountsHaveBeenLoggedOut" = "S'ha tancat la sessió de tots els comptes";
+"AnErrorOccurredWhileTryingToLogOutAllAccounts" = "S'ha produït un error en intentar tancar la sessió de tots els comptes";
 "SelfHostServerURL" = "URL del servidor autoallotjat";
-"OpenGenerator" = "Open generator";
-"OpenPasswordGenerator" = "Open password generator";
-"GeneratePassphrase" = "Generate passphrase";
+"OpenGenerator" = "Obre el generador";
+"OpenPasswordGenerator" = "Obre el generador de contrasenyes";
+"GeneratePassphrase" = "Genera una frase de contrasenya";
 "AllowUniversalClipboard" = "Permet el portapapers universal";
 "UseUniversalClipboardToCopyDescriptionLong" = "Utilitza el portapapers universal per copiar aquí i enganxar en altres dispositius amb la mateixa Apple ID.";
 "RemoveMasterPasswordConfirmDomain" = "Ja no cal contrasenya mestra per als membres de la següent organització. Confirma'n el domini a sota amb l'administrador de la teva organització.";
@@ -952,7 +952,7 @@
 "GoToSettings" = "Vés a la configuració";
 "SiriAndShortcutsAccess" = "Accés a Siri i dreceres";
 "EnableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents" = "Activa per permetre que l'aplicació respongui a Siri i dreceres mitjançant Intencions d'aplicació.";
-"ThereIsNoActiveAccount" = "There is no active account.";
+"ThereIsNoActiveAccount" = "No hi ha cap compte actiu.";
 "NewFileSend" = "Nou enviament de fitxer";
 "NewTextSend" = "Nou enviament de text";
 "EditFileSend" = "Edita l'enviament de fitxer";
@@ -1087,7 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Arxivar elements és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Afegir fitxers adjunts és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
 "UpgradeToPremium" = "Actualitza a Premium";
-"ExplorePremium" = "Explore Premium";
+"ExplorePremium" = "Descobreix Premium";
 "ThisItemIsArchived" = "Aquest element està arxivat.";
 "YourPremiumSubscriptionEnded" = "La teva subscripció Premium ha finalitzat";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Per recuperar l'accés al teu arxiu, reinicia la teva subscripció Premium. Si edites els detalls d'un element arxivat abans de reiniciar, es mourà de nou al teu cofre.";
@@ -1099,7 +1099,7 @@
 "AnyoneWithTheLink" = "Qualsevol persona amb l'enllaç";
 "AnyoneWithThisLinkCanViewThisSend" = "Qualsevol persona amb aquest enllaç pot veure aquest enviament.";
 "AfterSharingThisSendLinkDescriptionLong" = "Després de compartir aquest enllaç d'enviament, les persones hauran de verificar el seu correu electrònic amb un codi per veure aquest enviament.";
-"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Individuals will need to enter this password to view this Send";
+"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Les persones hauran d'introduir aquesta contrasenya per veure aquest Send";
 "SpecificPeople" = "Persones específiques";
 "WhoCanView" = "Qui pot veure";
 "SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "Compartir amb persones específiques és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
@@ -1278,42 +1278,52 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "Esborra %1$@";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "Toqueu dues vegades per activar el selector";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "Toqueu dues vegades per tancar el selector";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
-"FutureDatesUnavailable" = "Future dates unavailable";
+"FutureDatesUnavailable" = "Les dates futures no estan disponibles";
 "PremiumRequiredTOTPDescriptionLong" = "La clau d'autenticació (TOTP) és una funció Premium. El teu pla actual no inclou l'accés a aquesta funció.";
 /* Toast shown after a login item is saved. */
-"LoginSaved" = "Login saved";
+"LoginSaved" = "S'ha desat l'inici de sessió";
 /* Toast shown after a card item is saved. */
-"CardSaved" = "Card saved";
+"CardSaved" = "S'ha desat la targeta";
 /* Toast shown after an identity item is saved. */
-"IdentitySaved" = "Identity saved";
+"IdentitySaved" = "S'ha desat la identitat";
 /* Toast shown after a secure note item is saved. */
-"SecureNoteSaved" = "Secure note saved";
+"SecureNoteSaved" = "S'ha desat la nota segura";
 /* Toast shown after an SSH key item is saved. */
-"SSHKeySaved" = "SSH key saved";
+"SSHKeySaved" = "S'ha desat la clau SSH";
 /* Toast shown after a bank account item is saved. */
-"BankAccountSaved" = "Bank account saved";
+"BankAccountSaved" = "S'ha desat el compte bancari";
 /* Toast shown after a driver's license item is saved. */
-"LicenseSaved" = "License saved";
+"LicenseSaved" = "S'ha desat el permís";
 /* Toast shown after a passport item is saved. */
-"PassportSaved" = "Passport saved";
+"PassportSaved" = "S'ha desat el passaport";
 "NotNow" = "Ara no";
 "SyncUnsuccessful" = "Sincronització no exitosa";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "No hem pogut sincronitzar el teu cofre amb el servidor. Potser el teu cofre no reflecteix els teus últims canvis. Pots tornar a provar ara o es sincronitzarà automàticament més tard.";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "Text per compartir (obligatori)";
 /* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"IncludedInThisReport" = "Inclòs en aquest informe";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Només s'exportaran els codis desats localment en aquest dispositiu. Els codis sincronitzats no s'hi inclouen.";
 "ConfirmExport" = "Confirma l'exportació";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Aquesta exportació conté les dades de la vostra caixa forta en un format no xifrat. No hauríeu d'emmagatzemar o enviar el fitxer exportat a través de canals no segurs (com ara el correu electrònic). Elimineu-lo immediatament després d'haver acabat d'usar-lo.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
-"CreateLogin" = "Create login";
+"CreateLogin" = "Crea un inici de sessió";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "No m'ho tornis a recordar";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
-"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Configureu la biometria per accedir ràpidament a la caixa forta i emplenar automàticament els inicis de sessió. Aneu a Configuració per veure més opcions de desbloqueig.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Nom del Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Invalid app pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Desktop app autofill can only be used on the Bitwarden desktop app. [Learn more](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remove desktop app %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";

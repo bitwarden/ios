@@ -206,21 +206,21 @@
         <string>നിങ്ങളുടെ സബ്സ്ക്രിപ്ഷൻ കാലഹരണ തീയതി മുതൽ %1$d ദിവസങ്ങളുടെ ഗ്രേസ് പിരീഡ് നിങ്ങൾക്കുണ്ട്.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ നിങ്ങൾ ആപ്ലിക്കേഷനിൽ നിന്ന് പൂർണ്ണമായും ലോഗ് ഔട്ട് ചെയ്യുകയാണെങ്കിൽ നിങ്ങളുടെ PIN ക്രമീകരണങ്ങൾ പുനഃസജ്ജമാക്കപ്പെടും.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>നിങ്ങളുടെ PIN കുറഞ്ഞത് %d പ്രതീകമെങ്കിലും ആയിരിക്കണം.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>നിങ്ങളുടെ PIN കുറഞ്ഞത് %d പ്രതീകങ്ങളെങ്കിലും ആയിരിക്കണം.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

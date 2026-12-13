@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Stel biometrie in om snel toegang te krijgen tot je kluis en je inloggegevens automatisch in te vullen. Ga naar Instellingen voor extra ontgrendelopties.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Naam Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop-app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Ongeldige app-pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Autofill desktop-app kan alleen gebruikt worden in de Bitwarden desktop-app. [Meer informatie](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Desktop-app %1$@ verwijderen";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Deze koppeling kan niet worden gelezen. Verwijder het en koppel de app opnieuw in de Bitwarden desktop-app.";
