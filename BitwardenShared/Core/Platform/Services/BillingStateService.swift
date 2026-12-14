@@ -6,6 +6,15 @@ import Foundation
 /// A service that provides state management functionality around billing.
 ///
 protocol BillingStateService { // sourcery: AutoMockable
+    // MARK: Account
+
+    /// Gets the creation date of the active account.
+    ///
+    /// - Returns: The creation date of the active account, or `nil` if there is no active account
+    ///     or its creation date is unknown.
+    ///
+    func getActiveAccountCreationDate() async -> Date?
+
     // MARK: Plan Badge
 
     /// Gets whether the Plan badge has been dismissed.
@@ -101,14 +110,6 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///     Defaults to the active account if `nil`.
     ///
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws
-
-    // MARK: Premium Upgrade Eligibility
-
-    /// Returns whether the active account is old enough to be offered the Premium upgrade.
-    ///
-    /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
-    ///
-    func isAccountOldEnoughForPremiumUpgrade() async -> Bool
 
     // MARK: Premium Upgrade Pending
 

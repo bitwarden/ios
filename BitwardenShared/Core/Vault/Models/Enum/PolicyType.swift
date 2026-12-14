@@ -1,6 +1,6 @@
 /// An enum that describes the restrictions for a policy.
 ///
-enum PolicyType: Int, Codable {
+enum PolicyType: Int, CaseIterable {
     /// Requires users to have 2fa enabled.
     case twoFactorAuthentication = 0
 
@@ -75,15 +75,4 @@ enum PolicyType: Int, Codable {
 
     /// Enables the AutoType GA policy for users who haven't explicitly set their AutoType GA preference.
     case autotypeGaPolicy = 23
-
-    /// An unknown policy type.
-    case unknown = -1
-
-    // MARK: Initialization
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let rawValue = try container.decode(RawValue.self)
-        self = Self(rawValue: rawValue) ?? .unknown
-    }
 }
