@@ -24,6 +24,7 @@ class ClientBuilderTests: BitwardenTestCase {
         subject = DefaultClientBuilder(
             appIDService: appIDService,
             environmentService: environmentService,
+            flightRecorder: MockFlightRecorder(),
             tokenProvider: clientManagedTokens,
             userAgentBuilder: UserAgentBuilder(
                 appName: "TestApp",

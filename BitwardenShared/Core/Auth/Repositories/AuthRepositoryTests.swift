@@ -3684,6 +3684,19 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.email, "UNLOCK_SALT")
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.kdfParams, .pbkdf2(iterations: 600_000))
+
+        XCTAssertEqual(client.requests.count, 1)
+        let body = try XCTUnwrap(client.requests[0].body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let authenticationData = try XCTUnwrap(json["authenticationData"] as? [String: Any])
+        let authenticationKdf = try XCTUnwrap(authenticationData["kdf"] as? [String: Any])
+        XCTAssertEqual(authenticationData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(authenticationKdf["iterations"] as? Int, 600_000)
+        let unlockData = try XCTUnwrap(json["unlockData"] as? [String: Any])
+        let unlockKdf = try XCTUnwrap(unlockData["kdf"] as? [String: Any])
+        XCTAssertEqual(unlockData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(unlockKdf["iterations"] as? Int, 600_000)
+
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
