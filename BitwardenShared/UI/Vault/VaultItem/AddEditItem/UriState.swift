@@ -13,8 +13,10 @@ struct UriState: Equatable, Hashable, Identifiable {
     /// The desktop app pairing to display if this URI is a desktop app URI, which pairs the login
     /// with an app on the Bitwarden desktop app. `nil` if this URI isn't shown as a desktop app.
     ///
-    /// It's updated when `uri` changes, so a pairing is parsed once rather than on every render.
-    private(set) var desktopAppPairing: DesktopAppPairing?
+    /// It's set when the URI state is created, from its initial `uri`, so a pairing is parsed once
+    /// rather than on every render. Editing `uri` doesn't change it, so a desktop app URI the user
+    /// types isn't shown as a desktop app.
+    let desktopAppPairing: DesktopAppPairing?
 
     /// A unique identifier for this uri.
     var id: String
@@ -23,12 +25,7 @@ struct UriState: Equatable, Hashable, Identifiable {
     var matchType: DefaultableType<UriMatchType>
 
     /// The string representation of this uri.
-    var uri: String {
-        didSet {
-            guard uri != oldValue else { return }
-            desktopAppPairing = parseDesktopAppPairing()
-        }
-    }
+    var uri: String
 
     /// The URI's checksum.
     let uriChecksum: String?
@@ -75,7 +72,7 @@ struct UriState: Equatable, Hashable, Identifiable {
         self.matchType = matchType
         self.uri = uri
         self.uriChecksum = uriChecksum
-        desktopAppPairing = parseDesktopAppPairing()
+        desktopAppPairing = Self.parseDesktopAppPairing(from: uri)
     }
 
     /// Initialize a `UriState` from a `LoginUriView`.
@@ -96,14 +93,15 @@ struct UriState: Equatable, Hashable, Identifiable {
         )
     }
 
-    // MARK: Private Methods
+    // MARK: Private Static Methods
 
-    /// Parses the desktop app pairing to display for `uri`.
+    /// Parses the desktop app pairing to display for a URI.
     ///
-    /// - Returns: The desktop app pairing, or `nil` if `uri` isn't a desktop app URI.
+    /// - Parameter uri: The string representation of the URI.
+    /// - Returns: The desktop app pairing, or `nil` if the URI isn't a desktop app URI.
     ///
-    private func parseDesktopAppPairing() -> DesktopAppPairing? {
-        guard isDesktopAppURI else { return nil }
+    private static func parseDesktopAppPairing(from uri: String) -> DesktopAppPairing? {
+        guard LoginUriView(uri: uri, match: nil, uriChecksum: nil).isDesktopAppURI else { return nil }
         guard let pairingURI = DesktopAutotypePairingURI(uri: uri) else { return .invalid }
         return .valid(appName: pairingURI.appName)
     }
