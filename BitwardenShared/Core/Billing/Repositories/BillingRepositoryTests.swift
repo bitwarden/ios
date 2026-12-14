@@ -1,4 +1,6 @@
+import BitwardenKit
 import BitwardenKitMocks
+import Foundation
 import TestHelpers
 import Testing
 
@@ -11,9 +13,11 @@ struct BillingRepositoryTests {
 
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
+    let now = Date(timeIntervalSince1970: 1_000_000_000)
     let premiumStatusService: MockPremiumStatusService
     let storefrontService: MockStorefrontService
     let subject: DefaultBillingRepository
+    let timeProvider: MockTimeProvider
     let vaultRepository: MockVaultRepository
 
     // MARK: Setup
@@ -23,6 +27,7 @@ struct BillingRepositoryTests {
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
         storefrontService = MockStorefrontService()
+        timeProvider = MockTimeProvider(.mockTime(now))
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
@@ -30,6 +35,7 @@ struct BillingRepositoryTests {
             errorReporter: errorReporter,
             premiumStatusService: premiumStatusService,
             storefrontService: storefrontService,
+            timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
     }
@@ -49,12 +55,30 @@ struct BillingRepositoryTests {
         #expect(result == expectedResult)
     }
 
+    /// `isPremiumUpgradeBannerAvailable()` returns `true` when the account is at least 7 days old.
+    @Test
+    func isPremiumUpgradeBannerAvailable_accountOldEnough() async {
+        setUpAvailableBanner(accountAge: Constants.premiumUpgradeBannerAccountAge + 1)
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(result)
+    }
+
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the account is less than 7 days old.
+    @Test
+    func isPremiumUpgradeBannerAvailable_accountTooNew() async {
+        setUpAvailableBanner(accountAge: Constants.premiumUpgradeBannerAccountAge - 1)
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(!result)
+    }
+
     /// `isPremiumUpgradeBannerAvailable()` returns `false` and logs the error when `hasMinimumCipherCount` throws.
     @Test
     func isPremiumUpgradeBannerAvailable_cipherCountThrows() async {
-        storefrontService.isUSStorefrontReturnValue = true
-        billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = true
-        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        setUpAvailableBanner()
         vaultRepository.hasMinimumCipherCountResult = .failure(BitwardenTestError.example)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -79,13 +103,37 @@ struct BillingRepositoryTests {
         isUSStorefront: Bool,
         expected: Bool,
     ) async {
+        setUpAvailableBanner(accountAge: isOldEnough ? Constants.premiumUpgradeBannerAccountAge : 0)
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
-        billingStateService.isAccountOldEnoughForPremiumUpgradeReturnValue = isOldEnough
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
         #expect(result == expected)
+    }
+
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the active account has no creation date.
+    @Test
+    func isPremiumUpgradeBannerAvailable_noCreationDate() async {
+        setUpAvailableBanner()
+        billingStateService.getActiveAccountCreationDateReturnValue = nil
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(!result)
+    }
+
+    // MARK: Private
+
+    /// Sets up the mocks so the Upgrade to Premium banner is available.
+    ///
+    /// - Parameter accountAge: The age of the active account.
+    ///
+    private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
+        billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        storefrontService.isUSStorefrontReturnValue = true
+        vaultRepository.hasMinimumCipherCountResult = .success(true)
     }
 }
