@@ -221,8 +221,11 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
                 }
             }
         case let .downloadAttachment(attachment):
+            guard case let .data(cipherState) = state.loadingState else { return }
             Task {
-                guard await services.vaultRepository.doesActiveAccountHavePremium() else {
+                // Attachments on items that aren't owned by an organization require Premium.
+                if cipherState.cipher.organizationId == nil,
+                   await !services.vaultRepository.doesActiveAccountHavePremium() {
                     coordinator.showAlert(.attachmentPreviewUnavailable { [weak self] in
                         await self?.navigateToPremiumUpgrade()
                     })

@@ -12,7 +12,7 @@ import UIKit
 // MARK: - AttachmentPreviewHelperTests
 
 @MainActor
-struct AttachmentPreviewHelperTests {
+struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
     let appExtensionDelegate: MockAppExtensionDelegate
@@ -278,6 +278,26 @@ struct AttachmentPreviewHelperTests {
         #expect(coordinator.alertShown.last == .attachmentPreviewUnavailable(action: {}))
         #expect(coordinator.routes.isEmpty)
         #expect(vaultRepository.downloadAttachmentAttachment == nil)
+    }
+
+    /// `showPreview(for:cipher:handleNavigateToPremiumUpgrade:)` downloads and previews the attachment of
+    /// an organization-owned item even if the active account lacks Premium.
+    @Test
+    func showPreview_organizationItem_noPremium() async throws {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let attachment = AttachmentView.fixture(fileName: "photo.webp", size: "10", sizeName: "small")
+        let cipher = CipherView.loginFixture(organizationId: "org-1")
+        vaultRepository.downloadAttachmentResult = try .success(writeTemporaryFile(data: .testWebP))
+
+        await subject.showPreview(for: attachment, cipher: cipher) {}
+
+        guard case let .attachmentPreview(state) = coordinator.routes.last else {
+            Issue.record("Expected a navigation to .attachmentPreview")
+            return
+        }
+        #expect(state.content == .image(.testWebP))
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(vaultRepository.downloadAttachmentAttachment == attachment)
     }
 
     /// `showPreview(for:cipher:)` doesn't ask for confirmation before showing a large non-image
