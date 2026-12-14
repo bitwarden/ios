@@ -68,7 +68,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         pasteboardService = MockPasteboardService()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultTimeoutService = MockVaultTimeoutService()
 
         subject = DefaultAutofillCredentialService(
