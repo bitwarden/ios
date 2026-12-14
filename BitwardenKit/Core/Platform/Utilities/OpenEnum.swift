@@ -155,6 +155,32 @@ extension OpenEnum: Hashable where Known: Hashable, Known.RawValue: Hashable {
     }
 }
 
+// MARK: - Require Known
+
+public extension OpenEnum {
+    /// Returns the known enum value, or throws an `UnknownEnumValueError` if the raw value isn't
+    /// recognized. This is used where an item can't be used without the enum value, so the item
+    /// can be dropped and the error reported.
+    ///
+    /// ```swift
+    /// let type = try responseModel.$type.requireKnown(itemId: responseModel.id)
+    /// ```
+    ///
+    /// - Parameter itemId: The identifier of the item containing the value, if known. This is
+    ///   included in the thrown error.
+    /// - Returns: The known enum value.
+    /// - Throws: `UnknownEnumValueError` if the raw value isn't recognized.
+    ///
+    func requireKnown(itemId: String? = nil) throws -> Known {
+        switch self {
+        case let .known(value):
+            value
+        case let .unknown(rawValue):
+            throw UnknownEnumValueError(Known.self, rawValue: rawValue, itemId: itemId)
+        }
+    }
+}
+
 // MARK: - Sendable
 
 extension OpenEnum: Sendable where Known: Sendable, Known.RawValue: Sendable {}
