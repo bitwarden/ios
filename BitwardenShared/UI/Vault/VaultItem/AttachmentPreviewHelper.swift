@@ -7,7 +7,9 @@ import UIKit
 
 /// A protocol for a helper to centralize downloading and previewing a vault item's attachment.
 protocol AttachmentPreviewHelper { // sourcery: AutoMockable
-    /// Downloads an attachment and shows the in-app preview screen for it.
+    /// Downloads an attachment and shows the in-app preview screen for it. Attachments on items that
+    /// aren't owned by an organization require Premium, so the Premium upgrade alert is shown instead
+    /// if the user doesn't have access to Premium features.
     ///
     /// - Parameters:
     ///   - attachment: The attachment to preview.
@@ -59,9 +61,10 @@ class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
         cipher: CipherView,
         handleNavigateToPremiumUpgrade: @escaping () async -> Void,
     ) async {
-        // Previewing attachments requires Premium, so the upgrade alert is shown before anything is
-        // downloaded or displayed, including files that can't be previewed.
-        guard await services.vaultRepository.doesActiveAccountHavePremium() else {
+        // Previewing the attachments of an item that isn't owned by an organization requires Premium, so
+        // the upgrade alert is shown before anything is downloaded or displayed, including files that
+        // can't be previewed. Attachments on organization-owned items don't require Premium.
+        if cipher.organizationId == nil, await !services.vaultRepository.doesActiveAccountHavePremium() {
             coordinator.showAlert(.attachmentPreviewUnavailable(action: handleNavigateToPremiumUpgrade))
             return
         }

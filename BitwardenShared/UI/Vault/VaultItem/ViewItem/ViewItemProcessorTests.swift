@@ -1723,6 +1723,25 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
     }
 
+    /// `.receive(_:)` with `.downloadAttachment(_)` downloads the attachment of an organization-owned
+    /// item even if the user doesn't have Premium.
+    @MainActor
+    func test_receive_downloadAttachment_organizationItem_noPremium() throws {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        vaultRepository.downloadAttachmentResult = .success(.example)
+        let attachment = AttachmentView.fixture(size: "10", sizeName: "small")
+        let cipher = CipherView.fixture(attachments: [attachment], organizationId: "org-1")
+        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: false))
+        subject.state.loadingState = .data(state)
+
+        subject.receive(.downloadAttachment(attachment))
+
+        waitFor(!coordinator.routes.isEmpty)
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
+        XCTAssertEqual(coordinator.routes.last, .saveFile(temporaryUrl: .example))
+    }
+
     /// `receive` with `.editPressed` has no change when the state is loading.
     @MainActor
     func test_receive_editPressed_loading() {

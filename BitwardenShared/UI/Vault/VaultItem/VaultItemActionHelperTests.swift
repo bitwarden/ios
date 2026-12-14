@@ -168,6 +168,25 @@ struct VaultItemActionHelperTests {
         #expect(navigatedToPremiumUpgrade)
     }
 
+    /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` navigates to the attachments view for
+    /// an organization-owned item even if the user doesn't have Premium.
+    @Test
+    func showAttachments_organizationItem_noPremium() async {
+        var navigatedToPremiumUpgrade = false
+        let cipher = CipherView.loginFixture(id: "123", organizationId: "org-1")
+
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+
+        await subject.showAttachments(
+            cipher: cipher,
+            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
+        )
+
+        #expect(coordinator.routes.last == .attachments(cipher))
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!navigatedToPremiumUpgrade)
+    }
+
     /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` navigates to the attachments view
     /// when the user has Premium.
     @Test
