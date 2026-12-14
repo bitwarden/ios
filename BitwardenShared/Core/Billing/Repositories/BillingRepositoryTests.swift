@@ -1,4 +1,6 @@
+import BitwardenKit
 import BitwardenKitMocks
+import Foundation
 import TestHelpers
 import Testing
 
@@ -11,8 +13,10 @@ struct BillingRepositoryTests {
 
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
+    let now = Date(timeIntervalSince1970: 1_000_000_000)
     let storefrontService: MockStorefrontService
     let subject: DefaultBillingRepository
+    let timeProvider: MockTimeProvider
     let vaultRepository: MockVaultRepository
 
     // MARK: Setup
@@ -21,12 +25,14 @@ struct BillingRepositoryTests {
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
         storefrontService = MockStorefrontService()
+        timeProvider = MockTimeProvider(.mockTime(now))
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
             billingStateService: billingStateService,
             errorReporter: errorReporter,
             storefrontService: storefrontService,
+            timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
     }
@@ -46,11 +52,30 @@ struct BillingRepositoryTests {
         #expect(result == expectedResult)
     }
 
+    /// `isPremiumUpgradeBannerAvailable()` returns `true` when the account is at least 7 days old.
+    @Test
+    func isPremiumUpgradeBannerAvailable_accountOldEnough() async {
+        setUpAvailableBanner(accountAge: Constants.premiumUpgradeBannerAccountAge + 1)
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(result)
+    }
+
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the account is less than 7 days old.
+    @Test
+    func isPremiumUpgradeBannerAvailable_accountTooNew() async {
+        setUpAvailableBanner(accountAge: Constants.premiumUpgradeBannerAccountAge - 1)
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(!result)
+    }
+
     /// `isPremiumUpgradeBannerAvailable()` returns `false` and logs the error when `hasMinimumCipherCount` throws.
     @Test
     func isPremiumUpgradeBannerAvailable_cipherCountThrows() async {
-        storefrontService.isUSStorefrontReturnValue = true
-        billingStateService.isPremiumUpgradeEligibleReturnValue = true
+        setUpAvailableBanner()
         vaultRepository.hasMinimumCipherCountResult = .failure(BitwardenTestError.example)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -60,25 +85,52 @@ struct BillingRepositoryTests {
     }
 
     /// `isPremiumUpgradeBannerAvailable()` returns `true` only when the vault has the minimum cipher count,
-    /// the user is eligible for Premium upgrade, and the storefront is US.
+    /// the user is eligible for Premium upgrade, the account is old enough, and the storefront is US.
     @Test(arguments: [
-        (hasMinimumCipherCount: false, isEligible: true, isUSStorefront: true, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: false, isUSStorefront: true, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: true, isUSStorefront: false, expectedResult: false),
-        (hasMinimumCipherCount: true, isEligible: true, isUSStorefront: true, expectedResult: true),
+        (hasMinimumCipherCount: false, isEligible: true, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, isEligible: false, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: false, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: true, isUSStorefront: false, expected: false),
+        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: true, isUSStorefront: true, expected: true),
     ])
     func isPremiumUpgradeBannerAvailable_conditions(
         hasMinimumCipherCount: Bool,
         isEligible: Bool,
+        isOldEnough: Bool,
         isUSStorefront: Bool,
-        expectedResult: Bool,
+        expected: Bool,
     ) async {
+        setUpAvailableBanner(accountAge: isOldEnough ? Constants.premiumUpgradeBannerAccountAge : 0)
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
         billingStateService.isPremiumUpgradeEligibleReturnValue = isEligible
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
-        #expect(result == expectedResult)
+        #expect(result == expected)
+    }
+
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the active account has no creation date.
+    @Test
+    func isPremiumUpgradeBannerAvailable_noCreationDate() async {
+        setUpAvailableBanner()
+        billingStateService.getActiveAccountCreationDateReturnValue = nil
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(!result)
+    }
+
+    // MARK: Private
+
+    /// Sets up the mocks so the Upgrade to Premium banner is available.
+    ///
+    /// - Parameter accountAge: The age of the active account.
+    ///
+    private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
+        billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
+        billingStateService.isPremiumUpgradeEligibleReturnValue = true
+        storefrontService.isUSStorefrontReturnValue = true
+        vaultRepository.hasMinimumCipherCountResult = .success(true)
     }
 }

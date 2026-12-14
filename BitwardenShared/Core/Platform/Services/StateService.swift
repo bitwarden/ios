@@ -2538,6 +2538,12 @@ struct AccountVolatileData {
 // MARK: BillingStateService
 
 extension DefaultStateService: BillingStateService {
+    // MARK: Account
+
+    func getActiveAccountCreationDate() async -> Date? {
+        try? await getActiveAccount().profile.creationDate
+    }
+
     // MARK: Plan Badge
 
     func getPlanBadgeDismissed(userId: String?) async throws -> Bool {
@@ -2565,12 +2571,7 @@ extension DefaultStateService: BillingStateService {
     // MARK: Premium Upgrade Eligibility
 
     func isPremiumUpgradeEligible() async -> Bool {
-        guard await !doesActiveAccountHavePremium() else { return false }
-
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
+        await !doesActiveAccountHavePremium()
     }
 
     // MARK: Premium Upgrade Pending

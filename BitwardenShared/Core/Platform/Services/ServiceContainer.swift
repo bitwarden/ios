@@ -1055,6 +1055,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             billingStateService: stateService,
             errorReporter: errorReporter,
             storefrontService: storefrontService,
+            timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
 
