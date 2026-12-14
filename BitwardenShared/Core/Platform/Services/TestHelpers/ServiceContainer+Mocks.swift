@@ -80,7 +80,7 @@ extension ServiceContainer {
         trustDeviceService: TrustDeviceService = MockTrustDeviceService(),
         tokenService: TokenService = MockTokenService(),
         totpExpirationManagerFactory: TOTPExpirationManagerFactory = MockTOTPExpirationManagerFactory(),
-        totpService: TOTPService = MockTOTPService(),
+        totpService: TOTPService = MockTOTPService.withDefaults(),
         twoStepLoginService: TwoStepLoginService = MockTwoStepLoginService(),
         userSessionStateService: UserSessionStateService = MockUserSessionStateService(),
         userVerificationHelperFactory: UserVerificationHelperFactory = MockUserVerificationHelperFactory(),
