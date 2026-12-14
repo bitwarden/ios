@@ -75,7 +75,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         premiumStatusService = MockPremiumStatusService.withDefaults()
         syncService = MockSyncService()
         timeProvider = MockTimeProvider(.mockTime(now))
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultListDirectorStrategyFactory = MockVaultListDirectorStrategyFactory()
         vaultTimeoutService = MockVaultTimeoutService()
         stateService = MockStateService()
@@ -1723,7 +1723,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// and cipher organization doesn't use TOTP and active account doesn't have premiium.
     func test_getTOTPKeyIfAllowedToCopy_totpNotAuthorized_returnsNil() async throws {
         stateService.activeAccount = .fixture()
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
 
         let totpKey = try await subject.getTOTPKeyIfAllowedToCopy(cipher: .fixture(
             login: .fixture(totp: "123"),

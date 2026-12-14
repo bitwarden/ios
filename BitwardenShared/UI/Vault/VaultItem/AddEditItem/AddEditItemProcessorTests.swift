@@ -65,7 +65,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         reviewPromptService = MockReviewPromptService()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
@@ -577,7 +577,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     @MainActor
     func test_didCompleteCapture_failure() {
         subject.state.loginState.totpState = .none
-        totpService.getTOTPConfigResult = .failure(TOTPKeyError.invalidKeyFormat)
+        totpService.getTOTPConfigurationThrowableError = TOTPKeyError.invalidKeyFormat
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: "1234")
         var dismissAction: DismissAction?
@@ -607,7 +607,8 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         subject.state.loginState.totpState = .none
         let key = String.standardTotpKey
         let keyConfig = TOTPKeyModel(authenticatorKey: key)
-        totpService.getTOTPConfigResult = .success(keyConfig)
+        totpService.getTOTPConfigurationReturnValue = keyConfig
+        totpService.getTOTPConfigurationThrowableError = nil
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: key)
         var dismissAction: DismissAction?
