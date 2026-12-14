@@ -698,6 +698,37 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertNil(options.enforcedSendType)
     }
 
+    /// `getSendPolicyOptions()` disables Sends when the user's organizations allow Send types that
+    /// don't overlap.
+    func test_getSendPolicyOptions_enforcedSendType_multipleOrganizationsNoOverlap() async {
+        configService.featureFlagsBool[.sendControls] = true
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-text"),
+            .fixture(id: "org-file"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success(
+            [
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(0)])],
+                    id: "policy-text",
+                    organizationId: "org-text",
+                    type: .sendControls,
+                ),
+                .fixture(
+                    data: [PolicyOptionType.allowedSendTypes.rawValue: .array([.int(1)])],
+                    id: "policy-file",
+                    organizationId: "org-file",
+                    type: .sendControls,
+                ),
+            ],
+        )
+
+        let options = await subject.getSendPolicyOptions()
+        XCTAssertNil(options.enforcedSendType)
+        XCTAssertTrue(options.isSendDisabled)
+    }
+
     // MARK: - getSendPolicyOptions (isHideEmailDisabled) Tests
 
     /// `getSendPolicyOptions()` reports the hide email option disabled when the Send Controls policy
