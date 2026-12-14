@@ -37,24 +37,6 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool
 
-    /// Gets whether the reverse Premium trial last day alert has been shown.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID associated with the last day alert shown value. Defaults to the active
-    ///     account if `nil`.
-    /// - Returns: Whether the reverse Premium trial last day alert has been shown.
-    ///
-    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool
-
-    /// Gets whether the reverse Premium trial welcome has been shown.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
-    ///     account if `nil`.
-    /// - Returns: Whether the reverse Premium trial welcome has been shown.
-    ///
-    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool
-
     /// Sets whether the user has acknowledged the end of their reverse Premium trial.
     ///
     /// - Parameters:
@@ -64,6 +46,15 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws
 
+    /// Gets whether the reverse Premium trial last day alert has been shown.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the last day alert shown value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the reverse Premium trial last day alert has been shown.
+    ///
+    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool
+
     /// Sets whether the reverse Premium trial last day alert has been shown.
     ///
     /// - Parameters:
@@ -72,6 +63,15 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///     account if `nil`.
     ///
     func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws
+
+    /// Gets whether the reverse Premium trial welcome has been shown.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the welcome shown value. Defaults to the active
+    ///     account if `nil`.
+    /// - Returns: Whether the reverse Premium trial welcome has been shown.
+    ///
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool
 
     /// Sets whether the reverse Premium trial welcome has been shown.
     ///
