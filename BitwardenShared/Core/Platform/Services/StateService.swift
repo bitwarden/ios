@@ -2479,6 +2479,12 @@ extension DefaultStateService: PremiumStatusStateService {
 // MARK: BillingStateService
 
 extension DefaultStateService: BillingStateService {
+    // MARK: Account
+
+    func getActiveAccountCreationDate() async -> Date? {
+        try? await getActiveAccount().profile.creationDate
+    }
+
     // MARK: Plan Badge
 
     func getPlanBadgeDismissed(userId: String?) async throws -> Bool {

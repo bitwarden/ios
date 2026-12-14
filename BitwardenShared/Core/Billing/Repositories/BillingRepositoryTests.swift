@@ -11,10 +11,10 @@ import Testing
 struct BillingRepositoryTests {
     // MARK: Properties
 
+    let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
     let now = Date(timeIntervalSince1970: 1_000_000_000)
     let premiumStatusService: MockPremiumStatusService
-    let stateService: MockStateService
     let storefrontService: MockStorefrontService
     let subject: DefaultBillingRepository
     let timeProvider: MockTimeProvider
@@ -23,17 +23,17 @@ struct BillingRepositoryTests {
     // MARK: Setup
 
     init() {
+        billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
-        stateService = MockStateService()
         storefrontService = MockStorefrontService()
         timeProvider = MockTimeProvider(.mockTime(now))
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
+            billingStateService: billingStateService,
             errorReporter: errorReporter,
             premiumStatusService: premiumStatusService,
-            stateService: stateService,
             storefrontService: storefrontService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
@@ -113,22 +113,11 @@ struct BillingRepositoryTests {
         #expect(result == expected)
     }
 
-    /// `isPremiumUpgradeBannerAvailable()` returns `false` when there is no active account.
-    @Test
-    func isPremiumUpgradeBannerAvailable_noActiveAccount() async {
-        setUpAvailableBanner()
-        stateService.activeAccount = nil
-
-        let result = await subject.isPremiumUpgradeBannerAvailable()
-
-        #expect(!result)
-    }
-
-    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the account has no creation date.
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the active account has no creation date.
     @Test
     func isPremiumUpgradeBannerAvailable_noCreationDate() async {
         setUpAvailableBanner()
-        stateService.activeAccount = .fixture(profile: .fixture(creationDate: nil))
+        billingStateService.getActiveAccountCreationDateReturnValue = nil
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
@@ -143,7 +132,7 @@ struct BillingRepositoryTests {
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
-        stateService.activeAccount = .fixture(profile: .fixture(creationDate: now.addingTimeInterval(-accountAge)))
+        billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)
     }
