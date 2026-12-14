@@ -25,7 +25,7 @@ struct PremiumPlanProcessorTests {
     init() {
         billingService = MockBillingService()
         coordinator = MockCoordinator<BillingRoute, Void>()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         let services = ServiceContainer.withMocks(
             billingService: billingService,
@@ -51,6 +51,16 @@ struct PremiumPlanProcessorTests {
         #expect(billingService.getPremiumPlanCallsCount == 1)
         #expect(errorReporter.errors.isEmpty)
         #expect(subject.state.loadingState == .loading(nil))
+    }
+
+    /// `perform(_:)` with `.appeared` marks the Plan badge as dismissed.
+    @Test
+    func perform_appeared_dismissesPlanBadge() async {
+        billingService.getPremiumPlanThrowableError = CancellationError()
+
+        await subject.perform(.appeared)
+
+        #expect(billingService.setPlanBadgeDismissedCallsCount == 1)
     }
 
     /// `perform(_:)` with `.appeared` sets the error state and logs on failure.

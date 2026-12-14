@@ -67,6 +67,15 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func hasPersonalSubscription() async -> Bool?
 
+    /// Gets whether the Plan badge has been dismissed by the active account.
+    ///
+    /// If the stored value can't be read, the error is logged and the badge is treated as not
+    /// dismissed.
+    ///
+    /// - Returns: Whether the Plan badge has been dismissed.
+    ///
+    func isPlanBadgeDismissed() async -> Bool
+
     /// Gets whether the Premium upgrade banner has been dismissed by the active account.
     ///
     /// - Returns: Whether the banner has been dismissed.
@@ -143,6 +152,11 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// real checkout.
     ///
     func retryPendingUpgrade() async
+
+    /// Sets the Plan badge as dismissed for the active account, so it is not shown again until the
+    /// account logs out.
+    ///
+    func setPlanBadgeDismissed() async
 
     /// Sets the Premium upgrade banner as dismissed for the active account, so it is not shown again.
     ///
@@ -321,6 +335,15 @@ class DefaultBillingService: BillingService {
         }
     }
 
+    func isPlanBadgeDismissed() async -> Bool {
+        do {
+            return try await billingStateService.getPlanBadgeDismissed()
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
     func isPremiumUpgradeBannerDismissed() async -> Bool {
         do {
             return try await billingStateService.getPremiumUpgradeBannerDismissed()
@@ -450,6 +473,14 @@ class DefaultBillingService: BillingService {
         await syncAndReport(userId: userId)
     }
 
+    func setPlanBadgeDismissed() async {
+        do {
+            try await billingStateService.setPlanBadgeDismissed(true)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
     func setPremiumUpgradeBannerDismissed() async throws {
         try await billingStateService.setPremiumUpgradeBannerDismissed(true)
     }
@@ -482,18 +513,13 @@ class DefaultBillingService: BillingService {
 
     // MARK: Private Methods
 
-    /// Reports whether the Premium upgrade path is available: not self-hosted, and the
-    /// `premiumUpgradePath` feature flag is enabled.
+    /// Reports whether the Premium upgrade path is available, which requires the environment not
+    /// to be self-hosted.
     ///
     /// - Returns: Whether the Premium upgrade path is available.
     ///
     private func isEligibleForPremiumUpgradePath() async -> Bool {
-        guard await !isSelfHosted(),
-              await configService.getFeatureFlag(.premiumUpgradePath)
-        else {
-            return false
-        }
-        return true
+        await !isSelfHosted()
     }
 
     /// Publishes `.syncing`, force-syncs, and publishes whether the sync landed `userId`'s

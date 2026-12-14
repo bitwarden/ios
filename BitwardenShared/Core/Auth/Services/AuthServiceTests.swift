@@ -15,6 +15,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     // MARK: Properties
 
     var accountAPIService: AccountAPIService!
+    var appContextHelper: MockAppContextHelper!
     var appIDSettingsStore: MockAppIDSettingsStore!
     var authAPIService: AuthAPIService!
     var client: MockHTTPClient!
@@ -36,6 +37,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         super.setUp()
 
         client = MockHTTPClient()
+        appContextHelper = MockAppContextHelper()
         appIDSettingsStore = MockAppIDSettingsStore()
         let appIDService = AppIDService(appIDSettingsStore: appIDSettingsStore)
         accountAPIService = APIService(appIDService: appIDService, client: client)
@@ -54,8 +56,9 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                     version: "2024.6.0",
                 ),
             ))
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = true
         credentialIdentityStore = MockCredentialIdentityStore()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         keychainRepository = MockKeychainRepository()
         policyService = MockPolicyService()
@@ -70,6 +73,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
         subject = DefaultAuthService(
             accountAPIService: accountAPIService,
+            appContextHelper: appContextHelper,
             appIDService: appIDService,
             authAPIService: authAPIService,
             clientService: clientService,
@@ -89,6 +93,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         try await super.tearDown()
 
         accountAPIService = nil
+        appContextHelper = nil
         appIDSettingsStore = nil
         authAPIService = nil
         client = nil
@@ -274,6 +279,22 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         ]
         XCTAssertEqual(expectedUrlComponents?.url, result.0)
         XCTAssertEqual("PASSWORD", result.1)
+    }
+
+    /// `generateSingleSignOnUrl(from:)` uses the `bitwarden://` custom scheme `redirect_uri` for
+    /// Cloud users when running in an app extension, since extensions lack the Associated Domains
+    /// that the HTTPS callback requires.
+    func test_generateSingleSignOnUrl_appExtensionUsesCustomScheme() async throws {
+        client.result = .httpSuccess(testData: .preValidateSingleSignOn)
+        clientService.mockGenerators.passwordReturnValue = "PASSWORD"
+        appContextHelper.appContext = .appExtension
+        environmentService.region = .unitedStates
+
+        let result = try await subject.generateSingleSignOnUrl(from: "Org123")
+
+        let redirectUri = URLComponents(url: result.url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "redirect_uri" }?.value
+        XCTAssertEqual(redirectUri, "bitwarden://sso-callback")
     }
 
     /// `generateSingleSignOnUrl(from:)` uses the HTTPS callback at the region's apex host as the
@@ -527,7 +548,42 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             loginRequestId: "1",
         )
         XCTAssertEqual(client.requests.last?.body, try tokenRequest.encode())
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         assertGetConfig()
+    }
+
+    /// `loginWithDevice(_:email:)` sends the `bitwarden` deeplink scheme for Cloud users when
+    /// running in an app extension, and `https` in the main app on iOS 17.4+.
+    func test_loginWithDevice_deeplinkScheme_appExtension() async throws {
+        environmentService.region = .unitedStates
+        clientService.mockAuth.newAuthRequestReturnValue = .init(
+            privateKey: "",
+            publicKey: "",
+            fingerprint: "fingerprint",
+            accessCode: "accessCode",
+        )
+        let mainAppScheme = if #available(iOS 17.4, *) { "https" } else { "bitwarden" }
+
+        for (appContext, expectedScheme) in [(AppContext.appExtension, "bitwarden"), (.mainApp, mainAppScheme)] {
+            client.results = [
+                .httpSuccess(testData: .authRequestSuccess),
+                .httpSuccess(testData: .identityTokenSuccess),
+            ]
+            appContextHelper.appContext = appContext
+            _ = try await subject.initiateLoginWithDevice(
+                email: "email@example.com",
+                type: AuthRequestType.authenticateAndUnlock,
+            )
+
+            _ = try await subject.loginWithDevice(.fixture(), email: "email@example.com")
+
+            let body = try XCTUnwrap(client.requests.last?.body)
+            let bodyString = try XCTUnwrap(String(data: body, encoding: .utf8))
+            XCTAssertTrue(
+                bodyString.contains("deeplinkScheme=\(expectedScheme)"),
+                "Expected deeplinkScheme=\(expectedScheme) for \(appContext)",
+            )
+        }
     }
 
     /// `loginWithDevice(_:email:)` throws an error if there's no cached data.
@@ -547,7 +603,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         ]
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -589,6 +646,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertNil(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"])
         XCTAssertNil(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"])
         XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         XCTAssertTrue(stateService.masterPasswordHashes.isEmpty)
         XCTAssertEqual(
             keychainRepository.setAccessTokenReceivedArguments?.value,
@@ -623,7 +681,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             hashPasswordCalls.append((email: email, kdfParams: kdfParams))
             return "hashed password"
         }
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -669,7 +728,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
         credentialIdentityStore.state.mockIsEnabled = false
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -711,6 +771,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         XCTAssertTrue(stateService.masterPasswordHashes.isEmpty)
         XCTAssertEqual(
             keychainRepository.setAccessTokenReceivedArguments?.value,
@@ -734,9 +795,9 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         ]
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        credentialIdentityStore.state.mockIsEnabled = true
         stateService.accountSetupAutofillError = BitwardenTestError.example
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -753,9 +814,9 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
     }
 
-    /// `loginWithMasterPassword(_:username:)` logs the user in with the password for
-    /// a newly created account and sets their autofill account setup progress to complete if
-    /// autofill is already enabled.
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs the user in with the password for
+    /// a newly created account and sets the autofill account setup progress to complete if autofill
+    /// is already enabled.
     @MainActor
     func test_loginWithMasterPassword_isNewAccount_autofillEnabled() async throws {
         client.results = [
@@ -765,10 +826,10 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
         credentialIdentityStore.state.mockIsEnabled = true
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
-        // Attempt to login.
         try await subject.loginWithMasterPassword(
             "Password1234!",
             username: "email@example.com",
@@ -778,6 +839,36 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .complete)
         XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
         XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs the user in with the password for
+    /// a newly created account and sets the account setup progress, without marking onboarding as
+    /// pending if account setup onboarding on sign-in is disabled.
+    @MainActor
+    func test_loginWithMasterPassword_isNewAccount_onboardingOnSignInDisabled() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = false
+        credentialIdentityStore.state.mockIsEnabled = false
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: true,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertEqual(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.accountSetupImportLogins["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertEqual(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"], .incomplete)
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
     }
 
     /// `loginWithMasterPassword(_:username:)` logs in with the password updates AccountProfile's
@@ -792,7 +883,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
         clientService.mockAuth.satisfiesPolicyReturnValue = false
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -833,6 +925,89 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         assertGetConfig()
     }
 
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` doesn't mark account setup onboarding as
+    /// pending if it has already been shown for the account on this device.
+    @MainActor
+    func test_loginWithMasterPassword_accountSetupOnboardingAlreadyShown() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        stateService.pendingAccountSetupOnboarding["13512467-9cfe-43b0-969f-07534084764b"] = false
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": false])
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` doesn't mark account setup onboarding as
+    /// pending if account setup onboarding on sign-in is disabled.
+    @MainActor
+    func test_loginWithMasterPassword_onboardingOnSignInDisabled() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        configService.featureFlagsBool[.accountSetupOnboardingOnSignIn] = false
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
+        XCTAssertNil(stateService.accountSetupAutofill["13512467-9cfe-43b0-969f-07534084764b"])
+        XCTAssertNil(stateService.accountSetupVaultUnlock["13512467-9cfe-43b0-969f-07534084764b"])
+    }
+
+    /// `loginWithMasterPassword(_:username:isNewAccount:)` logs an error but still logs the user in if
+    /// setting the pending account setup onboarding marker fails.
+    @MainActor
+    func test_loginWithMasterPassword_pendingAccountSetupOnboardingError() async throws {
+        client.results = [
+            .httpSuccess(testData: .preLoginSuccess),
+            .httpSuccess(testData: .identityTokenSuccess),
+        ]
+        appIDSettingsStore.appID = "App ID"
+        clientService.mockAuth.hashPasswordReturnValue = "hashed password"
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        stateService.setPendingAccountSetupOnboardingError = BitwardenTestError.example
+        systemDevice.modelIdentifier = "Model id"
+
+        try await subject.loginWithMasterPassword(
+            "Password1234!",
+            username: "email@example.com",
+            isNewAccount: false,
+        )
+
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertEqual(stateService.accountsAdded, [Account.fixtureAccountLogin()])
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
+        XCTAssertEqual(
+            keychainRepository.setRefreshTokenReceivedArguments?.value,
+            IdentityTokenResponseModel.fixture().refreshToken,
+        )
+        assertGetConfig()
+    }
+
     /// `loginWithMasterPassword(_:username:)` handles a two-factor auth error.
     func test_loginWithMasterPassword_twoFactorError() async throws {
         // Set up the mock data.
@@ -847,7 +1022,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -869,6 +1045,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         // Verify the results.
         let cachedToken = await stateService.getTwoFactorToken(email: "email@example.com")
         XCTAssertNil(cachedToken)
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
     }
 
     /// `loginWithSingleSignOn(code:email:)` returns the device key unlock method if the user
@@ -934,7 +1111,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         // Set up the mock data.
         appIDSettingsStore.appID = "App ID"
         client.result = .httpSuccess(testData: .identityTokenSuccess)
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // Attempt to login.
@@ -974,6 +1152,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         )
 
         XCTAssertEqual(unlockMethod, .masterPassword(.fixtureAccountLogin()))
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
         assertGetConfig()
     }
 
@@ -1047,7 +1226,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // First login with the master password so that the request will be saved.
@@ -1065,6 +1245,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                 isNewAccount: false,
             )
         }
+        XCTAssertTrue(stateService.pendingAccountSetupOnboarding.isEmpty)
 
         // Login with the two-factor code.
         let unlockMethod = try await subject.loginWithTwoFactorCode(
@@ -1077,6 +1258,7 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         // Verify the results.
         let cachedToken = await stateService.getTwoFactorToken(email: "email@example.com")
         XCTAssertNotNil(cachedToken)
+        XCTAssertEqual(stateService.pendingAccountSetupOnboarding, ["13512467-9cfe-43b0-969f-07534084764b": true])
 
         XCTAssertEqual(stateService.accountsAdded, [.fixtureAccountLogin()])
         XCTAssertEqual(
@@ -1208,7 +1390,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // First login with the master password so that the request will be saved.
@@ -1307,7 +1490,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         let policy = MasterPasswordPolicyOptions(
@@ -1369,7 +1553,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         let policy = MasterPasswordPolicyOptions(
@@ -1537,7 +1722,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // First login with the master password so that the resend email request will be saved.
@@ -1584,7 +1770,8 @@ class AuthServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appIDSettingsStore.appID = "App ID"
         await stateService.setTwoFactorToken("some token", email: "email@example.com")
         clientService.mockAuth.hashPasswordReturnValue = "hashed password"
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
+        environmentService.getPreAuthURLsReturnValue =
+            EnvironmentURLData(base: URL(string: "https://vault.bitwarden.com"))
         systemDevice.modelIdentifier = "Model id"
 
         // First login with the master password so that the resend email request will be saved.

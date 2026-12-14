@@ -70,7 +70,7 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
         XCTAssertNil(excludedList)
     }
 
-    /// `getPublicKeyCredentialParams` returns ES256 and RS256 when
+    /// `getPublicKeyCredentialParams` returns ES256 when
     /// supported algorithms is empty.
     func test_getPublicKeyCredentialParams_empty() throws {
         guard #available(iOS 17.0, *) else {
@@ -83,10 +83,9 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
             supportedAlgorithms: [ASCOSEAlgorithmIdentifier]([]),
         )
         let result = subject.getPublicKeyCredentialParams()
-        XCTAssert(result.count == 2)
-        XCTAssert(result.allSatisfy { $0.ty == "public-key" })
-        XCTAssert(result[0].alg == PublicKeyCredentialParameters.es256Algorithm)
-        XCTAssert(result[1].alg == PublicKeyCredentialParameters.rs256Algorithm)
+        XCTAssertEqual(result.count, 1)
+        XCTAssertEqual(result[0].ty, "public-key")
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es256Algorithm)
     }
 
     /// `getPublicKeyCredentialParams` returns ES256 when
@@ -111,9 +110,9 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
         XCTAssert(result[0].alg == PublicKeyCredentialParameters.es256Algorithm)
     }
 
-    /// `getPublicKeyCredentialParams` returns empty when
-    /// supported algorithms is not empty but doesn't contain ES256.
-    func test_getPublicKeyCredentialParams_noES256() throws {
+    /// `getPublicKeyCredentialParams` returns ES384 when
+    /// supported algorithms contains ES384.
+    func test_getPublicKeyCredentialParams_es384() throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("Skipped on iOS < 17.0")
         }
@@ -121,7 +120,55 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
             credentialIdentity: .fixture(),
             clientDataHash: Data(capacity: 16),
             userVerificationPreference: .discouraged,
-            supportedAlgorithms: [ASCOSEAlgorithmIdentifier(rawValue: 0)],
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: -35),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es384Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns ES256 and ES384 in the order they appear in
+    /// supported algorithms when both are supported.
+    func test_getPublicKeyCredentialParams_es256AndES384_preservesOrder() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -35),
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier.ES256,
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 2)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es384Algorithm)
+        XCTAssertEqual(result[1].alg, PublicKeyCredentialParameters.es256Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns empty when
+    /// supported algorithms is not empty but doesn't contain ES256 or ES384.
+    func test_getPublicKeyCredentialParams_noSupportedAlgorithms() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
         )
         let result = subject.getPublicKeyCredentialParams()
         XCTAssertTrue(result.isEmpty)

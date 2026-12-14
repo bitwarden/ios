@@ -203,6 +203,7 @@ private struct MainSendListView: View {
                         store: store.child(
                             state: { _ in
                                 SendListItemRowState(
+                                    isAccessTypeEnforcedByPolicy: store.state.isAccessTypeEnforcedByPolicy,
                                     isSendDisabled: store.state.isSendDisabled,
                                     item: item,
                                     hasDivider: items.last != item,

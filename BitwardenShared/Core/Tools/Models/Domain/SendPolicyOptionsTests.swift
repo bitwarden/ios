@@ -9,7 +9,7 @@ import Testing
 
 // MARK: - SendPolicyOptionsTests
 
-struct SendPolicyOptionsTests {
+struct SendPolicyOptionsTests { // swiftlint:disable:this type_body_length
     // MARK: init(sendControlsPolicies:) Tests
 
     /// `init(sendControlsPolicies:)` reads the allowed domains from the enforcing policy's
@@ -123,15 +123,15 @@ struct SendPolicyOptionsTests {
         #expect(subject.enforcedAccessType == .anyoneWithPassword)
     }
 
-    /// `init(sendControlsPolicies:)` takes the allowed domains from the earliest-revision policy when
-    /// multiple policies enforce email verification.
+    /// `init(sendControlsPolicies:)` combines the allowed domains of every policy enforcing email
+    /// verification, ordered by policy revision date.
     @Test
-    func init_sendControlsPolicies_allowedDomains_multipleEmailPolicies_earliestRevisionWins() {
+    func init_sendControlsPolicies_allowedDomains_multipleEmailPolicies_combinesDomains() {
         let subject = SendPolicyOptions(sendControlsPolicies: [
             .fixture(
                 data: [
                     PolicyOptionType.whoCanAccess.rawValue: .int(2),
-                    PolicyOptionType.allowedDomains.rawValue: .string("later.com"),
+                    PolicyOptionType.allowedDomains.rawValue: .string("later.com, later.co"),
                 ],
                 id: "later",
                 revisionDate: Date(year: 2024, month: 6, day: 1),
@@ -148,7 +148,75 @@ struct SendPolicyOptionsTests {
             ),
         ])
         #expect(subject.enforcedAccessType == .specificPeople)
-        #expect(subject.allowedDomains == ["earlier.com"])
+        #expect(subject.allowedDomains == ["earlier.com", "later.com", "later.co"])
+    }
+
+    /// `init(sendControlsPolicies:)` de-duplicates domains shared by multiple policies,
+    /// case-insensitively, keeping the first occurrence.
+    @Test
+    func init_sendControlsPolicies_allowedDomains_multipleEmailPolicies_deduplicates() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [
+            .fixture(
+                data: [
+                    PolicyOptionType.whoCanAccess.rawValue: .int(2),
+                    PolicyOptionType.allowedDomains.rawValue: .string("Acme.com, shared.com"),
+                ],
+                id: "a",
+                revisionDate: Date(year: 2024, month: 1, day: 1),
+                type: .sendControls,
+            ),
+            .fixture(
+                data: [
+                    PolicyOptionType.whoCanAccess.rawValue: .int(2),
+                    PolicyOptionType.allowedDomains.rawValue: .string("acme.com, other.com"),
+                ],
+                id: "b",
+                revisionDate: Date(year: 2024, month: 6, day: 1),
+                type: .sendControls,
+            ),
+        ])
+        #expect(subject.allowedDomains == ["Acme.com", "shared.com", "other.com"])
+    }
+
+    /// `init(sendControlsPolicies:)` ignores the allowed domains of policies that don't enforce
+    /// email verification.
+    @Test
+    func init_sendControlsPolicies_allowedDomains_ignoresNonEmailPolicies() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [
+            .fixture(
+                data: [
+                    PolicyOptionType.whoCanAccess.rawValue: .int(2),
+                    PolicyOptionType.allowedDomains.rawValue: .string("email.com"),
+                ],
+                id: "email",
+                type: .sendControls,
+            ),
+            .fixture(
+                data: [
+                    PolicyOptionType.whoCanAccess.rawValue: .int(1),
+                    PolicyOptionType.allowedDomains.rawValue: .string("password.com"),
+                ],
+                id: "password",
+                type: .sendControls,
+            ),
+        ])
+        #expect(subject.allowedDomains == ["email.com"])
+    }
+
+    /// `init(sendControlsPolicies:)` enforces no domain restriction when email verification isn't
+    /// the enforced access type.
+    @Test
+    func init_sendControlsPolicies_allowedDomains_emailVerificationNotEnforced() {
+        let subject = SendPolicyOptions(sendControlsPolicies: [
+            .fixture(
+                data: [
+                    PolicyOptionType.whoCanAccess.rawValue: .int(1),
+                    PolicyOptionType.allowedDomains.rawValue: .string("acme.com"),
+                ],
+                type: .sendControls,
+            ),
+        ])
+        #expect(subject.allowedDomains.isEmpty)
     }
 
     /// `init(sendControlsPolicies:)` reads the enforced deletion date hours from a policy's

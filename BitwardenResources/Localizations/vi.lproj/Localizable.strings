@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email (bắt buộc)";
 "DomainNameRequiredParenthesis" = "Tên miền (bắt buộc)";
 "APIKeyRequiredParenthesis" = "Khóa API (bắt buộc)";
+"DomainName" = "Domain name";
+"APIKey" = "Khóa API";
 "Service" = "Dịch vụ";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Lưu trữ mục là một tính năng Cao cấp. Gói hiện tại của bạn không bao gồm quyền truy cập tính năng này.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Thêm tệp đính kèm là một tính năng Cao cấp. Gói hiện tại của bạn không bao gồm quyền truy cập tính năng này.";
 "UpgradeToPremium" = "Nâng cấp lên gói Cao cấp";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "Mục này đã được lưu trữ.";
 "YourPremiumSubscriptionEnded" = "Gói đăng ký Cao cấp của bạn đã kết thúc";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Để lấy lại quyền truy cập vào lưu trữ của bạn, hãy khởi động lại gói đăng ký Cao cấp. Nếu bạn chỉnh sửa chi tiết cho một mục đã lưu trữ trước khi khởi động lại, mục đó sẽ được chuyển trở lại kho của bạn.";
@@ -1308,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Vì lý do bảo mật, bạn không nên chia sẻ hay gửi tệp này qua các kênh không an toàn (như email), và hãy xóa nó ngay sau khi bạn dùng xong.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

@@ -32,6 +32,7 @@ class MockCipherService: CipherService {
 
     var deleteCipherWithLocalStorageId: String?
     var deleteCipherWithLocalStorageResult: Result<Void, Error> = .success(())
+    var deleteCipherWithLocalStorageUserId: String?
 
     var downloadAttachmentId: String?
     var downloadAttachmentResult: Result<URL?, Error> = .success(nil)
@@ -124,6 +125,12 @@ class MockCipherService: CipherService {
 
     func deleteCipherWithLocalStorage(id: String) async throws {
         deleteCipherWithLocalStorageId = id
+        return try deleteCipherWithLocalStorageResult.get()
+    }
+
+    func deleteCipherWithLocalStorage(id: String, userId: String) async throws {
+        deleteCipherWithLocalStorageId = id
+        deleteCipherWithLocalStorageUserId = userId
         return try deleteCipherWithLocalStorageResult.get()
     }
 

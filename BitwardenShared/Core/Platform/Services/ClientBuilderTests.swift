@@ -20,10 +20,11 @@ class ClientBuilderTests: BitwardenTestCase {
 
         appIDService = AppIDService(appIDSettingsStore: MockAppIDSettingsStore())
         clientManagedTokens = MockClientManagedTokens()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         subject = DefaultClientBuilder(
             appIDService: appIDService,
             environmentService: environmentService,
+            flightRecorder: MockFlightRecorder(),
             tokenProvider: clientManagedTokens,
             userAgentBuilder: UserAgentBuilder(
                 appName: "TestApp",

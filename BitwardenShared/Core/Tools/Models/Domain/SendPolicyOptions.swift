@@ -43,6 +43,9 @@ extension SendPolicyOptions {
     /// - The enforced deletion date is the most restrictive (shortest timeframe, i.e. the minimum
     ///   number of hours) across all applying policies.
     ///
+    /// - The allowed domains are the combined domains of every policy that enforces email
+    ///   verification, so a user in multiple organizations can send to any of their domains.
+    ///
     /// - Parameter sendControlsPolicies: The `sendControls` policies applying to the active user.
     ///
     init(sendControlsPolicies policies: [Policy]) {
@@ -50,27 +53,35 @@ extension SendPolicyOptions {
             whoCanAccessPolicyValue: policies.compactMap { $0[.whoCanAccess]?.intValue }.max(),
         )
 
-        // Domain restrictions only apply to email verification. When it's enforced, use the domains
-        // from the earliest-revision policy that enforces it. The server sends `allowedDomains` as a
-        // comma-separated string (e.g. "acme.com, acme.co").
-        let domainsPolicy = enforcedAccessType == .specificPeople
-            ? policies
-                .filter { SendAccessType(whoCanAccessPolicyValue: $0[.whoCanAccess]?.intValue) == .specificPeople }
-                .policyWithEarliestRevisionDate
-            : nil
-        let allowedDomains = (domainsPolicy?[.allowedDomains]?.stringValue ?? "")
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-
         self.init(
-            allowedDomains: allowedDomains,
+            allowedDomains: enforcedAccessType == .specificPeople ? Self.allowedDomains(from: policies) : [],
             enforcedAccessType: enforcedAccessType,
             enforcedDeletionDateHours: policies.compactMap { $0[.deletionHours]?.intValue }.min(),
             enforcedSendType: Self.enforcedSendType(from: policies),
             isHideEmailDisabled: policies.contains { $0[.disableHideEmail]?.boolValue == true },
             isSendDisabled: policies.contains { $0[.disableSend]?.boolValue == true },
         )
+    }
+
+    /// Determines the domains that recipient emails must match from the applying `sendControls`
+    /// policies.
+    ///
+    /// Domain restrictions only apply to email verification, so only policies enforcing it
+    /// contribute. The server sends `allowedDomains` as a comma-separated string
+    /// (e.g. "acme.com, acme.co"). Domains from all contributing policies are combined, ordered by
+    /// policy revision date and de-duplicated case-insensitively.
+    ///
+    /// - Parameter policies: The `sendControls` policies applying to the active user.
+    /// - Returns: The allowed domains, or an empty array if there is no domain restriction.
+    ///
+    private static func allowedDomains(from policies: [Policy]) -> [String] {
+        var seenDomains = Set<String>()
+        return policies
+            .filter { SendAccessType(whoCanAccessPolicyValue: $0[.whoCanAccess]?.intValue) == .specificPeople }
+            .sorted { ($0.revisionDate ?? .distantFuture) < ($1.revisionDate ?? .distantFuture) }
+            .flatMap { ($0[.allowedDomains]?.stringValue ?? "").split(separator: ",") }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seenDomains.insert($0.lowercased()).inserted }
     }
 
     /// Determines the Send type the user is restricted to from the applying `sendControls` policies.

@@ -26,7 +26,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         configService = MockConfigService()
         coordinator = MockCoordinator<DebugMenuRoute, Void>()
         debugStateService = MockDebugStateService()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReportBuilder = MockErrorReportBuilder()
         errorReporter = MockErrorReporter()
         serverCommunicationConfigClientSingleton = MockServerCommunicationConfigClientSingleton()
@@ -184,6 +184,29 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         await subject.perform(.viewAppeared)
         subject.receive(.copyUserID)
 
+        XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
+    }
+
+    /// `perform(.markAccountSetupOnboardingPending)` marks account setup onboarding as pending and
+    /// shows a success toast.
+    @MainActor
+    func test_perform_markAccountSetupOnboardingPending_success() async {
+        await subject.perform(.markAccountSetupOnboardingPending)
+
+        XCTAssertTrue(debugStateService.markAccountSetupOnboardingPendingForActiveAccountCalled)
+        XCTAssertEqual(subject.state.toast?.title, "Account setup onboarding will show again")
+    }
+
+    /// `perform(.markAccountSetupOnboardingPending)` logs an error and shows an error toast when
+    /// marking account setup onboarding as pending fails.
+    @MainActor
+    func test_perform_markAccountSetupOnboardingPending_error() async {
+        debugStateService.markAccountSetupOnboardingPendingForActiveAccountThrowableError =
+            BitwardenTestError.example
+
+        await subject.perform(.markAccountSetupOnboardingPending)
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
         XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
     }
 

@@ -18,7 +18,6 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var subject: LandingProcessor!
-    var stateService: MockStateService!
 
     // MARK: Setup & Teardown
 
@@ -29,9 +28,8 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         authRepository = MockAuthRepository()
         configService = MockConfigService()
         coordinator = MockCoordinator<AuthRoute, AuthEvent>()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
-        stateService = MockStateService()
 
         let state = LandingState()
         let services = ServiceContainer.withMocks(
@@ -40,7 +38,6 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
-            stateService: stateService,
         )
         subject = LandingProcessor(
             coordinator: coordinator.asAnyCoordinator(),
@@ -59,7 +56,6 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
         environmentService = nil
         errorReporter = nil
         subject = nil
-        stateService = nil
     }
 
     // MARK: Tests
@@ -67,12 +63,12 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// `didChangeRegion(urls:)` update URLs when they change on the StartRegistration modal
     @MainActor
     func test_didChangeRegion() async {
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: .example)
+        environmentService.getPreAuthURLsReturnValue = EnvironmentURLData(base: .example)
         subject.state.region = .unitedStates
         await subject.didChangeRegion()
         XCTAssertEqual(subject.state.region, .selfHosted)
         XCTAssertEqual(
-            environmentService.setPreAuthEnvironmentURLsData,
+            environmentService.setPreAuthURLsReceivedUrls,
             EnvironmentURLData(base: .example),
         )
     }
@@ -81,13 +77,13 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// the environment.
     @MainActor
     func test_didSaveEnvironment() async {
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(base: .example)
+        environmentService.getPreAuthURLsReturnValue = EnvironmentURLData(base: .example)
         subject.state.region = .unitedStates
         await subject.didSaveEnvironment(urls: EnvironmentURLData(base: .example))
         XCTAssertEqual(subject.state.region, .selfHosted)
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.environmentSaved))
         XCTAssertEqual(
-            environmentService.setPreAuthEnvironmentURLsData,
+            environmentService.setPreAuthURLsReceivedUrls,
             EnvironmentURLData(base: .example),
         )
     }
@@ -95,18 +91,18 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// `didSaveEnvironment(urls:)` with empty URLs doesn't change the region or the environment URLs.
     @MainActor
     func test_didSaveEnvironment_empty() async {
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData()
+        environmentService.getPreAuthURLsReturnValue = EnvironmentURLData()
         subject.state.region = .unitedStates
         await subject.didSaveEnvironment(urls: EnvironmentURLData())
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertNil(environmentService.setPreAuthEnvironmentURLsData)
+        XCTAssertNil(environmentService.setPreAuthURLsReceivedUrls)
     }
 
     /// `perform(.appeared)` seeds `isCreateAccountButtonHidden` from the cached pre-auth config when
     /// the config's vault host matches the current pre-auth URLs (no network round-trip required).
     @MainActor
     func test_perform_appeared_cachedConfig_disableUserRegistration_matchingURLs() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         configService.configMocker.withResult(
             ServerConfig(
                 date: Date(),
@@ -139,7 +135,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// current pre-auth URLs (stale config from a previously selected region), leaving the button visible.
     @MainActor
     func test_perform_appeared_cachedConfig_disableUserRegistration_mismatchedURLs() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         configService.configMocker.withResult(
             ServerConfig(
                 date: Date(),
@@ -173,17 +169,17 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     func test_perform_appeared_loadsRegion_noPreAuthUrls() async {
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultUS)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
     }
 
     /// `perform(.appeared)` with EU pre-auth URLs sets the state to the EU region and sets the
     /// environment URLs.
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_europe() async {
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .europe)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultEU)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultEU)
     }
 
     /// `perform(.appeared)` with self-hosted pre-auth URLs sets the state to the self-hosted region
@@ -191,20 +187,20 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_selfHosted() async {
         let urls = EnvironmentURLData(base: .example)
-        stateService.preAuthEnvironmentURLs = urls
+        environmentService.getPreAuthURLsReturnValue = urls
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .selfHosted)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, urls)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, urls)
     }
 
     /// `perform(.appeared)` with US pre-auth URLs sets the state to the US region and sets the
     /// environment URLs.
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_unitedStates() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultUS)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
     }
 
     /// `perform(.appeared)` with an active account and accounts should yield a profile switcher state.
@@ -474,7 +470,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// current pre-auth environment.
     @MainActor
     func test_configPublisher_disableUserRegistration_true() async throws {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         let config = ServerConfig(
             date: Date(),
             responseModel: ConfigResponseModel(
@@ -508,7 +504,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// current pre-auth environment.
     @MainActor
     func test_configPublisher_disableUserRegistration_false() async throws {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         subject.state.isCreateAccountButtonHidden = true
         let config = ServerConfig(
             date: Date(),
@@ -550,7 +546,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// the current pre-auth environment (stale config from a previously selected region).
     @MainActor
     func test_configPublisher_staleConfig_doesNotUpdateButton() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         // Seed the button as hidden (as if the current US server disables registration).
         subject.state.isCreateAccountButtonHidden = true
 
@@ -658,7 +654,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// and the cached config matches the current region.
     @MainActor
     func test_perform_regionPressed_fedrampGovRegionEnabled() async throws {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         configService.configMocker.withResult(
             ServerConfig(
                 date: Date(),
@@ -695,7 +691,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// but the cached config belongs to a different region (stale cache).
     @MainActor
     func test_perform_regionPressed_fedrampGovRegionEnabled_staleConfig() async throws {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         configService.configMocker.withResult(
             ServerConfig(
                 date: Date(),

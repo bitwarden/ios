@@ -11,12 +11,19 @@ struct SettingsState: Equatable {
     /// Whether the active account has a Premium subscription.
     var hasPremium = false
 
+    /// Whether the autofill off action card feature flag is enabled, which removes the autofill
+    /// setup progress from the badges.
+    var isAutofillOffActionCardEnabled = false
+
     /// The presentation mode based on where the settings view is displayed from. This determines
     /// if the UI should show specific elements.
     var presentationMode = SettingsPresentationMode.tab
 
     /// Whether the "Upgraded to Premium" action card should be shown.
     var shouldShowUpgradedToPremiumActionCard: Bool = false
+
+    /// Whether the badge on the Premium plan row should be shown.
+    var showPlanBadge = false
 
     /// Whether the Premium plan row should be shown.
     var showPlanRow = false
@@ -34,8 +41,14 @@ struct SettingsState: Equatable {
 
     /// The badge value for the autofill row.
     var autofillBadgeValue: String? {
+        guard !isAutofillOffActionCardEnabled else { return nil }
         let isComplete = badgeState?.autofillSetupProgress?.isComplete ?? true
         return isComplete ? nil : "1"
+    }
+
+    /// The badge value for the plan row.
+    var planBadgeValue: String? {
+        showPlanBadge ? "1" : nil
     }
 
     /// The badge value for the vault row.

@@ -15,6 +15,7 @@ import XCTest
 class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
+    var billingRepository: MockBillingRepository!
     var billingService: MockBillingService!
     var coordinator: MockCoordinator<SendRoute, Void>!
     var errorReporter: MockErrorReporter!
@@ -28,6 +29,8 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     override func setUp() {
         super.setUp()
 
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableReturnValue = false
         billingService = MockBillingService()
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         coordinator = MockCoordinator()
@@ -41,6 +44,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         subject = SendListProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 billingService: billingService,
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
@@ -56,6 +60,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     override func tearDown() {
         super.tearDown()
 
+        billingRepository = nil
         coordinator = nil
         errorReporter = nil
         policyService = nil
@@ -84,7 +89,20 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         subject.state.type = .file
         await subject.perform(.addItemPressed(.file))
 
-        XCTAssertEqual(coordinator.alertShown, [.fileSendPremiumRequired {}])
+        XCTAssertEqual(coordinator.alertShown, [.fileSendPremiumRequired(isInAppUpgradeAvailable: false) {}])
+        XCTAssertTrue(coordinator.routes.isEmpty)
+    }
+
+    /// `perform(_:)` with `.addItemPressed` shows a Premium required alert with an "Explore Premium"
+    /// action if attempting to add a file send, the user doesn't have Premium, and the in-app upgrade is available.
+    @MainActor
+    func test_perform_addItemPressed_fileType_withoutPremium_inAppUpgradeAvailable() async throws {
+        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        sendRepository.doesActivateAccountHavePremiumResult = false
+        subject.state.type = .file
+        await subject.perform(.addItemPressed(.file))
+
+        XCTAssertEqual(coordinator.alertShown, [.fileSendPremiumRequired(isInAppUpgradeAvailable: true) {}])
         XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
@@ -109,6 +127,25 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         await subject.perform(.addItemPressed(.text))
 
         XCTAssertEqual(coordinator.routes.last, .addItem(type: .text))
+    }
+
+    /// `perform(_:)` with `loadData` sets whether the Send access type is enforced by policy.
+    @MainActor
+    func test_perform_loadData_accessTypeEnforcedByPolicy() async {
+        await subject.perform(.loadData)
+        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = .anyoneWithPassword
+        await subject.perform(.loadData)
+        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = .specificPeople
+        await subject.perform(.loadData)
+        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = nil
+        await subject.perform(.loadData)
+        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
     }
 
     /// `perform(_:)` with `loadData` loads the policy data for the view.
@@ -292,6 +329,18 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.sendDeleted))
     }
 
+    /// `perform(_:)` with `sendListItemRow(removePassword())` does nothing when the Send access type
+    /// is enforced by policy.
+    @MainActor
+    func test_perform_sendListItemRow_removePassword_accessTypeEnforcedByPolicy() async {
+        subject.state.sendPolicyOptions.enforcedAccessType = .anyoneWithPassword
+
+        await subject.perform(.sendListItemRow(.removePassword(.fixture(id: "SEND_ID"))))
+
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertNil(sendRepository.removePasswordFromSendSendView)
+    }
+
     /// `perform(_:)` with `sendListItemRow(removePassword())` uses the send repository to remove
     /// the password from a send.
     @MainActor
@@ -443,7 +492,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     /// when the user is restricted to a single Send type.
     @MainActor
     func test_perform_streamSendList_restrictedSendType() throws {
-        subject.state.restrictedSendType = .file
+        subject.state.sendPolicyOptions.enforcedSendType = .file
         sendRepository.sendListSubject.send([
             SendListSection(id: "AllSends", items: [], name: "All sends"),
         ])

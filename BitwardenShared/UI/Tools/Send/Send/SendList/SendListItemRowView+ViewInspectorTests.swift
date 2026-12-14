@@ -39,6 +39,26 @@ class SendListItemRowViewTests: BitwardenTestCase {
 
     // MARK: Tests
 
+    /// The options menu doesn't show the Remove Password option when the Send access type is
+    /// enforced by policy, but still shows the other options.
+    @MainActor
+    func test_optionsMenu_accessTypeEnforcedByPolicy_hidesRemovePassword() throws {
+        processor.state.isAccessTypeEnforcedByPolicy = true
+        processor.state.item = SendListItem(
+            id: "1",
+            itemType: .send(.fixture(id: "1", hasPassword: true, disabled: false)),
+        )
+
+        let menu = try subject.inspect().find(ViewType.Menu.self) { view in
+            try view.accessibilityIdentifier() == "SendOptionsButton"
+        }
+        XCTAssertNoThrow(try menu.find(button: Localizations.edit))
+        XCTAssertNoThrow(try subject.inspect().find(asyncButton: Localizations.copyLink))
+        XCTAssertNoThrow(try subject.inspect().find(asyncButton: Localizations.shareLink))
+        XCTAssertNoThrow(try subject.inspect().find(asyncButton: Localizations.delete))
+        XCTAssertThrowsError(try subject.inspect().find(asyncButton: Localizations.removePassword))
+    }
+
     /// The options menu doesn't show Edit, Copy Link, Share Link, or Remove Password options for
     /// a Send that's individually non-compliant (`sendView.disabled`), even when Sends aren't
     /// disabled org-wide.

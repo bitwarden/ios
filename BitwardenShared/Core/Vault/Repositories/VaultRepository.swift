@@ -377,6 +377,9 @@ class DefaultVaultRepository {
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// The API service used to upload files.
+    private let fileAPIService: FileAPIService
+
     /// The service used to manage syncing and updates to the user's folders.
     private let folderService: FolderService
 
@@ -421,6 +424,7 @@ class DefaultVaultRepository {
     ///   - configService: The service to get server-specified configuration and feature flags.
     ///   - environmentService: The service used by the application to manage the environment settings.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - fileAPIService: The API service used to upload files.
     ///   - folderService: The service used to manage syncing and updates to the user's folders.
     ///   - organizationService: The service used to manage syncing and updates to the user's organizations.
     ///   - policyService: The service for managing the polices for the user.
@@ -442,6 +446,7 @@ class DefaultVaultRepository {
         configService: ConfigService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        fileAPIService: FileAPIService,
         folderService: FolderService,
         organizationService: OrganizationService,
         policyService: PolicyService,
@@ -462,6 +467,7 @@ class DefaultVaultRepository {
         self.configService = configService
         self.environmentService = environmentService
         self.errorReporter = errorReporter
+        self.fileAPIService = fileAPIService
         self.folderService = folderService
         self.organizationService = organizationService
         self.policyService = policyService
@@ -613,6 +619,87 @@ class DefaultVaultRepository {
             return requestScheme == "https" || loginUrl.scheme?.lowercased() == requestScheme
         } ?? false
     }
+
+    /// Saves an encrypted attachment to a cipher using the SDK. The SDK creates the attachment on
+    /// the server, then the attachment's file is uploaded. If the upload fails, the attachment is
+    /// deleted so the cipher isn't left with an attachment that has no file.
+    ///
+    /// - Parameters:
+    ///   - attachment: The encrypted attachment and its encrypted contents.
+    ///   - cipher: The cipher to add the attachment to.
+    /// - Returns: The updated cipher.
+    ///
+    private func saveAttachmentWithSdk(
+        _ attachment: AttachmentEncryptResult,
+        cipher: Cipher,
+    ) async throws -> CipherView {
+        guard let cipherId = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+        guard let fileName = attachment.attachment.fileName,
+              let fileSize = attachment.attachment.size.flatMap(UInt64.init),
+              let key = attachment.attachment.key else {
+            throw BitwardenError.dataError("Missing encrypted attachment data")
+        }
+
+        let attachmentsClient = try await clientService.vault().attachments()
+        let createdAttachment = try await attachmentsClient.createAttachment(
+            CreateAttachmentRequest(
+                key: key,
+                fileName: fileName,
+                fileSize: fileSize,
+                lastKnownRevisionDate: cipher.revisionDate,
+            ),
+            cipherId: cipherId,
+        )
+
+        do {
+            guard let uploadUrl = URL(string: createdAttachment.uploadUrl) else {
+                throw BitwardenError.dataError("Invalid attachment upload URL")
+            }
+            try await fileAPIService.uploadCipherAttachment(
+                attachmentId: createdAttachment.attachmentId,
+                cipherId: cipherId,
+                data: attachment.contents,
+                fileName: fileName,
+                type: FileUploadType(createdAttachment.fileUploadType),
+                url: uploadUrl,
+            )
+        } catch {
+            do {
+                try await attachmentsClient.deleteAttachment(id: createdAttachment.attachmentId, cipherId: cipherId)
+            } catch let cleanupError {
+                errorReporter.log(error: cleanupError)
+            }
+            throw error
+        }
+
+        return try await clientService.vault().ciphers().decrypt(cipher: createdAttachment.cipher)
+    }
+
+    /// Updates the collections of a cipher using the SDK. If the user no longer has access to the
+    /// cipher after the update, the cipher is removed from local storage.
+    ///
+    /// - Parameter cipherView: The cipher with the updated collection IDs.
+    ///
+    private func updateCipherCollectionsWithSdk(_ cipherView: CipherView) async throws {
+        guard let id = cipherView.id else { throw CipherAPIServiceError.updateMissingId }
+
+        // Use the same account for the update and the local delete, in case the active account
+        // changes while the update is in progress.
+        let userId = try await stateService.getActiveAccountId()
+        do {
+            try await clientService.vault(for: userId).ciphers().updateCipherCollections(
+                id: id,
+                collectionIds: cipherView.collectionIds,
+            )
+        } catch BitwardenSdk.BitwardenError.EditCipher(.MissingField) {
+            // The server doesn't return the cipher if the user no longer has access to it after
+            // the update. The SDK treats this as an error after the server has applied the update,
+            // so remove the cipher from local storage. `MissingField` is only thrown by the SDK's
+            // `update_collection` when the server's response doesn't include the cipher. Ideally,
+            // the SDK would remove the cipher itself or return a more specific error for this.
+            try await cipherService.deleteCipherWithLocalStorage(id: id, userId: userId)
+        }
+    }
 }
 
 extension DefaultVaultRepository: VaultRepository {
@@ -628,6 +715,10 @@ extension DefaultVaultRepository: VaultRepository {
 
     @discardableResult
     func addCipher(_ cipher: CipherView) async throws -> CipherView {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            return try await clientService.vault().ciphers().createCipher(cipher)
+        }
+
         let cipherEncryptionContext = try await clientService.vault().ciphers().encrypt(cipherView: cipher)
         let addedCipher = try await cipherService.addCipherWithServer(
             cipherEncryptionContext.cipher,
@@ -672,6 +763,16 @@ extension DefaultVaultRepository: VaultRepository {
             }
 
             preparedCiphers.append(cipherView)
+        }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            guard !preparedCiphers.isEmpty else { return }
+            try await clientService.vault().ciphers().shareCiphers(
+                preparedCiphers,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
+            return
         }
 
         // Use the SDK to prepare and encrypt all ciphers for bulk share.
@@ -737,7 +838,10 @@ extension DefaultVaultRepository: VaultRepository {
             }
 
         if includePersonal {
-            let personalOwner = CipherOwner.personal(displayName: Localizations.myVault)
+            let email = try await stateService.getActiveAccount().profile.email
+            let isVfo1FoundationEnabled: Bool = await configService.getFeatureFlag(.vfo1Foundation)
+            let personalDisplayName = isVfo1FoundationEnabled ? Localizations.myVault : email
+            let personalOwner = CipherOwner.personal(displayName: personalDisplayName)
             return [personalOwner] + organizationOwners
         } else {
             return organizationOwners
@@ -752,6 +856,11 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func deleteCipher(_ id: String) async throws {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().deleteCipher(id: id)
+            return
+        }
+
         try await cipherService.deleteCipherWithServer(id: id)
     }
 
@@ -770,6 +879,14 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func deleteAttachment(withId attachmentId: String, cipherId: String) async throws -> CipherView? {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            let updatedCipher = try await clientService.vault().attachments().deleteAttachment(
+                id: attachmentId,
+                cipherId: cipherId,
+            )
+            return try await clientService.vault().ciphers().decrypt(cipher: updatedCipher)
+        }
+
         // Delete the attachment and then decrypt the resulting updated cipher.
         if let updatedCipher = try await cipherService.deleteAttachmentWithServer(
             attachmentId: attachmentId,
@@ -957,6 +1074,12 @@ extension DefaultVaultRepository: VaultRepository {
 
     func restoreCipher(_ cipher: BitwardenSdk.CipherView) async throws {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().restoreCipher(id: id)
+            return
+        }
+
         let restoredCipher = cipher.update(deletedDate: nil)
         let encryptCipher = try await cipherEncryptionMediator.encryptAndUpdateCipher(restoredCipher)
         try await cipherService.restoreCipherWithServer(id: id, encryptCipher)
@@ -980,6 +1103,10 @@ extension DefaultVaultRepository: VaultRepository {
             attachment: attachmentView,
             buffer: fileData,
         )
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            return try await saveAttachmentWithSdk(attachment, cipher: cipher)
+        }
 
         // Save the attachment to the cipher and return the updated cipher.
         let updatedCipher = try await cipherService.saveAttachmentWithServer(
@@ -1005,6 +1132,17 @@ extension DefaultVaultRepository: VaultRepository {
             }
         }
 
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            // The SDK moves the cipher to the organization, adds it to the collections, and
+            // shares it with the server.
+            try await clientService.vault().ciphers().shareCipher(
+                cipherView,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
+            return
+        }
+
         let organizationCipher = try await clientService.vault().ciphers()
             .moveToOrganization(
                 cipher: cipherView,
@@ -1023,6 +1161,12 @@ extension DefaultVaultRepository: VaultRepository {
 
     func softDeleteCipher(_ cipher: CipherView) async throws {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().softDeleteCipher(id: id)
+            return
+        }
+
         let softDeletedCipher = cipher.update(deletedDate: timeProvider.presentTime)
         let encryptedCipher = try await cipherEncryptionMediator.encryptAndUpdateCipher(softDeletedCipher)
         try await cipherService.softDeleteCipherWithServer(id: id, encryptedCipher)
@@ -1046,6 +1190,11 @@ extension DefaultVaultRepository: VaultRepository {
             return
         }
 
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            _ = try await clientService.vault().ciphers().editCipher(cipherView)
+            return
+        }
+
         let cipherEncryptionContext = try await clientService.vault().ciphers().encrypt(cipherView: cipherView)
         try await cipherService.updateCipherWithServer(
             cipherEncryptionContext.cipher,
@@ -1057,6 +1206,11 @@ extension DefaultVaultRepository: VaultRepository {
     func updateCipherCollections(_ cipherView: CipherView) async throws {
         if await shouldUnarchiveCipherOnUpdate(cipherView) {
             try await updateCipherCollections(cipherView.update(archivedDate: nil))
+            return
+        }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await updateCipherCollectionsWithSdk(cipherView)
             return
         }
 

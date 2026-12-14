@@ -1,3 +1,5 @@
+import BitwardenKit
+
 /// Factory to create `CipherMatchingHelper`.
 protocol CipherMatchingHelperFactory { // sourcery: AutoMockable
     /// Makes a `CipherMatchingHelper` from a given `uri`.
@@ -10,6 +12,9 @@ protocol CipherMatchingHelperFactory { // sourcery: AutoMockable
 struct DefaultCipherMatchingHelperFactory: CipherMatchingHelperFactory {
     // MARK: Properties
 
+    /// The service to get server-specified configuration and feature flags.
+    let configService: ConfigService
+
     /// The service used by the application to manage user settings.
     let settingsService: SettingsService
 
@@ -20,10 +25,12 @@ struct DefaultCipherMatchingHelperFactory: CipherMatchingHelperFactory {
     let testCipherMatchingHelper: CipherMatchingHelper?
 
     init(
+        configService: ConfigService,
         settingsService: SettingsService,
         stateService: StateService,
         testCipherMatchingHelper: CipherMatchingHelper? = nil,
     ) {
+        self.configService = configService
         self.settingsService = settingsService
         self.stateService = stateService
         self.testCipherMatchingHelper = testCipherMatchingHelper
@@ -33,6 +40,7 @@ struct DefaultCipherMatchingHelperFactory: CipherMatchingHelperFactory {
 
     func make(uri: String) async -> CipherMatchingHelper {
         let helper = testCipherMatchingHelper ?? DefaultCipherMatchingHelper(
+            configService: configService,
             settingsService: settingsService,
             stateService: stateService,
         )

@@ -1,9 +1,8 @@
-import BitwardenKit
+import BitwardenKitMocks
 import Foundation
 import Testing
 
-@testable import BitwardenShared
-@testable import BitwardenSharedMocks
+@testable import BitwardenKit
 
 extension EnvironmentServiceTests {
     // MARK: Tests
@@ -12,12 +11,12 @@ extension EnvironmentServiceTests {
     @Test
     func loadURLsForActiveAccount_gov() async {
         let urls = EnvironmentURLData.defaultGov
-        let account = Account.fixture(settings: .fixture(environmentURLs: urls))
-        stateService.activeAccount = account
-        stateService.environmentURLs = [account.profile.userId: urls]
+        environmentStateService.getEnvironmentURLsReturnValue = urls
 
         await subject.loadURLsForActiveAccount()
 
+        #expect(environmentStateService.getEnvironmentURLsCallsCount == 1)
+        #expect(environmentStateService.getEnvironmentURLsReceivedUserId == nil)
         #expect(subject.apiURL == URL(string: "https://api.bitwarden-gov.com"))
         #expect(subject.baseURL == URL(string: "https://vault.bitwarden-gov.com"))
         #expect(subject.changeEmailURL == URL(string: "https://vault.bitwarden-gov.com/#/settings/account"))
@@ -38,7 +37,7 @@ extension EnvironmentServiceTests {
                 == URL(string: "https://vault.bitwarden-gov.com/#/settings/security/two-factor"),
         )
         #expect(subject.webVaultURL == URL(string: "https://vault.bitwarden-gov.com"))
-        #expect(stateService.preAuthEnvironmentURLs == urls)
+        #expect(environmentStateService.setPreAuthEnvironmentURLsReceivedUrls == urls)
 
         #expect(errorReporter.region?.region == "Gov")
         #expect(errorReporter.region?.isPreAuth == false)
