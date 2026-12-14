@@ -18,7 +18,8 @@ protocol VaultItemActionHelper { // sourcery: AutoMockable
     ) async
 
     /// Navigates to the attachments screen for a cipher, or shows an alert offering the Premium
-    /// upgrade if the user doesn't have access to Premium features.
+    /// upgrade if the user doesn't have access to Premium features and the cipher isn't owned by an
+    /// organization.
     ///
     /// - Parameters:
     ///   - cipher: The cipher to show the attachments for.
@@ -106,7 +107,8 @@ class DefaultVaultItemActionHelper: VaultItemActionHelper {
         cipher: CipherView,
         handleNavigateToPremiumUpgrade: @escaping () async -> Void,
     ) async {
-        guard await services.vaultRepository.doesActiveAccountHavePremium() else {
+        // Attachments on items that aren't owned by an organization require Premium.
+        if cipher.organizationId == nil, await !services.vaultRepository.doesActiveAccountHavePremium() {
             await coordinator.showAlert(.attachmentPreviewUnavailable(action: handleNavigateToPremiumUpgrade))
             return
         }
