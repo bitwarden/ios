@@ -104,7 +104,14 @@ extension SendPolicyOptions {
     private static func allowedSendTypes(from policies: [Policy]) -> Set<SendType>? {
         policies
             .compactMap { $0[.allowedSendTypes]?.arrayValue }
-            .map { Set($0.compactMap(\.intValue).compactMap(SendType.init(rawValue:))) }
+            .map { allowedTypes in
+                Set(
+                    allowedTypes
+                        .compactMap(\.intValue)
+                        .compactMap(SendType.init(rawValue:))
+                        .filter(SendType.allCases.contains),
+                )
+            }
             .reduce(nil as Set<SendType>?) { result, allowedTypes in
                 result?.intersection(allowedTypes) ?? allowedTypes
             }
