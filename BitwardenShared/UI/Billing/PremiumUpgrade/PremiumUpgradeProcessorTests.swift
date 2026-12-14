@@ -42,8 +42,8 @@ struct PremiumUpgradeProcessorTests {
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
-        stateService = MockStateService()
         premiumStatusService.doesAccountHavePremiumReturnValue = false
+        stateService = MockStateService()
         let services = ServiceContainer.withMocks(
             billingService: billingService,
             errorReporter: errorReporter,
