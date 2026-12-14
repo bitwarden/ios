@@ -40,11 +40,13 @@ class DefaultClientBuilder: ClientBuilder {
     /// - Parameters:
     ///   - appIDService: The service used by the application to manage the app's ID.
     ///   - environmentService: The service used by the application to manage the environment settings.
+    ///   - flightRecorder: The service used by the application for recording temporary debug logs.
     ///   - tokenProvider: The token provider to pass to the SDK.
     ///   - userAgentBuilder: The user agent builder used to construct the user agent string.
     init(
         appIDService: AppIDService,
         environmentService: EnvironmentService,
+        flightRecorder: FlightRecorder,
         tokenProvider: ClientManagedTokens,
         userAgentBuilder: UserAgentBuilder,
     ) {
@@ -52,6 +54,9 @@ class DefaultClientBuilder: ClientBuilder {
         self.environmentService = environmentService
         self.tokenProvider = tokenProvider
         self.userAgentBuilder = userAgentBuilder
+
+        // The SDK's logger must be initialized before the first client is created.
+        SdkLogCallback.initializeSdkLogger(flightRecorder: flightRecorder)
     }
 
     // MARK: Methods

@@ -63,6 +63,9 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
     /// The delegate that is notified when delete cipher item have occurred.
     private weak var delegate: CipherItemOperationDelegate?
 
+    /// Whether the `windows-desktop-autotype-ga` feature flag is enabled.
+    private var isAutotypeGAFeatureFlagEnabled = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     private var isVfo1FoundationFeatureFlagEnabled = false
 
@@ -386,6 +389,7 @@ private extension ViewItemProcessor {
     /// Loads the feature flags required for this processor.
     private func loadFeatureFlags() async {
         isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
+        isAutotypeGAFeatureFlagEnabled = await services.configService.getFeatureFlag(.windowsDesktopAutotypeGA)
     }
 
     /// Permanently deletes the item currently stored in `state`.
@@ -698,6 +702,7 @@ private extension ViewItemProcessor {
                 ) else { continue }
 
                 if case var .data(itemState) = newState.loadingState {
+                    itemState.loginState.isAutotypeGAFeatureFlagEnabled = isAutotypeGAFeatureFlagEnabled
                     itemState.loginState.totpState = totpState
                     itemState.allUserCollections = collections
                     itemState.folderName = folder?.name

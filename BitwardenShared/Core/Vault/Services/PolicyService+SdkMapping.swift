@@ -9,11 +9,7 @@ import Foundation
 extension BitwardenSdk.Policy {
     /// Converts an iOS `Policy` to a `BitwardenSdk.Policy`.
     ///
-    /// Returns `nil` when the iOS policy type has no SDK equivalent (i.e., `.unknown`).
-    ///
-    init?(_ policy: BitwardenShared.Policy) {
-        guard let sdkType = BitwardenSdk.PolicyType(policy.type) else { return nil }
-
+    init(_ policy: BitwardenShared.Policy) {
         let dataJson: String? = policy.data.flatMap { dict in
             (try? JSONEncoder().encode(dict)).flatMap { String(data: $0, encoding: .utf8) }
         }
@@ -21,7 +17,7 @@ extension BitwardenSdk.Policy {
         self.init(
             id: policy.id,
             organizationId: policy.organizationId,
-            type: sdkType,
+            type: BitwardenSdk.PolicyType(policy.type),
             data: dataJson,
             enabled: policy.enabled,
             revisionDate: policy.revisionDate,
@@ -70,9 +66,7 @@ extension BitwardenSdk.OrganizationUserPolicyContext {
 extension BitwardenSdk.PolicyType {
     /// Converts an iOS `PolicyType` to the SDK's `BitwardenSdk.PolicyType`.
     ///
-    /// Returns `nil` for `.unknown`, which has no SDK equivalent.
-    ///
-    init?(_ type: PolicyType) {
+    init(_ type: PolicyType) {
         switch type {
         case .activateAutofill: self = .activateAutofill
         case .automaticAppLogIn: self = .automaticAppLogIn
@@ -97,7 +91,6 @@ extension BitwardenSdk.PolicyType {
         case .sendControls: self = .sendControls
         case .sendOptions: self = .sendOptions
         case .twoFactorAuthentication: self = .twoFactorAuthentication
-        case .unknown: return nil
         case .uriMatchDefaults: self = .uriMatchDefaults
         }
     }

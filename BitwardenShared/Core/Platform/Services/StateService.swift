@@ -2473,6 +2473,12 @@ extension DefaultStateService: PremiumStatusStateService {
 // MARK: BillingStateService
 
 extension DefaultStateService: BillingStateService {
+    // MARK: Account
+
+    func getActiveAccountCreationDate() async -> Date? {
+        try? await getActiveAccount().profile.creationDate
+    }
+
     // MARK: Plan Badge
 
     func getPlanBadgeDismissed(userId: String?) async throws -> Bool {
@@ -2495,15 +2501,6 @@ extension DefaultStateService: BillingStateService {
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setPremiumUpgradeBannerDismissed(dismissed, userId: userId)
-    }
-
-    // MARK: Premium Upgrade Eligibility
-
-    func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 
     // MARK: Premium Upgrade Pending

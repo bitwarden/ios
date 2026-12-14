@@ -46,6 +46,9 @@ class DefaultBillingRepository: BillingRepository {
     /// The service used to retrieve App Store storefront information.
     private let storefrontService: StorefrontService
 
+    /// The service used to get the present time.
+    private let timeProvider: TimeProvider
+
     /// The repository used to manage vault data.
     private let vaultRepository: VaultRepository
 
@@ -58,6 +61,7 @@ class DefaultBillingRepository: BillingRepository {
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - storefrontService: The service used to retrieve App Store storefront information.
+    ///   - timeProvider: The service used to get the present time.
     ///   - vaultRepository: The repository used to manage vault data.
     ///
     init(
@@ -65,12 +69,14 @@ class DefaultBillingRepository: BillingRepository {
         errorReporter: ErrorReporter,
         premiumStatusService: PremiumStatusService,
         storefrontService: StorefrontService,
+        timeProvider: TimeProvider,
         vaultRepository: VaultRepository,
     ) {
         self.billingStateService = billingStateService
         self.errorReporter = errorReporter
         self.premiumStatusService = premiumStatusService
         self.storefrontService = storefrontService
+        self.timeProvider = timeProvider
         self.vaultRepository = vaultRepository
     }
 
@@ -83,7 +89,7 @@ class DefaultBillingRepository: BillingRepository {
     func isPremiumUpgradeBannerAvailable() async -> Bool {
         guard await isInAppUpgradeAvailable(),
               await !premiumStatusService.doesActiveAccountHavePremium(),
-              await billingStateService.isAccountOldEnoughForPremiumUpgrade()
+              await isAccountOldEnoughForPremiumUpgrade()
         else { return false }
         do {
             guard try await vaultRepository
@@ -94,5 +100,16 @@ class DefaultBillingRepository: BillingRepository {
             return false
         }
         return true
+    }
+
+    // MARK: Private
+
+    /// Returns whether the active account is old enough to be offered the Premium upgrade.
+    ///
+    /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
+    ///
+    private func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
+        guard let creationDate = await billingStateService.getActiveAccountCreationDate() else { return false }
+        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 }

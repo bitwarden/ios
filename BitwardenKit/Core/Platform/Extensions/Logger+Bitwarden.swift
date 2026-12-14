@@ -15,6 +15,9 @@ public extension Logger {
     /// Logger instance for use by processors in the application.
     static let processor = Logger(subsystem: subsystem, category: "Processor")
 
+    /// Logger instance for logs emitted by the Bitwarden SDK.
+    static let sdk = Logger(subsystem: subsystem, category: "SDK")
+
     // MARK: Private
 
     /// The Logger subsystem passed along with logs to the logging system to identify logs from this
