@@ -16,7 +16,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
 
     let appSettingsStore: MockAppSettingsStore
     let errorReporter: MockErrorReporter
-    let timeProvider: MockTimeProvider
     let subject: DefaultStateService
 
     // MARK: Setup
@@ -24,14 +23,12 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
     init() {
         appSettingsStore = MockAppSettingsStore()
         errorReporter = MockErrorReporter()
-        timeProvider = MockTimeProvider(.currentTime)
 
         subject = DefaultStateService(
             appSettingsStore: appSettingsStore,
             dataStore: DataStore(errorReporter: MockErrorReporter(), storeType: .memory),
             errorReporter: errorReporter,
             keychainRepository: MockKeychainRepository(),
-            timeProvider: timeProvider,
             userSessionKeychainRepository: MockUserSessionKeychainRepository(),
         )
     }
