@@ -23,7 +23,6 @@ struct StateServicePremiumStatusStateServiceTests {
             dataStore: DataStore(errorReporter: MockErrorReporter(), storeType: .memory),
             errorReporter: MockErrorReporter(),
             keychainRepository: MockKeychainRepository(),
-            timeProvider: MockTimeProvider(.currentTime),
             userSessionKeychainRepository: MockUserSessionKeychainRepository(),
         )
     }
