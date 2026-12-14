@@ -193,6 +193,21 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         return cipherState
     }
 
+    /// Returns a login state with a website URI and a desktop app URI, with the
+    /// windows-desktop-autotype-ga feature flag enabled.
+    ///
+    /// - Parameter desktopAppURI: The desktop app URI.
+    ///
+    func desktopAppLoginState(desktopAppURI: String) -> CipherItemState {
+        var cipherState = loginState()
+        cipherState.loginState.isAutotypeGAFeatureFlagEnabled = true
+        cipherState.loginState.uris = [
+            UriState(uri: "https://www.example.com"),
+            UriState(uri: desktopAppURI),
+        ]
+        return cipherState
+    }
+
     @MainActor
     func disabletest_snapshot_identity_withAllValues() {
         processor.state.loadingState = .data(identityState())
@@ -203,6 +218,60 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
     func disabletest_snapshot_identity_withAllValues_largeText() {
         processor.state.loadingState = .data(identityState())
         assertSnapshot(of: subject, as: .tallPortraitAX5(heightMultiple: 4))
+    }
+
+    /// Snapshots a login with a valid desktop app pairing.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_valid() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: DesktopAutotypePairingURI.fixtureURI),
+        )
+        assertSnapshot(of: subject, as: .tallPortrait)
+    }
+
+    /// Snapshots a login with a valid desktop app pairing in dark mode.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_valid_dark() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: DesktopAutotypePairingURI.fixtureURI),
+        )
+        assertSnapshot(of: subject, as: .portraitDark(heightMultiple: 2))
+    }
+
+    /// Snapshots a login with a valid desktop app pairing with large text.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_valid_largeText() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: DesktopAutotypePairingURI.fixtureURI),
+        )
+        assertSnapshot(of: subject, as: .tallPortraitAX5(heightMultiple: 5))
+    }
+
+    /// Snapshots a login with a desktop app URI that isn't a valid pairing.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_invalid() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: "desktopapp://autotype?version=2.0.0&data=abc"),
+        )
+        assertSnapshot(of: subject, as: .tallPortrait)
+    }
+
+    /// Snapshots a login with a desktop app URI that isn't a valid pairing in dark mode.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_invalid_dark() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: "desktopapp://autotype?version=2.0.0&data=abc"),
+        )
+        assertSnapshot(of: subject, as: .portraitDark(heightMultiple: 2))
+    }
+
+    /// Snapshots a login with a desktop app URI that isn't a valid pairing with large text.
+    @MainActor
+    func disabletest_snapshot_login_desktopAppPairing_invalid_largeText() {
+        processor.state.loadingState = .data(
+            desktopAppLoginState(desktopAppURI: "desktopapp://autotype?version=2.0.0&data=abc"),
+        )
+        assertSnapshot(of: subject, as: .tallPortraitAX5(heightMultiple: 5))
     }
 
     @MainActor

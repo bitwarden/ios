@@ -32,7 +32,7 @@ public final class OSLogErrorReporter: ErrorReporter {
 
         let callStack = Thread.callStackSymbols.joined(separator: "\n")
         for logger in additionalLoggers {
-            logger.log("Error: \(error as NSError)\n\(callStack)")
+            logger.log("Error: \(error.reportableNSError)\n\(callStack)")
         }
 
         guard !error.isNonLoggableError else { return }
