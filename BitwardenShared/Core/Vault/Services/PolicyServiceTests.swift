@@ -1061,6 +1061,28 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         try await subject.replacePolicies(policies, userId: "1")
 
         XCTAssertEqual(policyDataStore.replacePoliciesPolicies, policies)
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `replacePolicies(_:userId:)` skips a policy with an unrecognized type and reports it, while
+    /// still caching the other policies and persisting all of them with their original raw types.
+    func test_replacePolicies_unknownType() async throws {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture(id: "org-1")])
+        var unknownPolicy = PolicyResponseModel.fixture(id: "unknown-policy", organizationId: "org-1")
+        unknownPolicy.$type = .unknown(99)
+        let knownPolicy = PolicyResponseModel.fixture(id: "known-policy", organizationId: "org-1", type: .disableSend)
+
+        try await subject.replacePolicies([unknownPolicy, knownPolicy], userId: "1")
+
+        XCTAssertEqual(policyDataStore.replacePoliciesPolicies, [unknownPolicy, knownPolicy])
+        XCTAssertEqual(policyDataStore.replacePoliciesPolicies.first?.$type, .unknown(99))
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [UnknownEnumValueError(enumName: "PolicyType", rawValue: "99", itemId: "unknown-policy")],
+        )
+        let disableSendApplies = await subject.policyAppliesToUser(.disableSend)
+        XCTAssertTrue(disableSendApplies)
     }
 
     /// `replacePolicies(_:userId:)` updates the cached list of policies for the user.
