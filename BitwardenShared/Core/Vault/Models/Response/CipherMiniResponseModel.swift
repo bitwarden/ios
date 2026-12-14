@@ -88,7 +88,7 @@ struct CipherMiniResponseModel: JSONResponse, Equatable {
 
     /// The type of the cipher, or `nil` if it isn't recognized by this version of the app. Decoded
     /// via `OpenEnumValue` so that an unrecognized cipher type doesn't fail decoding of the
-    /// response and round-trips when persisted. A missing or `null` type still fails decoding. Use
-    /// `$type` to access the original raw value.
+    /// response. A missing or `null` type still fails decoding. Use `$type` to access the original
+    /// raw value.
     @OpenEnumValue var type: CipherType?
 }
