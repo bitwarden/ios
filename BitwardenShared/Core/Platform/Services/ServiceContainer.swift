@@ -653,6 +653,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let clientBuilder = DefaultClientBuilder(
             appIDService: appIDService,
             environmentService: environmentService,
+            flightRecorder: flightRecorder,
             tokenProvider: apiService.accountTokenProvider,
             userAgentBuilder: userAgentBuilder,
         )
@@ -1074,6 +1075,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             errorReporter: errorReporter,
             premiumStatusService: premiumStatusService,
             storefrontService: storefrontService,
+            timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
 

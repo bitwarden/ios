@@ -21,6 +21,9 @@ struct PolicyResponseModel: Codable, Equatable, Sendable {
     /// The date the policy was last revised.
     let revisionDate: Date?
 
-    /// The policy type.
-    let type: PolicyType
+    /// The policy type, or `nil` if it isn't recognized by this version of the app. Decoded via
+    /// `OpenEnumValue` so that an unrecognized policy type doesn't fail decoding of the sync
+    /// response and round-trips when persisted. A missing or `null` type still fails decoding. Use
+    /// `$type` to access the original raw value.
+    @OpenEnumValue var type: PolicyType?
 }
