@@ -206,7 +206,7 @@ enum VaultListActionCard: Equatable {
     /// The import saved logins card.
     case importItems
 
-    /// The import saved logins card shown in its place during a reverse Premium trial.
+    /// The import saved logins card shown during a reverse Premium trial.
     case importItemsPremiumTrial
 
     /// The card prompting the user to turn on autofill.
