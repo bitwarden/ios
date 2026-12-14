@@ -136,7 +136,7 @@
 "ItemUpdated" = "Kohde tallennettiin";
 "Submitting" = "Lähetetään…";
 "Syncing" = "Synkronoidaan…";
-"SyncingLogins" = "Kirjautumistietoja synkronoidaan...";
+"SyncingLogins" = "Kirjautumistietoja synkronoidaan…";
 "SyncingComplete" = "Synkronointi suoritettiin";
 "TouchID" = "Touch ID:llä";
 "TwoStepLogin" = "Kaksivaiheinen kirjautuminen";
@@ -339,11 +339,11 @@
 "ShareAll" = "Jaa kaikki";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Siirrä organisaatiolle";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Ei näytettäviä organisaatioita.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Valitse organisaatio, jolle haluat siirtää kohteen. Tämä siirtää kohteen organisaation omistukseen, etkä tämän jälkeen ole enää sen suora omistaja.";
@@ -393,10 +393,10 @@
 "ExportVaultFailure" = "Holvin viemisessä ilmeni ongelma. Jos ongelma jatkuu, sinun on vietava holvi verkkoholvista.";
 "Clone" = "Kloonaa";
 "PasswordGeneratorPolicyInEffect" = "Yksi tai useampi organisaatiokäytäntö vaikuttaa generaattorisi asetuksiin";
-"SoftDeleting" = "Siirretään roskakoriin...";
+"SoftDeleting" = "Siirretään roskakoriin…";
 "ItemSoftDeleted" = "Kohde siirrettiin roskakoriin.";
 "Restore" = "Palauta";
-"Restoring" = "Palautetaan...";
+"Restoring" = "Palautetaan…";
 "ItemRestored" = "Kohde palautettiin";
 "Trash" = "Roskakori";
 "DoYouReallyWantToPermanentlyDeleteCipher" = "Haluatko varmasti poistaa pysyvästi? Toiminnon peruminen ei ole mahdollista.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Saatat joutua ottamaan laitesalasanan tai biometrian käyttöön.";
 "StartImportCXFDescriptionLong" = "Tuo salasanat, pääsyavaimet, luottokortit ja kaikki henkilökohtaiset henkilötiedot toisesta salasananhallinnasta.\n\nTietosi **ei** poistu aiemmasta palveluntarjoajastasi.";
 "ImportPasswords" = "Tuo salasanat";
-"ImportingEllipsis" = "Tuodaan...";
+"ImportingEllipsis" = "Tuodaan…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Haluatko varmasti peruuttaa tuontiprosessin?";
 "ImportFailed" = "Tuonti epäonnistui";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Kaikkien salasanojesi tuonnissa tapahtui virhe.\n\nTietoja ei poistettu.";

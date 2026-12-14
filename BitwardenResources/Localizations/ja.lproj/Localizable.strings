@@ -136,7 +136,7 @@
 "ItemUpdated" = "アイテムを更新しました。";
 "Submitting" = "送信中…";
 "Syncing" = "同期中…";
-"SyncingLogins" = "ログインを同期...";
+"SyncingLogins" = "ログインを同期…";
 "SyncingComplete" = "同期が完了しました。";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "2段階認証";
@@ -339,11 +339,11 @@
 "ShareAll" = "すべてを共有";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "組織に移動";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "表示できる保管庫がありません。";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "表示する組織がありません。";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "このアイテムを移動する保管庫を選択してください。別の保管庫に移動すると、アイテムの所有権はその組織に移ります。移動した後、あなたはこのアイテムの直接の所有者ではなくなります。";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "このアイテムを移動する組織を選択してください。組織に移動すると、アイテムの所有権がその組織に移行します。 このアイテムが移動された後、あなたはこのアイテムの直接の所有者にはなりません。";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "無効なパスワード";
 "MasterPasswordPolicyValidationMessage" = "パスワードが組織の要件を満たしていません。ポリシー情報を確認して、もう一度やり直してください。";
 "Loading" = "読み込み中";
-"LoadingSubscription" = "サブスクリプションを読み込み中...";
+"LoadingSubscription" = "サブスクリプションを読み込み中…";
 "AcceptPoliciesError" = "利用規約とプライバシーポリシーが確認されていません。";
 "PrivacyPolicy" = "プライバシーポリシー";
 "PersonalOwnershipPolicyInEffect" = "組織のポリシーが所有者のオプションに影響を与えています。";

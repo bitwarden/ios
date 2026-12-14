@@ -339,11 +339,11 @@
 "ShareAll" = "分享所有";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "移动到组织";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "没有可列出的密码库。";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "没有可列出的组织。";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "选择一个您想将此项目移至的密码库。移动到其他密码库会将该项目的所有权转移给对应组织。移动后，您将不再是此项目的直接所有者。";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "选择一个您想将此项目移至的组织。移动到组织会将该项目的所有权转移给该组织。移动后，您将不再是此项目的直接所有者。";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "您可能需要启用设备通行代码或生物识别。";
 "StartImportCXFDescriptionLong" = "从其他密码管理器导入密码、通行密钥、信用卡以及任何个人身份信息。\n\n您的数据**不会**从之前的提供程序中删除。";
 "ImportPasswords" = "导入密码";
-"ImportingEllipsis" = "正在导入...";
+"ImportingEllipsis" = "正在导入…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "确定要取消导入过程吗？";
 "ImportFailed" = "导入失败";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "导入您的所有密码时出现问题。\n\n未删除任何数据。";
@@ -946,7 +946,7 @@
 "ViewTextSend" = "查看文本 Send";
 "DeleteSend" = "删除 Send";
 "FlightRecorderOn" = "Flight Recorder 已开启";
-"FlightRecorderWillBeActiveUntilDescriptionLong" = "Flight Recorder 将持续激活至 %1$@ %2$@。现在返回设置以将其停用。";
+"FlightRecorderWillBeActiveUntilDescriptionLong" = "Flight Recorder 将持续活动至 %1$@ %2$@。现在返回设置以将其停用。";
 "GoToSettings" = "前往设置";
 "SiriAndShortcutsAccess" = "Siri & 快捷指令访问权限";
 "EnableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents" = "启用以允许此 App 使用 App Intent 响应 Siri 和快捷指令。";

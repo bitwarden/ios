@@ -339,11 +339,11 @@
 "ShareAll" = "Rhannu popeth";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Symud i Sefydliad";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Dim cypyrddau i'w rhestru.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Dim sefydliadau i'w rhestru.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Dewiswch gwpwrdd yr hoffech symud yr eitem hon iddo. Mae symud i gwpwrdd arall yn trosglwyddo perchnogaeth yr eitem i'r sefydliad hwnnw. Ni fyddwch mwyach yn berchennog uniongyrchol yr eitem hon ar ôl iddi gael ei symud.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Dewiswch sefydliad yr hoffech symud yr eitem hon iddo. Mae symud i sefydliad yn trosglwyddo perchnogaeth yr eitem i'r sefydliad hwnnw. Ni fyddwch mwyach yn berchennog uniongyrchol yr eitem hon ar ôl iddi gael ei symud.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Efallai y bydd angen i chi alluogi cyfrinair dyfais neu fiometreg.";
 "StartImportCXFDescriptionLong" = "Mewnforio cyfrineiriau, passkeys, cardiau credyd, ac unrhyw wybodaeth hunaniaeth bersonol o reolwr cyfrineiriau arall.\n\nNi fydd eich data yn cael ei **ddileu** gan eich darparwr blaenorol.";
 "ImportPasswords" = "Mewnforio cyfrineiriau";
-"ImportingEllipsis" = "Yn mewnforio...";
+"ImportingEllipsis" = "Yn mewnforio…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Ydych chi'n siŵr eich bod am ganslo'r broses fewnforio?";
 "ImportFailed" = "Mewnforio wedi methu";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Cafwyd problem wrth fewnforio'ch holl gyfrineiriau.\n\nNi ddilëwyd unrhyw ddata.";

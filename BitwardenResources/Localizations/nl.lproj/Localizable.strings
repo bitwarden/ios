@@ -136,7 +136,7 @@
 "ItemUpdated" = "Item bijgewerkt";
 "Submitting" = "Indienen…";
 "Syncing" = "Synchroniseren…";
-"SyncingLogins" = "Inloggegevens synchroniseren...";
+"SyncingLogins" = "Inloggegevens synchroniseren…";
 "SyncingComplete" = "Synchronisatie voltooid";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "Tweestapsaanmelding";
@@ -339,11 +339,11 @@
 "ShareAll" = "Alles delen";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Naar organisatie verplaatsen";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "Geen kluizen om weer te geven.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Geen organisaties om weer te geven.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Kies een kluis waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Kies een organisatie waarnaar je dit item wilt verplaatsen. Door het verplaatsen krijgt de organisatie de eigendomsrechten van het item. Je bent niet langer de directe eigenaar meer van het item als het is verplaatst.";
@@ -418,7 +418,7 @@
 "MasterPasswordPolicyValidationTitle" = "Ongeldig wachtwoord";
 "MasterPasswordPolicyValidationMessage" = "Het wachtwoord voldoet niet aan de organisatievereisten. Controleer het beleid en probeer het opnieuw.";
 "Loading" = "Laden";
-"LoadingSubscription" = "Abonnement laden...";
+"LoadingSubscription" = "Abonnement laden…";
 "AcceptPoliciesError" = "Algemene voorwaarden en privacybeleid zijn nog niet erkend.";
 "PrivacyPolicy" = "Privacybeleid";
 "PersonalOwnershipPolicyInEffect" = "Een organisatiebeleid heeft invloed op je eigendomsopties.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "Je moet mogelijk apparaattoegangscode of biometrie inschakelen.";
 "StartImportCXFDescriptionLong" = "Importeer wachtwoorden, passkeys, creditcards en persoonlijke identiteitsgegevens van een andere wachtwoordmanager.\n\nJe gegevens worden **niet** verwijderd bij je vorige provider.";
 "ImportPasswords" = "Wachtwoorden importeren";
-"ImportingEllipsis" = "Importeren...";
+"ImportingEllipsis" = "Importeren…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "Weet u zeker dat je het importproces wilt annuleren?";
 "ImportFailed" = "Importeren is mislukt";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "Er ging iets mis bij het importeren van al je wachtwoorden.\n\nEr zijn geen gegevens verwijderd.";
@@ -1048,7 +1048,7 @@
 "DefaultX" = "Standaard (%1$@)";
 "UpdateYourEncryptionSettings" = "Je versleutelingsinstellingen bijwerken";
 "TheNewRecommendedEncryptionSettingsDescriptionLong" = "De nieuwe aanbevolen versleutelingsinstellingen verbeteren de beveiliging van je account. Voer je hoofdwachtwoord in om nu bij te werken.";
-"Updating" = "Bijwerken...";
+"Updating" = "Bijwerken…";
 "EncryptionSettingsUpdated" = "Versleutelingsinstellingen bijgewerkt";
 "IntroducingArchive" = "Kennismaken met archiven";
 "KeepYtemsYouDontNeedRightNowSafeButOutOfSight" = "Houd voorwerpen die je nu niet nodig hebt veilig, maar uit zicht.";

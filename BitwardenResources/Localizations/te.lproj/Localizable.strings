@@ -339,11 +339,11 @@
 "ShareAll" = "అన్నీ భాగస్వామ్యం చేయి";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "సంస్థకు తరలించు";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "జాబితా చేయడానికి ఖజానాలు లేవు.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "జాబితా చేయడానికి సంస్థలు లేవు.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "మీరు ఈ అంశాన్ని తరలించాలనుకుంటున్న ఖజానాను ఎంచుకోండి. మరొక ఖజానాకు తరలించడం అంశం యొక్క యాజమాన్యాన్ని ఆ సంస్థకు బదిలీ చేస్తుంది. ఇది తరలించబడిన తర్వాత మీరు ఈ అంశానికి ప్రత్యక్ష యజమానిగా ఉండరు.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "మీరు ఈ అంశాన్ని తరలించాలనుకుంటున్న సంస్థను ఎంచుకోండి. సంస్థకు తరలించడం అంశం యొక్క యాజమాన్యాన్ని ఆ సంస్థకు బదిలీ చేస్తుంది. ఇది తరలించబడిన తర్వాత మీరు ఈ అంశానికి ప్రత్యక్ష యజమానిగా ఉండరు.";

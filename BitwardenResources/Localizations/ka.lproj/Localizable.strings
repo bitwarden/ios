@@ -339,11 +339,11 @@
 "ShareAll" = "ყველას გაზიარება";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "ორგანიზაციაში გადატანა";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "No vaults to list.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "გამოსატანი ორგანიზაციები არ არის.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "აირჩიეთ ორგანიზაცია, რომელშიც გსურთ ამ ჩანაწერის გადატანა. ორგანიზაციაში გადატანა გადასცემს ჩანაწერის საკუთრებას ამ ორგანიზაციას. გადატანის შემდეგ, თქვენ აღარ იქნებით ამ ჩანაწერის პირდაპირი მფლობელი.";
@@ -850,7 +850,7 @@
 "YouMayNeedToEnableDevicePasscodeOrBiometrics" = "შესაძლოა, დაგჭირდეთ მოწყობილობის პაროლის ან ბიომეტრიის ჩართვა.";
 "StartImportCXFDescriptionLong" = "შემოიტანეთ პაროლები, passkeys, საკრედიტო ბარათები და ნებისმიერი პირადი იდენტიფიკაციის ინფორმაცია სხვა პაროლების მენეჯერიდან.\n\nთქვენი მონაცემები **არ** წაიშლება თქვენი წინა პროვაიდერისგან.";
 "ImportPasswords" = "პაროლების იმპორტი";
-"ImportingEllipsis" = "შემოტანა...";
+"ImportingEllipsis" = "შემოტანა…";
 "AreYouSureYouWantToCancelTheImportProcessQuestionMark" = "დარწმუნებული ხართ, რომ გსურთ იმპორტის პროცესის გაუქმება?";
 "ImportFailed" = "იმპორტი ვერ მოხერხდა";
 "ThereWasAnIssueImportingAllOfYourPasswordsNoDataWasDeleted" = "ყველა თქვენი პაროლის იმპორტისას წარმოიშვა პრობლემა.\n\nმონაცემები არ წაშლილა.";

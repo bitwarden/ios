@@ -136,7 +136,7 @@
 "ItemUpdated" = "مورد به‌روزرسانی شد";
 "Submitting" = "در حال ارائه…";
 "Syncing" = "در حال همگام سازی…";
-"SyncingLogins" = "همگام‌سازی ورودها...";
+"SyncingLogins" = "همگام‌سازی ورودها…";
 "SyncingComplete" = "همگام‌سازی کامل شد";
 "TouchID" = "Touch ID";
 "TwoStepLogin" = "ورود دو مرحله‌ای";
@@ -339,11 +339,11 @@
 "ShareAll" = "اشتراک گذاری همه";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "انتقال به سازمان";
-/* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
+/* Empty state message shown when a user has no vaults available to move an item into. */
 "NoVaultsToList" = "هیچ گاوصندوقی برای فهرست کردن وجود ندارد.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "هیچ سازمانی برای نمایش وجود ندارد.";
-/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
+/* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization. */
 "ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "گاوصندوقی را انتخاب کنید که می‌خواهید این مورد را به آن منتقل کنید. انتقال به گاوصندوق دیگر، مالکیت مورد را به آن سازمان منتقل می‌کند. پس از انتقال این مورد، دیگر مالک مستقیم آن نخواهید بود.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "سازمانی را انتخاب کنید که می‌خواهید این مورد را به آن منتقل کنید. انتقال به یک سازمان، مالکیت مورد را به آن سازمان منتقل می‌کند. پس از انتقال این مورد، دیگر مالک مستقیم آن نخواهید بود.";

@@ -733,6 +733,14 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertTrue(subject.state.cardItemState.cardScannerEnabled)
     }
 
+    /// `perform(_:)` with `.appeared` loads the vfo1-foundation feature flag.
+    @MainActor
+    func test_perform_appeared_featureFlags_vfo1Foundation() async {
+        configService.featureFlagsBool[.vfo1Foundation] = true
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.isVfo1FoundationFeatureFlagEnabled)
+    }
+
     /// `perform(_:)` with `.appeared` doesn't show the password autofill alert if it has already been shown.
     @MainActor
     func test_perform_appeared_showPasswordAutofill_alreadyShown() async {
@@ -1403,11 +1411,32 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertEqual(coordinator.errorAlertsShown as? [EncryptError], [EncryptError()])
     }
 
-    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected.
+    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected,
+    /// when the `vfo1-foundation` feature flag is disabled.
     @MainActor
-    func test_perform_savePressed_noCollection() async throws {
+    func test_perform_savePressed_noCollection_vfo1FoundationDisabled() async throws {
         subject.state.name = "Organization Item"
         subject.state.owner = CipherOwner.organization(id: "123", name: "Organization")
+
+        await subject.perform(.savePressed)
+
+        let alert = try XCTUnwrap(coordinator.alertShown.first)
+        XCTAssertEqual(
+            alert,
+            Alert.defaultAlert(
+                title: Localizations.anErrorHasOccurred,
+                message: Localizations.selectOneCollection,
+            ),
+        )
+    }
+
+    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected,
+    /// when the `vfo1-foundation` feature flag is enabled.
+    @MainActor
+    func test_perform_savePressed_noCollection_vfo1FoundationEnabled() async throws {
+        subject.state.name = "Organization Item"
+        subject.state.owner = CipherOwner.organization(id: "123", name: "Organization")
+        subject.state.isVfo1FoundationFeatureFlagEnabled = true
 
         await subject.perform(.savePressed)
 
@@ -2414,11 +2443,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// dismisses the scanner and populates card state.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_sufficientData() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: "4111111111111111",
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture()
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "JANE DOE", "12/28"])))
@@ -2434,11 +2459,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// leaves the scanner open and does not update card state.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_insufficientData() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: nil,
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture(cardNumber: nil)
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["JANE DOE", "12/28"])))
@@ -2451,16 +2472,113 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// inferred from the detected card number.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_setsCardBrand() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: "4111111111111111",
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture()
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "JANE DOE", "12/28"])))
 
         XCTAssertEqual(subject.state.cardItemState.brand, .custom(.visa))
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` for a card with no printed
+    /// expiration date waits out the grace period, then populates the card number and brand and
+    /// leaves the expiration fields empty.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(
+            cardNumber: "5333619503715702",
+            expirationMonth: nil,
+            expirationYear: nil,
+        )
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["5333 6195 0371 5702"])))
+
+        XCTAssertTrue(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "")
+
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertTrue(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "5333619503715702")
+        XCTAssertEqual(subject.state.cardItemState.brand, .custom(.mastercard))
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` for a card with no printed
+    /// expiration date clears an expiration date already in the form, rather than keeping one that
+    /// belongs to a different card.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration_clearsPreviousExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.expirationMonth = .custom(.may)
+        subject.state.cardItemState.expirationYear = "2030"
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "4111111111111111")
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` keeps the grace period
+    /// running across repeated number-only updates rather than restarting it.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration_keepsGracePeriod() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+
+        XCTAssertEqual(subject.cardScanGracePeriodTask, task)
+        await task.value
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` applies an expiration date
+    /// recognized during the grace period that follows a number-only update, and the grace period
+    /// does not later overwrite it.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_numberFirstThenExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+
+        cardTextParser.parseCardReturnValue = .fixture()
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "12/28"])))
+
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "4111111111111111")
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .custom(.dec))
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "2028")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` applies an expiration year
+    /// that was detected without a month, leaving the month unset.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_expirationYearWithoutMonth() {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: "2028")
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "2028"])))
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "2028")
     }
 
     /// `receive(_:)` with `.cardFieldChanged(.cardScannerDismissed)` hides the card scanner and
@@ -2474,6 +2592,26 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
         XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
         XCTAssertFalse(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerDismissed)` during the grace period that
+    /// follows a number-only update cancels it, so the number is not applied after dismissal.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerDismissed_cancelsGracePeriod() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        subject.receive(.cardFieldChanged(.cardScannerDismissed))
+
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertFalse(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "")
     }
 
     /// `receive(_:)` with `.clearTOTPKey` clears the authenticator key.
