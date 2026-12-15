@@ -66,6 +66,42 @@ class VaultListItemRowViewTests: BitwardenTestCase {
         )
     }
 
+    /// Test that the cipher name is displayed without leading or trailing whitespace.
+    @MainActor
+    func test_cipherName_trimsWhitespace() throws {
+        processor.state = VaultListItemRowState(
+            item: .fixture(cipherListView: .fixture(name: "  Name \n")),
+            hasDivider: false,
+            showWebIcons: true,
+        )
+        let text = try subject.inspect().find(viewWithAccessibilityIdentifier: "CipherNameLabel")
+        try XCTAssertEqual(text.text().string(), "Name")
+    }
+
+    /// Test that the group name is displayed without leading or trailing whitespace.
+    @MainActor
+    func test_groupName_trimsWhitespace() throws {
+        processor.state = VaultListItemRowState(
+            item: .fixtureGroup(group: .folder(id: "1", name: " Folder ")),
+            hasDivider: false,
+            showWebIcons: true,
+        )
+        let text = try subject.inspect().find(viewWithAccessibilityIdentifier: "GroupNameLabel")
+        try XCTAssertEqual(text.text().string(), "Folder")
+    }
+
+    /// Test that the TOTP item name is displayed without leading or trailing whitespace.
+    @MainActor
+    func test_totpName_trimsWhitespace() throws {
+        processor.state = VaultListItemRowState(
+            item: .fixtureTOTP(name: "Name ", totp: .fixture()),
+            hasDivider: false,
+            showWebIcons: true,
+        )
+        XCTAssertNoThrow(try subject.inspect().find(text: "Name"))
+        XCTAssertThrowsError(try subject.inspect().find(text: "Name "))
+    }
+
     /// Test that tapping the totp copy button dispatches the `.copyTOTPCode` action.
     @MainActor
     func test_totpCopyButton_tap() throws {
