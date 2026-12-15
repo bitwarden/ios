@@ -1321,9 +1321,9 @@
 "FreePremiumTrial" = "Free Premium Trial";
 /* Headline on the Premium trial welcome sheet. */
 "WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
-/* Premium benefit list item. */
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
 "ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
-/* Message on the import card on an empty vault during a Premium trial. */
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
 "AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
 /* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
 "DesktopApp" = "Desktop app";
