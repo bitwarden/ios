@@ -55,6 +55,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// An SDK flag that allows creating ML-DSA passkeys.
+    static let mlDsaPasskeys = FeatureFlag(rawValue: "ml-dsa-passkeys")
+
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
 
@@ -120,6 +123,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fedrampGovRegion,
             .fillAssistTargetingRules,
             .manageDevices,
+            .mlDsaPasskeys,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
