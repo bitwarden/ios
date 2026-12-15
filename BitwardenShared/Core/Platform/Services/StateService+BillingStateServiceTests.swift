@@ -124,7 +124,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         }
     }
 
-    // MARK: Premium Trial
+    // MARK: Premium Trial End Acknowledged
 
     /// `getPremiumTrialEndAcknowledged(userId:)` returns whether the end of the trial has been acknowledged.
     @Test
@@ -176,6 +176,8 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         }
     }
 
+    // MARK: Premium Trial Last Day Alert Shown
+
     /// `getPremiumTrialLastDayAlertShown(userId:)` returns whether the last day alert has been shown.
     @Test
     func getPremiumTrialLastDayAlertShown() async throws {
@@ -225,6 +227,8 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
             try await subject.setPremiumTrialLastDayAlertShown(true, userId: nil)
         }
     }
+
+    // MARK: Premium Trial Welcome Shown
 
     /// `getPremiumTrialWelcomeShown(userId:)` returns whether the welcome has been shown.
     @Test
