@@ -2491,7 +2491,7 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPlanBadgeDismissed(dismissed, userId: userId)
     }
 
-    // MARK: Premium Trial
+    // MARK: Premium Trial End Acknowledged
 
     func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool {
         let userId = try userId ?? getActiveAccountUserId()
@@ -2503,6 +2503,8 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPremiumTrialEndAcknowledged(acknowledged, userId: userId)
     }
 
+    // MARK: Premium Trial Last Day Alert Shown
+
     func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool {
         let userId = try userId ?? getActiveAccountUserId()
         return appSettingsStore.premiumTrialLastDayAlertShown(userId: userId)
@@ -2512,6 +2514,8 @@ extension DefaultStateService: BillingStateService {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setPremiumTrialLastDayAlertShown(shown, userId: userId)
     }
+
+    // MARK: Premium Trial Welcome Shown
 
     func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool {
         let userId = try userId ?? getActiveAccountUserId()

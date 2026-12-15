@@ -35,7 +35,7 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed(_ dismissed: Bool, userId: String?) async throws
 
-    // MARK: Premium Trial
+    // MARK: Premium Trial End Acknowledged
 
     /// Gets whether the user has acknowledged the end of their reverse Premium trial.
     ///
@@ -55,6 +55,8 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws
 
+    // MARK: Premium Trial Last Day Alert Shown
+
     /// Gets whether the reverse Premium trial last day alert has been shown.
     ///
     /// - Parameters:
@@ -72,6 +74,8 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///     account if `nil`.
     ///
     func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws
+
+    // MARK: Premium Trial Welcome Shown
 
     /// Gets whether the reverse Premium trial welcome has been shown.
     ///
