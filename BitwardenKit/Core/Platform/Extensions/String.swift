@@ -29,6 +29,15 @@ public extension String {
     /// Double paragraph breaks to show the next line of text separated by a blank line.
     static let newLine = "\n\n"
 
+    /// Matches a URI scheme at the start of a string: a letter followed by letters, digits, `+`,
+    /// `-`, or `.` (RFC 3986), then `:`. A colon followed by a port (1 to 5 digits, then the end of
+    /// the string or `/`, `?`, or `#`) isn't a scheme, so `localhost:8080` and `example.com:8443/login`
+    /// are treated as a host and port. It's compiled once since `httpsNormalized()` is called for
+    /// every login URI when matching ciphers.
+    private static let schemeRegex = try? NSRegularExpression(
+        pattern: "^[A-Za-z][A-Za-z0-9+.-]*:(?!\\d{1,5}(?:[/?#]|$))",
+    )
+
     /// A word joiner. https://en.wikipedia.org/wiki/Word_joiner
     static let wordJoiner = "\u{2060}"
 
@@ -148,23 +157,28 @@ public extension String {
         }
     }
 
-    /// Returns a normalized URL string with an HTTPS scheme and no trailing slash.
+    /// Returns a normalized URL string with a scheme and no trailing slash.
     ///
     /// This method performs two normalization operations:
     /// 1. Removes any trailing slash from the URL
-    /// 2. Prefixes the URL with `https://` if no scheme (`http://` or `https://`) is present
+    /// 2. Prefixes the URL with `https://` if it doesn't start with a scheme
     ///
-    /// If the URL already has an `http://` or `https://` scheme, it is preserved as-is
-    /// (after removing any trailing slash).
+    /// Any existing scheme is preserved as-is (after removing any trailing slash), including
+    /// non-web schemes such as app URIs (e.g. `iosapp://`), schemes without `//` (e.g. `mailto:`),
+    /// and schemes in uppercase. A host followed by a port (e.g. `localhost:8080`) isn't treated as a
+    /// scheme, and neither is a `://` later in the string, such as in a query parameter.
     ///
     /// - Returns: A normalized URL string suitable for consistent URL matching and comparison.
     ///
     /// # Examples
     /// ```swift
-    /// "example.com".httpsNormalized()        // "https://example.com"
-    /// "example.com/".httpsNormalized()       // "https://example.com"
-    /// "http://example.com".httpsNormalized() // "http://example.com"
-    /// "https://example.com/".httpsNormalized() // "https://example.com"
+    /// "example.com".httpsNormalized()              // "https://example.com"
+    /// "example.com/".httpsNormalized()             // "https://example.com"
+    /// "http://example.com".httpsNormalized()       // "http://example.com"
+    /// "https://example.com/".httpsNormalized()     // "https://example.com"
+    /// "iosapp://com.example.app".httpsNormalized() // "iosapp://com.example.app"
+    /// "mailto:admin@example.com".httpsNormalized() // "mailto:admin@example.com"
+    /// "localhost:8080".httpsNormalized()           // "https://localhost:8080"
     /// ```
     ///
     func httpsNormalized() -> String {
@@ -174,7 +188,8 @@ public extension String {
             self
         }
 
-        guard stringUrl.starts(with: "https://") || stringUrl.starts(with: "http://") else {
+        let range = NSRange(stringUrl.startIndex..., in: stringUrl)
+        guard Self.schemeRegex?.firstMatch(in: stringUrl, range: range) != nil else {
             return "https://" + stringUrl
         }
         return stringUrl

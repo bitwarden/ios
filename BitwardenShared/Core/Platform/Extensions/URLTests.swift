@@ -62,6 +62,25 @@ class URLTests: BitwardenTestCase {
         try XCTAssertFalse(XCTUnwrap(URL(string: "https://example.com")).isApp)
     }
 
+    /// `launchURL` returns the URL to launch for an `http`, `https`, or scheme-less URI, adding
+    /// `https://` when there's no scheme.
+    func test_launchURL() {
+        XCTAssertEqual(URL(string: "https://example.com/login")?.launchURL, URL(string: "https://example.com/login"))
+        XCTAssertEqual(URL(string: "http://example.com")?.launchURL, URL(string: "http://example.com"))
+        XCTAssertEqual(URL(string: "HTTPS://example.com")?.launchURL, URL(string: "HTTPS://example.com"))
+        XCTAssertEqual(URL(string: "www.example.com")?.launchURL, URL(string: "https://www.example.com"))
+        XCTAssertEqual(URL(string: "localhost:8080")?.launchURL, URL(string: "https://localhost:8080"))
+    }
+
+    /// `launchURL` returns `nil` for a URI with a scheme other than `http` or `https`.
+    func test_launchURL_otherScheme() {
+        XCTAssertNil(URL(string: "iosapp://com.example.app")?.launchURL)
+        XCTAssertNil(URL(string: "androidapp://com.example.app")?.launchURL)
+        XCTAssertNil(URL(string: "walmart://checkin")?.launchURL)
+        XCTAssertNil(URL(string: "ssh://server.example.com")?.launchURL)
+        XCTAssertNil(URL(string: "mailto:admin@example.com")?.launchURL)
+    }
+
     /// `setIsExcludedFromBackup(_:)` sets whether the file is excluded from backups.
     func test_setIsExcludedFromBackup() throws {
         let fileName = UUID().uuidString
