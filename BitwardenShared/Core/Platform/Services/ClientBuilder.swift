@@ -64,6 +64,7 @@ class DefaultClientBuilder: ClientBuilder, ClientSettingsValidator {
     ///     authentication.
     ///   - environmentService: The service used by the application to manage the environment settings.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - flightRecorder: The service used by the application for recording temporary debug logs.
     ///   - tokenProvider: The token provider to pass to the SDK.
     ///   - userAgentBuilder: The user agent builder used to construct the user agent string.
     init(
@@ -71,6 +72,7 @@ class DefaultClientBuilder: ClientBuilder, ClientSettingsValidator {
         clientCertificateService: ClientCertificateService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        flightRecorder: FlightRecorder,
         tokenProvider: ClientManagedTokens,
         userAgentBuilder: UserAgentBuilder,
     ) {
@@ -80,6 +82,9 @@ class DefaultClientBuilder: ClientBuilder, ClientSettingsValidator {
         self.errorReporter = errorReporter
         self.tokenProvider = tokenProvider
         self.userAgentBuilder = userAgentBuilder
+
+        // The SDK's logger must be initialized before the first client is created.
+        SdkLogCallback.initializeSdkLogger(flightRecorder: flightRecorder)
     }
 
     // MARK: Methods

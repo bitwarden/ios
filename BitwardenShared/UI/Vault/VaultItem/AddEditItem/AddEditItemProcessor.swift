@@ -297,9 +297,10 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 UIAccessibility.post(notification: .announcement, argument: Localizations.passkeyRemoved)
             }
-        case let .removeUriPressed(index):
-            guard index < state.loginState.uris.count else { return }
-            state.loginState.uris.remove(at: index)
+        case let .removeUriPressed(id):
+            // Removing by ID, rather than index, means a repeated tap can't remove the next URI
+            // after the list shifts.
+            state.loginState.uris.removeAll { $0.id == id }
         case let .togglePasswordVisibilityChanged(newValue):
             state.loginState.isPasswordVisible = newValue
             if newValue, !state.configuration.isAdding {
@@ -565,6 +566,8 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     private func loadFeatureFlags() async {
         state.cardItemState.cardScannerEnabled = await services.configService.getFeatureFlag(.cardScanner)
         state.isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
+        state.loginState.isAutotypeGAFeatureFlagEnabled = await services.configService
+            .getFeatureFlag(.windowsDesktopAutotypeGA)
     }
 
     /// Updates the bank account state based on the action received.

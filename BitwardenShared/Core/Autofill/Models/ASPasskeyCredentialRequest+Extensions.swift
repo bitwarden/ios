@@ -18,20 +18,26 @@ extension ASPasskeyCredentialRequest {
     }
 
     /// Gets an array of the `PublicKeyCredentialParameters` based on this request.
+    ///
+    /// The request's supported algorithms are mapped to their corresponding parameters, preserving
+    /// the order of preference from the request. Algorithms that aren't supported are omitted. If the
+    /// request doesn't specify any algorithms, ES256 is used as the default.
+    ///
     /// - Returns: An array of `PublicKeyCredentialParameters`.
     func getPublicKeyCredentialParams() -> [PublicKeyCredentialParameters] {
         guard !supportedAlgorithms.isEmpty else {
-            return [
-                PublicKeyCredentialParameters.es256(),
-                PublicKeyCredentialParameters.rs256(),
-            ]
+            return [PublicKeyCredentialParameters.es256()]
         }
 
-        guard supportedAlgorithms.contains(where: { alg in
-            alg.rawValue == PublicKeyCredentialParameters.es256Algorithm
-        }) else {
-            return []
+        return supportedAlgorithms.compactMap { algorithm in
+            switch Int64(algorithm.rawValue) {
+            case PublicKeyCredentialParameters.es256Algorithm:
+                PublicKeyCredentialParameters.es256()
+            case PublicKeyCredentialParameters.es384Algorithm:
+                PublicKeyCredentialParameters.es384()
+            default:
+                nil
+            }
         }
-        return [PublicKeyCredentialParameters.es256()]
     }
 }

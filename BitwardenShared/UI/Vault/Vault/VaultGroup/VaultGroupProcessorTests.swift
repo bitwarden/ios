@@ -853,6 +853,37 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
     }
 
+    /// `receive(_:)` with `.addItemPressed` when an organization was selected in the vault filter
+    /// navigates to the `.addItem` route with the corresponding organization id.
+    @MainActor
+    func test_receive_addItemPressed_organizationFilter() {
+        subject = VaultGroupProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            masterPasswordRepromptHelper: masterPasswordRepromptHelper,
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                pasteboardService: pasteboardService,
+                searchProcessorMediatorFactory: searchProcessorMediatorFactory,
+                timeProvider: timeProvider,
+                vaultRepository: vaultRepository,
+            ),
+            state: VaultGroupState(
+                group: .login,
+                searchVaultFilterType: .allVaults,
+                vaultFilterType: .organization(.fixture(id: "organization-1")),
+            ),
+            vaultItemMoreOptionsHelper: vaultItemMoreOptionsHelper,
+        )
+
+        subject.receive(.addItemPressed(.login))
+
+        XCTAssertEqual(
+            coordinator.routes.last,
+            .addItem(group: .login, organizationId: "organization-1", type: .login),
+        )
+        XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
+    }
+
     /// TOTP Code expiration updates the state's TOTP codes.
     @MainActor
     func test_receive_appeared_totpExpired_single() throws {

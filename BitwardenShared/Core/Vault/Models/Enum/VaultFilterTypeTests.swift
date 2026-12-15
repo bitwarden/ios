@@ -129,6 +129,13 @@ class VaultFilterTypeTests: BitwardenTestCase {
         XCTAssertTrue(VaultFilterType.organization(.fixture()).folderFilter(folder, ciphers: ciphers))
     }
 
+    /// `organizationId` returns the organization's ID only when filtering on an organization.
+    func test_organizationId() {
+        XCTAssertNil(VaultFilterType.allVaults.organizationId)
+        XCTAssertNil(VaultFilterType.myVault.organizationId)
+        XCTAssertEqual(VaultFilterType.organization(.fixture(id: "org-1")).organizationId, "org-1")
+    }
+
     /// `title` returns the title of filter for displaying in the filter menu.
     func test_title() {
         XCTAssertEqual(VaultFilterType.allVaults.title, "All vaults")

@@ -55,6 +55,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// An SDK flag that allows creating ES384 (P-384) passkeys.
+    static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
+
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
 
@@ -69,9 +72,6 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// When enabled, `AuthService.loginWithMasterPassword` calls the SDK's
     /// `LoginClientProtocol.getPasswordPrelogin(email:)` instead of the `/prelogin` REST endpoint.
     static let passwordPreloginFromSdk = FeatureFlag(rawValue: "pm-27060-password-prelogin-from-sdk")
-
-    /// Flag to enable/disable Premium upgrade path.
-    static let premiumUpgradePath = FeatureFlag(rawValue: "pm-31697-premium-upgrade-path")
 
     /// Flag to enable/disable routing cipher operations through the SDK.
     ///
@@ -96,6 +96,12 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Flag for the VFO1 terminology-alignment foundation work (vault/organization renames).
     static let vfo1Foundation = FeatureFlag(rawValue: "vfo1-foundation")
 
+    /// Flag for the Windows desktop Autotype GA release. On mobile, it enables support for the
+    /// desktop app URIs that pair logins with apps on the Bitwarden desktop app: they're shown as
+    /// desktop apps and never used to autofill. When disabled, desktop app URIs are handled like
+    /// any other URI, as they were before this support was added.
+    static let windowsDesktopAutotypeGA = FeatureFlag(rawValue: "windows-desktop-autotype-ga")
+
     public static var allCases: [FeatureFlag] {
         [
             .accountEncryptionV2JITPassword,
@@ -114,12 +120,13 @@ extension FeatureFlag: @retroactive CaseIterable {
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
+            .p384Passkeys,
             .passwordPreloginFromSdk,
-            .premiumUpgradePath,
             .sdkCipherOperations,
             .sdkManagedPinUnlock,
             .sendControls,
             .vfo1Foundation,
+            .windowsDesktopAutotypeGA,
         ]
     }
 }

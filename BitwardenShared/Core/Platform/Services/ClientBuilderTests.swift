@@ -32,6 +32,7 @@ class ClientBuilderTests: BitwardenTestCase {
             clientCertificateService: clientCertificateService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            flightRecorder: MockFlightRecorder(),
             tokenProvider: clientManagedTokens,
             userAgentBuilder: UserAgentBuilder(
                 appName: "TestApp",
