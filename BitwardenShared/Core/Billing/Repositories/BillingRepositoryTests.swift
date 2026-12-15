@@ -105,12 +105,25 @@ struct BillingRepositoryTests {
     ) async {
         setUpAvailableBanner(accountAge: isOldEnough ? Constants.premiumUpgradeBannerAccountAge : 0)
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
-        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = hasPremium
+        premiumStatusService.doesAccountHavePremiumReturnValue = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
         #expect(result == expected)
+    }
+
+    /// `isPremiumUpgradeBannerAvailable()` returns `false` when the only Premium the account has is a
+    /// running reverse Premium trial.
+    @Test
+    func isPremiumUpgradeBannerAvailable_inTrial() async {
+        setUpAvailableBanner()
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+
+        let result = await subject.isPremiumUpgradeBannerAvailable()
+
+        #expect(!result)
     }
 
     /// `isPremiumUpgradeBannerAvailable()` returns `false` when the active account has no creation date.
@@ -132,7 +145,7 @@ struct BillingRepositoryTests {
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
         billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
-        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)
     }
