@@ -10,9 +10,14 @@ final class NotificationBannerRobot: Robot {
     /// The system app that owns banners and the home screen.
     static let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
+    private static let bannerIdentifier = "NotificationShortLookView"
+
     // MARK: Properties
 
-    private let banner: XCUIElement
+    /// The banner on screen. The system shows one banner at a time.
+    private var banner: XCUIElement {
+        app.descendants(matching: .any).matching(identifier: Self.bannerIdentifier).firstMatch
+    }
 
     // MARK: Initialization
 
@@ -30,11 +35,11 @@ final class NotificationBannerRobot: Robot {
         file: StaticString = #filePath,
         line: UInt = #line,
     ) {
-        banner = Self.springboard.descendants(matching: .any)
-            .matching(identifier: "NotificationShortLookView")
+        let matchingBanner = Self.springboard.descendants(matching: .any)
+            .matching(identifier: Self.bannerIdentifier)
             .containing(NSPredicate(format: "label CONTAINS[c] %@", text))
             .firstMatch
-        super.init(app: Self.springboard, anchor: banner, timeout: timeout, file: file, line: line)
+        super.init(app: Self.springboard, anchor: matchingBanner, timeout: timeout, file: file, line: line)
     }
 
     // MARK: Methods
