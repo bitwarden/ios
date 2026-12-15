@@ -11,6 +11,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     // MARK: Properties
 
     var billingRepository: MockBillingRepository!
+    var attachmentPreviewHelper: MockAttachmentPreviewHelper!
     var coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>!
     var errorReporter: MockErrorReporter!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
@@ -23,12 +24,14 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         super.setUp()
 
         billingRepository = MockBillingRepository()
+        attachmentPreviewHelper = MockAttachmentPreviewHelper()
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultRepository = MockVaultRepository()
 
         subject = AttachmentsProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 billingRepository: billingRepository,
@@ -44,6 +47,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         super.tearDown()
 
         billingRepository = nil
+        attachmentPreviewHelper = nil
         coordinator = nil
         errorReporter = nil
         premiumUpgradeHelper = nil
@@ -131,7 +135,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.cipher, .fixture())
         XCTAssertNil(subject.state.fileName)
         XCTAssertNil(subject.state.fileData)
-        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.attachementAdded))
+        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.attachmentAdded))
     }
 
     /// `perform(_:)` with `.save` handles any errors.
@@ -191,6 +195,19 @@ class AttachmentsProcessorTests: BitwardenTestCase {
             coordinator.alertShown.last,
             .defaultAlert(title: Localizations.anErrorHasOccurred, message: Localizations.maxFileSize),
         )
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` delegates to the attachment preview helper
+    /// with the attachment and cipher.
+    @MainActor
+    func test_receive_attachmentTapped() {
+        subject.state.cipher = .fixture()
+
+        subject.receive(.attachmentTapped(.fixture()))
+
+        waitFor(attachmentPreviewHelper.showPreviewReceivedArguments != nil)
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.attachment, .fixture())
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.cipher, subject.state.cipher)
     }
 
     /// `receive(_:)` with `.chooseFilePressed` navigates to the document browser.
