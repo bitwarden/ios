@@ -55,6 +55,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// Flag to enable/disable the mobile attachment improvements (e.g. renaming an attachment when uploading it).
+    static let mobileAttachmentUpdates = FeatureFlag(rawValue: "pm-34224-mobile-attachment-updates")
+
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
 
@@ -117,6 +120,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fedrampGovRegion,
             .fillAssistTargetingRules,
             .manageDevices,
+            .mobileAttachmentUpdates,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
