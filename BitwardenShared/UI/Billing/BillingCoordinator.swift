@@ -191,9 +191,9 @@ extension BillingCoordinator: HasErrorAlertServices {
     var errorAlertServices: ErrorAlertServices { services }
 }
 
-// MARK: - PremiumUpgradeProcessorDelegate
+// MARK: - PremiumCheckoutHelperDelegate
 
-extension BillingCoordinator: PremiumUpgradeProcessorDelegate {
+extension BillingCoordinator: PremiumCheckoutHelperDelegate {
     func performCheckoutWebAuthSession(url: URL) async -> Result<URL, Error> {
         await withCheckedContinuation { continuation in
             let session = ASWebAuthenticationSession(

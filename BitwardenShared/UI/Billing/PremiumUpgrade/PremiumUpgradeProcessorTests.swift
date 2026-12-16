@@ -17,7 +17,7 @@ struct PremiumUpgradeProcessorTests {
 
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
-    let delegate: MockPremiumUpgradeProcessorDelegate
+    let delegate: MockPremiumCheckoutHelperDelegate
     let errorReporter: MockErrorReporter
     let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
@@ -38,7 +38,7 @@ struct PremiumUpgradeProcessorTests {
         billingService.premiumCheckoutStatusPublisherReturnValue = PassthroughSubject<PremiumCheckoutStatus, Never>()
             .eraseToAnyPublisher()
         coordinator = MockCoordinator<BillingRoute, Void>()
-        delegate = MockPremiumUpgradeProcessorDelegate()
+        delegate = MockPremiumCheckoutHelperDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()

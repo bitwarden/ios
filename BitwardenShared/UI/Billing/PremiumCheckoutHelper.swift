@@ -3,6 +3,20 @@ import BitwardenResources
 import Combine
 import Foundation
 
+// MARK: - PremiumCheckoutHelperDelegate
+
+/// A delegate for `PremiumCheckoutHelper` to start a web authentication session for Stripe checkout.
+///
+@MainActor
+protocol PremiumCheckoutHelperDelegate: AnyObject { // sourcery: AutoMockable
+    /// Starts an `ASWebAuthenticationSession` for the Stripe checkout and returns the result.
+    ///
+    /// - Parameter url: The Stripe checkout URL to open.
+    /// - Returns: `.success(callbackURL)` if Stripe redirected back, or `.failure` if canceled or an error occurred.
+    ///
+    func performCheckoutWebAuthSession(url: URL) async -> Result<URL, Error>
+}
+
 // MARK: - PremiumCheckoutHelper
 
 /// A helper that runs the Stripe checkout for Premium.
@@ -29,7 +43,7 @@ final class PremiumCheckoutHelper {
     private let coordinator: AnyCoordinator<BillingRoute, Void>
 
     /// A delegate used to start the Stripe web authentication session.
-    private weak var delegate: PremiumUpgradeProcessorDelegate?
+    private weak var delegate: PremiumCheckoutHelperDelegate?
 
     /// Cancellable for the Premium checkout status subscription.
     private var premiumStatusChangedCancellable: AnyCancellable?
@@ -48,7 +62,7 @@ final class PremiumCheckoutHelper {
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
-        delegate: PremiumUpgradeProcessorDelegate?,
+        delegate: PremiumCheckoutHelperDelegate?,
         services: Services,
     ) {
         self.coordinator = coordinator

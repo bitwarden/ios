@@ -18,7 +18,7 @@ struct PremiumTrialPlanProcessorTests {
     let billingRepository: MockBillingRepository
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
-    let delegate: MockPremiumUpgradeProcessorDelegate
+    let delegate: MockPremiumCheckoutHelperDelegate
     let endDate = Date(year: 2027, month: 1, day: 2)
     let errorReporter: MockErrorReporter
     let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
@@ -42,7 +42,7 @@ struct PremiumTrialPlanProcessorTests {
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         coordinator = MockCoordinator<BillingRoute, Void>()
-        delegate = MockPremiumUpgradeProcessorDelegate()
+        delegate = MockPremiumCheckoutHelperDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
