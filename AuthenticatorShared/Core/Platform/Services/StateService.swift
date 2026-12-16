@@ -186,6 +186,10 @@ actor DefaultStateService:
         // no-op as there's no cookie to clear on the BWA app.
     }
 
+    func getActiveAccountCreationDate() async -> Date? {
+        nil
+    }
+
     func getActiveAccountId() async -> String {
         appSettingsStore.localUserId
     }

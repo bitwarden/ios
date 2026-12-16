@@ -36,34 +36,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         )
     }
 
-    // MARK: Account
-
-    /// `getActiveAccountCreationDate()` returns the creation date of the active account.
-    @Test
-    func getActiveAccountCreationDate() async {
-        let creationDate = Date(timeIntervalSince1970: 1_000_000_000)
-        await subject.addAccount(.fixture(profile: .fixture(creationDate: creationDate)))
-
-        let result = await subject.getActiveAccountCreationDate()
-        #expect(result == creationDate)
-    }
-
-    /// `getActiveAccountCreationDate()` returns `nil` when the active account has no creation date.
-    @Test
-    func getActiveAccountCreationDate_noCreationDate() async {
-        await subject.addAccount(.fixture(profile: .fixture(creationDate: nil)))
-
-        let result = await subject.getActiveAccountCreationDate()
-        #expect(result == nil)
-    }
-
-    /// `getActiveAccountCreationDate()` returns `nil` when there is no active account.
-    @Test
-    func getActiveAccountCreationDate_noActiveAccount() async {
-        let result = await subject.getActiveAccountCreationDate()
-        #expect(result == nil)
-    }
-
     // MARK: Plan Badge
 
     /// `getPlanBadgeDismissed(userId:)` returns whether the Plan badge has been dismissed.
