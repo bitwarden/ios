@@ -19,6 +19,7 @@ public final class DebugMenuCoordinator: Coordinator, HasStackNavigator {
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter
         & HasServerCommunicationConfigClientSingleton
+        & HasTimeProvider
 
     // MARK: Private Properties
 

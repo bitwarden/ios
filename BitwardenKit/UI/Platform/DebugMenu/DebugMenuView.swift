@@ -52,6 +52,17 @@ public struct DebugMenuView: View {
                 Text("Lock and unlock, or log in again, to see onboarding. Steps for what's already on are skipped.")
             }
 
+            Section {
+                premiumTrialSection
+            } header: {
+                Text("Reverse Premium trial")
+            } footer: {
+                Text(
+                    "Applies to this device only and stays through syncs until reset. "
+                        + "Reopen the vault or Settings to see it.",
+                )
+            }
+
             userIDSection
 
             Section {
@@ -151,6 +162,26 @@ public struct DebugMenuView: View {
             Text("Show account setup onboarding again")
         }
         .accessibilityIdentifier("ShowAccountSetupOnboardingAgainButton")
+    }
+
+    /// The section for moving the active account's reverse Premium trial through its days.
+    private var premiumTrialSection: some View {
+        Group {
+            ForEach(DebugPremiumTrialOption.allCases, id: \.self) { option in
+                AsyncButton {
+                    await store.perform(.setPremiumTrial(option))
+                } label: {
+                    Text(option.title)
+                }
+            }
+
+            AsyncButton {
+                await store.perform(.setPremiumTrial(nil))
+            } label: {
+                Text("Trial: reset to the server's date")
+            }
+            .accessibilityIdentifier("ResetPremiumTrialButton")
+        }
     }
 
     /// The section for resetting the vault's autofill action card dismissal and opt-out, so QA can

@@ -44,6 +44,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var clearClipboardValues = [String: ClearClipboardValue]()
     var collapsedVaultListSectionIdsByUserId = [String: [String]]()
     var connectToWatchByUserId = [String: Bool]()
+    var debugPremiumTrialEndDateByUserId = [String: Date]()
     var defaultUriMatchTypeByUserId = [String: BitwardenShared.UriMatchType]()
     var disableAutoTotpCopyByUserId = [String: Bool]()
     var encryptedPinByUserId = [String: String]()
@@ -150,6 +151,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func debugFeatureFlag(name: String) -> Bool? {
         featureFlags[name]
+    }
+
+    func debugPremiumTrialEndDate(userId: String) -> Date? {
+        debugPremiumTrialEndDateByUserId[userId]
     }
 
     func defaultUriMatchType(userId: String) -> BitwardenShared.UriMatchType? {
@@ -337,6 +342,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setConnectToWatch(_ connectToWatch: Bool, userId: String) {
         connectToWatchByUserId[userId] = connectToWatch
+    }
+
+    func setDebugPremiumTrialEndDate(_ date: Date?, userId: String) {
+        debugPremiumTrialEndDateByUserId[userId] = date
     }
 
     func setDefaultUriMatchType(_ uriMatchType: BitwardenShared.UriMatchType?, userId: String) {

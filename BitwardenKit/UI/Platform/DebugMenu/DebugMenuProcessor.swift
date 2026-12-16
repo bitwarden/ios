@@ -16,6 +16,7 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
         & HasErrorAlertServices.ErrorAlertServices
         & HasErrorReporter
         & HasServerCommunicationConfigClientSingleton
+        & HasTimeProvider
 
     // MARK: Properties
 
@@ -107,6 +108,8 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
             await markAccountSetupOnboardingPending()
         case .refreshFeatureFlags:
             await refreshFlags()
+        case let .setPremiumTrial(option):
+            await setPremiumTrial(option)
         case let .toggleFeatureFlag(flag, newValue):
             await services.configService.toggleDebugFeatureFlag(
                 name: flag,
@@ -171,6 +174,22 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
         do {
             try await services.debugStateService.markAccountSetupOnboardingPendingForActiveAccount()
             state.toast = Toast(title: "Account setup onboarding will show again")
+        } catch {
+            services.errorReporter.log(error: error)
+            state.toast = Toast(title: Localizations.somethingWentWrong)
+        }
+    }
+
+    /// Moves the active account's reverse Premium trial to the option, or back to the date from the
+    /// server if the option is `nil`, so QA can reach each state without changing the server.
+    ///
+    /// - Parameter option: The point in the trial to move to, or `nil` to reset it.
+    ///
+    private func setPremiumTrial(_ option: DebugPremiumTrialOption?) async {
+        do {
+            let endDate = option?.endDate(from: services.timeProvider.presentTime)
+            try await services.debugStateService.setDebugPremiumTrialEndDateForActiveAccount(endDate)
+            state.toast = Toast(title: option.map { "\($0.title) set" } ?? "Trial reset to the server's date")
         } catch {
             services.errorReporter.log(error: error)
             state.toast = Toast(title: Localizations.somethingWentWrong)

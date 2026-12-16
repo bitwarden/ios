@@ -975,6 +975,29 @@ class AppSettingsStoreTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertNil(subject.organizationUserNotificationBannerDismissal(userId: "1"))
     }
 
+    /// `debugPremiumTrialEndDate(userId:)` returns `nil` if there isn't a previously stored value.
+    func test_debugPremiumTrialEndDate_isInitiallyNil() {
+        XCTAssertNil(subject.debugPremiumTrialEndDate(userId: "1"))
+    }
+
+    /// `debugPremiumTrialEndDate(userId:)` can be used to get the persisted value and
+    /// `setDebugPremiumTrialEndDate(_:userId:)` can be used to set and remove it.
+    func test_debugPremiumTrialEndDate_withValue() {
+        let endDate = Date(year: 2027, month: 1, day: 2)
+        subject.setDebugPremiumTrialEndDate(endDate, userId: "1")
+
+        XCTAssertEqual(subject.debugPremiumTrialEndDate(userId: "1"), endDate)
+        XCTAssertNil(subject.debugPremiumTrialEndDate(userId: "2"))
+        XCTAssertEqual(
+            userDefaults.double(forKey: "bwPreferencesStorage:debugPremiumTrialEndDate_1"),
+            endDate.timeIntervalSince1970,
+        )
+
+        subject.setDebugPremiumTrialEndDate(nil, userId: "1")
+        XCTAssertNil(subject.debugPremiumTrialEndDate(userId: "1"))
+        XCTAssertNil(userDefaults.object(forKey: "bwPreferencesStorage:debugPremiumTrialEndDate_1"))
+    }
+
     /// `pendingAccountSetupOnboarding(userId:)` returns `nil` if there isn't a previously stored value.
     func test_pendingAccountSetupOnboarding_isInitiallyNil() {
         XCTAssertNil(subject.pendingAccountSetupOnboarding(userId: "1"))

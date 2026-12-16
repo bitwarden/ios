@@ -59,6 +59,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var connectToWatchResult: Result<Void, Error> = .success(())
     var connectToWatchSubject = CurrentValueSubject<(String?, Bool), Never>((nil, false))
     var timeProvider = MockTimeProvider(.currentTime)
+    var debugPremiumTrialEndDate: Date?
+    var debugPremiumTrialEndDateResult: Result<Void, Error> = .success(())
     var defaultUriMatchTypeByUserId = [String: UriMatchType]()
     var didAccountSwitchInExtensionResult: Result<Bool, Error> = .success(false)
     var disableAutoTotpCopyByUserId = [String: Bool]()
@@ -662,6 +664,11 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         try connectToWatchResult.get()
         let userId = try unwrapUserId(userId)
         connectToWatchByUserId[userId] = connectToWatch
+    }
+
+    func setDebugPremiumTrialEndDateForActiveAccount(_ date: Date?) async throws {
+        try debugPremiumTrialEndDateResult.get()
+        debugPremiumTrialEndDate = date
     }
 
     func setDefaultUriMatchType(_ defaultUriMatchType: UriMatchType?, userId: String?) async throws {

@@ -1694,6 +1694,52 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         }
     }
 
+    /// `setDebugPremiumTrialEndDateForActiveAccount(_:)` stores the debug trial end date for the
+    /// active account without affecting other accounts, and `nil` clears it.
+    func test_setDebugPremiumTrialEndDateForActiveAccount() async throws {
+        let endDate = Date(year: 2027, month: 1, day: 2)
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+
+        try await subject.setDebugPremiumTrialEndDateForActiveAccount(endDate)
+        XCTAssertEqual(appSettingsStore.debugPremiumTrialEndDateByUserId, ["1": endDate])
+
+        try await subject.setDebugPremiumTrialEndDateForActiveAccount(nil)
+        XCTAssertNil(appSettingsStore.debugPremiumTrialEndDateByUserId["1"])
+    }
+
+    /// `setDebugPremiumTrialEndDateForActiveAccount(_:)` throws an error if there's no active
+    /// account.
+    func test_setDebugPremiumTrialEndDateForActiveAccount_noAccount() async {
+        await assertAsyncThrows(error: StateServiceError.noActiveAccount) {
+            try await subject.setDebugPremiumTrialEndDateForActiveAccount(Date())
+        }
+    }
+
+    /// `getPremiumTrialEndDate(userId:)` returns the debug trial end date instead of the one from
+    /// the server, including after a sync updates the profile.
+    func test_getPremiumTrialEndDate_debugEndDate() async throws {
+        let serverEndDate = Date(year: 2027, month: 1, day: 2)
+        let debugEndDate = Date(year: 2026, month: 12, day: 20)
+        await subject.addAccount(.fixture(profile: .fixture(premiumTrialEndDate: serverEndDate, userId: "1")))
+        try await subject.setDebugPremiumTrialEndDateForActiveAccount(debugEndDate)
+
+        let beforeSync = try await subject.getPremiumTrialEndDate(userId: nil)
+        XCTAssertEqual(beforeSync, debugEndDate)
+
+        await subject.updateProfile(
+            from: .fixture(premiumTrialEndDate: Date(year: 2027, month: 1, day: 3)),
+            userId: "1",
+        )
+
+        let afterSync = try await subject.getPremiumTrialEndDate(userId: nil)
+        XCTAssertEqual(afterSync, debugEndDate)
+
+        try await subject.setDebugPremiumTrialEndDateForActiveAccount(nil)
+
+        let afterReset = try await subject.getPremiumTrialEndDate(userId: nil)
+        XCTAssertEqual(afterReset, Date(year: 2027, month: 1, day: 3))
+    }
+
     /// `pendingAppIntentActionsPublisher()` returns a publisher for the pending App Intent actions.
     func test_pendingAppIntentActionsPublisher() async throws {
         var publishedValues: [[PendingAppIntentAction]?] = []

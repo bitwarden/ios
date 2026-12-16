@@ -17,6 +17,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
     var errorReporter: MockErrorReporter!
     var serverCommunicationConfigClientSingleton: MockServerCommunicationConfigClientSingleton!
     var subject: DebugMenuProcessor!
+    var timeProvider: MockTimeProvider!
 
     // MARK: Set Up & Tear Down
 
@@ -30,6 +31,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         errorReportBuilder = MockErrorReportBuilder()
         errorReporter = MockErrorReporter()
         serverCommunicationConfigClientSingleton = MockServerCommunicationConfigClientSingleton()
+        timeProvider = MockTimeProvider(.mockTime(Date(year: 2026, month: 12, day: 16)))
         subject = DebugMenuProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
@@ -39,6 +41,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
                 environmentService: environmentService,
                 errorReporter: errorReporter,
                 serverCommunicationConfigClientSingleton: serverCommunicationConfigClientSingleton,
+                timeProvider: timeProvider,
             ),
             state: DebugMenuState(featureFlags: []),
         )
@@ -55,6 +58,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         errorReporter = nil
         serverCommunicationConfigClientSingleton = nil
         subject = nil
+        timeProvider = nil
     }
 
     // MARK: Tests
@@ -215,6 +219,42 @@ class DebugMenuProcessorTests: BitwardenTestCase {
     func test_perform_refreshFeatureFlags() async {
         await subject.perform(.refreshFeatureFlags)
         XCTAssertTrue(configService.refreshDebugFeatureFlagsCalled)
+    }
+
+    /// `perform(.setPremiumTrial)` sets the trial end date to 5 days after the present time and
+    /// shows a success toast.
+    @MainActor
+    func test_perform_setPremiumTrial_option() async {
+        await subject.perform(.setPremiumTrial(.fiveDaysLeft))
+
+        XCTAssertEqual(
+            debugStateService.setDebugPremiumTrialEndDateForActiveAccountReceivedDate,
+            Date(year: 2026, month: 12, day: 21),
+        )
+        XCTAssertEqual(subject.state.toast?.title, "Trial: 5 days left set")
+    }
+
+    /// `perform(.setPremiumTrial)` clears the debug trial end date and shows a success toast when
+    /// there is no option.
+    @MainActor
+    func test_perform_setPremiumTrial_reset() async {
+        await subject.perform(.setPremiumTrial(nil))
+
+        XCTAssertEqual(debugStateService.setDebugPremiumTrialEndDateForActiveAccountCallsCount, 1)
+        XCTAssertNil(debugStateService.setDebugPremiumTrialEndDateForActiveAccountReceivedDate)
+        XCTAssertEqual(subject.state.toast?.title, "Trial reset to the server's date")
+    }
+
+    /// `perform(.setPremiumTrial)` logs an error and shows an error toast when setting the trial
+    /// end date fails.
+    @MainActor
+    func test_perform_setPremiumTrial_error() async {
+        debugStateService.setDebugPremiumTrialEndDateForActiveAccountThrowableError = BitwardenTestError.example
+
+        await subject.perform(.setPremiumTrial(.ended))
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
     }
 
     /// `perform(.toggleFeatureFlag)` changes the state of the feature flag.

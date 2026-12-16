@@ -1,3 +1,5 @@
+import Foundation
+
 // MARK: - DebugStateService
 
 /// A service providing account state manipulation to support testing scenarios.
@@ -35,4 +37,11 @@ public protocol DebugStateService: AnyObject { // sourcery: AutoMockable
     /// Marks account setup onboarding as pending for the active account on this device, so it's
     /// evaluated again the next time the user unlocks or logs in.
     func markAccountSetupOnboardingPendingForActiveAccount() async throws
+
+    /// Sets the date the active account's reverse Premium trial ends, which is used in place of
+    /// the date from the server until it's cleared.
+    ///
+    /// - Parameter date: The date the trial ends, or `nil` to go back to the date from the server.
+    ///
+    func setDebugPremiumTrialEndDateForActiveAccount(_ date: Date?) async throws
 }

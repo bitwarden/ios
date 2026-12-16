@@ -2466,6 +2466,11 @@ extension DefaultStateService: PremiumStatusStateService {
 
     func getPremiumTrialEndDate(userId: String?) async throws -> Date? {
         let userId = try userId ?? getActiveAccountUserId()
+        #if DEBUG_MENU
+        if let debugEndDate = appSettingsStore.debugPremiumTrialEndDate(userId: userId) {
+            return debugEndDate
+        }
+        #endif
         return try getAccount(userId: userId).profile.premiumTrialEndDate
     }
 }
@@ -2647,6 +2652,11 @@ extension DefaultStateService {
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {
         let userId = try getActiveAccountUserId()
         appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
+    }
+
+    func setDebugPremiumTrialEndDateForActiveAccount(_ date: Date?) async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setDebugPremiumTrialEndDate(date, userId: userId)
     }
 }
 

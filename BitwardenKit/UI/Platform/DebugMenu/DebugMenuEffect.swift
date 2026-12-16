@@ -27,6 +27,10 @@ enum DebugMenuEffect: Equatable {
     /// Triggers a refresh of feature flags, clearing local settings and re-fetching from the remote source.
     case refreshFeatureFlags
 
+    /// Moves the active account's reverse Premium trial to the option, or back to the date from
+    /// the server if the option is `nil`.
+    case setPremiumTrial(DebugPremiumTrialOption?)
+
     /// Toggles a specific feature flag's state.
     ///
     /// - Parameters:

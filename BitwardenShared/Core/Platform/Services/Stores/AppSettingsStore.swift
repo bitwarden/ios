@@ -166,6 +166,13 @@ protocol AppSettingsStore: AnyObject {
     ///
     func connectToWatch(userId: String) -> Bool
 
+    /// Gets the date set from the debug menu to use as the end of the user's reverse Premium trial.
+    ///
+    /// - Parameter userId: The user ID associated with the trial.
+    /// - Returns: The debug trial end date, or `nil` if none is set.
+    ///
+    func debugPremiumTrialEndDate(userId: String) -> Date?
+
     /// Gets the default URI match type.
     ///
     /// - Parameter userId: The user ID associated with the default URI match type.
@@ -496,6 +503,14 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the connect to watch value.
     ///
     func setConnectToWatch(_ connectToWatch: Bool, userId: String)
+
+    /// Sets the date from the debug menu to use as the end of the user's reverse Premium trial.
+    ///
+    /// - Parameters:
+    ///   - date: The debug trial end date, or `nil` to clear it.
+    ///   - userId: The user ID associated with the trial.
+    ///
+    func setDebugPremiumTrialEndDate(_ date: Date?, userId: String)
 
     /// Sets the default URI match type.
     ///
@@ -1022,6 +1037,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case collapsedVaultListSectionIds(userId: String)
         case connectToWatch(userId: String)
         case debugFeatureFlag(name: String)
+        case debugPremiumTrialEndDate(userId: String)
         case defaultUriMatch(userId: String)
         case disableAutoTotpCopy(userId: String)
         case disableWebIcons
@@ -1120,6 +1136,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "shouldConnectToWatch_\(userId)"
             case let .debugFeatureFlag(name):
                 "debugFeatureFlag_\(name)"
+            case let .debugPremiumTrialEndDate(userId):
+                "debugPremiumTrialEndDate_\(userId)"
             case let .defaultUriMatch(userId):
                 "defaultUriMatch_\(userId)"
             case let .disableAutoTotpCopy(userId):
@@ -1393,6 +1411,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .debugFeatureFlag(name: name))
     }
 
+    func debugPremiumTrialEndDate(userId: String) -> Date? {
+        fetch(for: .debugPremiumTrialEndDate(userId: userId)).map { Date(timeIntervalSince1970: $0) }
+    }
+
     func defaultUriMatchType(userId: String) -> UriMatchType? {
         fetch(for: .defaultUriMatch(userId: userId))
     }
@@ -1571,6 +1593,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setConnectToWatch(_ connectToWatch: Bool, userId: String) {
         store(connectToWatch, for: .connectToWatch(userId: userId))
+    }
+
+    func setDebugPremiumTrialEndDate(_ date: Date?, userId: String) {
+        store(date?.timeIntervalSince1970, for: .debugPremiumTrialEndDate(userId: userId))
     }
 
     func setDefaultUriMatchType(_ uriMatchType: UriMatchType?, userId: String) {
