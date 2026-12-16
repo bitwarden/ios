@@ -2363,14 +2363,15 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
             ),
         ))
 
-        let masterPasswordUnlockUser1 = MasterPasswordUnlockResponseModel(
-            kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: 600_000),
+        let masterPasswordUnlockUser1 = MasterPasswordUnlockResponseModel.fixture(
+            iterations: 600_000,
             masterKeyEncryptedUserKey: "MASTER_KEY_ENCRYPTED_USER_KEY1",
             salt: "SALT1",
         )
         await subject.setAccountMasterPasswordUnlock(masterPasswordUnlockUser1, userId: "1")
 
         let masterPasswordUnlockUser2 = MasterPasswordUnlockResponseModel(
+            containedKeyId: "0123456789abcdef0123456789abcdef",
             kdf: KdfConfig(
                 kdfType: .argon2id,
                 iterations: 3,

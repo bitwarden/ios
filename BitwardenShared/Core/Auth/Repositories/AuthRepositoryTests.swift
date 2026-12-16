@@ -1769,6 +1769,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: nil,
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: Constants.pbkdf2Iterations),
                 masterKeyEncryptedUserKey: "encryptedUserKey",
                 salt: "user@bitwarden.com",
@@ -1845,6 +1846,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: nil,
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: Constants.pbkdf2Iterations),
                 masterKeyEncryptedUserKey: "NEW_KEY",
                 salt: "user@bitwarden.com",
@@ -1903,6 +1905,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: nil,
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: Constants.pbkdf2Iterations),
                 masterKeyEncryptedUserKey: "NEW_KEY",
                 salt: "user@bitwarden.com",
@@ -2849,7 +2852,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         let account = Account.fixture(profile: .fixture(
             userDecryptionOptions: UserDecryptionOptions(
                 hasMasterPassword: true,
-                masterPasswordUnlock: .fixture(),
+                masterPasswordUnlock: .fixture(containedKeyId: "0123456789abcdef0123456789abcdef"),
                 keyConnectorOption: nil,
                 trustedDeviceOption: nil,
             ),
@@ -2876,6 +2879,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                         kdf: .pbkdf2(iterations: UInt32(Constants.pbkdf2Iterations)),
                         masterKeyWrappedUserKey: "MASTER_KEY_ENCRYPTED_USER_KEY",
                         salt: "SALT",
+                        containedKeyId: "0123456789abcdef0123456789abcdef",
                     ),
                 ),
                 upgradeToken: nil,
@@ -3617,7 +3621,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 kdfIterations: 500_000,
                 userDecryptionOptions: UserDecryptionOptions(
                     hasMasterPassword: true,
-                    masterPasswordUnlock: .fixture(iterations: 600_000, salt: "UNLOCK_SALT"),
+                    masterPasswordUnlock: .fixture(
+                        containedKeyId: "0123456789abcdef0123456789abcdef",
+                        iterations: 600_000,
+                        salt: "UNLOCK_SALT",
+                    ),
                     keyConnectorOption: nil,
                     trustedDeviceOption: nil,
                 ),
@@ -3650,6 +3658,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: "0123456789abcdef0123456789abcdef",
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: 600_000),
                 masterKeyEncryptedUserKey: "NEW_KEY",
                 salt: "UNLOCK_SALT",
@@ -3687,6 +3696,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: nil,
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: Constants.pbkdf2Iterations),
                 masterKeyEncryptedUserKey: "NEW_KEY",
                 salt: "SALT",

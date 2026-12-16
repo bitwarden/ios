@@ -1014,6 +1014,7 @@ extension DefaultAuthRepository: AuthRepository {
         try await accountAPIService.setPassword(requestModel)
         try await stateService.setAccountMasterPasswordUnlock(
             MasterPasswordUnlockResponseModel(
+                containedKeyId: nil,
                 kdf: kdf,
                 masterKeyEncryptedUserKey: requestUserKey,
                 salt: email,
@@ -1438,6 +1439,7 @@ extension DefaultAuthRepository: AuthRepository {
 
         try await stateService.setAccountMasterPasswordUnlock(
             MasterPasswordUnlockResponseModel(
+                containedKeyId: masterPasswordUnlock.containedKeyId,
                 kdf: masterPasswordUnlock.kdf,
                 masterKeyEncryptedUserKey: updatePasswordResponse.newKey,
                 salt: masterPasswordUnlock.salt,

@@ -35,7 +35,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: Setup & Teardown
 
-    override func setUp() {
+    override func setUp() { // swiftlint:disable:this function_body_length
         super.setUp()
 
         appContextHelper = MockAppContextHelper()
@@ -1193,6 +1193,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: "0123456789abcdef0123456789abcdef",
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: 600_000),
                 masterKeyEncryptedUserKey: "MASTER_KEY_ENCRYPTED_USER_KEY",
                 salt: "user@bitwarden.com",
