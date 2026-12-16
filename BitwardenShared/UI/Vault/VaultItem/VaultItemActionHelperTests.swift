@@ -146,12 +146,14 @@ struct VaultItemActionHelperTests {
     }
 
     /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` shows the attachments unavailable
-    /// alert and doesn't navigate when the user does not have Premium.
-    @Test
-    func showAttachments_noPremium() async throws {
+    /// alert, titled by whether the in-app upgrade is available, and doesn't navigate when the user
+    /// does not have Premium.
+    @Test(arguments: [(true, Localizations.explorePremium), (false, Localizations.upgradeToPremium)])
+    func showAttachments_noPremium(isInAppUpgradeAvailable: Bool, expectedTitle: String) async throws {
         var navigatedToPremiumUpgrade = false
         let cipher = CipherView.loginFixture(id: "123")
 
+        billingRepository.isInAppUpgradeAvailableReturnValue = isInAppUpgradeAvailable
         vaultRepository.doesActiveAccountHavePremiumResult = false
 
         await subject.showAttachments(
@@ -164,7 +166,7 @@ struct VaultItemActionHelperTests {
         #expect(alert.message == Localizations.attachmentsAreAPremiumFeatureDescriptionLong)
         #expect(coordinator.routes.isEmpty)
 
-        try await alert.tapAction(title: Localizations.upgradeToPremium)
+        try await alert.tapAction(title: expectedTitle)
         #expect(navigatedToPremiumUpgrade)
     }
 

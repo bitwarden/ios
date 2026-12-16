@@ -32,6 +32,7 @@ class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
     // MARK: Types
 
     typealias Services = HasApplication
+        & HasBillingRepository
         & HasErrorReporter
         & HasVaultRepository
 
@@ -76,8 +77,12 @@ class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
         // Previewing the attachments of an item that isn't owned by an organization requires Premium, so
         // the upgrade alert is shown before anything is downloaded or displayed, including files that
         // can't be previewed. Attachments on organization-owned items don't require Premium.
-        if cipher.organizationId == nil, await !services.vaultRepository.doesActiveAccountHavePremium() {
-            coordinator.showAlert(.attachmentPreviewUnavailable(action: handleNavigateToPremiumUpgrade))
+        guard await services.vaultRepository.canAccessAttachments(for: cipher) else {
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            coordinator.showAlert(.attachmentPreviewUnavailable(
+                isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                action: handleNavigateToPremiumUpgrade,
+            ))
             return
         }
 

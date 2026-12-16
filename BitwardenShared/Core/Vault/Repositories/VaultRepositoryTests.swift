@@ -453,6 +453,30 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         }
     }
 
+    /// `canAccessAttachments(for:)` returns `true` for an item owned by an organization, even if the
+    /// active account doesn't have Premium.
+    func test_canAccessAttachments_organizationItem() async {
+        stateService.doesActiveAccountHavePremiumResult = false
+
+        let canAccess = await subject.canAccessAttachments(for: .fixture(organizationId: "org-1"))
+
+        XCTAssertTrue(canAccess)
+    }
+
+    /// `canAccessAttachments(for:)` returns whether the active account has Premium for an item that
+    /// isn't owned by an organization.
+    func test_canAccessAttachments_personalItem() async {
+        let cipher = CipherView.fixture(organizationId: nil)
+
+        stateService.doesActiveAccountHavePremiumResult = true
+        var canAccess = await subject.canAccessAttachments(for: cipher)
+        XCTAssertTrue(canAccess)
+
+        stateService.doesActiveAccountHavePremiumResult = false
+        canAccess = await subject.canAccessAttachments(for: cipher)
+        XCTAssertFalse(canAccess)
+    }
+
     /// `canShowVaultFilter()` returns true if only org and personal ownership policies are disabled.
     func test_canShowVaultFilter_onlyOrgAndPersonalOwnershipDisabled() async {
         policyService.policyAppliesToUserResult[.onlyOrg] = false
