@@ -10,7 +10,8 @@ import SwiftUI
 class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
     // MARK: Types
 
-    typealias Services = HasBillingService
+    typealias Services = HasBillingRepository
+        & HasBillingService
         & HasEnvironmentService
         & HasErrorReportBuilder
         & HasErrorReporter
