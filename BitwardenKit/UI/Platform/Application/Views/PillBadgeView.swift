@@ -122,14 +122,14 @@ public struct PillBadgeView: View {
     /// Initializes a `PillBadgeView`.
     ///
     /// - Parameters:
+    ///   - icon: An optional decorative icon to display before the text.
     ///   - text: The text to display in the pill badge.
     ///   - style: The visual style of the pill badge.
-    ///   - icon: An optional decorative icon to display before the text.
     ///
-    public init(text: String, style: PillBadgeStyle, icon: SharedImageAsset? = nil) {
+    public init(icon: SharedImageAsset? = nil, text: String, style: PillBadgeStyle) {
         self.icon = icon
-        self.style = style
         self.text = text
+        self.style = style
     }
 }
 
@@ -138,7 +138,7 @@ public struct PillBadgeView: View {
 #if DEBUG
 #Preview {
     VStack(spacing: 16) {
-        PillBadgeView(text: "30 days", style: .accent, icon: SharedAsset.Icons.diamond16)
+        PillBadgeView(icon: SharedAsset.Icons.diamond16, text: "30 days", style: .accent)
         PillBadgeView(text: "Active", style: .success)
         PillBadgeView(text: "Canceled", style: .danger)
         PillBadgeView(text: "Past due", style: .warning)
