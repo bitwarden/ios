@@ -1555,12 +1555,36 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         subject.receive(.attachmentTapped(attachment))
 
         // Large attachments still require confirmation before downloading.
+        try await waitForAsync { [weak self] in
+            guard let self else { return true }
+            return !coordinator.alertShown.isEmpty
+        }
         let confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
         await confirmAction.handler?(confirmAction, [])
 
         XCTAssertFalse(attachmentPreviewHelper.showPreviewCalled)
         XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
         XCTAssertEqual(coordinator.routes.last, .saveFile(temporaryUrl: .example))
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` shows the Premium required alert, and doesn't download
+    /// the attachment, when previews aren't available and the user doesn't have Premium.
+    @MainActor
+    func test_receive_attachmentTapped_previewUnavailable_noPremium() throws {
+        attachmentPreviewHelper.isPreviewAvailable = false
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let attachment = AttachmentView.fixture(size: "10", sizeName: "small")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: false))
+        subject.state.loadingState = .data(state)
+
+        subject.receive(.attachmentTapped(attachment))
+
+        waitFor(!coordinator.alertShown.isEmpty)
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.premiumSubscriptionRequired)
+        XCTAssertFalse(attachmentPreviewHelper.showPreviewCalled)
+        XCTAssertNil(vaultRepository.downloadAttachmentAttachment)
+        XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
     /// `.receive(_:)` with `.downloadAttachment(_)` shows an alert and downloads the attachment for large attachments.
