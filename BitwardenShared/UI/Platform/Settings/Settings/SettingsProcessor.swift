@@ -165,7 +165,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.
     ///
     private func navigateToPlan() async {
-        if state.premiumTrialDaysLeft != nil {
+        if state.premiumTrialDaysLeft != nil || state.isPremiumTrialEnded {
             coordinator.navigate(to: .premiumTrialPlan)
             return
         }
@@ -236,6 +236,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         let premiumTrialDaysLeft = await premiumTrialDaysLeft()
         state.hasPremium = hasPremium
         state.isInAppUpgradeAvailable = isPlanRowAvailable
+        state.isPremiumTrialEnded = await services.billingService.isPremiumTrialEndedNoticeVisible()
         state.premiumTrialDaysLeft = premiumTrialDaysLeft
         // Users whose Premium comes only from their organization (not purchased personally)
         // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
@@ -245,10 +246,11 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         let showPlanRowForPlan = isPlanRowAvailable
             && !hasPremiumFromOrganizationOnly
             && !hasPremiumWithoutSubscription
-        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil
+        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil || state.isPremiumTrialEnded
         let isPlanBadgeDismissed = await services.billingService.isPlanBadgeDismissed()
         state.showPlanBadge = showPlanRowForPlan
             && premiumTrialDaysLeft == nil
+            && !state.isPremiumTrialEnded
             && !hasPremium
             && hasPersonalSubscription != true
             && !isPlanBadgeDismissed

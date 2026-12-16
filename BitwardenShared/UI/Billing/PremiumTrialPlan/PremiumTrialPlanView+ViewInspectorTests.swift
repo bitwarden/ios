@@ -70,6 +70,47 @@ class PremiumTrialPlanViewTests: BitwardenTestCase {
         XCTAssertThrowsError(try subject.inspect().find(button: Localizations.seeWhatsIncluded))
     }
 
+    /// The ended trial is displayed with its price and both buttons where Premium can be purchased
+    /// in the app.
+    @MainActor
+    func test_ended_inAppUpgradeAvailable() async throws {
+        processor.state.isEnded = true
+
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.premiumTrialHasEnded))
+        XCTAssertNoThrow(try subject.inspect().find(text: processor.state.message))
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.trialEnded))
+        XCTAssertNoThrow(try subject.inspect().find(text: "$19.80 / year"))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.trialStarted))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.afterTheTrial))
+        XCTAssertThrowsError(try subject.inspect().find(text: "30 days"))
+        XCTAssertThrowsError(try subject.inspect().find(asyncButton: Localizations.keepPremium))
+
+        try subject.inspect().find(button: Localizations.upgradeToPremium).tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .upgradeToPremiumTapped)
+
+        try await subject.inspect().find(asyncButton: Localizations.downgradeToFree).tap()
+        XCTAssertEqual(processor.effects.last, .continueWithFreePlanTapped)
+    }
+
+    /// The ended trial is displayed with only the continue button where Premium can't be
+    /// purchased in the app.
+    @MainActor
+    func test_ended_inAppUpgradeNotAvailable() async throws {
+        processor.state.isEnded = true
+        processor.state.isInAppUpgradeAvailable = false
+
+        XCTAssertNoThrow(try subject.inspect().find(text: processor.state.message))
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.trialEnded))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.premiumPrice))
+        XCTAssertThrowsError(try subject.inspect().find(button: Localizations.upgradeToPremium))
+        XCTAssertThrowsError(
+            try subject.inspect().find(text: Localizations.toKeepPremiumAfterYourTrialDescriptionLong),
+        )
+
+        try await subject.inspect().find(asyncButton: Localizations.continueWithFreePlan).tap()
+        XCTAssertEqual(processor.effects.last, .continueWithFreePlanTapped)
+    }
+
     /// The trial started row isn't displayed when the start date isn't known.
     @MainActor
     func test_details_unknownStartDate() throws {
