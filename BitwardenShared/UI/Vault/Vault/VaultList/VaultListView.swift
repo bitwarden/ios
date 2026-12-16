@@ -235,10 +235,10 @@ private struct SearchableVaultListView: View {
 
             vaultFilterRow
 
-            if let title = store.state.premiumTrialRowTitle {
+            if let daysLeft = store.state.premiumTrialDaysLeft {
                 PremiumTrialRowView(
-                    subtitle: store.state.premiumTrialRowSubtitle,
-                    title: title,
+                    subtitle: Localizations.xDaysLeft(daysLeft),
+                    title: Localizations.premiumTrial,
                 ) {
                     store.send(.premiumTrialRowTapped)
                 }

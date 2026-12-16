@@ -24,7 +24,11 @@ struct PremiumTrialPlanView: View {
                     .padding(.horizontal, 16)
             }
 
-            buttons
+            if store.state.isInAppUpgradeAvailable {
+                keepPremiumButton
+
+                seeWhatsIncludedButton
+            }
         }
         .scrollView()
         .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor.ignoresSafeArea())
@@ -36,36 +40,9 @@ struct PremiumTrialPlanView: View {
 
     // MARK: Private Views
 
-    /// The buttons for the trial's current state.
-    @ViewBuilder private var buttons: some View {
-        if store.state.isEnded {
-            if store.state.isInAppUpgradeAvailable {
-                upgradeToPremiumButton
-
-                AsyncButton(Localizations.downgradeToFree) {
-                    await store.perform(.continueWithFreePlanTapped)
-                }
-                .buttonStyle(.secondary())
-                .accessibilityIdentifier("DowngradeToFreeButton")
-            } else {
-                AsyncButton(Localizations.continueWithFreePlan) {
-                    await store.perform(.continueWithFreePlanTapped)
-                }
-                .buttonStyle(.primary())
-                .accessibilityIdentifier("ContinueWithFreePlanButton")
-            }
-        } else if store.state.isInAppUpgradeAvailable {
-            keepPremiumButton
-
-            seeWhatsIncludedButton
-        }
-    }
-
-    /// The rows for the trial's dates, the Premium price, and the plan after the trial.
+    /// The rows for when the trial started, the Premium price, and the plan after the trial.
     @ViewBuilder private var detailsSection: some View {
-        if store.state.isEnded {
-            detailRow(label: Localizations.trialEnded, value: store.state.endDateText)
-        } else if let startDateText = store.state.startDateText {
+        if let startDateText = store.state.startDateText {
             detailRow(label: Localizations.trialStarted, value: startDateText)
         }
 
@@ -77,34 +54,30 @@ struct PremiumTrialPlanView: View {
             )
         }
 
-        if !store.state.isEnded {
-            detailRow(label: Localizations.afterTheTrial, value: Localizations.freePlan, labelWeight: .bold)
-        }
+        detailRow(label: Localizations.afterTheTrial, value: Localizations.freePlan, labelWeight: .bold)
     }
 
     /// The header section with the title, the days left badge, and the message.
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(store.state.title)
+                Text(Localizations.premium)
                     .styleGuide(.title, weight: .bold)
                     .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
 
-                if !store.state.isEnded {
-                    PillBadgeView(
-                        text: store.state.daysLeftBadge,
-                        style: .accent,
-                        icon: SharedAsset.Icons.diamond16,
-                    )
-                    .accessibilityIdentifier("PremiumTrialDaysLeftBadge")
-                }
+                PillBadgeView(
+                    text: store.state.daysLeftBadge,
+                    style: .accent,
+                    icon: SharedAsset.Icons.diamond16,
+                )
+                .accessibilityIdentifier("PremiumTrialDaysLeftBadge")
             }
 
             Text(store.state.message)
                 .styleGuide(.callout)
                 .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
 
-            if !store.state.isInAppUpgradeAvailable, !store.state.isEnded {
+            if !store.state.isInAppUpgradeAvailable {
                 Text(Localizations.toKeepPremiumAfterYourTrialDescriptionLong)
                     .styleGuide(.callout)
                     .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
@@ -136,20 +109,6 @@ struct PremiumTrialPlanView: View {
         }
         .buttonStyle(.secondary())
         .accessibilityIdentifier("SeeWhatsIncludedButton")
-    }
-
-    /// The upgrade to Premium button.
-    private var upgradeToPremiumButton: some View {
-        Button {
-            store.send(.upgradeToPremiumTapped)
-        } label: {
-            HStack(spacing: 8) {
-                Image(asset: SharedAsset.Icons.externalLink24)
-                Text(Localizations.upgradeToPremium)
-            }
-        }
-        .buttonStyle(.primary())
-        .accessibilityIdentifier("UpgradeToPremiumButton")
     }
 
     // MARK: Private Methods

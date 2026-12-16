@@ -15,9 +15,6 @@ struct PremiumTrialPlanState: Equatable {
     /// The date the trial ends.
     var endDate: Date?
 
-    /// Whether the trial has ended.
-    var isEnded = false
-
     /// Whether Premium can be purchased in the app.
     var isInAppUpgradeAvailable = false
 
@@ -39,14 +36,9 @@ struct PremiumTrialPlanState: Equatable {
         endDate?.formatted(date: .long, time: .omitted) ?? ""
     }
 
-    /// The message describing the trial's end.
+    /// The message describing when the trial ends and what happens then.
     var message: String {
-        if isEnded {
-            return isInAppUpgradeAvailable
-                ? Localizations.youCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong
-                : Localizations.youCanUpgradeInTheBitwardenWebAppDescriptionLong
-        }
-        return isInAppUpgradeAvailable
+        isInAppUpgradeAvailable
             ? Localizations.yourFreeTrialEndsOnXDescriptionLong(endDateText)
             : Localizations.yourFreeTrialEndsOnXAndYourItemsStayDescriptionLong(endDateText)
     }
@@ -71,11 +63,6 @@ struct PremiumTrialPlanState: Equatable {
     /// The date the trial started formatted for display, or `nil` if it isn't known.
     var startDateText: String? {
         startDate?.formatted(date: .long, time: .omitted)
-    }
-
-    /// The title of the view's header.
-    var title: String {
-        isEnded ? Localizations.premiumTrialHasEnded : Localizations.premium
     }
 
     // MARK: Private Methods
