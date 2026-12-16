@@ -48,6 +48,9 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         self.coordinator = coordinator
         self.services = services
         super.init(state: state)
+        checkoutHelper.onPending = { [weak self] in
+            self?.showUpgradePendingAlert()
+        }
     }
 
     // MARK: Methods
@@ -57,6 +60,10 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         case .appeared:
             await loadTrial()
         case .keepPremiumTapped:
+            guard await services.billingService.premiumUpgradeLifecycleState() != .pending else {
+                showUpgradePendingAlert()
+                return
+            }
             await checkoutHelper.startCheckout()
         }
     }
@@ -78,6 +85,14 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         } catch {
             services.errorReporter.log(error: error)
         }
+    }
+
+    /// Shows the upgrade pending alert. Sync now retries the pending upgrade.
+    ///
+    private func showUpgradePendingAlert() {
+        coordinator.showAlert(.upgradePending { [weak self] in
+            await self?.checkoutHelper.retryPendingUpgrade()
+        })
     }
 
     /// Loads the trial's details, or dismisses the view if the trial is no longer running.
