@@ -114,6 +114,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,
                 stateService: stateService,
                 syncService: syncService,
+                timeProvider: timeProvider,
                 vaultRepository: vaultRepository,
                 vaultTimeoutService: vaultTimeoutService,
             ),
@@ -962,42 +963,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         }
     }
 
-    /// `registerExistingPasswordCredential(username:password:uri:)` returns `true` and adds the
-    /// existing login's identities to the identity store when an identical login exists.
-    @available(iOS 26.2, *)
-    func test_registerExistingPasswordCredential_existingLogin() async {
-        vaultRepository.existingLoginResult = .fixture(id: "existing-cipher-id")
-
-        let result = await subject.registerExistingPasswordCredential(
-            username: "user",
-            password: "pass",
-            uri: "https://example.com",
-        )
-
-        XCTAssertTrue(result)
-        XCTAssertEqual(vaultRepository.existingLoginUri, "https://example.com")
-        XCTAssertEqual(vaultRepository.existingLoginUsername, "user")
-        XCTAssertEqual(vaultRepository.existingLoginPassword, "pass")
-        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
-    }
-
-    /// `registerExistingPasswordCredential(username:password:uri:)` returns `false` without updating
-    /// the identity store when no identical login exists.
-    @available(iOS 26.2, *)
-    func test_registerExistingPasswordCredential_noExistingLogin() async {
-        vaultRepository.existingLoginResult = nil
-
-        let result = await subject.registerExistingPasswordCredential(
-            username: "user",
-            password: "pass",
-            uri: "https://example.com",
-        )
-
-        XCTAssertFalse(result)
-        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
-    }
-
-    /// `savePasswordCredential(username:password:uri:name:)` saves a new login cipher.
+    /// `savePasswordCredential(username:password:uri:name:event:)` saves a new login cipher.
     @available(iOS 26.2, *)
     func test_savePasswordCredential() async throws {
         vaultRepository.addCipherResult = .success(.fixture(id: "new-cipher-id"))
@@ -1007,6 +973,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             password: "password1234",
             uri: "https://example.com",
             name: "example.com",
+            event: .formDidDisappear,
         )
 
         XCTAssertTrue(authRepository.unlockVaultWithNeverlockKeyCalled)
@@ -1016,13 +983,11 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(cipher.login?.password, "password1234")
         XCTAssertEqual(cipher.login?.uris?.first?.uri, "https://example.com")
         XCTAssertEqual(cipher.name, "example.com")
-        XCTAssertEqual(vaultRepository.existingLoginUri, "https://example.com")
-        XCTAssertEqual(vaultRepository.existingLoginUsername, "user@example.com")
-        XCTAssertEqual(vaultRepository.existingLoginPassword, "password1234")
+        XCTAssertEqual(vaultRepository.existingLoginsUri, "https://example.com")
         XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["new-cipher-id"])
     }
 
-    /// `savePasswordCredential(username:password:uri:name:)` doesn't add a login or update the
+    /// `savePasswordCredential(username:password:uri:name:event:)` doesn't add a login or update the
     /// identity store when adding the cipher fails.
     @available(iOS 26.2, *)
     func test_savePasswordCredential_addCipherError() async throws {
@@ -1034,29 +999,33 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 password: "pass",
                 uri: "https://example.com",
                 name: nil,
+                event: .formDidDisappear,
             )
         }
         XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
     }
 
-    /// `savePasswordCredential(username:password:uri:name:)` reuses an identical existing login
-    /// instead of adding a duplicate, and adds its identities to the identity store.
+    /// `savePasswordCredential(username:password:uri:name:event:)` saves the credential to an
+    /// existing login instead of adding a duplicate.
     @available(iOS 26.2, *)
     func test_savePasswordCredential_existingLogin() async throws {
-        vaultRepository.existingLoginResult = .fixture(id: "existing-cipher-id")
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "pass", username: "user")),
+        ]
 
         try await subject.savePasswordCredential(
             username: "user",
             password: "pass",
             uri: "https://example.com",
             name: nil,
+            event: .formDidDisappear,
         )
 
         XCTAssertTrue(vaultRepository.addCipherCiphers.isEmpty)
         XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
     }
 
-    /// `savePasswordCredential(username:password:uri:name:)` doesn't return until the added login's
+    /// `savePasswordCredential(username:password:uri:name:event:)` doesn't return until the added login's
     /// identities are in the identity store, since the extension completes the save request as soon
     /// as it returns.
     @available(iOS 26.2, *)
@@ -1072,6 +1041,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 password: "pass",
                 uri: "https://example.com",
                 name: nil,
+                event: .formDidDisappear,
             )
             didReturn = true
         }
@@ -1088,7 +1058,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["new-cipher-id"])
     }
 
-    /// `savePasswordCredential(username:password:uri:name:)` derives the cipher name from the URI host
+    /// `savePasswordCredential(username:password:uri:name:event:)` derives the cipher name from the URI host
     /// when name is nil.
     @available(iOS 26.2, *)
     func test_savePasswordCredential_nilName_derivesFromHost() async throws {
@@ -1097,13 +1067,14 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             password: "pass",
             uri: "https://github.com",
             name: nil,
+            event: .formDidDisappear,
         )
 
         let cipher = try XCTUnwrap(vaultRepository.addCipherCiphers.first)
         XCTAssertEqual(cipher.name, "github.com")
     }
 
-    /// `savePasswordCredential(username:password:uri:name:)` throws when vault unlock fails.
+    /// `savePasswordCredential(username:password:uri:name:event:)` throws when vault unlock fails.
     @available(iOS 26.2, *)
     func test_savePasswordCredential_unlockError() async throws {
         authRepository.unlockVaultWithNeverlockResult = .failure(BitwardenTestError.example)
@@ -1114,9 +1085,279 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 password: "pass",
                 uri: "https://example.com",
                 name: nil,
+                event: .formDidDisappear,
             )
         }
         XCTAssertTrue(vaultRepository.addCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't save a `.generatedPasswordFilled`
+    /// request without a username when the site has a login, since the form might be changing that
+    /// login's password.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_generatedPasswordFilled_emptyUsername() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "1", login: .fixture(password: "old", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "",
+            password: "new",
+            uri: "https://example.com",
+            event: .generatedPasswordFilled,
+        )
+
+        XCTAssertTrue(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't save a `.generatedPasswordFilled`
+    /// request when a login has the same username, since the form hasn't been submitted yet.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_generatedPasswordFilled_existingLogin() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "1", login: .fixture(password: "old", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "new",
+            uri: "https://example.com",
+            event: .generatedPasswordFilled,
+        )
+
+        XCTAssertTrue(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` returns `false` for a
+    /// `.generatedPasswordFilled` request when no login could be the one being changed.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_generatedPasswordFilled_noExistingLogin() async {
+        let resultWithoutLogins = await subject.saveToExistingLogin(
+            username: "",
+            password: "new",
+            uri: "https://example.com",
+            event: .generatedPasswordFilled,
+        )
+
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "1", login: .fixture(password: "old", username: "other")),
+        ]
+        let resultWithOtherUsername = await subject.saveToExistingLogin(
+            username: "user",
+            password: "new",
+            uri: "https://example.com",
+            event: .generatedPasswordFilled,
+        )
+
+        XCTAssertFalse(resultWithoutLogins)
+        XCTAssertFalse(resultWithOtherUsername)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` returns `true` and adds the login's
+    /// identities to the identity store when a login has the same username and password.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_identicalLogin() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "other-cipher-id", login: .fixture(password: "pass", username: "other")),
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "pass", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "pass",
+            uri: "https://example.com",
+            event: .formDidDisappear,
+        )
+
+        XCTAssertTrue(result)
+        XCTAssertEqual(vaultRepository.existingLoginsUri, "https://example.com")
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` returns `false` when no login matches.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_noExistingLogin() async {
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "pass",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` updates the password of the only login
+    /// with the same username for a submitted form, adds the previous password to the password
+    /// history, and adds the login's identities to the identity store.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_updatesLogin() async throws {
+        let date = Date(year: 2026, month: 12, day: 16)
+        timeProvider.timeConfig = .mockTime(date)
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "other-cipher-id", login: .fixture(password: "pass", username: "other")),
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
+        ]
+
+        for event in [ASSavePasswordRequest.Event.formDidDisappear, .userInitiated] {
+            vaultRepository.updateCipherCiphers = []
+
+            let result = await subject.saveToExistingLogin(
+                username: "user",
+                password: "new",
+                uri: "https://example.com",
+                event: event,
+            )
+
+            XCTAssertTrue(result)
+            let updatedCipher = try XCTUnwrap(vaultRepository.updateCipherCiphers.first)
+            XCTAssertEqual(vaultRepository.updateCipherCiphers.count, 1)
+            XCTAssertEqual(updatedCipher.id, "existing-cipher-id")
+            XCTAssertEqual(updatedCipher.login?.password, "new")
+            XCTAssertEqual(updatedCipher.login?.passwordRevisionDate, date)
+            XCTAssertEqual(updatedCipher.login?.username, "user")
+            XCTAssertEqual(updatedCipher.passwordHistory?.map(\.password), ["old"])
+            XCTAssertEqual(updatedCipher.passwordHistory?.first?.lastUsedDate, date)
+        }
+        XCTAssertEqual(
+            autofillCredentialService.upsertCredentialsInStoreCipherIds,
+            ["existing-cipher-id", "existing-cipher-id"],
+        )
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` compares passwords byte for byte, so a
+    /// canonically equivalent but byte-distinct password updates the login.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_canonicallyEquivalentPassword() async throws {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "\u{00E9}", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "e\u{0301}",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertTrue(result)
+        let updatedCipher = try XCTUnwrap(vaultRepository.updateCipherCiphers.first)
+        XCTAssertTrue(updatedCipher.login?.password?.utf8.elementsEqual("e\u{0301}".utf8) == true)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` compares usernames byte for byte, so a
+    /// login with a canonically equivalent but byte-distinct username isn't updated.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_canonicallyEquivalentUsername() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "\u{00E9}")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "e\u{0301}",
+            password: "new",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't update a login for a submitted
+    /// form without a username, since it can't tell which login is being changed.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_emptyUsername() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: nil)),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "",
+            password: "new",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't update a login the user can't
+    /// edit, can't view the password of, or that requires a master password reprompt.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_loginNotUpdatable() async {
+        // Each login is missing one of: edit permission, view password permission, no reprompt.
+        for index in 0 ..< 3 {
+            vaultRepository.existingLoginsResult = [
+                .fixture(
+                    edit: index != 0,
+                    id: "existing-cipher-id",
+                    login: .fixture(password: "old", username: "user"),
+                    reprompt: index == 2 ? .password : .none,
+                    viewPassword: index != 1,
+                ),
+            ]
+
+            let result = await subject.saveToExistingLogin(
+                username: "user",
+                password: "new",
+                uri: "https://example.com",
+                event: .userInitiated,
+            )
+
+            XCTAssertFalse(result)
+        }
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't update a login for a submitted
+    /// form when several logins have the same username, since it can't tell which one is being changed.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_multipleLogins() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "1", login: .fixture(password: "old1", username: "user")),
+            .fixture(id: "2", login: .fixture(password: "old2", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "new",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
+    /// `saveToExistingLogin(username:password:uri:event:)` logs the error and returns `false` when
+    /// updating the login fails, so the credential is still saved as a new login.
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_updateError() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
+        ]
+        vaultRepository.updateCipherResult = .failure(BitwardenTestError.example)
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "new",
+            uri: "https://example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
     }
 
     /// `generatePasswordCredential(request:)` generates and returns a password.

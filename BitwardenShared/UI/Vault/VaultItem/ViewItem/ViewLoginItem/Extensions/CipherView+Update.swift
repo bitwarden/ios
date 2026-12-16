@@ -348,6 +348,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -364,6 +365,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -380,6 +382,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -396,6 +399,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -412,6 +416,47 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
+        )
+    }
+
+    /// Returns a copy of the existing login with an updated password.
+    ///
+    /// The previous password is added to the start of the password history, which is capped at
+    /// `Constants.maxCipherPasswordHistoryCount` entries, and the password revision date is set to
+    /// `date`.
+    ///
+    /// - Parameters:
+    ///   - password: The login's new password.
+    ///   - date: The date the password was changed.
+    /// - Returns: A copy of the existing login, with the password updated.
+    ///
+    func update(password: String, date: Date) -> CipherView {
+        var passwordHistory = passwordHistory
+        if let previousPassword = login?.password, !previousPassword.isEmpty {
+            let existingPasswordHistory = (passwordHistory ?? []).sorted { $0.lastUsedDate > $1.lastUsedDate }
+            let newEntry = PasswordHistoryView(password: previousPassword, lastUsedDate: date)
+            passwordHistory = Array(
+                ([newEntry] + existingPasswordHistory).prefix(Constants.maxCipherPasswordHistoryCount),
+            )
+        }
+
+        return update(
+            archivedDate: archivedDate,
+            collectionIds: collectionIds,
+            deletedDate: deletedDate,
+            folderId: folderId,
+            login: BitwardenSdk.LoginView(
+                username: login?.username,
+                password: password,
+                passwordRevisionDate: date,
+                uris: login?.uris,
+                totp: login?.totp,
+                autofillOnPageLoad: login?.autofillOnPageLoad,
+                fido2Credentials: login?.fido2Credentials,
+            ),
+            organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -426,6 +471,7 @@ extension CipherView {
     ///   - folderId: The identifier of the cipher's folder
     ///   - login: Login data if the cipher is a login.
     ///   - organizationId: The identifier of the cipher's organization.
+    ///   - passwordHistory: The cipher's password history.
     /// - Returns: A copy of the existing cipher, with the specified properties updated.
     ///
     private func update( // swiftlint:disable:this function_parameter_count
@@ -435,6 +481,7 @@ extension CipherView {
         folderId: String?,
         login: BitwardenSdk.LoginView?,
         organizationId: String?,
+        passwordHistory: [PasswordHistoryView]?,
     ) -> CipherView {
         CipherView(
             id: id,

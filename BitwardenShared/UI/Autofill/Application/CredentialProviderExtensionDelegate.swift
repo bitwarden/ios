@@ -35,8 +35,9 @@ public protocol CredentialProviderExtensionDelegate: AppExtensionDelegate {
     /// Completes the save password request.
     func completeSavePasswordRequest()
 
-    /// Completes the save password request if the vault already has a login with the same URI,
-    /// username and password as the credential being saved, so a duplicate isn't added.
+    /// Completes the save password request if the credential being saved can be saved to an
+    /// existing login (see `AppProcessor.saveToExistingLogin(username:password:uri:event:)`), so a
+    /// duplicate isn't added.
     ///
     /// The vault must be unlocked before calling this.
     ///

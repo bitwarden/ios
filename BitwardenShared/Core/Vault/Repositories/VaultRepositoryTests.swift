@@ -970,49 +970,31 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         }
     }
 
-    /// `existingLogin(matchingUri:username:password:)` returns the login with the same URI,
+    /// `existingLogins(matchingUri:)` returns every login with a matching URI, regardless of its
     /// username and password.
-    func test_existingLogin() async {
-        let differentPassword = Cipher.fixture(
+    func test_existingLogins() async {
+        let differentUsername = Cipher.fixture(
             id: "1",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "other"),
+        )
+        let differentPassword = Cipher.fixture(
+            id: "2",
             login: .fixture(password: "other", uris: [.fixture(uri: "https://example.com")], username: "user"),
         )
-        let match = Cipher.fixture(
-            id: "2",
-            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        let differentUri = Cipher.fixture(
+            id: "3",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://other.com")], username: "user"),
         )
-        prepareExistingLoginCiphers([differentPassword, match])
+        prepareExistingLoginCiphers([differentUsername, differentPassword, differentUri])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertEqual(result, CipherView(cipher: match))
+        XCTAssertEqual(result, [CipherView(cipher: differentUsername), CipherView(cipher: differentPassword)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login without a username when the
-    /// username is empty.
-    func test_existingLogin_emptyUsername() async {
-        let match = Cipher.fixture(
-            id: "1",
-            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: nil),
-        )
-        prepareExistingLoginCiphers([match])
-
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "",
-            password: "pass",
-        )
-
-        XCTAssertEqual(result, CipherView(cipher: match))
-    }
-
-    /// `existingLogin(matchingUri:username:password:)` ignores archived and deleted logins and
+    /// `existingLogins(matchingUri:)` ignores archived and deleted logins and
     /// non-login ciphers.
-    func test_existingLogin_ignoresHiddenAndNonLogins() async {
+    func test_existingLogins_ignoresHiddenAndNonLogins() async {
         let archived = Cipher.fixture(
             archivedDate: Date(),
             id: "3",
@@ -1030,19 +1012,15 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([archived, deleted, secureNote])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
         XCTAssertNil(cipherService.fetchCipherId)
     }
 
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login by a URI that's never used
+    /// `existingLogins(matchingUri:)` doesn't match a login by a URI that's never used
     /// for AutoFill, since no credential identity is registered for it.
-    func test_existingLogin_ignoresNeverMatchUri() async {
+    func test_existingLogins_ignoresNeverMatchUri() async {
         prepareExistingLoginCiphers([
             .fixture(
                 id: "1",
@@ -1058,19 +1036,15 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             ),
         ])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
         XCTAssertNil(cipherService.fetchCipherId)
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login by any of its AutoFill URIs,
+    /// `existingLogins(matchingUri:)` matches a login by any of its AutoFill URIs,
     /// since a credential identity is registered for each of them.
-    func test_existingLogin_matchesAnyAutofillUri() async {
+    func test_existingLogins_matchesAnyAutofillUri() async {
         let match = Cipher.fixture(
             id: "1",
             login: .fixture(
@@ -1085,19 +1059,15 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([match])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertEqual(result, CipherView(cipher: match))
+        XCTAssertEqual(result, [CipherView(cipher: match)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login whose URI is matched by domain
+    /// `existingLogins(matchingUri:)` matches a login whose URI is matched by domain
     /// to a request for the same host with a different path, since the login's credential identity
     /// is registered for the host.
-    func test_existingLogin_domainMatchDifferentPath() async {
+    func test_existingLogins_domainMatchDifferentPath() async {
         let match = Cipher.fixture(
             id: "1",
             login: .fixture(
@@ -1108,18 +1078,14 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([match])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://www.example.com")
 
-        XCTAssertEqual(result, CipherView(cipher: match))
+        XCTAssertEqual(result, [CipherView(cipher: match)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose URI is matched by
+    /// `existingLogins(matchingUri:)` doesn't match a login whose URI is matched by
     /// domain to a request for a different host.
-    func test_existingLogin_domainMatchDifferentHost() async {
+    func test_existingLogins_domainMatchDifferentHost() async {
         prepareExistingLoginCiphers([
             .fixture(
                 id: "1",
@@ -1131,31 +1097,23 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             ),
         ])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://www.example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login whose URI is matched by domain
+    /// `existingLogins(matchingUri:)` matches a login whose URI is matched by domain
     /// to a request for a subdomain, since the system matches the login's identity on subdomains, but
     /// not to a request for the parent domain.
-    func test_existingLogin_domainMatchSubdomain() async {
+    func test_existingLogins_domainMatchSubdomain() async {
         let match = Cipher.fixture(
             id: "1",
             login: .fixture(password: "pass", uris: [.fixture(uri: "saucelabs.com", match: .domain)], username: "user"),
         )
         prepareExistingLoginCiphers([match])
 
-        var result = await subject.existingLogin(
-            matchingUri: "https://www.saucelabs.com",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertEqual(result, CipherView(cipher: match))
+        var result = await subject.existingLogins(matchingUri: "https://www.saucelabs.com")
+        XCTAssertEqual(result, [CipherView(cipher: match)])
 
         prepareExistingLoginCiphers([
             .fixture(
@@ -1168,18 +1126,14 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             ),
         ])
 
-        result = await subject.existingLogin(
-            matchingUri: "https://webtests.dev",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertNil(result)
+        result = await subject.existingLogins(matchingUri: "https://webtests.dev")
+        XCTAssertEqual(result, [])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` skips desktop app URIs when the
+    /// `existingLogins(matchingUri:)` skips desktop app URIs when the
     /// windows-desktop-autotype-ga feature flag is enabled, since no identity is registered for
     /// them, but still matches the login by its other URIs.
-    func test_existingLogin_desktopAppURI_flagEnabled() async {
+    func test_existingLogins_desktopAppURI_flagEnabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
         let match = Cipher.fixture(
             id: "1",
@@ -1194,24 +1148,16 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([match])
 
-        var result = await subject.existingLogin(
-            matchingUri: "desktopapp://autotype?version=1.0.0&data=abc",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertNil(result)
+        var result = await subject.existingLogins(matchingUri: "desktopapp://autotype?version=1.0.0&data=abc")
+        XCTAssertEqual(result, [])
 
-        result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertEqual(result, CipherView(cipher: match))
+        result = await subject.existingLogins(matchingUri: "https://example.com")
+        XCTAssertEqual(result, [CipherView(cipher: match)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a desktop app URI like any other URI
+    /// `existingLogins(matchingUri:)` matches a desktop app URI like any other URI
     /// when the windows-desktop-autotype-ga feature flag is disabled.
-    func test_existingLogin_desktopAppURI_flagDisabled() async {
+    func test_existingLogins_desktopAppURI_flagDisabled() async {
         configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
         let match = Cipher.fixture(
             id: "1",
@@ -1223,18 +1169,14 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([match])
 
-        let result = await subject.existingLogin(
-            matchingUri: "desktopapp://autotype?version=1.0.0&data=abc",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "desktopapp://autotype?version=1.0.0&data=abc")
 
-        XCTAssertEqual(result, CipherView(cipher: match))
+        XCTAssertEqual(result, [CipherView(cipher: match)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose URI is matched
+    /// `existingLogins(matchingUri:)` doesn't match a login whose URI is matched
     /// exactly to a request with a different path.
-    func test_existingLogin_exactMatchDifferentPath() async {
+    func test_existingLogins_exactMatchDifferentPath() async {
         prepareExistingLoginCiphers([
             .fixture(
                 id: "1",
@@ -1246,30 +1188,22 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             ),
         ])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://www.example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login whose URI was saved without a
+    /// `existingLogins(matchingUri:)` matches a login whose URI was saved without a
     /// scheme or with a trailing slash, since it refers to the same site.
-    func test_existingLogin_uriWithoutSchemeOrWithTrailingSlash() async {
+    func test_existingLogins_uriWithoutSchemeOrWithTrailingSlash() async {
         let withoutScheme = Cipher.fixture(
             id: "1",
             login: .fixture(password: "pass", uris: [.fixture(uri: "www.example.com")], username: "user"),
         )
         prepareExistingLoginCiphers([withoutScheme])
 
-        var result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertEqual(result, CipherView(cipher: withoutScheme))
+        var result = await subject.existingLogins(matchingUri: "https://www.example.com")
+        XCTAssertEqual(result, [CipherView(cipher: withoutScheme)])
 
         let withTrailingSlash = Cipher.fixture(
             id: "2",
@@ -1277,36 +1211,28 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         prepareExistingLoginCiphers([withTrailingSlash])
 
-        result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
-        XCTAssertEqual(result, CipherView(cipher: withTrailingSlash))
+        result = await subject.existingLogins(matchingUri: "https://www.example.com")
+        XCTAssertEqual(result, [CipherView(cipher: withTrailingSlash)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` matches a login saved with an `http://` scheme
+    /// `existingLogins(matchingUri:)` matches a login saved with an `http://` scheme
     /// and the default match type to an `https://` request, since the login's credential identity is
     /// registered for the host regardless of the scheme.
-    func test_existingLogin_differentSchemeDefaultMatch() async {
+    func test_existingLogins_differentSchemeDefaultMatch() async {
         let match = Cipher.fixture(
             id: "1",
             login: .fixture(password: "pass", uris: [.fixture(uri: "http://www.example.com")], username: "user"),
         )
         prepareExistingLoginCiphers([match])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://www.example.com")
 
-        XCTAssertEqual(result, CipherView(cipher: match))
+        XCTAssertEqual(result, [CipherView(cipher: match)])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login saved with an explicit
+    /// `existingLogins(matchingUri:)` doesn't match a login saved with an explicit
     /// `http://` scheme and exact matching to an `https://` request, since the scheme is part of the URI.
-    func test_existingLogin_differentSchemeExactMatch() async {
+    func test_existingLogins_differentSchemeExactMatch() async {
         prepareExistingLoginCiphers([
             .fixture(
                 id: "1",
@@ -1318,103 +1244,44 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             ),
         ])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://www.example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://www.example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` returns `nil` without fully decrypting any
-    /// cipher when no login has the same URI and username.
-    func test_existingLogin_noCandidates() async {
+    /// `existingLogins(matchingUri:)` returns no logins without fully decrypting any
+    /// cipher when no login has a matching URI.
+    func test_existingLogins_noCandidates() async {
         prepareExistingLoginCiphers([
             .fixture(
                 id: "1",
-                login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "other"),
-            ),
-            .fixture(
-                id: "2",
                 login: .fixture(password: "pass", uris: [.fixture(uri: "https://other.com")], username: "user"),
             ),
         ])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
         XCTAssertNil(cipherService.fetchCipherId)
     }
 
-    /// `existingLogin(matchingUri:username:password:)` returns `nil` when the vault has no ciphers.
-    func test_existingLogin_noCiphers() async {
+    /// `existingLogins(matchingUri:)` returns no logins when the vault has no ciphers.
+    func test_existingLogins_noCiphers() async {
         cipherService.fetchAllCiphersResult = .success([])
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
     }
 
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose password is
-    /// canonically equivalent but byte-distinct, since a site may treat them as different passwords.
-    func test_existingLogin_canonicallyEquivalentPassword() async {
-        prepareExistingLoginCiphers([
-            .fixture(
-                id: "1",
-                login: .fixture(password: "\u{00E9}", uris: [.fixture(uri: "https://example.com")], username: "user"),
-            ),
-        ])
-
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "e\u{0301}",
-        )
-
-        XCTAssertNil(result)
-    }
-
-    /// `existingLogin(matchingUri:username:password:)` doesn't match a login whose username is
-    /// canonically equivalent but byte-distinct.
-    func test_existingLogin_canonicallyEquivalentUsername() async {
-        prepareExistingLoginCiphers([
-            .fixture(
-                id: "1",
-                login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "\u{00E9}"),
-            ),
-        ])
-
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "e\u{0301}",
-            password: "pass",
-        )
-
-        XCTAssertNil(result)
-        XCTAssertNil(cipherService.fetchCipherId)
-    }
-
-    /// `existingLogin(matchingUri:username:password:)` logs the error and returns `nil` when fetching
+    /// `existingLogins(matchingUri:)` logs the error and returns no logins when fetching
     /// the ciphers fails.
-    func test_existingLogin_fetchError() async {
+    func test_existingLogins_fetchError() async {
         cipherService.fetchAllCiphersResult = .failure(BitwardenTestError.example)
 
-        let result = await subject.existingLogin(
-            matchingUri: "https://example.com",
-            username: "user",
-            password: "pass",
-        )
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
 
-        XCTAssertNil(result)
+        XCTAssertEqual(result, [])
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
