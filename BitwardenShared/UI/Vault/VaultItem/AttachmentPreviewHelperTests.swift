@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
@@ -8,6 +10,7 @@ import Testing
 import UIKit
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 // MARK: - AttachmentPreviewHelperTests
 
@@ -16,6 +19,7 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
     let appExtensionDelegate: MockAppExtensionDelegate
+    let billingRepository: MockBillingRepository
     let coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>
     let errorReporter: MockErrorReporter
     let vaultRepository: MockVaultRepository
@@ -25,6 +29,8 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
 
     init() {
         appExtensionDelegate = MockAppExtensionDelegate()
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableReturnValue = false
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
         errorReporter = MockErrorReporter()
         vaultRepository = MockVaultRepository()
@@ -32,6 +38,7 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),
@@ -275,7 +282,9 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
 
         await subject.showPreview(for: attachment, cipher: cipher) {}
 
-        #expect(coordinator.alertShown.last == .attachmentPreviewUnavailable(action: {}))
+        #expect(
+            coordinator.alertShown.last == .attachmentPreviewUnavailable(isInAppUpgradeAvailable: false, action: {}),
+        )
         #expect(coordinator.routes.isEmpty)
         #expect(vaultRepository.downloadAttachmentAttachment == nil)
     }
@@ -384,6 +393,7 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),

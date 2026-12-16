@@ -336,6 +336,18 @@ public protocol VaultRepository: AnyObject {
 }
 
 extension VaultRepository {
+    /// Whether the active account can preview and download the attachments of a cipher. Attachments on
+    /// items that are owned by an organization are available to everyone, while attachments on other
+    /// items require Premium.
+    ///
+    /// - Parameter cipher: The cipher that owns the attachments.
+    /// - Returns: Whether the active account can access the cipher's attachments.
+    ///
+    func canAccessAttachments(for cipher: CipherView) async -> Bool {
+        guard cipher.organizationId == nil else { return true }
+        return await doesActiveAccountHavePremium()
+    }
+
     /// Fetches a complete `CipherView` from the `CipherListView`.
     /// - Parameter cipherListView: The `CipherListView` to use to fetch the `CipherView`.
     /// - Returns: The `CipherView` corresponding to the `cipherListView` passed as parameter.

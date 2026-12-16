@@ -407,10 +407,14 @@ private extension ViewItemProcessor {
     ///   - cipher: The cipher that owns the attachment.
     ///
     private func downloadAttachmentIfAvailable(_ attachment: AttachmentView, cipher: CipherView) async {
-        if cipher.organizationId == nil, await !services.vaultRepository.doesActiveAccountHavePremium() {
-            coordinator.showAlert(.attachmentPreviewUnavailable { [weak self] in
-                await self?.navigateToPremiumUpgrade()
-            })
+        guard await services.vaultRepository.canAccessAttachments(for: cipher) else {
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            coordinator.showAlert(.attachmentPreviewUnavailable(
+                isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                action: { [weak self] in
+                    await self?.navigateToPremiumUpgrade()
+                },
+            ))
             return
         }
         confirmDownload(attachment)

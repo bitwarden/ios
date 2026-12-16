@@ -107,9 +107,12 @@ class DefaultVaultItemActionHelper: VaultItemActionHelper {
         cipher: CipherView,
         handleNavigateToPremiumUpgrade: @escaping () async -> Void,
     ) async {
-        // Attachments on items that aren't owned by an organization require Premium.
-        if cipher.organizationId == nil, await !services.vaultRepository.doesActiveAccountHavePremium() {
-            await coordinator.showAlert(.attachmentPreviewUnavailable(action: handleNavigateToPremiumUpgrade))
+        guard await services.vaultRepository.canAccessAttachments(for: cipher) else {
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            await coordinator.showAlert(.attachmentPreviewUnavailable(
+                isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                action: handleNavigateToPremiumUpgrade,
+            ))
             return
         }
 
