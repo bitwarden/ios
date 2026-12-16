@@ -5,6 +5,10 @@ import BitwardenSdk
 /// Protocol of the factory to create credential identities.
 protocol CredentialIdentityFactory {
     /// Creates the `ASCredentialIdentity` array from a `CipherView` (it may return empty).
+    ///
+    /// Identities are created for each of the login's URIs that's used for AutoFill, so the login is
+    /// suggested on every site or app it's saved for.
+    ///
     /// - Parameters:
     ///   - cipher: The cipher to get the identities from.
     ///   - accountHasPremium: Whether the active account has Premium access.
@@ -18,16 +22,18 @@ protocol CredentialIdentityFactory {
         excludeDesktopAppURIs: Bool,
     ) async -> [ASCredentialIdentity]
 
-    /// Tries to create a `ASPasswordCredentialIdentity` from the given `cipher`
+    /// Creates an `ASPasswordCredentialIdentity` for each of the `cipher`'s login URIs that's used
+    /// for AutoFill.
+    ///
     /// - Parameters:
-    ///   - cipher: CIpher to create the password identity.
+    ///   - cipher: Cipher to create the password identities.
     ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped, which is the case
     ///     when the `windows-desktop-autotype-ga` feature flag is enabled.
-    /// - Returns: The password credential identity or `nil` if it can't be created.
-    func tryCreatePasswordCredentialIdentity(
+    /// - Returns: The password credential identities, or an empty array if they can't be created.
+    func createPasswordCredentialIdentities(
         from cipher: CipherView,
         excludeDesktopAppURIs: Bool,
-    ) -> ASPasswordCredentialIdentity?
+    ) -> [ASPasswordCredentialIdentity]
 }
 
 /// Default implementation of `CredentialIdentityFactory` to create credential identities.
@@ -41,12 +47,10 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
         var identities = [ASCredentialIdentity]()
 
         let isTotpAuthorized = accountHasPremium || cipher.organizationUseTotp
-        if isTotpAuthorized,
-           let oneTimeCodeIdentity = tryCreateOneTimeCodeIdentity(
-               from: cipher,
-               excludeDesktopAppURIs: excludeDesktopAppURIs,
-           ) {
-            identities.append(oneTimeCodeIdentity)
+        if isTotpAuthorized {
+            identities.append(
+                contentsOf: createOneTimeCodeIdentities(from: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs),
+            )
         }
 
         guard !cipher.hasFido2Credentials || cipher.login?.password != nil else {
@@ -55,144 +59,123 @@ struct DefaultCredentialIdentityFactory: CredentialIdentityFactory {
             return identities
         }
 
-        if let passwordIdentity = tryCreatePasswordCredentialIdentity(
-            from: cipher,
-            excludeDesktopAppURIs: excludeDesktopAppURIs,
-        ) {
-            identities.append(passwordIdentity)
-        }
+        identities.append(
+            contentsOf: createPasswordCredentialIdentities(from: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs),
+        )
         return identities
     }
 
-    func tryCreatePasswordCredentialIdentity(
+    func createPasswordCredentialIdentities(
         from cipher: BitwardenSdk.CipherView,
         excludeDesktopAppURIs: Bool,
-    ) -> ASPasswordCredentialIdentity? {
-        guard let username = cipher.login?.username, !username.isEmpty,
-              let serviceIdentifier = createServiceIdentifierFromFirstLoginUri(
-                  of: cipher,
-                  excludeDesktopAppURIs: excludeDesktopAppURIs,
-              )
-        else {
-            return nil
+    ) -> [ASPasswordCredentialIdentity] {
+        guard let username = cipher.login?.username, !username.isEmpty else {
+            return []
         }
 
-        return ASPasswordCredentialIdentity(
-            serviceIdentifier: serviceIdentifier,
-            user: username,
-            recordIdentifier: cipher.id,
-        )
+        let serviceIdentifiers = createServiceIdentifiers(of: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs)
+        return serviceIdentifiers.map { serviceIdentifier in
+            ASPasswordCredentialIdentity(
+                serviceIdentifier: serviceIdentifier,
+                user: username,
+                recordIdentifier: cipher.id,
+            )
+        }
     }
 
     // MARK: Private
 
-    /// Returns the URI with an `https://` scheme added if it doesn't already have a scheme.
-    ///
-    /// `httpsNormalized()` isn't used because it would also add `https://` before URIs with a
-    /// non-web scheme, such as app URIs (e.g. `iosapp://`), and remove trailing slashes.
-    ///
-    /// - Parameter uri: The login URI.
-    /// - Returns: The URI unchanged if it has a scheme, otherwise the URI prefixed with `https://`.
-    ///
-    private func addingHttpsSchemeIfNeeded(to uri: String) -> String {
-        uri.contains("://") ? uri : "https://" + uri
-    }
-
-    /// Gets the service identifier based on the first login uri, if there's one.
+    /// Creates an `ASOneTimeCodeCredentialIdentity` for each of the `cipher`'s login URIs that's
+    /// used for AutoFill, if the cipher has a TOTP.
     ///
     /// - Parameters:
-    ///   - cipher: The cipher to get the service identifier from.
+    ///   - cipher: The cipher to get the one time code identities.
     ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped.
-    /// - Returns: The service identifier for the first login URI used for autofill, if there's one.
-    ///
-    private func createServiceIdentifierFromFirstLoginUri(
-        of cipher: CipherView,
-        excludeDesktopAppURIs: Bool,
-    ) -> ASCredentialServiceIdentifier? {
-        // Desktop app URIs pair the login with an app on the Bitwarden desktop app and aren't used
-        // to autofill on mobile.
-        let uris = cipher.login?.uris?.filter { loginUri in
-            loginUri.match != .never
-                && loginUri.uri.isEmptyOrNil == false
-                && !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
-        }
-        guard let firstUri = uris?.first, let uriString = firstUri.uri else {
-            return nil
-        }
-
-        // Web URIs matched by domain or host are registered as a `.domain` service identifier with the
-        // URI's host, so the system matches them regardless of the website's scheme or path. URIs
-        // matched exactly or by prefix, regular expressions, and non-web URIs (e.g. app URIs) are
-        // registered as a `.URL` service identifier with the URI as it's saved.
-        if let host = domainIdentifier(for: uriString, match: firstUri.match) {
-            return ASCredentialServiceIdentifier(identifier: host, type: .domain)
-        }
-
-        // The system doesn't match a `.URL` service identifier without a scheme (e.g. `www.example.com`)
-        // to the website, so add one to an exact match URI that doesn't have one.
-        // This is "best effort" fix because we don't know for sure the scheme should be `https://`.
-        let urlIdentifier = firstUri.match == .exact ? addingHttpsSchemeIfNeeded(to: uriString) : uriString
-        return ASCredentialServiceIdentifier(identifier: urlIdentifier, type: .URL)
-    }
-
-    /// Returns the host to register as a `.domain` service identifier for a login URI, if the URI
-    /// is matched by domain or host.
-    ///
-    /// - Parameters:
-    ///   - uri: The login URI as it's saved, with or without a scheme.
-    ///   - match: The login URI's match type.
-    /// - Returns: The lowercased host (without a scheme, port, or path) for a `.domain`, `.host`, or
-    ///   default match type, or `nil` if the URI has a different match type or isn't an `http` or
-    ///   `https` URI with a host.
-    ///
-    private func domainIdentifier(for uri: String, match: BitwardenSdk.UriMatchType?) -> String? {
-        switch match {
-        case .domain, .host, nil:
-            break
-        case .exact, .never, .regularExpression, .startsWith:
-            return nil
-        }
-
-        // A URI with surrounding whitespace or without a scheme (e.g. `www.example.com`) may not be
-        // parsed for its host, so trim it and add a scheme before parsing.
-        let uriWithScheme = addingHttpsSchemeIfNeeded(to: uri.trimmingCharacters(in: .whitespacesAndNewlines))
-
-        guard let url = URL(string: uriWithScheme),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = url.host, !host.isEmpty else {
-            return nil
-        }
-        return host.lowercased()
-    }
-
-    /// Tries to create a one time code credential identity if possible from the `cipher`.
-    /// - Parameters:
-    ///   - cipher: The cipher to get the one time code identity.
-    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped.
-    /// - Returns: An `ASOneTimeCodeCredentialIdentity` if possible, `nil` otherwise.
+    /// - Returns: The one time code credential identities, or an empty array if they can't be created.
     @available(iOS 17.0, *)
-    private func tryCreateOneTimeCodeIdentity(
+    private func createOneTimeCodeIdentities(
         from cipher: CipherView,
         excludeDesktopAppURIs: Bool,
-    ) -> ASCredentialIdentity? {
-        guard #available(iOSApplicationExtension 18.0, *) else {
-            return nil
+    ) -> [ASCredentialIdentity] {
+        guard #available(iOSApplicationExtension 18.0, *), cipher.login?.totp != nil else {
+            return []
         }
 
-        guard cipher.login?.totp != nil,
-              let serviceIdentifier = createServiceIdentifierFromFirstLoginUri(
-                  of: cipher,
-                  excludeDesktopAppURIs: excludeDesktopAppURIs,
-              )
-        else {
-            return nil
+        let serviceIdentifiers = createServiceIdentifiers(of: cipher, excludeDesktopAppURIs: excludeDesktopAppURIs)
+        return serviceIdentifiers.map { serviceIdentifier in
+            ASOneTimeCodeCredentialIdentity(
+                serviceIdentifier: serviceIdentifier,
+                label: cipher.name,
+                recordIdentifier: cipher.id,
+            )
         }
+    }
 
-        return ASOneTimeCodeCredentialIdentity(
-            serviceIdentifier: serviceIdentifier,
-            label: cipher.name,
-            recordIdentifier: cipher.id,
-        )
+    /// Creates a service identifier for each of the cipher's login URIs that's used for AutoFill.
+    ///
+    /// URIs that map to the same service identifier (e.g. `https://example.com` and
+    /// `https://example.com/login`, which are both registered as the `example.com` domain) are only
+    /// included once. An identifier whose host is already covered by another `.domain` identifier
+    /// (e.g. `www.example.com` or `https://example.com/login` when `example.com` is registered) is
+    /// skipped, since the system would otherwise list the login once for each matching identifier.
+    ///
+    /// - Parameters:
+    ///   - cipher: The cipher to get the service identifiers from.
+    ///   - excludeDesktopAppURIs: Whether the login's desktop app URIs are skipped.
+    /// - Returns: The unique service identifiers, in the order of the login's URIs.
+    ///
+    private func createServiceIdentifiers(
+        of cipher: CipherView,
+        excludeDesktopAppURIs: Bool,
+    ) -> [ASCredentialServiceIdentifier] {
+        // Desktop app URIs pair the login with an app on the Bitwarden desktop app and aren't used
+        // to autofill on mobile.
+        let allServiceIdentifiers = (cipher.login?.uris ?? [])
+            .filter { loginUri in !(excludeDesktopAppURIs && loginUri.isDesktopAppURI) }
+            .compactMap(\.credentialServiceIdentifier)
+        let domainServiceIdentifiers = allServiceIdentifiers.filter { $0.type == .domain }
+
+        var serviceIdentifiers = [ASCredentialServiceIdentifier]()
+        for serviceIdentifier in allServiceIdentifiers {
+            guard !isCovered(serviceIdentifier, byAnyOf: domainServiceIdentifiers) else { continue }
+
+            let isDuplicate = serviceIdentifiers.contains { existing in
+                existing.type == serviceIdentifier.type && existing.identifier == serviceIdentifier.identifier
+            }
+            if !isDuplicate {
+                serviceIdentifiers.append(serviceIdentifier)
+            }
+        }
+        return serviceIdentifiers
+    }
+
+    /// Returns whether a service identifier's host is covered by a different `.domain` identifier.
+    ///
+    /// - Parameters:
+    ///   - serviceIdentifier: The service identifier to check.
+    ///   - domainServiceIdentifiers: The login's `.domain` service identifiers.
+    /// - Returns: `true` if another `.domain` identifier covers the service identifier's host, so the
+    ///   service identifier doesn't need to be registered.
+    ///
+    private func isCovered(
+        _ serviceIdentifier: ASCredentialServiceIdentifier,
+        byAnyOf domainServiceIdentifiers: [ASCredentialServiceIdentifier],
+    ) -> Bool {
+        let host: String? = switch serviceIdentifier.type {
+        case .domain:
+            serviceIdentifier.identifier
+        case .URL:
+            serviceIdentifier.identifier.httpHost
+        default:
+            nil
+        }
+        guard let host else { return false }
+
+        return domainServiceIdentifiers.contains { domainServiceIdentifier in
+            // An identifier doesn't cover itself. Identical identifiers are skipped as duplicates.
+            let isSameIdentifier = domainServiceIdentifier.type == serviceIdentifier.type
+                && domainServiceIdentifier.identifier == serviceIdentifier.identifier
+            return !isSameIdentifier && domainServiceIdentifier.covers(host: host)
+        }
     }
 }

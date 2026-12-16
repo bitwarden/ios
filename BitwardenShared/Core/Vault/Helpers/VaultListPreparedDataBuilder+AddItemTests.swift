@@ -31,7 +31,7 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         subject = DefaultVaultListPreparedDataBuilder(
             cipherService: cipherService,
             clientService: clientService,
@@ -212,7 +212,7 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
     /// `addItem(forGroup:with:)` does not add a TOTP item when user does not have access.
     func test_addItem_doesNotAddTotpItemWhenNoAccess() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: "123456")), organizationUseTotp: false)
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
 
         let preparedData = await subject.addItem(forGroup: .totp, with: cipher).build()
 

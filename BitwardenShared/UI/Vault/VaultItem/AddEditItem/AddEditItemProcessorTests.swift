@@ -65,7 +65,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         reviewPromptService = MockReviewPromptService()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
@@ -577,7 +577,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     @MainActor
     func test_didCompleteCapture_failure() {
         subject.state.loginState.totpState = .none
-        totpService.getTOTPConfigResult = .failure(TOTPKeyError.invalidKeyFormat)
+        totpService.getTOTPConfigurationThrowableError = TOTPKeyError.invalidKeyFormat
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: "1234")
         var dismissAction: DismissAction?
@@ -607,7 +607,8 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         subject.state.loginState.totpState = .none
         let key = String.standardTotpKey
         let keyConfig = TOTPKeyModel(authenticatorKey: key)
-        totpService.getTOTPConfigResult = .success(keyConfig)
+        totpService.getTOTPConfigurationReturnValue = keyConfig
+        totpService.getTOTPConfigurationThrowableError = nil
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: key)
         var dismissAction: DismissAction?
@@ -2640,6 +2641,32 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         subject.receive(.removePasskeyPressed)
 
         XCTAssertEqual(subject.state.loginState.fido2Credentials, [])
+    }
+
+    /// `receive(_:)` with `.removeUriPressed` removes the URI with the matching ID.
+    @MainActor
+    func test_receive_removeUriPressed() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
+    }
+
+    /// `receive(_:)` with `.removeUriPressed` for a URI that was already removed doesn't remove
+    /// another URI, e.g. when a remove button is tapped twice quickly.
+    @MainActor
+    func test_receive_removeUriPressed_alreadyRemoved() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
     }
 
     /// `receive(_:)` with `.collectionToggleChanged` updates the selected collection IDs for the cipher.
