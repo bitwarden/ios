@@ -15,6 +15,7 @@ import Testing
 struct PremiumTrialPlanProcessorTests {
     // MARK: Properties
 
+    let billingRepository: MockBillingRepository
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
     let delegate: MockPremiumUpgradeProcessorDelegate
@@ -22,12 +23,13 @@ struct PremiumTrialPlanProcessorTests {
     let errorReporter: MockErrorReporter
     let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
     let stateService: MockStateService
-    let storefrontService: MockStorefrontService
     let subject: PremiumTrialPlanProcessor
 
     // MARK: Initialization
 
     init() {
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = true
         billingService = MockBillingService()
         billingService.getPremiumPlanReturnValue = PremiumPlanResponseModel(
             available: true,
@@ -36,7 +38,6 @@ struct PremiumTrialPlanProcessorTests {
             seat: PlanPricingResponseModel(price: 19.80, provided: 0, stripePriceId: "premium-annually"),
             storage: PlanPricingResponseModel(price: 4, provided: 1, stripePriceId: "storage-annually"),
         )
-        billingService.isSelfHostedReturnValue = false
         billingService.premiumCheckoutStatusPublisherReturnValue = premiumCheckoutStatusSubject.eraseToAnyPublisher()
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
@@ -46,16 +47,14 @@ struct PremiumTrialPlanProcessorTests {
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 3)))
-        storefrontService = MockStorefrontService()
-        storefrontService.isUSStorefrontReturnValue = true
         subject = PremiumTrialPlanProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 billingService: billingService,
                 errorReporter: errorReporter,
                 stateService: stateService,
-                storefrontService: storefrontService,
             ),
             state: PremiumTrialPlanState(),
         )
@@ -79,10 +78,10 @@ struct PremiumTrialPlanProcessorTests {
         #expect(coordinator.routes.isEmpty)
     }
 
-    /// `perform(_:)` with `.appeared` doesn't fetch the Premium price outside the US storefront.
+    /// `perform(_:)` with `.appeared` doesn't fetch the Premium price when the in-app upgrade isn't available.
     @Test
-    func perform_appeared_notUSStorefront() async {
-        storefrontService.isUSStorefrontReturnValue = false
+    func perform_appeared_inAppUpgradeNotAvailable() async {
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = false
 
         await subject.perform(.appeared)
 
@@ -102,17 +101,6 @@ struct PremiumTrialPlanProcessorTests {
         #expect(subject.state.isInAppUpgradeAvailable)
         #expect(subject.state.premiumSeatPrice == nil)
         #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
-    }
-
-    /// `perform(_:)` with `.appeared` doesn't offer the in-app upgrade on a self-hosted server.
-    @Test
-    func perform_appeared_selfHosted() async {
-        billingService.isSelfHostedReturnValue = true
-
-        await subject.perform(.appeared)
-
-        #expect(!subject.state.isInAppUpgradeAvailable)
-        #expect(!billingService.getPremiumPlanCalled)
     }
 
     /// `perform(_:)` with `.appeared` dismisses the view when the trial is no longer running.

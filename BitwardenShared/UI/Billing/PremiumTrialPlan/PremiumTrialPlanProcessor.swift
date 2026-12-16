@@ -12,10 +12,10 @@ final class PremiumTrialPlanProcessor: StateProcessor<
 > {
     // MARK: Types
 
-    typealias Services = HasBillingService
+    typealias Services = HasBillingRepository
+        & HasBillingService
         & HasErrorReporter
         & HasStateService
-        & HasStorefrontService
 
     // MARK: Properties
 
@@ -106,9 +106,7 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         state.endDate = endDate
         state.startDate = try? await services.stateService.getActiveAccount().profile.creationDate
 
-        let isSelfHosted = await services.billingService.isSelfHosted()
-        let isUSStorefront = await services.storefrontService.isUSStorefront()
-        state.isInAppUpgradeAvailable = !isSelfHosted && isUSStorefront
+        state.isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailableOutsideSelfHosted()
 
         if state.isInAppUpgradeAvailable {
             await fetchPremiumPrice()
