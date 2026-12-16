@@ -94,7 +94,7 @@ public struct PillBadgeView: View {
             if let icon {
                 Image(asset: icon)
                     .resizable()
-                    .frame(width: 16, height: 16)
+                    .scaledFrame(width: 16, height: 16)
                     .accessibilityHidden(true)
             }
 
