@@ -39,6 +39,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         attachmentPreviewHelper.isPreviewAvailable = true
         authRepository = MockAuthRepository()
         billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableReturnValue = false
         billingService = MockBillingService()
         billingService.premiumTrialStateReturnValue = .noTrial
         client = MockHTTPClient()
@@ -1766,6 +1767,25 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.premiumSubscriptionRequired)
         XCTAssertNil(vaultRepository.downloadAttachmentAttachment)
         XCTAssertTrue(coordinator.routes.isEmpty)
+    }
+
+    /// `.receive(_:)` with `.downloadAttachment(_)` titles the Premium required alert's upgrade action
+    /// "Explore Premium" when the in-app upgrade is available.
+    @MainActor
+    func test_receive_downloadAttachment_noPremium_inAppUpgradeAvailable() throws {
+        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let attachment = AttachmentView.fixture(size: "10", sizeName: "small")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: false))
+        subject.state.loadingState = .data(state)
+
+        subject.receive(.downloadAttachment(attachment))
+
+        waitFor(!coordinator.alertShown.isEmpty)
+        XCTAssertEqual(coordinator.alertShown.last?.title, Localizations.premiumSubscriptionRequired)
+        XCTAssertEqual(coordinator.alertShown.last?.alertActions.first?.title, Localizations.explorePremium)
+        XCTAssertNil(vaultRepository.downloadAttachmentAttachment)
     }
 
     /// `.receive(_:)` with `.downloadAttachment(_)` navigates to the Premium upgrade flow when the
