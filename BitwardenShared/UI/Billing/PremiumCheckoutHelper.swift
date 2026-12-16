@@ -19,6 +19,10 @@ final class PremiumCheckoutHelper {
     /// A closure called when the checkout session starts or stops loading.
     var onLoadingChanged: ((Bool) -> Void)?
 
+    /// A closure called when the checkout ends with the upgrade still pending. When it is `nil`,
+    /// the screen that started the checkout shows the pending alert itself.
+    var onPending: (() -> Void)?
+
     // MARK: Private Properties
 
     /// The coordinator used to manage navigation.
@@ -87,6 +91,13 @@ final class PremiumCheckoutHelper {
         }
     }
 
+    /// Retries the pending upgrade and follows the result of the retry.
+    ///
+    func retryPendingUpgrade() async {
+        subscribeToPremiumCheckoutStatus()
+        await services.billingService.retryPendingUpgrade()
+    }
+
     // MARK: Private Methods
 
     /// Routes the Stripe callback URL to the appropriate billing service method.
@@ -127,7 +138,7 @@ final class PremiumCheckoutHelper {
                 case .pending:
                     premiumStatusChangedCancellable = nil
                     coordinator.hideLoadingOverlay()
-                    // Vault processors own the dismiss and alert for .pending.
+                    onPending?()
                 }
             }
     }

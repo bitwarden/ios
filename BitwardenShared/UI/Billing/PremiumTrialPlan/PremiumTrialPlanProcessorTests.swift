@@ -38,6 +38,7 @@ struct PremiumTrialPlanProcessorTests {
         )
         billingService.isSelfHostedReturnValue = false
         billingService.premiumCheckoutStatusPublisherReturnValue = premiumCheckoutStatusSubject.eraseToAnyPublisher()
+        billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         coordinator = MockCoordinator<BillingRoute, Void>()
         delegate = MockPremiumUpgradeProcessorDelegate()
@@ -181,6 +182,33 @@ struct PremiumTrialPlanProcessorTests {
         #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
         #expect(coordinator.alertShown.last?.title == Localizations.secureCheckoutDidntLoad)
         #expect(delegate.performCheckoutWebAuthSessionCallsCount == 0)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` shows the upgrade pending alert without opening the
+    /// Stripe checkout when an earlier upgrade is still pending.
+    @Test
+    func perform_keepPremiumTapped_pendingUpgrade() async {
+        billingService.premiumUpgradeLifecycleStateReturnValue = .pending
+
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(coordinator.alertShown.last?.title == Localizations.upgradePending)
+        #expect(billingService.createCheckoutSessionCallsCount == 0)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` shows the upgrade pending alert when the checkout
+    /// ends with the upgrade still pending, and Sync now retries the pending upgrade.
+    @Test
+    func perform_keepPremiumTapped_pendingResult() async throws {
+        billingService.createCheckoutSessionReturnValue = .example
+        await subject.perform(.keepPremiumTapped)
+        coordinator.alertShown.removeAll()
+
+        premiumCheckoutStatusSubject.send(.pending)
+
+        try await waitForAsync { coordinator.alertShown.last?.title == Localizations.upgradePending }
+        try await coordinator.alertShown.last?.tapAction(title: Localizations.syncNow)
+        #expect(billingService.retryPendingUpgradeCallsCount == 1)
     }
 
     /// `perform(_:)` with `.keepPremiumTapped` reports a successful checkout to the billing service.
