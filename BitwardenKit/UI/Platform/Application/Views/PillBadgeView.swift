@@ -6,6 +6,9 @@ import SwiftUI
 /// The visual style of a `PillBadgeView`, determining the color scheme.
 ///
 public enum PillBadgeStyle {
+    /// An accent style with teal colors.
+    case accent
+
     /// A danger style with red colors.
     case danger
 
@@ -21,6 +24,8 @@ public enum PillBadgeStyle {
     /// The background color for the pill badge.
     public var backgroundColor: Color {
         switch self {
+        case .accent:
+            SharedAsset.Colors.bgAccentPrimarySoft.swiftUIColor
         case .danger:
             SharedAsset.Colors.badgeDangerBackground.swiftUIColor
         case .info:
@@ -35,6 +40,8 @@ public enum PillBadgeStyle {
     /// The border color for the pill badge.
     public var borderColor: Color {
         switch self {
+        case .accent:
+            SharedAsset.Colors.borderAccentPrimarySoft.swiftUIColor
         case .danger:
             SharedAsset.Colors.badgeDangerBorder.swiftUIColor
         case .info:
@@ -49,6 +56,8 @@ public enum PillBadgeStyle {
     /// The text color for the pill badge.
     public var textColor: Color {
         switch self {
+        case .accent:
+            SharedAsset.Colors.fgAccentPrimaryStrong.swiftUIColor
         case .danger:
             SharedAsset.Colors.badgeDangerText.swiftUIColor
         case .info:
@@ -69,31 +78,43 @@ public enum PillBadgeStyle {
 public struct PillBadgeView: View {
     // MARK: Properties
 
-    /// The text to display in the pill badge.
-    let text: String
+    /// An optional decorative icon to display before the text.
+    let icon: SharedImageAsset?
 
     /// The visual style of the pill badge.
     let style: PillBadgeStyle
 
+    /// The text to display in the pill badge.
+    let text: String
+
     // MARK: View
 
     public var body: some View {
-        Text(text)
-            .styleGuide(
-                .subheadlineSemibold,
-                weight: .bold,
-                includeLinePadding: false,
-                includeLineSpacing: false,
-            )
-            .foregroundColor(style.textColor)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(style.backgroundColor)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(style.borderColor, lineWidth: 1),
-            )
+        HStack(spacing: 4) {
+            if let icon {
+                Image(asset: icon)
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .accessibilityHidden(true)
+            }
+
+            Text(text)
+                .styleGuide(
+                    .subheadlineSemibold,
+                    weight: .bold,
+                    includeLinePadding: false,
+                    includeLineSpacing: false,
+                )
+        }
+        .foregroundColor(style.textColor)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(style.backgroundColor)
+        .clipShape(Capsule())
+        .overlay(
+            Capsule()
+                .strokeBorder(style.borderColor, lineWidth: 1),
+        )
     }
 
     // MARK: Initialization
@@ -103,10 +124,12 @@ public struct PillBadgeView: View {
     /// - Parameters:
     ///   - text: The text to display in the pill badge.
     ///   - style: The visual style of the pill badge.
+    ///   - icon: An optional decorative icon to display before the text.
     ///
-    public init(text: String, style: PillBadgeStyle) {
-        self.text = text
+    public init(text: String, style: PillBadgeStyle, icon: SharedImageAsset? = nil) {
+        self.icon = icon
         self.style = style
+        self.text = text
     }
 }
 
@@ -115,6 +138,7 @@ public struct PillBadgeView: View {
 #if DEBUG
 #Preview {
     VStack(spacing: 16) {
+        PillBadgeView(text: "30 days", style: .accent, icon: SharedAsset.Icons.diamond16)
         PillBadgeView(text: "Active", style: .success)
         PillBadgeView(text: "Canceled", style: .danger)
         PillBadgeView(text: "Past due", style: .warning)

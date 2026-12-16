@@ -26,6 +26,12 @@ public struct SettingsListItem<Content: View>: View {
     /// The accessibility ID for the list item name.
     let nameAccessibilityID: String?
 
+    /// An optional subtitle to display below the name.
+    let subtitle: String?
+
+    /// The color of the subtitle.
+    let subtitleColor: Color
+
     /// Content that appears on the trailing edge of the list item.
     let trailingContent: () -> Content?
 
@@ -43,13 +49,21 @@ public struct SettingsListItem<Content: View>: View {
                             .padding(.trailing, 8)
                     }
 
-                    Text(name)
-                        .styleGuide(.body)
-                        .accessibilityIdentifier(nameAccessibilityID ?? "")
-                        .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .multilineTextAlignment(.leading)
-                        .padding(.vertical, 19)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name)
+                            .styleGuide(.body)
+                            .accessibilityIdentifier(nameAccessibilityID ?? "")
+                            .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
+
+                        if let subtitle {
+                            Text(subtitle)
+                                .styleGuide(.subheadline)
+                                .foregroundColor(subtitleColor)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .multilineTextAlignment(.leading)
+                    .padding(.vertical, subtitle == nil ? 19 : 10)
 
                     if let badgeValue {
                         BitwardenBadge(badgeValue: badgeValue)
@@ -77,6 +91,8 @@ public struct SettingsListItem<Content: View>: View {
     ///  - badgeValue: An optional string to display as the badge next to the trailing content.
     ///  - icon: The optional icon to display on the leading edge of the list item.
     ///  - nameAccessibilityID: The accessibility ID for the list item name.
+    ///  - subtitle: An optional subtitle to display below the name.
+    ///  - subtitleColor: The color of the subtitle.
     ///  - action: The action to perform when the list item is tapped.
     ///  - trailingContent: Content that appears on the trailing edge of the list item.
     ///
@@ -88,6 +104,8 @@ public struct SettingsListItem<Content: View>: View {
         badgeValue: String? = nil,
         icon: SharedImageAsset? = nil,
         nameAccessibilityID: String? = nil,
+        subtitle: String? = nil,
+        subtitleColor: Color = SharedAsset.Colors.textSecondary.swiftUIColor,
         action: @escaping () -> Void,
         @ViewBuilder trailingContent: @escaping () -> Content? = { EmptyView() },
     ) {
@@ -96,6 +114,8 @@ public struct SettingsListItem<Content: View>: View {
         self.name = name
         self.icon = icon
         self.nameAccessibilityID = nameAccessibilityID
+        self.subtitle = subtitle
+        self.subtitleColor = subtitleColor
         self.trailingContent = trailingContent
         self.action = action
     }

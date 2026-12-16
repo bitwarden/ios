@@ -179,6 +179,17 @@ struct BillingCoordinatorTests {
         #expect(action.type == .pushed)
     }
 
+    /// `navigate(to:)` with `.premiumTrialPlan` pushes the reverse Premium trial details view.
+    @Test
+    func navigate_premiumTrialPlan() throws {
+        subject.navigate(to: .premiumTrialPlan)
+
+        #expect(stackNavigator.actions.count == 1)
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .pushed)
+        #expect(action.view is UIHostingController<PremiumTrialPlanView>)
+    }
+
     /// `navigate(to:)` with `.premiumUpgrade` pushes the Premium upgrade view when the stack is non-empty
     /// (settings push flow) and hides the cancel button.
     @Test
