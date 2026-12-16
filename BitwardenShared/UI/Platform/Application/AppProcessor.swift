@@ -663,6 +663,10 @@ extension AppProcessor {
     /// - Parameter userId: The ID of the user to logout, current if `nil`.
     private func logOutAutomatically(userId: String? = nil) async {
         coordinator?.hideLoadingOverlay()
+        var userId = userId
+        if userId == nil {
+            userId = try? await services.stateService.getActiveAccountId()
+        }
         do {
             try await services.authRepository.logout(userId: userId, userInitiated: true)
         } catch {
