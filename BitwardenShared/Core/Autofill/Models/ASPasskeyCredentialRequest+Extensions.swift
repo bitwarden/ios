@@ -35,6 +35,8 @@ extension ASPasskeyCredentialRequest {
                 PublicKeyCredentialParameters.es256()
             case PublicKeyCredentialParameters.es384Algorithm:
                 PublicKeyCredentialParameters.es384()
+            case PublicKeyCredentialParameters.es512Algorithm:
+                PublicKeyCredentialParameters.es512()
             default:
                 nil
             }

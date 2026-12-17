@@ -58,6 +58,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
 
+    /// An SDK flag that allows creating ES512 (P-521) passkeys.
+    static let p521Passkeys = FeatureFlag(rawValue: "p521-passkeys")
+
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
 
@@ -121,6 +124,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
             .p384Passkeys,
+            .p521Passkeys,
             .passwordPreloginFromSdk,
             .sdkCipherOperations,
             .sdkManagedPinUnlock,

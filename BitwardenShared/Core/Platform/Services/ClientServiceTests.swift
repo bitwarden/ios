@@ -143,6 +143,7 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
             [
                 FeatureFlag.enableCipherKeyEncryption.rawValue: true,
                 FeatureFlag.p384Passkeys.rawValue: false,
+                FeatureFlag.p521Passkeys.rawValue: false,
             ],
         )
     }
@@ -171,6 +172,36 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
             [
                 FeatureFlag.enableCipherKeyEncryption.rawValue: true,
                 FeatureFlag.p384Passkeys.rawValue: true,
+                FeatureFlag.p521Passkeys.rawValue: false,
+            ],
+        )
+    }
+
+    /// `client(for:)` passes the server's P-521 passkeys flag to the SDK.
+    @MainActor
+    func test_client_loadFlags_p521PasskeysEnabled() async throws {
+        configService.configMocker.withResult(ServerConfig(
+            date: Date(year: 2024, month: 2, day: 14, hour: 7, minute: 50, second: 0),
+            responseModel: ConfigResponseModel(
+                communication: nil,
+                environment: nil,
+                featureStates: [:],
+                gitHash: "75238191",
+                server: nil,
+                version: "2024.4.0",
+            ),
+        ))
+        configService.featureFlagsBool[.p521Passkeys] = true
+
+        _ = try await subject.auth(for: "1")
+
+        let client = try XCTUnwrap(clientBuilder.clients.first)
+        XCTAssertEqual(
+            client.platformClient.loadFlagsReceivedFlags,
+            [
+                FeatureFlag.enableCipherKeyEncryption.rawValue: true,
+                FeatureFlag.p384Passkeys.rawValue: false,
+                FeatureFlag.p521Passkeys.rawValue: true,
             ],
         )
     }
@@ -258,6 +289,7 @@ final class ClientServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
             return client.platformClient.loadFlagsReceivedFlags == [
                 FeatureFlag.enableCipherKeyEncryption.rawValue: true,
                 FeatureFlag.p384Passkeys.rawValue: false,
+                FeatureFlag.p521Passkeys.rawValue: false,
             ]
         }
     }
