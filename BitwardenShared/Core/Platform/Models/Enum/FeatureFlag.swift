@@ -55,8 +55,14 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// An SDK flag that allows creating ML-DSA passkeys.
+    static let mlDsaPasskeys = FeatureFlag(rawValue: "ml-dsa-passkeys")
+
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
+
+    /// An SDK flag that allows creating ES512 (P-521) passkeys.
+    static let p521Passkeys = FeatureFlag(rawValue: "p521-passkeys")
 
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
@@ -120,10 +126,12 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fedrampGovRegion,
             .fillAssistTargetingRules,
             .manageDevices,
+            .mlDsaPasskeys,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
             .p384Passkeys,
+            .p521Passkeys,
             .passwordPreloginFromSdk,
             .reversePremiumTrial,
             .sdkCipherOperations,
