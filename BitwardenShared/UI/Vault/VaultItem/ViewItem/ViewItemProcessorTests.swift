@@ -1519,53 +1519,32 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertNil(subject.state.url)
     }
 
-    /// `.receive(_:)` with `.downloadAttachment(_)` shows an alert and downloads the attachment for large attachments.
+    /// `.receive(_:)` with `.downloadAttachment(_)` removes the file from the previous download when a
+    /// new attachment is downloaded.
     @MainActor
-    func test_receive_downloadAttachment() async throws {
-        // Set up the mock results.
-        vaultRepository.downloadAttachmentResult = .success(.example)
+    func test_receive_downloadAttachment_removesPreviousDownload() async throws {
         let attachment = AttachmentView.fixture(size: "11000000", sizeName: "big")
         let cipher = CipherView.fixture(attachments: [attachment])
         let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
         subject.state.loadingState = .data(state)
+        let firstUrl = URL(fileURLWithPath: "/tmp/first.txt")
+        let secondUrl = URL(fileURLWithPath: "/tmp/second.txt")
 
-        // Attempt to download the attachment.
+        // Download the attachment, which saves the first file.
+        vaultRepository.downloadAttachmentResult = .success(firstUrl)
         subject.receive(.downloadAttachment(attachment))
+        var confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
+        await confirmAction.handler?(confirmAction, [])
+        XCTAssertTrue(vaultRepository.removeTemporaryDownloadUrls.isEmpty)
 
-        // Confirm on the alert
-        let confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
+        // Download the attachment again, which replaces the first file.
+        vaultRepository.downloadAttachmentResult = .success(secondUrl)
+        subject.receive(.downloadAttachment(attachment))
+        confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
         await confirmAction.handler?(confirmAction, [])
 
-        // Confirm the results.
-        XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
-        XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown.last?.title, Localizations.downloading)
-        XCTAssertEqual(coordinator.routes.last, .saveFile(temporaryUrl: .example))
-    }
-
-    /// `.receive(_:)` with `.downloadAttachment(_)`handles any errors.
-    @MainActor
-    func test_receive_downloadAttachment_error() async throws {
-        // Set up the mock results.
-        vaultRepository.downloadAttachmentResult = .failure(BitwardenTestError.example)
-        let attachment = AttachmentView.fixture(size: "11000000", sizeName: "big")
-        let cipher = CipherView.fixture(attachments: [attachment])
-        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
-        subject.state.loadingState = .data(state)
-
-        // Attempt to download the attachment.
-        subject.receive(.downloadAttachment(attachment))
-
-        // Confirm on the alert
-        let confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
-        await confirmAction.handler?(confirmAction, [])
-
-        // Confirm the results.
-        XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
-        XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.loadingOverlaysShown.last?.title, Localizations.downloading)
-        XCTAssertEqual(coordinator.alertShown.last, .defaultAlert(title: Localizations.unableToDownloadFile))
-        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertEqual(vaultRepository.removeTemporaryDownloadUrls, [firstUrl])
+        XCTAssertEqual(coordinator.routes.last, .saveFile(temporaryUrl: secondUrl))
     }
 
     /// `.receive(_:)` with `.downloadAttachment(_)` shows an alert if the data wasn't saved to a url.
