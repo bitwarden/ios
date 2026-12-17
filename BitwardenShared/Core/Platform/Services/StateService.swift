@@ -1582,9 +1582,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     /// A service used to access data in the keychain.
     let keychainRepository: KeychainRepository
 
-    /// Provides the present time for time-based calculations.
-    let timeProvider: TimeProvider
-
     /// A service used to access user session data in the keychain.
     private let userSessionKeychainRepository: UserSessionKeychainRepository
 
@@ -1609,7 +1606,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     ///  - dataStore: The data store that handles performing data requests.
     ///  - errorReporter: The service used by the application to report non-fatal errors.
     ///  - keychainRepository: A service used to access data in the keychain.
-    ///  - timeProvider: Provides the present time for time-based calculations.
     ///  - userSessionKeychainRepository: A service used to access user session data in the keychain.
     ///
     init(
@@ -1617,14 +1613,12 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         dataStore: DataStore,
         errorReporter: ErrorReporter,
         keychainRepository: KeychainRepository,
-        timeProvider: TimeProvider,
         userSessionKeychainRepository: UserSessionKeychainRepository,
     ) {
         self.appSettingsStore = appSettingsStore
         self.dataStore = dataStore
         self.errorReporter = errorReporter
         self.keychainRepository = keychainRepository
-        self.timeProvider = timeProvider
         self.userSessionKeychainRepository = userSessionKeychainRepository
 
         appThemeSubject = CurrentValueSubject(AppTheme(appSettingsStore.appTheme))
