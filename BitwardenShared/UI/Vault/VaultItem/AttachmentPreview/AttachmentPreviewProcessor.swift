@@ -91,7 +91,7 @@ class AttachmentPreviewProcessor: StateProcessor<
     ///
     private func canSaveDownloadedFile(at temporaryUrl: URL) -> Bool {
         switch state.content {
-        case .image:
+        case .animatedImage, .image:
             true
         case .fileError, .fileTooLarge, .unsupportedFileType:
             FileManager.default.fileExists(atPath: temporaryUrl.path)
@@ -146,7 +146,7 @@ class AttachmentPreviewProcessor: StateProcessor<
     private func restoreTemporaryFileIfNeeded(at temporaryUrl: URL) throws {
         let data: Data
         switch state.content {
-        case let .image(imageData):
+        case let .animatedImage(imageData), let .image(imageData):
             data = imageData
         case .fileError, .fileTooLarge, .unsupportedFileType:
             return
