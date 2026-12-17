@@ -152,6 +152,27 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertEqual(syncService.fetchUpsertSyncCipherData?.userId, "1")
     }
 
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` ignores a notification with a
+    /// type the app doesn't recognize, and reports the unrecognized type.
+    func test_messageReceived_unknownType() async throws {
+        stateService.setIsAuthenticated()
+        appIDSettingsStore.appID = "10"
+        let message: [AnyHashable: Any] = [
+            "data": [
+                "type": 99,
+                "payload": "{\"UserId\":\"1\"}",
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertFalse(syncService.didFetchSync)
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [UnknownEnumValueError(enumName: "NotificationType", rawValue: "99")],
+        )
+    }
+
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles messages appropriately.
     func test_messageReceived_syncCipherCreate() async throws {
         // Set up the mock data.
@@ -646,6 +667,37 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
         XCTAssertEqual(authRepository.logoutUserId, activeAccount.profile.userId)
         XCTAssertTrue(delegate.routeToLandingCalled)
+    }
+
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` logs the user out for a logout
+    /// reason the app doesn't recognize, and reports the unrecognized reason.
+    @MainActor
+    func test_messageReceived_logout_activeUser_unknownReason() async throws {
+        let activeAccount = Account.fixture()
+        configService.featureFlagsBool[.noLogoutOnKdfChange] = true
+        stateService.setIsAuthenticated()
+        stateService.accounts = [activeAccount]
+
+        let message: [AnyHashable: Any] = [
+            "data": [
+                "type": NotificationType.logOut.rawValue,
+                "payload": """
+                {
+                    "UserId": "\(activeAccount.profile.userId)",
+                    "Reason": -2
+                }
+                """,
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertEqual(authRepository.logoutUserId, activeAccount.profile.userId)
+        XCTAssertTrue(delegate.routeToLandingCalled)
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [UnknownEnumValueError(enumName: "PushNotificationLogOutReason", rawValue: "-2")],
+        )
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and

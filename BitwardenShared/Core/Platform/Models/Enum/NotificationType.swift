@@ -2,7 +2,7 @@
 
 /// An enum representing the types of push notification data the app might receive.
 ///
-enum NotificationType: Int, Codable {
+enum NotificationType: Int {
     case syncCipherUpdate = 0
     case syncCipherCreate = 1
     case syncLoginDelete = 2

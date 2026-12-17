@@ -45,6 +45,21 @@ class PushNotificationDataTests: BitwardenTestCase {
         }
     }
 
+    /// `init(userInfo:)` decodes a type the app doesn't recognize as `nil`, preserving the raw value.
+    func test_initUserInfo_unknownType() throws {
+        let userInfo: [AnyHashable: Any] = [
+            "data": [
+                "payload": "test-payload",
+                "type": 99,
+            ] as [AnyHashable: Any],
+        ]
+
+        let subject = try PushNotificationData(userInfo: userInfo)
+
+        XCTAssertNil(subject.type)
+        XCTAssertEqual(subject.$type, .unknown(99))
+    }
+
     /// `init(userInfo:)` throws `missingDataDictionary` when the `"data"` key is absent.
     func test_initUserInfo_missingDataKey() {
         let userInfo: [AnyHashable: Any] = ["other": "value"]
@@ -145,7 +160,7 @@ class PushNotificationDataTests: BitwardenTestCase {
         let data: LogoutNotification = try subject.data()
         XCTAssertEqual(data, LogoutNotification(
             date: Date(year: 2025, month: 10, day: 1),
-            reason: .unknown,
+            reason: nil,
             userId: "12345",
         ))
     }
@@ -167,7 +182,7 @@ class PushNotificationDataTests: BitwardenTestCase {
         let data: LogoutNotification = try subject.data()
         XCTAssertEqual(data, LogoutNotification(
             date: Date(year: 2025, month: 10, day: 1),
-            reason: .kdfChange,
+            reason: .known(.kdfChange),
             userId: "12345",
         ))
     }
@@ -187,13 +202,10 @@ class PushNotificationDataTests: BitwardenTestCase {
         )
 
         let data: LogoutNotification = try subject.data()
-        var expected = LogoutNotification(
+        XCTAssertEqual(data, LogoutNotification(
             date: Date(year: 2025, month: 10, day: 1),
-            reason: .unknown,
+            reason: .unknown(-2),
             userId: "12345",
-        )
-        expected.$reason = .unknown(-2)
-        XCTAssertEqual(data, expected)
-        XCTAssertEqual(data.reason, .unknown)
+        ))
     }
 }

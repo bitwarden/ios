@@ -199,9 +199,11 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
 
             // Proceed to treat the message as new notification.
             guard try await stateService.isAuthenticated(),
-                  let notificationData = try await decodePayload(message),
-                  let type = notificationData.type
+                  let notificationData = try await decodePayload(message)
             else { return }
+            // Throws an `UnknownEnumValueError` for a type the app doesn't recognize, which is
+            // reported below and the notification ignored.
+            let type = try notificationData.$type.requireKnown()
             let userId = try await stateService.getActiveAccountId()
 
             Logger.application.debug("Notification received: \(message, privacy: .public)")
@@ -241,8 +243,12 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
                 try await syncService.fetchSync(forceSync: true)
             case .logOut:
                 let data: LogoutNotification = try notificationData.data()
+                if let error = UnknownEnumValueError(data.reason) {
+                    // Log the user out for an unrecognized reason, but report it.
+                    errorReporter.log(error: error)
+                }
 
-                if data.reason == .kdfChange,
+                if data.reason?.knownValue == .kdfChange,
                    // TODO: PM-26960 Remove user ID check with noLogoutOnKdfChange feature flag.
                    data.userId == userId,
                    await configService.getFeatureFlag(.noLogoutOnKdfChange) {

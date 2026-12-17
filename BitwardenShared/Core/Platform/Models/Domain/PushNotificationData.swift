@@ -12,8 +12,8 @@ struct PushNotificationData: Codable {
     /// The payload of the push notification.
     let payload: String?
 
-    /// The type of notification.
-    let type: NotificationType?
+    /// The type of notification, or `nil` if the server sent a type the app doesn't recognize.
+    @OpenEnumValue var type: NotificationType?
 
     // MARK: Methods
 
@@ -142,16 +142,9 @@ struct LogoutNotification: Codable, Equatable {
     // MARK: Types
 
     /// The reason why a user is being logged out.
-    enum PushNotificationLogOutReason: Int, Codable, DefaultValueProvider {
+    enum PushNotificationLogOutReason: Int {
         /// The logout was triggered by a KDF setting change.
         case kdfChange = 0
-
-        /// An unknown or unimplemented reason.
-        case unknown = -1
-
-        static var defaultValue: Self {
-            .unknown
-        }
     }
 
     // MARK: Properties
@@ -159,8 +152,8 @@ struct LogoutNotification: Codable, Equatable {
     /// The date of the notification.
     let date: Date?
 
-    /// The reason why the user is being logged out.
-    @DefaultValue var reason: PushNotificationLogOutReason
+    /// The reason why the user is being logged out, or `nil` if the server didn't send one.
+    let reason: OpenEnum<PushNotificationLogOutReason>?
 
     /// The user id that needs to be updated.
     let userId: String
