@@ -178,6 +178,24 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
+    /// The downloaded attachments are deleted when the app is backgrounded, so that decrypted files aren't
+    /// left on disk.
+    @MainActor
+    func test_appBackgrounded_removesAttachments() throws {
+        let userId = UUID().uuidString
+        let attachmentUrl = FileManager.default.attachmentsUrl(for: userId).appendingPathComponent("file.txt")
+        try FileManager.default.createDirectory(
+            at: attachmentUrl.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data("attachment".utf8).write(to: attachmentUrl)
+
+        notificationCenterService.didEnterBackgroundSubject.send()
+        waitFor(didEnterBackgroundCalled == 1)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentUrl.path))
+    }
+
     /// The user's last active time is updated when the app is backgrounded.
     @MainActor
     func test_appBackgrounded_setLastActiveTime() {
@@ -1433,6 +1451,50 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         await subject.start(appContext: .mainApp, navigator: rootNavigator, window: nil)
 
         XCTAssertEqual(stateService.accountSetupAutofill, ["1": .complete])
+    }
+
+    /// `start(appContext:navigator:)` deletes the attachments left behind by a previous session when running
+    /// in an app extension. Extensions have their own temporary directory, so the main app can't delete them.
+    @MainActor
+    func test_start_removesAttachments_appExtension() async throws {
+        // The processor handles the initial did-enter-background event when it's created, which also deletes
+        // the attachments. Wait for it to finish so that only the cleanup when starting can delete the file.
+        try await waitForAsync { self.didEnterBackgroundCalled == 1 }
+
+        let attachmentUrl = FileManager.default.attachmentsUrl(for: UUID().uuidString)
+            .appendingPathComponent("file.txt")
+        try FileManager.default.createDirectory(
+            at: attachmentUrl.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data("attachment".utf8).write(to: attachmentUrl)
+
+        await subject.start(appContext: .appExtension, navigator: MockRootNavigator(), window: nil)
+
+        waitFor(!FileManager.default.fileExists(atPath: attachmentUrl.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentUrl.path))
+    }
+
+    /// `start(appContext:navigator:)` deletes the attachments left behind by a previous session when running
+    /// in the main app, so that decrypted files aren't left on disk after the app was force quit or crashed.
+    @MainActor
+    func test_start_removesAttachments_mainApp() async throws {
+        // The processor handles the initial did-enter-background event when it's created, which also deletes
+        // the attachments. Wait for it to finish so that only the cleanup when starting can delete the file.
+        try await waitForAsync { self.didEnterBackgroundCalled == 1 }
+
+        let attachmentUrl = FileManager.default.attachmentsUrl(for: UUID().uuidString)
+            .appendingPathComponent("file.txt")
+        try FileManager.default.createDirectory(
+            at: attachmentUrl.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data("attachment".utf8).write(to: attachmentUrl)
+
+        await subject.start(appContext: .mainApp, navigator: MockRootNavigator(), window: nil)
+
+        waitFor(!FileManager.default.fileExists(atPath: attachmentUrl.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentUrl.path))
     }
 
     /// `switchAccountsForLoginRequest(to:showAlert:)` has the coordinator switch to the specified
