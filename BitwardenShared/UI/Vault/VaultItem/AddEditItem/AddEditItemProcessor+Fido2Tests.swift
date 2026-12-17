@@ -50,7 +50,7 @@ class AddEditItemProcessorFido2Tests: BitwardenTestCase {
         policyService = MockPolicyService()
         reviewPromptService = MockReviewPromptService()
         stateService = MockStateService()
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
 

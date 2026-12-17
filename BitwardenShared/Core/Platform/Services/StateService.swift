@@ -977,6 +977,15 @@ extension StateService {
         try await getAccountSetupVaultUnlock(userId: getActiveAccountId())
     }
 
+    /// Gets the creation date of the active account.
+    ///
+    /// - Returns: The creation date of the active account, or `nil` if there is no active account
+    ///     or its creation date is unknown.
+    ///
+    func getActiveAccountCreationDate() async -> Date? {
+        try? await getActiveAccount().profile.creationDate
+    }
+
     /// Gets the active account id.
     ///
     /// - Returns: The active user id.

@@ -579,4 +579,4 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(!activeAccountVisible)
         #expect(otherAccountVisible)
     }
-} // swiftlint:disable:this file_length
+}
