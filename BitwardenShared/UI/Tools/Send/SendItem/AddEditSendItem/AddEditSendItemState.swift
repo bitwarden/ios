@@ -71,6 +71,9 @@ struct AddEditSendItemState: Equatable, Sendable {
     /// A flag indicating if the password is visible.
     var isPasswordVisible = false
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive = false
+
     /// Whether the user has a Premium account.
     var hasPremium = false
 

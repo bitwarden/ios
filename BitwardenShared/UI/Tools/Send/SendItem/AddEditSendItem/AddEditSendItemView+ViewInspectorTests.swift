@@ -286,6 +286,20 @@ class AddEditSendItemViewTests: BitwardenTestCase {
         )
     }
 
+    /// The "Included in your trial" label shows with the Specific people access type while the
+    /// user's reverse Premium trial is running, and not with other access types.
+    @MainActor
+    func test_whoCanView_includedInYourTrial() throws {
+        processor.state.accessType = .specificPeople
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.accessType = .anyoneWithLink
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+    }
+
     /// Tapping the add email button sends the `.addRecipientEmail` action.
     @MainActor
     func test_addEmailButton_tap() throws {
