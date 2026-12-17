@@ -66,7 +66,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultTimeoutService = MockVaultTimeoutService()
 
         deviceAuthKeyService.deviceAuthKeyPublisherReturnValue = deviceAuthKeySubject.eraseToAnyPublisher()
@@ -315,7 +315,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         )
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
-        totpService.copyTotpIfPossibleError = BitwardenTestError.example
+        totpService.copyTotpIfPossibleThrowableError = BitwardenTestError.example
 
         let credential = try await subject.provideCredential(
             for: "1",
@@ -404,7 +404,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
                 ),
             ),
         )
-        totpService.copyTotpIfPossibleError = BitwardenTestError.example
+        totpService.copyTotpIfPossibleThrowableError = BitwardenTestError.example
         fido2AuthenticatorMock.getAssertionReturnValue = expectedAssertionResult
 
         let result = try await subject.provideFido2Credential(
@@ -933,7 +933,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
         clientService.mockVault.generateTOTPCodeResult = .success("123456")
-        totpService.isTotpAuthorizedResult = true
+        totpService.isTotpAuthorizedReturnValue = true
 
         let credential = try await subject.provideOTPCredential(
             for: "1",
@@ -955,7 +955,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         )
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
 
         await assertAsyncThrows(error: ASExtensionError(.credentialIdentityNotFound)) {
             _ = try await subject.provideOTPCredential(
