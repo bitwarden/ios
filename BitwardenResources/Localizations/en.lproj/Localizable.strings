@@ -173,6 +173,7 @@
 "Attachments" = "Attachments";
 "UnableToDownloadFile" = "Unable to download file.";
 "Downloading" = "Downloading…";
+"OpeningPreview" = "Opening preview…";
 "PlayAnimation" = "Play animation";
 "PauseAnimation" = "Pause animation";
 /* %1$@ is the uppercased file extension of the attachment, e.g. "PDF". */
@@ -190,7 +191,7 @@
 "CopyTotp" = "Copy TOTP";
 "CopyTotpAutomaticallyDescription" = "If a login has an authenticator key, copy the TOTP verification code to your clipboard when you autofill the login.";
 "CopyTotpAutomatically" = "Copy TOTP automatically";
-"AttachementAdded" = "Attachment added";
+"AttachmentAdded" = "Attachment added";
 "AttachmentDeleted" = "Attachment deleted";
 "ChooseFile" = "Choose file";
 "File" = "File";
