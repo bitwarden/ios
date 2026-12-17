@@ -336,6 +336,11 @@ struct AddEditSendItemView: View { // swiftlint:disable:this type_body_length
                     send: AddEditSendItemAction.accessTypeChanged,
                 ),
             )
+            .optionSubtitle { accessType in
+                accessType == .specificPeople && store.state.isPremiumTrialActive
+                    ? Localizations.includedInYourTrial
+                    : nil
+            }
             .disabled(store.state.isAccessTypeEnforcedByPolicy)
 
             whoCanViewContent
@@ -349,12 +354,6 @@ struct AddEditSendItemView: View { // swiftlint:disable:this type_body_length
         case .anyoneWithLink:
             EmptyView()
         case .specificPeople:
-            if store.state.isPremiumTrialActive {
-                PremiumTrialLabel()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
-            }
             recipientEmailsList
         case .anyoneWithPassword:
             if store.state.isPasswordFieldDisabled {
