@@ -345,6 +345,7 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
             )
         case .login:
             ViewLoginItemView(
+                isPremiumTrialActive: store.state.isPremiumTrialActive,
                 store: store.child(
                     state: { _ in store.state.loginState },
                     mapAction: { $0 },

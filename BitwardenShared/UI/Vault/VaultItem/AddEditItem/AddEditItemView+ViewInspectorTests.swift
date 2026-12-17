@@ -49,6 +49,20 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .newUriPressed)
     }
 
+    /// The item menu labels Attachments and Archive as included in the trial while the user's
+    /// reverse Premium trial is running.
+    @MainActor
+    func test_includedInYourTrial_itemMenu() throws {
+        processor.state = try XCTUnwrap(CipherItemState(existing: .fixture(id: "1"), hasPremium: true))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        let labels = try subject.inspect().findAll(ViewType.Text.self) { text in
+            try text.string() == Localizations.includedInYourTrial
+        }
+        XCTAssertEqual(labels.count, 2)
+    }
+
     /// Tapping the cancel button dispatches the `.dismissPressed` action.
     @MainActor
     func test_cancelButton_tap() throws {

@@ -104,6 +104,9 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
     /// Whether it's showing multiple collections or not.
     var isShowingMultipleCollections: Bool = false
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     var isVfo1FoundationFeatureFlagEnabled = false
 

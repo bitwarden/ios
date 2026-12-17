@@ -67,6 +67,20 @@ class SendListViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.effects.last, .addItemPressed(.text))
     }
 
+    /// The file type in the add item floating action menu is labeled as included in the trial
+    /// while the user's reverse Premium trial is running, and the text type isn't.
+    @MainActor
+    func test_addItemFloatingActionMenu_includedInYourTrial() throws {
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+
+        let fileButton = try subject.inspect().find(asyncButton: Localizations.file)
+        XCTAssertNoThrow(try fileButton.find(text: Localizations.includedInYourTrial))
+        let textButton = try subject.inspect().find(asyncButton: Localizations.text)
+        XCTAssertThrowsError(try textButton.find(text: Localizations.includedInYourTrial))
+    }
+
     /// Tapping the add item floating action menu and selecting the file type performs the `.addItemPressed` effect.
     @MainActor
     func test_addItemFloatingActionMenu_file_tap() async throws {
