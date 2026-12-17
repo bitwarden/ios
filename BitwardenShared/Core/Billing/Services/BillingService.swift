@@ -118,6 +118,21 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func premiumStatusChanged() async
 
+    /// Returns the length in days of the active account's reverse Premium trial, from the
+    /// account's creation date to the trial's end date.
+    ///
+    /// - Returns: The length of the trial in days, or `nil` if it can't be derived.
+    ///
+    func premiumTrialLengthDays() async -> Int?
+
+    /// Returns the state of the active account's reverse Premium trial for display.
+    ///
+    /// - Returns: The state of the trial, or `.noTrial` if the reverse Premium trial feature flag
+    ///   is off, the account has Premium personally or from an organization, or the state can't
+    ///   be read.
+    ///
+    func premiumTrialState() async -> PremiumTrialState
+
     /// Derives an account's position in the Premium upgrade lifecycle from its Premium status
     /// and its persisted pending flag.
     ///
@@ -158,6 +173,10 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func setPlanBadgeDismissed() async
 
+    /// Sets the reverse Premium trial welcome as shown for the active account.
+    ///
+    func setPremiumTrialWelcomeShown() async
+
     /// Sets the Premium upgrade banner as dismissed for the active account, so it is not shown again.
     ///
     func setPremiumUpgradeBannerDismissed() async throws
@@ -165,6 +184,14 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// Sets the "Upgraded to Premium" action card as dismissed and clears its visibility flag.
     ///
     func setUpgradedToPremiumActionCardDismissed() async
+
+    /// Returns whether the reverse Premium trial welcome should be shown to the active account:
+    /// its trial is running with more than `Constants.premiumTrialEndingSoonDaysLeft` days left
+    /// and the welcome hasn't been shown on this device.
+    ///
+    /// - Returns: Whether the reverse Premium trial welcome should be shown.
+    ///
+    func shouldShowPremiumTrialWelcome() async -> Bool
 
     /// Gets whether the subscription attention action card should be shown for the active account.
     ///
@@ -551,5 +578,52 @@ class DefaultBillingService: BillingService {
         }
         let hasPremium = await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
         premiumCheckoutStatusSubject.send(hasPremium ? .confirmed : .pending)
+    }
+}
+
+// MARK: - Reverse Premium Trial
+
+extension DefaultBillingService {
+    func premiumTrialLengthDays() async -> Int? {
+        // The server sets the trial's end date from the account's creation date in UTC.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        guard case let .active(_, endDate) = await premiumTrialState(),
+              let creationDate = try? await stateService.getActiveAccount().profile.creationDate,
+              let days = calendar.dateComponents([.day], from: creationDate, to: endDate).day,
+              days > 0
+        else {
+            return nil
+        }
+        return days
+    }
+
+    func premiumTrialState() async -> PremiumTrialState {
+        if await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: nil) {
+            return .noTrial
+        }
+        return await premiumStatusService.premiumTrialState(userId: nil)
+    }
+
+    func setPremiumTrialWelcomeShown() async {
+        do {
+            try await billingStateService.setPremiumTrialWelcomeShown(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func shouldShowPremiumTrialWelcome() async -> Bool {
+        guard case let .active(daysLeft, _) = await premiumTrialState(),
+              daysLeft > Constants.premiumTrialEndingSoonDaysLeft
+        else {
+            return false
+        }
+        do {
+            return try await !billingStateService.getPremiumTrialWelcomeShown(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
     }
 }

@@ -166,7 +166,22 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
     func test_importLoginsActionCard_visible() async throws {
         processor.state.importLoginsSetupProgress = .incomplete
         processor.state.loadingState = .data([])
-        XCTAssertNoThrow(try subject.inspect().find(actionCard: Localizations.importSavedLogins))
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
+    }
+
+    /// The import logins action card mentions Premium features while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_importLoginsActionCard_premiumTrial() async throws {
+        processor.state.importLoginsSetupProgress = .incomplete
+        processor.state.isPremiumTrialActive = true
+        processor.state.loadingState = .data([])
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(
+            try actionCard.find(text: Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong),
+        )
+        XCTAssertThrowsError(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
     }
 
     /// Tapping the dismiss button in the import logins action card sends the

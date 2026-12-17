@@ -429,6 +429,17 @@ class VaultCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertEqual(module.billingCoordinator.routes, [.premiumUpgrade])
     }
 
+    /// `navigate(to:)` with `.premiumTrialWelcome` presents the reverse Premium trial welcome
+    /// screen via the billing coordinator.
+    @MainActor
+    func test_navigateTo_premiumTrialWelcome() throws {
+        subject.navigate(to: .premiumTrialWelcome(trialLengthDays: 30))
+
+        let action = try XCTUnwrap(stackNavigator.actions.last)
+        XCTAssertEqual(action.type, .presented)
+        XCTAssertEqual(module.billingCoordinator.routes, [.premiumTrialWelcome(trialLengthDays: 30)])
+    }
+
     /// `navigate(to:)` with `.premiumUpgradeComplete` presents a standalone Premium upgrade
     /// complete screen via the billing coordinator.
     @MainActor
