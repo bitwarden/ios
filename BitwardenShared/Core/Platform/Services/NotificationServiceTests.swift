@@ -964,6 +964,31 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertEqual(delegate.showLoginRequestRequest, .fixture(id: "requestId"))
     }
 
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` doesn't handle a tapped alert
+    /// push notification as a login request if the app doesn't recognize its type.
+    @MainActor
+    func test_messageReceived_notificationTapped_alertNotification_unknownType() async throws {
+        stateService.setIsAuthenticated()
+        stateService.accounts = [.fixture(), .fixture(profile: .fixture(userId: "differentUser"))]
+        stateService.activeAccount = .fixture()
+        appIDSettingsStore.appID = "10"
+        nonisolated(unsafe) let message: [AnyHashable: Any] = [
+            "aps": ["alert": ["title": "Title", "body": "Body"]],
+            "data": [
+                "type": 99,
+                "payload": "{\"Id\":\"1\",\"UserId\":\"differentUser\"}",
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: true)
+
+        XCTAssertNil(delegate.switchAccountsAccount)
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [UnknownEnumValueError(enumName: "NotificationType", rawValue: "99")],
+        )
+    }
+
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles errors.
     @MainActor
     func test_messageReceived_notificationTapped_error() async throws {

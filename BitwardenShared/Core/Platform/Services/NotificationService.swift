@@ -454,7 +454,9 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
             // notification service extension). These don't carry a `notificationData` key, so the
             // push payload is decoded directly.
             do {
-                guard let notificationData = try await decodePayload(message) else { return false }
+                guard let notificationData = try await decodePayload(message),
+                      notificationData.type == .authRequest
+                else { return false }
                 let loginRequest: LoginRequestNotification = try notificationData.data()
                 await handleNotificationTapped(
                     LoginRequestPushNotification(
