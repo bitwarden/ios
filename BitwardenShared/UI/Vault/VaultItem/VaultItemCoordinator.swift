@@ -119,12 +119,16 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
             )
         case let .attachments(cipher):
             showAttachments(for: cipher)
+        case let .attachmentPreview(state):
+            showAttachmentPreview(state: state)
         case let .cloneItem(cipher, hasPremium):
             showCloneItem(for: cipher, delegate: context as? CipherItemOperationDelegate, hasPremium: hasPremium)
         case let .dismiss(onDismiss):
             stackNavigator?.dismiss(animated: true, completion: {
                 onDismiss?.action()
             })
+        case .dismissPresented:
+            stackNavigator?.rootViewController?.topmostViewController().dismiss(animated: true)
         case let .editCollections(cipher):
             showEditCollections(cipher: cipher, delegate: context as? EditCollectionsProcessorDelegate)
         case let .editItem(cipher, hasPremium):
@@ -238,6 +242,19 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         let store = Store(processor: processor)
         let view = AddEditItemView(store: store)
         stackNavigator?.replace(view)
+    }
+
+    /// Shows the attachment preview screen.
+    ///
+    /// - Parameter state: The initial state of the attachment preview screen.
+    ///
+    private func showAttachmentPreview(state: AttachmentPreviewState) {
+        let processor = AttachmentPreviewProcessor(
+            coordinator: asAnyCoordinator(),
+            services: services,
+            state: state,
+        )
+        stackNavigator?.present(AttachmentPreviewView(store: Store(processor: processor)))
     }
 
     /// Shows the attachments screen.
