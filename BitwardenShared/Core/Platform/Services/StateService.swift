@@ -2494,6 +2494,42 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPlanBadgeDismissed(dismissed, userId: userId)
     }
 
+    // MARK: Premium Trial End Acknowledged
+
+    func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialEndAcknowledged(userId: userId)
+    }
+
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(acknowledged, userId: userId)
+    }
+
+    // MARK: Premium Trial Last Day Alert Shown
+
+    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialLastDayAlertShown(userId: userId)
+    }
+
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialLastDayAlertShown(shown, userId: userId)
+    }
+
+    // MARK: Premium Trial Welcome Shown
+
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialWelcomeShown(userId: userId)
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialWelcomeShown(shown, userId: userId)
+    }
+
     // MARK: Premium Upgrade Banner
 
     func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
@@ -2650,6 +2686,13 @@ extension DefaultStateService {
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {
         let userId = try getActiveAccountUserId()
         appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
+    }
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(false, userId: userId)
+        appSettingsStore.setPremiumTrialLastDayAlertShown(false, userId: userId)
+        appSettingsStore.setPremiumTrialWelcomeShown(false, userId: userId)
     }
 }
 

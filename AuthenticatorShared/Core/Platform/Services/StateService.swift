@@ -104,6 +104,8 @@ extension StateService {
     func clearMasterPasswordUnlockForActiveAccount() async throws {}
 
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {}
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {}
 }
 
 // MARK: - StateServiceError
