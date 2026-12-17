@@ -114,6 +114,28 @@ struct AttachmentsView: View {
         }
     }
 
+    /// The file name and size of an existing attachment.
+    ///
+    /// - Parameter attachment: The attachment to display.
+    ///
+    private func attachmentDetails(_ attachment: AttachmentView) -> some View {
+        HStack {
+            Text(attachment.fileName ?? "")
+                .styleGuide(.body)
+                .foregroundStyle(SharedAsset.Colors.textPrimary.swiftUIColor)
+                .lineLimit(1)
+
+            Spacer()
+
+            if let sizeName = attachment.sizeName {
+                Text(sizeName)
+                    .styleGuide(.body)
+                    .foregroundStyle(SharedAsset.Colors.textSecondary.swiftUIColor)
+                    .lineLimit(1)
+            }
+        }
+    }
+
     /// A row to display an existing attachment.
     ///
     /// - Parameters:
@@ -123,18 +145,19 @@ struct AttachmentsView: View {
     private func attachmentRow(_ attachment: AttachmentView, hasDivider: Bool) -> some View {
         BitwardenField {
             HStack {
-                Text(attachment.fileName ?? "")
-                    .styleGuide(.body)
-                    .foregroundStyle(SharedAsset.Colors.textPrimary.swiftUIColor)
-                    .lineLimit(1)
-
-                Spacer()
-
-                if let sizeName = attachment.sizeName {
-                    Text(sizeName)
-                        .styleGuide(.body)
-                        .foregroundStyle(SharedAsset.Colors.textSecondary.swiftUIColor)
-                        .lineLimit(1)
+                if store.state.isPreviewAvailable {
+                    attachmentDetails(attachment)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            store.send(.attachmentTapped(attachment))
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction {
+                            store.send(.attachmentTapped(attachment))
+                        }
+                } else {
+                    attachmentDetails(attachment)
                 }
 
                 Button {
@@ -146,6 +169,7 @@ struct AttachmentsView: View {
                 .accessibilityLabel(Localizations.delete)
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("AttachmentRow")
     }
 }

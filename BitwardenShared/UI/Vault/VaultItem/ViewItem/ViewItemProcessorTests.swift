@@ -14,6 +14,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     // MARK: Properties
 
     var application: MockApplication!
+    var attachmentPreviewHelper: MockAttachmentPreviewHelper!
     var authRepository: MockAuthRepository!
     var billingRepository: MockBillingRepository!
     var billingService: MockBillingService!
@@ -36,6 +37,8 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     override func setUp() {
         super.setUp()
         application = MockApplication()
+        attachmentPreviewHelper = MockAttachmentPreviewHelper()
+        attachmentPreviewHelper.isPreviewAvailable = true
         authRepository = MockAuthRepository()
         billingRepository = MockBillingRepository()
         billingService = MockBillingService()
@@ -67,6 +70,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
             vaultRepository: vaultRepository,
         )
         subject = ViewItemProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             itemId: "id",
@@ -80,6 +84,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     override func tearDown() {
         super.tearDown()
         application = nil
+        attachmentPreviewHelper = nil
         authRepository = nil
         billingRepository = nil
         billingService = nil
@@ -175,6 +180,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
             vaultRepository: vaultRepository,
         )
         subject = ViewItemProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             itemId: "id",
@@ -1564,6 +1570,44 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         subject.state.url = .example
         subject.receive(.clearURL)
         XCTAssertNil(subject.state.url)
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` delegates to the attachment preview helper
+    /// with the attachment and cipher.
+    @MainActor
+    func test_receive_attachmentTapped() throws {
+        let attachment = AttachmentView.fixture(size: "11000000", sizeName: "big")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        subject.state.loadingState = .data(state)
+
+        subject.receive(.attachmentTapped(attachment))
+
+        waitFor(attachmentPreviewHelper.showPreviewReceivedArguments != nil)
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.attachment, attachment)
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.cipher, cipher)
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` downloads the attachment and shows the save file
+    /// picker instead of the preview when previews aren't available, such as in an app extension.
+    @MainActor
+    func test_receive_attachmentTapped_previewUnavailable() async throws {
+        attachmentPreviewHelper.isPreviewAvailable = false
+        vaultRepository.downloadAttachmentResult = .success(.example)
+        let attachment = AttachmentView.fixture(size: "11000000", sizeName: "big")
+        let cipher = CipherView.fixture(attachments: [attachment])
+        let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        subject.state.loadingState = .data(state)
+
+        subject.receive(.attachmentTapped(attachment))
+
+        // Large attachments still require confirmation before downloading.
+        let confirmAction = try XCTUnwrap(coordinator.alertShown.last?.alertActions.first)
+        await confirmAction.handler?(confirmAction, [])
+
+        XCTAssertFalse(attachmentPreviewHelper.showPreviewCalled)
+        XCTAssertEqual(vaultRepository.downloadAttachmentAttachment, attachment)
+        XCTAssertEqual(coordinator.routes.last, .saveFile(temporaryUrl: .example))
     }
 
     /// `.receive(_:)` with `.downloadAttachment(_)` shows an alert and downloads the attachment for large attachments.
