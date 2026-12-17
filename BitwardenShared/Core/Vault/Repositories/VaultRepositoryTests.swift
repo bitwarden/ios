@@ -1274,6 +1274,28 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(result, [])
     }
 
+    /// `existingLogins(matchingUri:)` returns no logins when a matching login can't be decrypted,
+    /// rather than a partial list that could look like a single unambiguous match.
+    func test_existingLogins_decryptError() async {
+        let readable = Cipher.fixture(
+            id: "1",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        )
+        let unreadable = Cipher.fixture(
+            id: "2",
+            login: .fixture(password: "other", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        )
+        prepareExistingLoginCiphers([readable, unreadable])
+        clientCiphers.decryptClosure = { cipher in
+            guard cipher.id != "2" else { throw BitwardenTestError.example }
+            return CipherView(cipher: cipher)
+        }
+
+        let result = await subject.existingLogins(matchingUri: "https://example.com")
+
+        XCTAssertEqual(result, [])
+    }
+
     /// `existingLogins(matchingUri:)` logs the error and returns no logins when fetching
     /// the ciphers fails.
     func test_existingLogins_fetchError() async {

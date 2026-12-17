@@ -106,7 +106,8 @@ public protocol VaultRepository: AnyObject {
     /// or host match by their host. Deleted and archived logins are ignored.
     ///
     /// Errors are logged and an empty list is returned, since failing to find existing logins
-    /// shouldn't prevent the caller from saving a login.
+    /// shouldn't prevent the caller from saving a login. If a matching login can't be decrypted,
+    /// an empty list is also returned, so the caller doesn't act on a partial list of matches.
     ///
     /// - Parameter uri: The URI the logins must match.
     /// - Returns: The matching logins.
@@ -508,7 +509,9 @@ class DefaultVaultRepository {
 
         var matchingLogins = [CipherView]()
         for cipherId in candidateIds {
-            guard let cipherView = try await fetchCipher(withId: cipherId) else { continue }
+            // A matching login that can't be decrypted might be the one the caller is looking for,
+            // so return no matches rather than a partial list.
+            guard let cipherView = try await fetchCipher(withId: cipherId) else { return [] }
             matchingLogins.append(cipherView)
         }
         return matchingLogins
