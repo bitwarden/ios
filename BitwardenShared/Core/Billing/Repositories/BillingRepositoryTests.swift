@@ -11,6 +11,7 @@ import Testing
 struct BillingRepositoryTests {
     // MARK: Properties
 
+    let activeAccountStateProvider: MockActiveAccountStateProvider
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
     let now = Date(timeIntervalSince1970: 1_000_000_000)
@@ -23,6 +24,7 @@ struct BillingRepositoryTests {
     // MARK: Setup
 
     init() {
+        activeAccountStateProvider = MockActiveAccountStateProvider()
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
@@ -31,6 +33,7 @@ struct BillingRepositoryTests {
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
+            activeAccountStateProvider: activeAccountStateProvider,
             billingStateService: billingStateService,
             errorReporter: errorReporter,
             premiumStatusService: premiumStatusService,
@@ -130,7 +133,7 @@ struct BillingRepositoryTests {
     @Test
     func isPremiumUpgradeBannerAvailable_noCreationDate() async {
         setUpAvailableBanner()
-        billingStateService.getActiveAccountCreationDateReturnValue = nil
+        activeAccountStateProvider.getActiveAccountCreationDateReturnValue = nil
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
@@ -144,7 +147,7 @@ struct BillingRepositoryTests {
     /// - Parameter accountAge: The age of the active account.
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
-        billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
+        activeAccountStateProvider.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
         premiumStatusService.doesAccountHavePremiumReturnValue = false
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)
