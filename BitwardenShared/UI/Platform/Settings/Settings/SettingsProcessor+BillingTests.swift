@@ -66,42 +66,42 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     @Test(arguments: [
         PlanBadgeTestCase(
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             isDismissed: false,
             isPlanBadgeShown: true,
             isRowShown: true,
         ),
         PlanBadgeTestCase(
             hasPersonalSubscription: false,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             isDismissed: false,
             isPlanBadgeShown: true,
             isRowShown: true,
         ),
         PlanBadgeTestCase(
             hasPersonalSubscription: true,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             isDismissed: false,
             isPlanBadgeShown: false,
             isRowShown: true,
         ),
         PlanBadgeTestCase(
             hasPersonalSubscription: nil,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             isDismissed: false,
             isPlanBadgeShown: false,
             isRowShown: true,
         ),
         PlanBadgeTestCase(
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             isDismissed: true,
             isPlanBadgeShown: false,
             isRowShown: true,
         ),
         PlanBadgeTestCase(
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             isDismissed: false,
             isPlanBadgeShown: false,
             isRowShown: false,
@@ -110,9 +110,9 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     func perform_appeared_planBadge(testCase: PlanBadgeTestCase) async {
         billingService.hasPersonalSubscriptionReturnValue = testCase.hasPersonalSubscription
         billingService.isPlanBadgeDismissedReturnValue = testCase.isDismissed
-        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.hasPremium
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.hasPremiumBeyondTrial
         storefrontService.isUSStorefrontReturnValue = testCase.isRowShown
-        vaultRepository.doesActiveAccountHavePremiumResult = testCase.hasPremium
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = testCase.hasPremiumBeyondTrial
 
         await subject.perform(.appeared)
 
@@ -128,7 +128,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
             isSelfHosted: true,
             isUSStorefront: true,
@@ -136,7 +136,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: false,
@@ -144,7 +144,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: nil,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -152,7 +152,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: true,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -160,7 +160,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: false,
-            hasPremium: false,
+            hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -168,7 +168,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -176,7 +176,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: true,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -184,7 +184,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: false,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -192,7 +192,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: nil,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -200,7 +200,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: true,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -208,7 +208,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: false,
-            hasPremium: true,
+            hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
             isSelfHosted: false,
             isUSStorefront: true,
@@ -219,11 +219,11 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         billingService.isSelfHostedReturnValue = testCase.isSelfHosted
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.hasPremiumPersonally
         storefrontService.isUSStorefrontReturnValue = testCase.isUSStorefront
-        vaultRepository.doesActiveAccountHavePremiumResult = testCase.hasPremium
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = testCase.hasPremiumBeyondTrial
 
         await subject.perform(.appeared)
 
-        #expect(subject.state.hasPremium == testCase.hasPremium)
+        #expect(subject.state.hasPremium == testCase.hasPremiumBeyondTrial)
         #expect(subject.state.showPlanRow == testCase.expectedShowPlanRow)
     }
 
@@ -253,7 +253,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     func perform_appeared_planRow_refreshesSubscriptionStatus(testCase: PlanRowRefreshTestCase) async {
         billingService.hasPersonalSubscriptionReturnValue = testCase.cachedSubscriptionBeforeRefresh
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
-        vaultRepository.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
         var showPlanRowBeforeRefresh: Bool?
         billingService.refreshSubscriptionStatusClosure = { _ in
             showPlanRowBeforeRefresh = subject.state.showPlanRow
@@ -266,6 +266,22 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         #expect(billingService.refreshSubscriptionStatusReceivedSubscription == nil)
         #expect(showPlanRowBeforeRefresh == testCase.expectedShowPlanRowBeforeRefresh)
         #expect(subject.state.showPlanRow == testCase.expectedShowPlanRowAfterRefresh)
+    }
+
+    /// `perform(_:)` with `.appeared` shows the Plan row and doesn't set `hasPremium` for a reverse
+    /// Premium trial user.
+    @Test
+    func perform_appeared_planRow_premiumTrial() async {
+        billingService.hasPersonalSubscriptionReturnValue = Bool?.none
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+
+        await subject.perform(.appeared)
+
+        #expect(subject.state.showPlanRow)
+        #expect(!subject.state.hasPremium)
     }
 
     // MARK: Tests - perform(.appeared) — upgraded to Premium action card
@@ -393,7 +409,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
 /// Input/output data for the `perform_appeared_planBadge` parameterized test.
 struct PlanBadgeTestCase: Sendable {
     let hasPersonalSubscription: Bool?
-    let hasPremium: Bool
+    let hasPremiumBeyondTrial: Bool
     let isDismissed: Bool
     let isPlanBadgeShown: Bool
     let isRowShown: Bool
@@ -416,7 +432,7 @@ struct PlanRowRefreshTestCase: Sendable {
 struct PlanRowTestCase: Sendable {
     let expectedShowPlanRow: Bool
     let hasPersonalSubscription: Bool?
-    let hasPremium: Bool
+    let hasPremiumBeyondTrial: Bool
     let hasPremiumPersonally: Bool
     let isSelfHosted: Bool
     let isUSStorefront: Bool

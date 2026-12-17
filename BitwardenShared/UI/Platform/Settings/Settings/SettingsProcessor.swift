@@ -209,7 +209,7 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     ///
     private func updatePlanRow() async {
         let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
-        let hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
+        let hasPremium = await services.premiumStatusService.doesActiveAccountHavePremiumBeyondTrial()
         let hasPremiumPersonally = await services.premiumStatusService.doesActiveAccountHavePremiumPersonally()
         let isPlanRowAvailable = await isPlanRowAvailable()
         state.hasPremium = hasPremium

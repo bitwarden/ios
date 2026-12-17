@@ -2330,6 +2330,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         profile.email = response.email ?? profile.email
         profile.emailVerified = response.emailVerified
         profile.name = response.name
+        profile.premiumTrialEndDate = response.premiumTrialEndDate
         profile.stamp = response.securityStamp
         profile.twoFactorEnabled = response.twoFactorEnabled
 
@@ -2470,6 +2471,11 @@ extension DefaultStateService: PremiumStatusStateService {
     func getHasPremiumPersonally(userId: String?) async throws -> Bool {
         let userId = try userId ?? getActiveAccountUserId()
         return try getAccount(userId: userId).profile.hasPremiumPersonally ?? false
+    }
+
+    func getPremiumTrialEndDate(userId: String?) async throws -> Date? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return try getAccount(userId: userId).profile.premiumTrialEndDate
     }
 }
 

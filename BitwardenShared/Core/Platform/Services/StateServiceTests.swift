@@ -2966,7 +2966,8 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(publishedValues, [true, false])
     }
 
-    /// `updateProfile(from:userId:)` updates the user's profile from the profile response.
+    /// `updateProfile(from:userId:)` updates the user's profile from the
+    /// profile response.
     func test_updateProfile() async throws {
         await subject.addAccount(
             .fixture(
@@ -2992,6 +2993,7 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 emailVerified: true,
                 name: "Other",
                 premium: true,
+                premiumTrialEndDate: Date(year: 2025, month: 1, day: 24),
                 securityStamp: "new stamp",
                 twoFactorEnabled: true,
             ),
@@ -3009,6 +3011,7 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
                     emailVerified: true,
                     hasPremiumPersonally: true,
                     name: "Other",
+                    premiumTrialEndDate: Date(year: 2025, month: 1, day: 24),
                     stamp: "new stamp",
                     twoFactorEnabled: true,
                     userId: "1",

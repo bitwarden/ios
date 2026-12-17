@@ -106,7 +106,7 @@ final class PremiumUpgradeProcessor: StateProcessor<
         defer { coordinator.hideLoadingOverlay() }
         coordinator.showLoadingOverlay(title: Localizations.loading)
         do {
-            guard await !services.premiumStatusService.doesActiveAccountHavePremium() else {
+            guard await !services.premiumStatusService.doesActiveAccountHavePremiumBeyondTrial() else {
                 coordinator.navigate(to: .dismiss)
                 return
             }

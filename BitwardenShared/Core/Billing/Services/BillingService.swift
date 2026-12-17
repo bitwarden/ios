@@ -431,7 +431,8 @@ class DefaultBillingService: BillingService {
         }
 
         // Personal Premium was ruled out above, so any Premium here is organization-granted.
-        return await premiumStatusService.doesAccountHavePremium(userId: resolvedUserId) ? .premium : .notPremium
+        let hasPremium = await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: resolvedUserId)
+        return hasPremium ? .premium : .notPremium
     }
 
     func refreshSubscriptionStatus(subscription: PremiumSubscription?) async {
