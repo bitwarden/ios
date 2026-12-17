@@ -140,37 +140,6 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         }
     }
 
-    // MARK: Premium Upgrade Eligibility
-
-    /// `isPremiumUpgradeEligible()` returns `true` when the user does not have Premium.
-    @Test
-    func isPremiumUpgradeEligible_true() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `false` when user has Premium.
-    @Test
-    func isPremiumUpgradeEligible_hasPremium() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `true` even when the banner has been dismissed,
-    /// since dismissal is a separate concern checked via `getPremiumUpgradeBannerDismissed(userId:)`.
-    @Test
-    func isPremiumUpgradeEligible_bannerDismissedDoesNotAffectEligibility() async {
-        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
-        appSettingsStore.premiumUpgradeBannerDismissedByUserId["1"] = true
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(isEligible)
-    }
-
     // MARK: Premium Upgrade Pending
 
     /// `getPremiumUpgradePending()` returns `false` when no value has been set.
@@ -426,4 +395,4 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
         #expect(!activeAccountVisible)
         #expect(otherAccountVisible)
     }
-} // swiftlint:disable:this file_length
+}

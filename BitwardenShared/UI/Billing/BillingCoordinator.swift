@@ -14,6 +14,7 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         & HasEnvironmentService
         & HasErrorReportBuilder
         & HasErrorReporter
+        & HasPremiumStatusService
         & HasStateService
 
     // MARK: Properties

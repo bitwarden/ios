@@ -95,6 +95,7 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         & HasFillAssistRepository
         & HasLocalAuthService
         & HasNotificationService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasSearchProcessorMediatorFactory
         & HasSettingsRepository

@@ -15,6 +15,7 @@ struct BillingRepositoryTests {
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
     let now = Date(timeIntervalSince1970: 1_000_000_000)
+    let premiumStatusService: MockPremiumStatusService
     let storefrontService: MockStorefrontService
     let subject: DefaultBillingRepository
     let timeProvider: MockTimeProvider
@@ -26,6 +27,7 @@ struct BillingRepositoryTests {
         activeAccountStateProvider = MockActiveAccountStateProvider()
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         storefrontService = MockStorefrontService()
         timeProvider = MockTimeProvider(.mockTime(now))
         vaultRepository = MockVaultRepository()
@@ -34,6 +36,7 @@ struct BillingRepositoryTests {
             activeAccountStateProvider: activeAccountStateProvider,
             billingStateService: billingStateService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             storefrontService: storefrontService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
@@ -88,24 +91,24 @@ struct BillingRepositoryTests {
     }
 
     /// `isPremiumUpgradeBannerAvailable()` returns `true` only when the vault has the minimum cipher count,
-    /// the user is eligible for Premium upgrade, the account is old enough, and the storefront is US.
+    /// the account is old enough, the user doesn't have Premium, and the storefront is US.
     @Test(arguments: [
-        (hasMinimumCipherCount: false, isEligible: true, isOldEnough: true, isUSStorefront: true, expected: false),
-        (hasMinimumCipherCount: true, isEligible: false, isOldEnough: true, isUSStorefront: true, expected: false),
-        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: false, isUSStorefront: true, expected: false),
-        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: true, isUSStorefront: false, expected: false),
-        (hasMinimumCipherCount: true, isEligible: true, isOldEnough: true, isUSStorefront: true, expected: true),
+        (hasMinimumCipherCount: false, hasPremium: false, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: true, isOldEnough: true, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: false, isUSStorefront: true, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: true, isUSStorefront: false, expected: false),
+        (hasMinimumCipherCount: true, hasPremium: false, isOldEnough: true, isUSStorefront: true, expected: true),
     ])
     func isPremiumUpgradeBannerAvailable_conditions(
         hasMinimumCipherCount: Bool,
-        isEligible: Bool,
+        hasPremium: Bool,
         isOldEnough: Bool,
         isUSStorefront: Bool,
         expected: Bool,
     ) async {
         setUpAvailableBanner(accountAge: isOldEnough ? Constants.premiumUpgradeBannerAccountAge : 0)
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
-        billingStateService.isPremiumUpgradeEligibleReturnValue = isEligible
+        premiumStatusService.doesAccountHavePremiumReturnValue = hasPremium
         vaultRepository.hasMinimumCipherCountResult = .success(hasMinimumCipherCount)
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
@@ -132,7 +135,7 @@ struct BillingRepositoryTests {
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
         activeAccountStateProvider.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
-        billingStateService.isPremiumUpgradeEligibleReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)
     }

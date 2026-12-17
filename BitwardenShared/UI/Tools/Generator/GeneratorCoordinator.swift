@@ -39,6 +39,7 @@ final class GeneratorCoordinator: Coordinator, HasStackNavigator {
         & HasGeneratorRepository
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasStateService
 

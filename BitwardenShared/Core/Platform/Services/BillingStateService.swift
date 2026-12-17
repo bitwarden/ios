@@ -46,15 +46,6 @@ protocol BillingStateService { // sourcery: AutoMockable
     ///
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws
 
-    // MARK: Premium Upgrade Eligibility
-
-    /// Returns whether the user meets the eligibility criteria for the Premium upgrade, other than
-    /// the account age.
-    ///
-    /// - Returns: `true` if the user is eligible for the Premium upgrade.
-    ///
-    func isPremiumUpgradeEligible() async -> Bool
-
     // MARK: Premium Upgrade Pending
 
     /// Returns whether a Premium upgrade is pending.

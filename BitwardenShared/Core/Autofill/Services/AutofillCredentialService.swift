@@ -152,6 +152,9 @@ class DefaultAutofillCredentialService {
     /// The service used to manage copy/pasting from the device's clipboard.
     private let pasteboardService: PasteboardService
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// Provides the present time.
     private let timeProvider: TimeProvider
 
@@ -188,6 +191,7 @@ class DefaultAutofillCredentialService {
     ///   - identityStore: The service used to manage the credentials available for AutoFill suggestions.
     ///   - notificationCenterService: The service used to subscribe to notification center events.
     ///   - pasteboardService: The service used to manage copy/pasting from the device's clipboard.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - stateService: The service used by the application to manage account state.
     ///   - timeProvider: Provides the present time.
     ///   - totpService: The service used by the application to validate TOTP keys and produce TOTP values.
@@ -208,6 +212,7 @@ class DefaultAutofillCredentialService {
         identityStore: CredentialIdentityStore = SafeCredentialIdentityStore(),
         notificationCenterService: NotificationCenterService,
         pasteboardService: PasteboardService,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
         timeProvider: TimeProvider,
         totpService: TOTPService,
@@ -227,6 +232,7 @@ class DefaultAutofillCredentialService {
         self.identityStore = identityStore
         self.notificationCenterService = notificationCenterService
         self.pasteboardService = pasteboardService
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
         self.timeProvider = timeProvider
         self.totpService = totpService
@@ -363,7 +369,7 @@ class DefaultAutofillCredentialService {
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
-                let accountHasPremium = await stateService.doesActiveAccountHavePremium()
+                let accountHasPremium = await premiumStatusService.doesActiveAccountHavePremium()
                 for cipher in decryptedCiphers {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
@@ -666,7 +672,7 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         var identities = [ASCredentialIdentity]()
         let decryptedCipher = try await clientService.vault().ciphers().decrypt(cipher: cipher)
 
-        let accountHasPremium = await stateService.doesActiveAccountHavePremium()
+        let accountHasPremium = await premiumStatusService.doesActiveAccountHavePremium()
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,

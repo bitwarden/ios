@@ -43,6 +43,9 @@ class DefaultBillingRepository: BillingRepository {
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used to retrieve App Store storefront information.
     private let storefrontService: StorefrontService
 
@@ -60,6 +63,7 @@ class DefaultBillingRepository: BillingRepository {
     ///   - activeAccountStateProvider: The provider used to get information about the active account.
     ///   - billingStateService: The service used to manage the app's billing state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - storefrontService: The service used to retrieve App Store storefront information.
     ///   - timeProvider: The service used to get the present time.
     ///   - vaultRepository: The repository used to manage vault data.
@@ -68,6 +72,7 @@ class DefaultBillingRepository: BillingRepository {
         activeAccountStateProvider: ActiveAccountStateProvider,
         billingStateService: BillingStateService,
         errorReporter: ErrorReporter,
+        premiumStatusService: PremiumStatusService,
         storefrontService: StorefrontService,
         timeProvider: TimeProvider,
         vaultRepository: VaultRepository,
@@ -75,6 +80,7 @@ class DefaultBillingRepository: BillingRepository {
         self.activeAccountStateProvider = activeAccountStateProvider
         self.billingStateService = billingStateService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.storefrontService = storefrontService
         self.timeProvider = timeProvider
         self.vaultRepository = vaultRepository
@@ -88,7 +94,7 @@ class DefaultBillingRepository: BillingRepository {
 
     func isPremiumUpgradeBannerAvailable() async -> Bool {
         guard await isInAppUpgradeAvailable(),
-              await billingStateService.isPremiumUpgradeEligible(),
+              await !premiumStatusService.doesActiveAccountHavePremium(),
               await isAccountOldEnoughForPremiumUpgrade()
         else { return false }
         do {

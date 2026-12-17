@@ -169,6 +169,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The service for managing the polices for the user.
     let policyService: PolicyService
 
+    /// The service used to determine whether an account has access to Premium features.
+    let premiumStatusService: PremiumStatusService
+
     /// The helper used for app rehydration.
     let rehydrationHelper: RehydrationHelper
 
@@ -306,6 +309,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - reviewPromptService: The service used by the application to manage app review prompts related data.
     ///   - pendingAppIntentActionMediator: The mediator to execute pending `AppIntent` actions.
     ///   - policyService: The service for managing the polices for the user.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - searchProcessorMediatorFactory: The factory to make `SearchProcessorMediator`s.
     ///   - sendRepository: The repository used by the application to manage send data for the UI layer.
     ///   - serverCommunicationConfigAPIService: The service used to handle server communication configuration.
@@ -380,6 +384,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         pasteboardService: PasteboardService,
         pendingAppIntentActionMediator: PendingAppIntentActionMediator,
         policyService: PolicyService,
+        premiumStatusService: PremiumStatusService,
         rehydrationHelper: RehydrationHelper,
         reviewPromptService: ReviewPromptService,
         searchProcessorMediatorFactory: SearchProcessorMediatorFactory,
@@ -453,6 +458,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.pasteboardService = pasteboardService
         self.pendingAppIntentActionMediator = pendingAppIntentActionMediator
         self.policyService = policyService
+        self.premiumStatusService = premiumStatusService
         self.rehydrationHelper = rehydrationHelper
         self.reviewPromptService = reviewPromptService
         self.searchProcessorMediatorFactory = searchProcessorMediatorFactory
@@ -705,6 +711,12 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             stateService: stateService,
         )
 
+        let premiumStatusService = DefaultPremiumStatusService(
+            errorReporter: errorReporter,
+            organizationService: organizationService,
+            premiumStatusStateService: stateService,
+        )
+
         let policyService = DefaultPolicyService(
             clientService: clientService,
             configService: configService,
@@ -847,6 +859,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let totpService = DefaultTOTPService(
             clientService: clientService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
         )
 
@@ -934,6 +947,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
         )
@@ -964,6 +978,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             clientService: clientService,
             environmentService: environmentService,
             organizationService: organizationService,
+            premiumStatusService: premiumStatusService,
             sendService: sendService,
             stateService: stateService,
             syncService: syncService,
@@ -1003,7 +1018,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
                 collectionHelper: collectionHelper,
                 configService: configService,
                 errorReporter: errorReporter,
-                stateService: stateService,
+                premiumStatusService: premiumStatusService,
             ),
             vaultListDataPreparator: DefaultVaultListDataPreparator(
                 cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
@@ -1050,6 +1065,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             folderService: folderService,
             organizationService: organizationService,
             policyService: policyService,
+            premiumStatusService: premiumStatusService,
             settingsService: settingsService,
             stateService: stateService,
             syncService: syncService,
@@ -1065,6 +1081,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             activeAccountStateProvider: stateService,
             billingStateService: stateService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             storefrontService: storefrontService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
@@ -1118,6 +1135,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             flightRecorder: flightRecorder,
             notificationCenterService: notificationCenterService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             timeProvider: timeProvider,
             totpService: totpService,
@@ -1274,6 +1292,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             pasteboardService: pasteboardService,
             pendingAppIntentActionMediator: pendingAppIntentActionMediator,
             policyService: policyService,
+            premiumStatusService: premiumStatusService,
             rehydrationHelper: rehydrationHelper,
             reviewPromptService: reviewPromptService,
             searchProcessorMediatorFactory: searchProcessorMediatorFactory,
