@@ -464,6 +464,29 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(activeAccount, account)
     }
 
+    /// `getActiveAccountCreationDate()` returns the creation date of the active account.
+    func test_getActiveAccountCreationDate() async {
+        let creationDate = Date(timeIntervalSince1970: 1_000_000_000)
+        await subject.addAccount(.fixture(profile: .fixture(creationDate: creationDate)))
+
+        let result = await subject.getActiveAccountCreationDate()
+        XCTAssertEqual(result, creationDate)
+    }
+
+    /// `getActiveAccountCreationDate()` returns `nil` when the active account has no creation date.
+    func test_getActiveAccountCreationDate_noCreationDate() async {
+        await subject.addAccount(.fixture(profile: .fixture(creationDate: nil)))
+
+        let result = await subject.getActiveAccountCreationDate()
+        XCTAssertNil(result)
+    }
+
+    /// `getActiveAccountCreationDate()` returns `nil` when there is no active account.
+    func test_getActiveAccountCreationDate_noActiveAccount() async {
+        let result = await subject.getActiveAccountCreationDate()
+        XCTAssertNil(result)
+    }
+
     /// `getAccounts()` returns the accounts when there's a single account.
     func test_getAccounts_singleAccount() async throws {
         let account = Account.fixture(profile: Account.AccountProfile.fixture(userId: "1"))
