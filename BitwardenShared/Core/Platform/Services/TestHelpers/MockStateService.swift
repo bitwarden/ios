@@ -268,6 +268,10 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         return try await getActiveAccountId()
     }
 
+    func getActiveAccountCreationDate() async -> Date? {
+        activeAccount?.profile.creationDate
+    }
+
     func getActiveAccountId() async throws -> String {
         if let getActiveAccountIdError { throw getActiveAccountIdError }
         guard let activeAccount else { throw StateServiceError.noActiveAccount }

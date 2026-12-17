@@ -1,4 +1,5 @@
 import BitwardenKit
+import Foundation
 import TestHelpers
 
 public class MockConfigStateService: ConfigStateService {
@@ -13,6 +14,10 @@ public class MockConfigStateService: ConfigStateService {
     public func clearServerCommunicationCookieValue(hostname: String) async throws {
         clearServerCommCookieValueCalled = true
         clearServerCommCookieValueHostname = hostname
+    }
+
+    public func getActiveAccountCreationDate() async -> Date? {
+        nil
     }
 
     public func getActiveAccountId() async throws -> String {

@@ -3,7 +3,7 @@ import BitwardenSdk
 import Foundation
 
 /// Protocol defining the functionality of a TOTP (Time-based One-Time Password) service.
-protocol TOTPService {
+protocol TOTPService { // sourcery: AutoMockable
     /// Attempts to copy the totp to the clipboard if there is one to copy and the action is enabled.
     /// - Parameter cipher: `CipherView` that contains totp information and permissions.
     func copyTotpIfPossible(cipher: CipherView) async throws

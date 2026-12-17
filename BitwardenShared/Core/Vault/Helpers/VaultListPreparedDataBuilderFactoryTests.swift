@@ -2,6 +2,7 @@ import BitwardenKitMocks
 import XCTest
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 // MARK: - VaultListPreparedDataBuilderFactoryTests
 
@@ -26,7 +27,7 @@ class VaultListPreparedDataBuilderFactoryTests: BitwardenTestCase {
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         subject = DefaultVaultListPreparedDataBuilderFactory(
             cipherService: cipherService,
             clientService: clientService,

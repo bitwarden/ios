@@ -8,7 +8,11 @@ class ActionViewController: UIViewController {
     // MARK: Properties
 
     /// The app's theme.
-    var appTheme: AppTheme = .default
+    var appTheme: AppTheme = .default {
+        didSet {
+            applyAppTheme()
+        }
+    }
 
     /// The processor that manages application level logic.
     private var appProcessor: AppProcessor?
@@ -27,7 +31,21 @@ class ActionViewController: UIViewController {
         initializeApp()
     }
 
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+
+        applyAppTheme()
+    }
+
     // MARK: Private
+
+    /// Applies the app's theme to this view controller and its window so that presented modals,
+    /// alerts, and action sheets also use the theme.
+    ///
+    private func applyAppTheme() {
+        overrideUserInterfaceStyle = appTheme.userInterfaceStyle
+        viewIfLoaded?.window?.overrideUserInterfaceStyle = appTheme.userInterfaceStyle
+    }
 
     /// Completes the extension request with a dictionary of item data to return to the host app.
     ///
