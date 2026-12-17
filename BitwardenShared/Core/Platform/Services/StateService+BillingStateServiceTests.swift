@@ -145,16 +145,10 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
 
     // MARK: Premium Upgrade Eligibility
 
-    /// `isPremiumUpgradeEligible()` returns `true` when user is free and account is 7+ days old.
+    /// `isPremiumUpgradeEligible()` returns `true` when the user does not have Premium.
     @Test
     func isPremiumUpgradeEligible_true() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
+        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
 
         let isEligible = await subject.isPremiumUpgradeEligible()
         #expect(isEligible)
@@ -163,13 +157,7 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
     /// `isPremiumUpgradeEligible()` returns `false` when user has Premium.
     @Test
     func isPremiumUpgradeEligible_hasPremium() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: true,
-        )))
+        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: true)))
 
         let isEligible = await subject.isPremiumUpgradeEligible()
         #expect(!isEligible)
@@ -179,44 +167,11 @@ struct StateServiceBillingStateServiceTests { // swiftlint:disable:this type_bod
     /// since dismissal is a separate concern checked via `getPremiumUpgradeBannerDismissed(userId:)`.
     @Test
     func isPremiumUpgradeEligible_bannerDismissedDoesNotAffectEligibility() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge - 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
+        await subject.addAccount(.fixture(profile: .fixture(hasPremiumPersonally: false)))
         appSettingsStore.premiumUpgradeBannerDismissedByUserId["1"] = true
 
         let isEligible = await subject.isPremiumUpgradeEligible()
         #expect(isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `false` when account is less than 7 days old.
-    @Test
-    func isPremiumUpgradeEligible_accountTooNew() async {
-        let fixedDate = Date(timeIntervalSince1970: 1_000_000_000)
-        timeProvider.timeConfig = .mockTime(fixedDate)
-        let creationDate = fixedDate.addingTimeInterval(-Constants.premiumUpgradeBannerAccountAge + 1)
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: creationDate,
-            hasPremiumPersonally: false,
-        )))
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
-    }
-
-    /// `isPremiumUpgradeEligible()` returns `false` when account has no creation date.
-    @Test
-    func isPremiumUpgradeEligible_noCreationDate() async {
-        await subject.addAccount(.fixture(profile: .fixture(
-            creationDate: nil,
-            hasPremiumPersonally: false,
-        )))
-
-        let isEligible = await subject.isPremiumUpgradeEligible()
-        #expect(!isEligible)
     }
 
     // MARK: Premium Upgrade Pending

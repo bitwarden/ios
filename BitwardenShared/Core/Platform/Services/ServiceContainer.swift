@@ -1063,9 +1063,11 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let storefrontService = DefaultStorefrontService()
 
         let billingRepository = DefaultBillingRepository(
+            activeAccountStateProvider: stateService,
             billingStateService: stateService,
             errorReporter: errorReporter,
             storefrontService: storefrontService,
+            timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
 

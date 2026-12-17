@@ -48,7 +48,8 @@ protocol BillingStateService { // sourcery: AutoMockable
 
     // MARK: Premium Upgrade Eligibility
 
-    /// Returns whether the user meets the eligibility criteria for the Premium upgrade.
+    /// Returns whether the user meets the eligibility criteria for the Premium upgrade, other than
+    /// the account age.
     ///
     /// - Returns: `true` if the user is eligible for the Premium upgrade.
     ///
