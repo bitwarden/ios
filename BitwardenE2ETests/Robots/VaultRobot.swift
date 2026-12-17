@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - VaultRobot
 
@@ -18,16 +19,14 @@ final class VaultRobot: Robot {
     /// - Parameters:
     ///   - app: The application under test.
     ///   - timeout: How long to wait for the vault. Pass `E2ETimeouts.login` right after logging in.
-    ///   - file: The file to attribute a failure to.
-    ///   - line: The line to attribute a failure to.
+    ///   - sourceLocation: The location to attribute a failure to.
     ///
     init(
         app: XCUIApplication,
         timeout: TimeInterval = E2ETimeouts.screen,
-        file: StaticString = #filePath,
-        line: UInt = #line,
-    ) {
-        super.init(app: app, anchor: app.tabBars.firstMatch, timeout: timeout, file: file, line: line)
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) throws {
+        try super.init(app: app, anchor: app.tabBars.firstMatch, timeout: timeout, sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
@@ -36,33 +35,33 @@ final class VaultRobot: Robot {
     /// follow the first login on an install.
     ///
     @discardableResult
-    func allowNotifications() -> Self {
+    func allowNotifications() throws -> Self {
         guard !Self.notificationPromptHandled else { return self }
         Self.notificationPromptHandled = true
         let explanation = app.alerts.buttons["OK, got it!"]
         guard explanation.waitForExistence(timeout: E2ETimeouts.permissionPrompt) else { return self }
         explanation.tap()
-        tap(NotificationBannerRobot.springboard.alerts.buttons["Allow"])
+        try tap(NotificationBannerRobot.springboard.alerts.buttons["Allow"])
         return self
     }
 
     /// Asserts the vault list shows the item with the given name.
     ///
     @discardableResult
-    func assertShowsItem(named name: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        waitFor(app.cipherCell(named: name), file: file, line: line)
+    func assertShowsItem(named name: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try waitFor(app.cipherCell(named: name), sourceLocation: sourceLocation)
         return self
     }
 
     /// Opens the account switcher.
     ///
-    func openAccountSwitcher() {
-        tap(app.buttons["CurrentActiveAccount"])
+    func openAccountSwitcher() throws {
+        try tap(app.buttons["CurrentActiveAccount"])
     }
 
     /// Opens the item with the given name.
     ///
-    func openItem(named name: String) {
-        tap(app.cipherCell(named: name))
+    func openItem(named name: String) throws {
+        try tap(app.cipherCell(named: name))
     }
 }

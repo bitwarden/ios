@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - SwitchAccountAlertRobot
 
@@ -13,15 +14,15 @@ final class SwitchAccountAlertRobot: Robot {
 
     /// Creates the robot once the alert is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.alerts["Login requested"].buttons["Yes"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.alerts["Login requested"].buttons["Yes"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
 
     /// Switches to the account the login request is for.
     ///
-    func accept() {
-        tap(yesButton)
+    func accept() throws {
+        try tap(yesButton)
     }
 }

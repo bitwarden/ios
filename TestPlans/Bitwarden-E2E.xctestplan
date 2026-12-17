@@ -9,17 +9,20 @@
     }
   ],
   "defaultOptions" : {
-    "defaultTestExecutionTimeAllowance" : 180,
+    "defaultTestExecutionTimeAllowance" : 300,
     "environmentVariableEntries" : [
       {
         "key" : "OS_ACTIVITY_MODE",
         "value" : "disable"
+      },
+      {
+        "key" : "SWIFT_TESTING_XCTEST_INTEROP_MODE",
+        "value" : "complete"
       }
     ],
     "language" : "en",
     "maximumTestExecutionTimeAllowance" : 300,
     "region" : "US",
-    "testExecutionOrdering" : "random",
     "testTimeoutsEnabled" : true
   },
   "testTargets" : [

@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - PasskeySheetRobot
 
@@ -15,13 +16,12 @@ final class PasskeySheetRobot: Robot {
 
     /// Creates the robot once the sheet is shown.
     ///
-    init(file: StaticString = #filePath, line: UInt = #line) {
+    init(sourceLocation: SourceLocation = #_sourceLocation) throws {
         let springboard = SystemApps.springboard
-        super.init(
+        try super.init(
             app: springboard,
             anchor: springboard.otherElements["ASAuthorizationControllerContinueButton"],
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
@@ -30,20 +30,19 @@ final class PasskeySheetRobot: Robot {
     /// Asserts the sheet has closed. While it is closing, a page can't start another passkey
     /// request: the request is dropped and no sheet opens.
     ///
-    func assertClosed(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(
+    func assertClosed(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try #require(
             app.otherElements["ASAuthorizationControllerContinueButton"].isGoneOrDisappears(within: E2ETimeouts.screen),
             "\(Self.self): still shown",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
     /// Confirms the sheet ("Add Passkey" or "Continue").
     ///
     @discardableResult
-    func confirm(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        tap(continueButton, file: file, line: line)
+    func confirm(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try tap(continueButton, sourceLocation: sourceLocation)
         return self
     }
 
@@ -53,10 +52,10 @@ final class PasskeySheetRobot: Robot {
     /// registering has to go through this option. If iOS starts offering the passkey, the option
     /// is no longer shown and this step fails.
     ///
-    func chooseMoreFromBitwarden(file: StaticString = #filePath, line: UInt = #line) -> Self {
+    func chooseMoreFromBitwarden(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
         // Matched by prefix: the label ends in a Unicode ellipsis.
         let moreFromBitwarden = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'More from Bitwarden'"))
-        tap(moreFromBitwarden.element, file: file, line: line)
+        try tap(moreFromBitwarden.element, sourceLocation: sourceLocation)
         return self
     }
 }

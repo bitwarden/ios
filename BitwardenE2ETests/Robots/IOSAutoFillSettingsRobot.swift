@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - IOSAutoFillSettingsRobot
 
@@ -21,32 +22,29 @@ final class IOSAutoFillSettingsRobot: Robot {
 
     /// Opens Settings on the AutoFill & Passwords screen.
     ///
-    static func open(file: StaticString = #filePath, line: UInt = #line) -> IOSAutoFillSettingsRobot {
+    static func open(sourceLocation: SourceLocation = #_sourceLocation) throws -> IOSAutoFillSettingsRobot {
         let settings = SystemApps.relaunchSettings()
         let general = settings.cells.staticTexts["General"]
-        XCTAssertTrue(
+        try #require(
             general.waitForExistence(timeout: E2ETimeouts.screen),
             "Settings: General not found",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         general.tap()
         let autofill = settings.staticTexts["AutoFill & Passwords"]
         if !autofill.waitForExistence(timeout: E2ETimeouts.element) {
             settings.swipeUp()
         }
-        XCTAssertTrue(
+        try #require(
             autofill.existsOrAppears(within: E2ETimeouts.element),
             "Settings: AutoFill & Passwords not found",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         autofill.tap()
-        return IOSAutoFillSettingsRobot(
+        return try IOSAutoFillSettingsRobot(
             app: settings,
             anchor: settings.switches.matching(identifier: bitwardenToggleIdentifier).firstMatch,
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
@@ -60,17 +58,17 @@ final class IOSAutoFillSettingsRobot: Robot {
     /// back on in Settings.
     ///
     @discardableResult
-    func useBitwardenAsOnlyProvider(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        if isOn(applePasswordsToggle) {
-            flip(applePasswordsToggle)
+    func useBitwardenAsOnlyProvider(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        if try isOn(applePasswordsToggle) {
+            try flip(applePasswordsToggle)
         }
-        if !isOn(bitwardenToggle) {
-            flip(bitwardenToggle)
+        if try !isOn(bitwardenToggle) {
+            try flip(bitwardenToggle)
             // Turning Bitwarden on opens its setup screen over Settings. The provider is on without it.
-            tap(app.buttons["CancelButton"], file: file, line: line)
+            try tap(app.buttons["CancelButton"], sourceLocation: sourceLocation)
         }
-        assertValue("0", of: applePasswordsToggle, "Apple Passwords is still on", file: file, line: line)
-        assertValue("1", of: bitwardenToggle, "Bitwarden isn't on", file: file, line: line)
+        try assertValue("0", of: applePasswordsToggle, "Apple Passwords is still on", sourceLocation: sourceLocation)
+        try assertValue("1", of: bitwardenToggle, "Bitwarden isn't on", sourceLocation: sourceLocation)
         return self
     }
 
@@ -82,25 +80,24 @@ final class IOSAutoFillSettingsRobot: Robot {
         _ value: String,
         of toggle: XCUIElement,
         _ message: String,
-        file: StaticString,
-        line: UInt,
-    ) {
-        XCTAssertTrue(
+        sourceLocation: SourceLocation,
+    ) throws {
+        try #require(
             toggle.hasOrGetsValue(value, within: E2ETimeouts.element),
             "Settings: \(message)",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
     /// Flips a provider switch. The row-sized switch doesn't toggle when tapped at its center; its
     /// inner switch does.
     ///
-    private func flip(_ toggle: XCUIElement) {
-        tap(toggle.switches.firstMatch)
+    private func flip(_ toggle: XCUIElement) throws {
+        try tap(toggle.switches.firstMatch)
     }
 
-    private func isOn(_ toggle: XCUIElement) -> Bool {
-        (toggle.value as? String) == "1"
+    private func isOn(_ toggle: XCUIElement) throws -> Bool {
+        try waitFor(toggle)
+        return (toggle.value as? String) == "1"
     }
 }

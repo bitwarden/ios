@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - ExtensionUnlockRobot
 
@@ -12,16 +13,16 @@ final class ExtensionUnlockRobot: Robot {
     /// - Parameter app: The app hosting the extension: the requesting app for password AutoFill,
     ///   SpringBoard for passkeys.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.secureTextFields["MasterPasswordEntry"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.secureTextFields["MasterPasswordEntry"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
 
     /// Types the master password and unlocks.
     ///
-    func unlock(with password: String, file: StaticString = #filePath, line: UInt = #line) {
-        type(password, into: app.secureTextFields["MasterPasswordEntry"], file: file, line: line)
-        tap(app.buttons["UnlockVaultButton"], file: file, line: line)
+    func unlock(with password: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try type(password, into: app.secureTextFields["MasterPasswordEntry"], sourceLocation: sourceLocation)
+        try tap(app.buttons["UnlockVaultButton"], sourceLocation: sourceLocation)
     }
 }

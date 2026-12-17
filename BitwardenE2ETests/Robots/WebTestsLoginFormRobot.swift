@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - WebTestsLoginFormRobot
 
@@ -14,14 +15,13 @@ final class WebTestsLoginFormRobot: SafariRobot {
 
     /// Opens the form in Safari.
     ///
-    static func open(file: StaticString = #filePath, line: UInt = #line) -> WebTestsLoginFormRobot {
+    static func open(sourceLocation: SourceLocation = #_sourceLocation) throws -> WebTestsLoginFormRobot {
         let url = URL(string: "https://webtests.dev/forms/login/simple/")!
-        let safari = openSafari(at: url, file: file, line: line)
-        return WebTestsLoginFormRobot(
+        let safari = try openSafari(at: url, sourceLocation: sourceLocation)
+        return try WebTestsLoginFormRobot(
             app: safari,
             anchor: safari.webViews.textFields.firstMatch,
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
@@ -32,38 +32,36 @@ final class WebTestsLoginFormRobot: SafariRobot {
     func assertSubmitted(
         username: String,
         password: String,
-        file: StaticString = #filePath,
-        line: UInt = #line,
-    ) -> Self {
-        waitForPageText("label CONTAINS %@", "\"username\": \"\(username)\"", file: file, line: line)
-        waitForPageText("label CONTAINS %@", "\"password\": \"\(password)\"", file: file, line: line)
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) throws -> Self {
+        try waitForPageText("label CONTAINS %@", "\"username\": \"\(username)\"", sourceLocation: sourceLocation)
+        try waitForPageText("label CONTAINS %@", "\"password\": \"\(password)\"", sourceLocation: sourceLocation)
         return self
     }
 
     /// Asserts the username field holds the given value.
     ///
     @discardableResult
-    func assertUsername(_ username: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        XCTAssertTrue(
+    func assertUsername(_ username: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        #expect(
             usernameField.hasOrGetsValue(username, within: E2ETimeouts.element),
             "The username field is \(String(describing: usernameField.value))",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         return self
     }
 
     /// Focuses the username field, which brings up the keyboard's AutoFill bar.
     ///
-    func focusUsername(file: StaticString = #filePath, line: UInt = #line) {
-        focus(usernameField, file: file, line: line)
+    func focusUsername(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try focus(usernameField, sourceLocation: sourceLocation)
     }
 
     /// Submits the form.
     ///
     @discardableResult
-    func submit(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        tapPageButton("Login", file: file, line: line)
+    func submit(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try tapPageButton("Login", sourceLocation: sourceLocation)
         return self
     }
 }

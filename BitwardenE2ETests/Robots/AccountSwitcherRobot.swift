@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - AccountSwitcherRobot
 
@@ -13,15 +14,15 @@ final class AccountSwitcherRobot: Robot {
 
     /// Creates the robot once the account switcher is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.buttons["AddAccountButton"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.buttons["AddAccountButton"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
 
     /// Starts adding another account, which shows the landing screen.
     ///
-    func tapAddAccount() {
-        tap(addAccountButton)
+    func tapAddAccount() throws {
+        try tap(addAccountButton)
     }
 }

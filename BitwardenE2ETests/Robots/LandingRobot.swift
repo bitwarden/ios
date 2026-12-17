@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - LandingRobot
 
@@ -14,8 +15,8 @@ final class LandingRobot: Robot {
 
     /// Creates the robot once the landing screen is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.textFields["LoginEmailAddressEntry"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.textFields["LoginEmailAddressEntry"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
@@ -23,14 +24,14 @@ final class LandingRobot: Robot {
     /// Types the email.
     ///
     @discardableResult
-    func enterEmail(_ email: String) -> Self {
-        type(email, into: emailField)
+    func enterEmail(_ email: String) throws -> Self {
+        try type(email, into: emailField)
         return self
     }
 
     /// Submits the email with the continue button.
     ///
-    func submitEmail() {
-        tap(continueButton)
+    func submitEmail() throws {
+        try tap(continueButton)
     }
 }

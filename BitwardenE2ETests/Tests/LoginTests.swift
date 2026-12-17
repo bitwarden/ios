@@ -1,15 +1,20 @@
-import XCTest
+import Testing
 
 // MARK: - LoginTests
 
-/// End-to-end tests for logging in.
-///
-final class LoginTests: E2ETestCase {
-    /// Testmo 22270: logging in with a master password reaches the vault.
+extension E2ETests {
+    /// End-to-end tests for logging in.
+    ///
     @MainActor
-    func test_logIn_showsVault() throws {
-        let account = try seeder.createFreeUser()
+    @Suite
+    struct LoginTests {
+        /// Testmo 22270: logging in with a master password reaches the vault.
+        @Test
+        func logIn_showsVault() throws {
+            let session = try E2ESession.require()
+            let account = try session.seeder.createFreeUser()
 
-        RobotFlows.logIn(app: app, account: account)
+            try RobotFlows.logIn(app: session.app, account: account)
+        }
     }
 }

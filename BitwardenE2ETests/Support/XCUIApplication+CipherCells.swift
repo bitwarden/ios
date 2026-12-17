@@ -1,4 +1,4 @@
-import XCTest
+import XCUIAutomation
 
 extension XCUIApplication {
     /// The list row of the item with the given name. Rows are the same in the app's vault list and

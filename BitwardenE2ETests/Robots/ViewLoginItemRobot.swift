@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - ViewLoginItemRobot
 
@@ -16,8 +17,8 @@ final class ViewLoginItemRobot: Robot {
 
     /// Creates the robot once the login item is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.buttons["ShowLoginPasswordButton"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.buttons["ShowLoginPasswordButton"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
@@ -25,46 +26,48 @@ final class ViewLoginItemRobot: Robot {
     /// Asserts the revealed password.
     ///
     @discardableResult
-    func assertPassword(_ password: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
+    func assertPassword(_ password: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
         // The app renders a zero-width space after every character so the password can wrap.
-        let shown = text(of: passwordText, file: file, line: line).replacingOccurrences(of: "\u{200B}", with: "")
-        XCTAssertEqual(shown, password, file: file, line: line)
+        let shown = try text(of: passwordText, sourceLocation: sourceLocation)
+            .replacingOccurrences(of: "\u{200B}", with: "")
+        #expect(shown == password, sourceLocation: sourceLocation)
         return self
     }
 
     /// Asserts the password is masked.
     ///
     @discardableResult
-    func assertPasswordIsHidden(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        let shown = text(of: passwordText, file: file, line: line)
-        XCTAssertFalse(shown.isEmpty, file: file, line: line)
-        XCTAssertTrue(shown.allSatisfy { $0 == "•" }, "The password isn't masked", file: file, line: line)
+    func assertPasswordIsHidden(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        let shown = try text(of: passwordText, sourceLocation: sourceLocation)
+        #expect(!shown.isEmpty, sourceLocation: sourceLocation)
+        #expect(shown.allSatisfy { $0 == "•" }, "The password isn't masked", sourceLocation: sourceLocation)
         return self
     }
 
     /// Asserts one of the item's URIs is the given one.
     ///
     @discardableResult
-    func assertURIsContain(_ uri: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        waitFor(uriTexts.firstMatch, file: file, line: line)
+    func assertURIsContain(_ uri: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try waitFor(uriTexts.firstMatch, sourceLocation: sourceLocation)
         let shown = uriTexts.allElementsBoundByIndex.map(\.label)
-        XCTAssertTrue(shown.contains(uri), "\(uri) isn't among the URIs shown: \(shown)", file: file, line: line)
+        #expect(shown.contains(uri), "\(uri) isn't among the URIs shown: \(shown)", sourceLocation: sourceLocation)
         return self
     }
 
     /// Asserts the username.
     ///
     @discardableResult
-    func assertUsername(_ username: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        XCTAssertEqual(text(of: usernameText, file: file, line: line), username, file: file, line: line)
+    func assertUsername(_ username: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        let shown = try text(of: usernameText, sourceLocation: sourceLocation)
+        #expect(shown == username, sourceLocation: sourceLocation)
         return self
     }
 
     /// Reveals the password.
     ///
     @discardableResult
-    func revealPassword() -> Self {
-        tap(showPasswordButton)
+    func revealPassword() throws -> Self {
+        try tap(showPasswordButton)
         return self
     }
 }

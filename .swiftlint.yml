@@ -99,7 +99,16 @@ custom_rules:
     included: "BitwardenE2ETests/.*\\.swift"
     excluded: "BitwardenE2ETests/Support/XCUIApplication\\+Launch\\.swift"
     regex: "\\.(launch|activate)\\(\\)"
-    message: "Tests must not launch the app. E2ETestCase launches it with a clean state; use relaunchKeepingState() to restart it."
+    message: "Tests must not launch the app. The .e2eSession trait launches it with a clean state; use relaunchKeepingState() to restart it."
+    severity: error
+  e2e_no_xctest:
+    name: "E2E No XCTest"
+    included: "BitwardenE2ETests/.*\\.swift"
+    regex: "import XCTest\\b|\\bXCT[A-Z]\\w*\\("
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "BitwardenE2ETests uses Swift Testing. An XCTest assertion inside a @Test can pass silently; use #expect or #require."
     severity: error
   style_guide_font:
     name: "Style Guide Font"

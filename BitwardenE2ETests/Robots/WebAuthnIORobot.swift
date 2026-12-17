@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - WebAuthnIORobot
 
@@ -11,47 +12,51 @@ final class WebAuthnIORobot: SafariRobot {
 
     /// Opens the site in Safari.
     ///
-    static func open(file: StaticString = #filePath, line: UInt = #line) -> WebAuthnIORobot {
+    static func open(sourceLocation: SourceLocation = #_sourceLocation) throws -> WebAuthnIORobot {
         let url = URL(string: "https://webauthn.io")!
-        let safari = openSafari(at: url, file: file, line: line)
-        return WebAuthnIORobot(app: safari, anchor: safari.webViews.buttons["Register"], file: file, line: line)
+        let safari = try openSafari(at: url, sourceLocation: sourceLocation)
+        return try WebAuthnIORobot(
+            app: safari,
+            anchor: safari.webViews.buttons["Register"],
+            sourceLocation: sourceLocation,
+        )
     }
 
     /// Asserts the site reports the passkey as registered.
     ///
     @discardableResult
-    func assertRegistered(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        waitForPageText("label BEGINSWITH %@", "Success", file: file, line: line)
+    func assertRegistered(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try waitForPageText("label BEGINSWITH %@", "Success", sourceLocation: sourceLocation)
         return self
     }
 
     /// Asserts the site reports the user as signed in.
     ///
     @discardableResult
-    func assertSignedIn(file: StaticString = #filePath, line: UInt = #line) -> Self {
-        waitForPageText("label CONTAINS[c] %@", "logged in", file: file, line: line)
+    func assertSignedIn(sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try waitForPageText("label CONTAINS[c] %@", "logged in", sourceLocation: sourceLocation)
         return self
     }
 
     /// Starts signing in with a passkey, which brings up the system passkey sheet.
     ///
-    func authenticate(file: StaticString = #filePath, line: UInt = #line) {
-        tapPageButton("Authenticate", file: file, line: line)
+    func authenticate(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tapPageButton("Authenticate", sourceLocation: sourceLocation)
     }
 
     /// Enters the username the passkey is registered for, then closes the keyboard, which covers
     /// the page's buttons.
     ///
     @discardableResult
-    func enterUsername(_ username: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        fill(app.webViews.textFields.firstMatch, with: username, file: file, line: line)
-        dismissKeyboard(file: file, line: line)
+    func enterUsername(_ username: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        try fill(app.webViews.textFields.firstMatch, with: username, sourceLocation: sourceLocation)
+        try dismissKeyboard(sourceLocation: sourceLocation)
         return self
     }
 
     /// Starts registering a passkey, which brings up the system passkey sheet.
     ///
-    func register(file: StaticString = #filePath, line: UInt = #line) {
-        tapPageButton("Register", file: file, line: line)
+    func register(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tapPageButton("Register", sourceLocation: sourceLocation)
     }
 }

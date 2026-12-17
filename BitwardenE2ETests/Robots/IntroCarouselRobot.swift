@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - IntroCarouselRobot
 
@@ -14,15 +15,15 @@ final class IntroCarouselRobot: Robot {
 
     /// Creates the robot once the intro carousel is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.buttons["Log in"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.buttons["Log in"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
 
     /// Taps the log in button.
     ///
-    func tapLogIn() {
-        tap(logInButton)
+    func tapLogIn() throws {
+        try tap(logInButton)
     }
 }

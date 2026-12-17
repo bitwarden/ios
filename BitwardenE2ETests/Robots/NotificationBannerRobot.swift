@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - NotificationBannerRobot
 
@@ -26,27 +27,26 @@ final class NotificationBannerRobot: Robot {
     /// - Parameters:
     ///   - text: Text the banner's label contains.
     ///   - timeout: How long to wait for the banner.
-    ///   - file: The file to attribute a failure to.
-    ///   - line: The line to attribute a failure to.
+    ///   - sourceLocation: The location to attribute a failure to.
     ///
     init(
         containing text: String,
         timeout: TimeInterval = E2ETimeouts.pushNotification,
-        file: StaticString = #filePath,
-        line: UInt = #line,
-    ) {
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) throws {
         let matchingBanner = Self.springboard.descendants(matching: .any)
             .matching(identifier: Self.bannerIdentifier)
             .containing(NSPredicate(format: "label CONTAINS[c] %@", text))
             .firstMatch
-        super.init(app: Self.springboard, anchor: matchingBanner, timeout: timeout, file: file, line: line)
+        try super.init(app: Self.springboard, anchor: matchingBanner, timeout: timeout, sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
 
     /// Taps the banner, which opens the app that posted it.
     ///
-    func open() {
+    func open() throws {
+        try waitFor(banner)
         banner.tap()
     }
 }

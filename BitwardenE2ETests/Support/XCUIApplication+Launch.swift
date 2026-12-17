@@ -1,4 +1,4 @@
-import XCTest
+import XCUIAutomation
 
 extension XCUIApplication {
     /// The arguments every launch needs, whether or not the app's state is erased.

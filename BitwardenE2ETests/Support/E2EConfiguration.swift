@@ -25,7 +25,7 @@ enum E2EConfigurationError: LocalizedError, CustomStringConvertible, Equatable {
         }
     }
 
-    /// XCTest reports a thrown error by its localized description.
+    /// The message shown where an error is reported by its localized description.
     var errorDescription: String? { description }
 }
 

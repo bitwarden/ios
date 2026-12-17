@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - LoginRobot
 
@@ -14,8 +15,12 @@ final class LoginRobot: Robot {
 
     /// Creates the robot once the login screen is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.secureTextFields["LoginMasterPasswordEntry"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(
+            app: app,
+            anchor: app.secureTextFields["LoginMasterPasswordEntry"],
+            sourceLocation: sourceLocation,
+        )
     }
 
     // MARK: Methods
@@ -23,14 +28,14 @@ final class LoginRobot: Robot {
     /// Types the master password.
     ///
     @discardableResult
-    func enterMasterPassword(_ password: String) -> Self {
-        type(password, into: masterPasswordField)
+    func enterMasterPassword(_ password: String) throws -> Self {
+        try type(password, into: masterPasswordField)
         return self
     }
 
     /// Taps the log in button.
     ///
-    func tapLogIn() {
-        tap(logInButton)
+    func tapLogIn() throws {
+        try tap(logInButton)
     }
 }

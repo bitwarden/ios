@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - SafariRobot
 
@@ -12,16 +13,14 @@ class SafariRobot: Robot {
     /// then opens in a new private tab, without the data sites stored earlier, such as a
     /// remembered username.
     ///
-    static func openSafari(at url: URL, file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
+    static func openSafari(at url: URL, sourceLocation: SourceLocation = #_sourceLocation) throws -> XCUIApplication {
         let safari = SystemApps.safari
         safari.terminate()
-        // `XCUIApplication.open(_:)` would target Safari explicitly, but needs iOS 16.4; the target deploys lower.
         XCUIDevice.shared.system.open(url)
-        XCTAssertTrue(
+        try #require(
             safari.wait(for: .runningForeground, timeout: E2ETimeouts.screen),
             "Safari didn't open",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         return safari
     }
@@ -30,42 +29,38 @@ class SafariRobot: Robot {
     /// which a long press shows. Safari stays in Private Browsing across restarts, so once per
     /// test class is enough.
     ///
-    static func switchToPrivateBrowsing(file: StaticString = #filePath, line: UInt = #line) {
+    static func switchToPrivateBrowsing(sourceLocation: SourceLocation = #_sourceLocation) throws {
         let safari = SystemApps.relaunchSafari()
         let tabs = safari.buttons["TabOverviewButton"]
-        XCTAssertTrue(
+        try #require(
             tabs.waitForExistence(timeout: E2ETimeouts.screen),
             "Safari: the Tabs button not found",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         tabs.press(forDuration: E2ETimeouts.longPress)
         let newPrivateTab = safari.buttons["New Private Tab"]
-        XCTAssertTrue(
+        try #require(
             newPrivateTab.waitForExistence(timeout: E2ETimeouts.element),
             "Safari: the tabs menu didn't open",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         newPrivateTab.tap()
-        XCTAssertTrue(
+        try #require(
             newPrivateTab.isGoneOrDisappears(within: E2ETimeouts.element),
             "Safari: the tabs menu is still shown",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
     /// Closes the keyboard with its Done button. iOS 27: a tap inside a minimized keyboard's frame
     /// re-expands the keyboard instead of reaching the page.
     ///
-    func dismissKeyboard(file: StaticString = #filePath, line: UInt = #line) {
-        tap(app.buttons["Done"], file: file, line: line)
-        XCTAssertTrue(
+    func dismissKeyboard(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tap(app.buttons["Done"], sourceLocation: sourceLocation)
+        try #require(
             app.keyboards.firstMatch.isGoneOrDisappears(within: E2ETimeouts.element),
             "Safari: keyboard still shown",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
@@ -73,39 +68,41 @@ class SafariRobot: Robot {
     /// value from an earlier visit. It is tapped at its center because Safari draws an AutoFill
     /// button at the trailing edge of an empty credential field.
     ///
-    func fill(_ field: XCUIElement, with text: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap(field, file: file, line: line)
+    func fill(_ field: XCUIElement, with text: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tap(field, sourceLocation: sourceLocation)
         // iOS 27 drops typeText until the keyboard is up.
-        waitToActOn(app.keyboards.keys.firstMatch, file: file, line: line)
+        try waitToActOn(app.keyboards.keys.firstMatch, sourceLocation: sourceLocation)
         field.typeText(text)
-        XCTAssertEqual(field.value as? String, text, "Safari: the field wasn't filled", file: file, line: line)
+        try #require(field.value as? String == text, "Safari: the field wasn't filled", sourceLocation: sourceLocation)
     }
 
     /// Focuses a field and requires the software keyboard, which carries the AutoFill bar.
     ///
-    func focus(_ field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        tap(field, file: file, line: line)
-        XCTAssertTrue(
+    func focus(_ field: XCUIElement, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tap(field, sourceLocation: sourceLocation)
+        try #require(
             app.keyboards.keys.firstMatch.existsOrAppears(within: E2ETimeouts.element),
             "Safari: no software keyboard. Turn off I/O > Keyboard > Connect Hardware Keyboard in Simulator.",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 
     /// Taps a button of the page.
     ///
-    func tapPageButton(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap(app.webViews.buttons[label], file: file, line: line)
+    func tapPageButton(_ label: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tap(app.webViews.buttons[label], sourceLocation: sourceLocation)
     }
 
     /// Waits for a text of the page that matches the predicate format.
     ///
-    func waitForPageText(_ format: String, _ argument: String, file: StaticString = #filePath, line: UInt = #line) {
-        waitFor(
+    func waitForPageText(
+        _ format: String,
+        _ argument: String,
+        sourceLocation: SourceLocation = #_sourceLocation,
+    ) throws {
+        try waitFor(
             app.webViews.staticTexts.matching(NSPredicate(format: format, argument)).firstMatch,
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
     }
 }

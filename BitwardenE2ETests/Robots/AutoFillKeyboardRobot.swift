@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - AutoFillKeyboardRobot
 
@@ -11,8 +12,13 @@ final class AutoFillKeyboardRobot: Robot {
     ///
     /// - Parameter app: The app whose field is focused.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.buttons["Passwords"], timeout: E2ETimeouts.element, file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(
+            app: app,
+            anchor: app.buttons["Passwords"],
+            timeout: E2ETimeouts.element,
+            sourceLocation: sourceLocation,
+        )
     }
 
     // MARK: Methods
@@ -21,7 +27,7 @@ final class AutoFillKeyboardRobot: Robot {
     /// (`IOSAutoFillSettingsRobot.useBitwardenAsOnlyProvider`); with a second provider iOS asks
     /// which one to use and the next screen never appears.
     ///
-    func openProvider(file: StaticString = #filePath, line: UInt = #line) {
-        tap(app.buttons["Passwords"], file: file, line: line)
+    func openProvider(sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try tap(app.buttons["Passwords"], sourceLocation: sourceLocation)
     }
 }

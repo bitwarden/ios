@@ -1,4 +1,4 @@
-import XCTest
+import XCUIAutomation
 
 /// Waits that check the current state first and then every `E2ETimeouts.pollInterval`. XCUITest's
 /// own waits check once a second, the first time about a second after the call.

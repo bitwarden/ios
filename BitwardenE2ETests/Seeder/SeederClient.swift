@@ -32,7 +32,7 @@ enum SeederError: LocalizedError, CustomStringConvertible {
         }
     }
 
-    /// The message XCTest shows when a test throws this error.
+    /// The message shown where an error is reported by its localized description.
     var errorDescription: String? { description }
 }
 

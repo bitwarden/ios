@@ -313,6 +313,7 @@ targets:
   BitwardenE2ETests:
     type: bundle.ui-testing
     platform: iOS
+    deploymentTarget: 17.0
     configFiles:
       Debug: Configs/BitwardenE2ETests.xcconfig
       Release: Configs/BitwardenE2ETests.xcconfig

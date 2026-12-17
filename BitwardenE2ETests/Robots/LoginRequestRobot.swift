@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 
 // MARK: - LoginRequestRobot
 
@@ -15,8 +16,8 @@ final class LoginRequestRobot: Robot {
 
     /// Creates the robot once the login request screen is shown.
     ///
-    init(app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        super.init(app: app, anchor: app.buttons["ConfirmLoginButton"], file: file, line: line)
+    init(app: XCUIApplication, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try super.init(app: app, anchor: app.buttons["ConfirmLoginButton"], sourceLocation: sourceLocation)
     }
 
     // MARK: Methods
@@ -24,26 +25,25 @@ final class LoginRequestRobot: Robot {
     /// Asserts the request is for the account with the given email.
     ///
     @discardableResult
-    func assertRequester(_ email: String, file: StaticString = #filePath, line: UInt = #line) -> Self {
-        let label = text(of: requesterLabel, file: file, line: line)
-        XCTAssertTrue(
+    func assertRequester(_ email: String, sourceLocation: SourceLocation = #_sourceLocation) throws -> Self {
+        let label = try text(of: requesterLabel, sourceLocation: sourceLocation)
+        #expect(
             label.contains(email),
             "\(Self.self): requester label doesn't contain the email",
-            file: file,
-            line: line,
+            sourceLocation: sourceLocation,
         )
         return self
     }
 
     /// Confirms the login.
     ///
-    func confirm() {
-        tap(confirmButton)
+    func confirm() throws {
+        try tap(confirmButton)
     }
 
     /// Denies the login.
     ///
-    func deny() {
-        tap(denyButton)
+    func deny() throws {
+        try tap(denyButton)
     }
 }

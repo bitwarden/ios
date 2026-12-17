@@ -19,14 +19,14 @@ struct ServerLoginRequest {
 
 /// The reasons a login request call fails.
 ///
-enum LoginRequestClientError: LocalizedError {
+enum LoginRequestClientError: LocalizedError, CustomStringConvertible {
     /// The RSA key pair of the requesting device couldn't be generated.
     case keyGenerationFailed
 
     /// The request didn't finish or returned a status code other than 2xx.
     case requestFailed(method: String, path: String, detail: String)
 
-    var errorDescription: String? {
+    var description: String {
         switch self {
         case .keyGenerationFailed:
             "The login request's RSA key pair couldn't be generated."
@@ -34,6 +34,8 @@ enum LoginRequestClientError: LocalizedError {
             "Login request \(method) \(path) failed: \(detail)"
         }
     }
+
+    var errorDescription: String? { description }
 }
 
 // MARK: - LoginRequestClient

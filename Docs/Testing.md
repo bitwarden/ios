@@ -139,7 +139,7 @@ Use this decision tree to determine which tests to write for a new or modified c
 **Framework Selection**:
 - **New test files**: Use Swift Testing (`import Testing`, `@Test`, `#expect`)
 - **Existing XCTest files**: Keep as XCTest — do not mix frameworks in the same file
-- **Fallback to XCTest**: When the test requires `BitwardenTestCase` subclassing, ViewInspector, SnapshotTesting, UI automation (XCUITest), or other XCTest-only features
+- **Fallback to XCTest**: When the test requires `BitwardenTestCase` subclassing, ViewInspector, SnapshotTesting, or other XCTest-only features
 
 **Use for**:
 - Processors (state mutations, action handling, effects)
@@ -188,7 +188,7 @@ Otherwise, tests will fail due to rendering differences between iOS versions.
 
 **Purpose**: Verify complete user flows in the real app against a real test server
 
-**Tool**: [XCUITest](https://developer.apple.com/documentation/xcuiautomation), in the `BitwardenE2ETests` target (Password Manager only)
+**Tool**: Swift Testing with [XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation), in the `BitwardenE2ETests` target (Password Manager only)
 
 **Use for**:
 - Flows that cross the app, the SDK and the server (log in, sync, view or edit vault data)
@@ -197,21 +197,26 @@ Otherwise, tests will fail due to rendering differences between iOS versions.
 **Do not use for**: anything a unit or ViewInspector test can cover. These tests are slow and need a server.
 
 **How a test is built**:
-- Every test class inherits `E2ETestCase`. Before each test it launches the app with all stored state erased (`-BWResetAppState YES`) and pointed at the server under test (`-BWPreAuthEnvironmentBaseURL`), then checks the intro carousel is shown. Tests never launch the app themselves; SwiftLint rejects `.launch()` and `.activate()` outside `XCUIApplication+Launch.swift`.
-- Server data comes from the seeder API through `SeederClient`. Each test gets its own play ID, deleted when the test ends, so tests share nothing and run in any order.
+- Every suite is a struct declared in an `extension E2ETests` (`Support/E2ETests.swift`). The parent suite is serialized and carries the `.e2eSession` trait: before each test it launches the app with all stored state erased (`-BWResetAppState YES`) and pointed at the server under test (`-BWPreAuthEnvironmentBaseURL`), then checks the intro carousel is shown. After each test, passed or failed, it deletes the seeder play and then terminates the app. A test reads its app and seeder from `try E2ESession.require()`. A suite declared outside `E2ETests` gets no session and isn't serialized with the rest. Tests never launch the app themselves; SwiftLint rejects `.launch()` and `.activate()` outside `XCUIApplication+Launch.swift`.
+- Server data comes from the seeder API through `SeederClient`. Each test gets its own play ID, deleted when the test ends, so tests share nothing. Swift Testing runs them in declaration order; the test plan's random ordering doesn't apply to it.
 - Screens are driven through robots (`BitwardenE2ETests/Robots`): one robot per screen, holding that screen's actions and assertions. A robot waits for its screen when created and doesn't return other robots. Flows that span screens live in `RobotFlows`.
 - Elements are found by accessibility identifier, declared as private properties of the robot. System UI and web pages have no identifiers of ours and are found by label.
 - Timeouts come from `E2ETimeouts`. No sleeps, retries or optional steps.
 - XCUITest's waits check once a second, the first time about a second after the call, even when their condition already holds. Assertions and screen anchors check the current state first and then every `E2ETimeouts.pollInterval` (`XCUIElement+Waits.swift`, `Robot.waitFor`). That polling loop is the suite's only pause; it is not a fixed sleep, because it ends as soon as the condition holds. Taps and typing keep XCUITest's own wait (`Robot.tap`, `Robot.type`, `Robot.waitToActOn`): a tap sent the moment a control appears, or right after typing, is sometimes dropped.
 - Nothing a test prints may name the server under test: CI logs are public. Errors carry paths and status codes, never hosts, and the test plan sets `OS_ACTIVITY_MODE=disable` so the system's networking logs, which do name hosts, stay out of the output.
-- Test methods are synchronous (`func test_...() throws`, never `async`). XCTest can't stop an `async` test at a failed assertion, so a failing robot would hang the test until its time allowance runs out. `SeederClient` blocks for the same reason.
-- Name tests `test_<function>_<behavior>` and put the Testmo case ID in the doc comment.
+- A robot never taps, types or reads a value without a preceding wait and `try #require` (`Robot.tap`, `Robot.type` and `Robot.text(of:)` do both). Swift Testing doesn't stop a test at a failed tap: the test keeps running and the next UI call ends the test runner. Use `#require` for anything the next step depends on and `#expect` for value assertions on a screen that stays the same.
+- XCTest isn't used: no `import XCTest` and no `XCTAssert`. An XCTest assertion inside a `@Test` can pass silently, so SwiftLint rejects both (`e2e_no_xctest`) and the test plan sets `SWIFT_TESTING_XCTEST_INTEROP_MODE=complete`.
+- Test functions are synchronous (`func ...() throws`, not `async`): robots and `SeederClient` block.
+- The app is terminated after every test because, with Swift Testing, an app left running makes a later `launch()` return while the app isn't running (FB25692723).
+- The parent suite gives each test 4 minutes (`.timeLimit`), below the test plan's 300-second allowance. Robot waits check for cancellation, so a test past the limit stops at its next robot step and its seeder play is still deleted. A test blocked outside a robot is ended together with the test runner and leaves its play behind.
+- Traits must not record issues outside a test. An issue recorded in a suite-level scope ends the test runner (Xcode 27.3), so per-suite preparation such as `.safariPrivateBrowsing` runs inside the first test's session.
+- Name tests `<function>_<behavior>`, without a `test_` prefix, and put the Testmo case ID in the doc comment.
 
 **Flows that leave the app** (AutoFill, passkeys):
 - Other apps are reached through `SystemApps` (Settings, Safari, SpringBoard). The AutoFill extension has no application of its own in XCUITest: its screens are in the element tree of the app that hosts them. That is the requesting app (Safari) for password AutoFill and SpringBoard for passkeys, which is also where the system passkey sheets are. `ExtensionUnlockRobot` and `ExtensionItemListRobot` take the hosting app.
 - A test makes Bitwarden the only AutoFill provider itself, with `IOSAutoFillSettingsRobot.useBitwardenAsOnlyProvider()`: Apple Passwords off, Bitwarden on. A freshly booted simulator needs no preparation. With a single provider the keyboard's Passwords key opens Bitwarden directly; with two, iOS first asks which one to use. **Log in first**: turning Bitwarden on starts the extension, and a Debug build of it crashes when there is no account.
 - AutoFill starts from the software keyboard, which carries the Passwords key. A test fails when the keyboard doesn't appear; it never works around a missing one.
-- Web pages are opened in a freshly started Safari that is in Private Browsing. A test class that uses Safari calls `SafariRobot.switchToPrivateBrowsing()` once, in its class `setUp()`; Safari stays in Private Browsing across restarts, so every page a test opens afterwards gets a new private tab. A private tab starts without the data sites stored earlier, such as the username webauthn.io remembers. Tabs aren't closed and pile up on a simulator that is reused. Each page has a `SafariRobot` subclass. Password forms use webtests.dev, the public host of [test-the-web](https://github.com/bitwarden/test-the-web). It has no passkey page, so passkeys use webauthn.io, the suite's only third-party site; each run leaves one registered username there.
+- Web pages are opened in a freshly started Safari that is in Private Browsing. A suite that uses Safari carries the `.safariPrivateBrowsing` trait; the session then calls `SafariRobot.switchToPrivateBrowsing()` once, before the suite's first test launches the app; Safari stays in Private Browsing across restarts, so every page a test opens afterwards gets a new private tab. A private tab starts without the data sites stored earlier, such as the username webauthn.io remembers. Tabs aren't closed and pile up on a simulator that is reused. Each page has a `SafariRobot` subclass. Password forms use webtests.dev, the public host of [test-the-web](https://github.com/bitwarden/test-the-web). It has no passkey page, so passkeys use webauthn.io, the suite's only third-party site; each run leaves one registered username there.
 - `-BWResetAppState` erases the app's state, not the device's. Three things outlive a test: the AutoFill provider settings, Safari's own data, and the passkey sheet's behavior (see `PasskeySheetRobot`). Tests must not depend on any of them: they set the providers every time and restart Safari. Bitwarden's setting lasts until the simulator restarts; **Apple Passwords stays off on that simulator** until it's turned back on in Settings > General > AutoFill & Passwords.
 - iOS 27 simulators drop typing until the keyboard is up, and a tap where a minimized keyboard used to be reopens the keyboard instead of reaching the page. `SafariRobot` waits for the keyboard before typing and closes it with its Done button before a page button is tapped.
 
@@ -848,7 +853,7 @@ The tests need a test server with the seeder API.
 | `BW_SEEDER_PASSWORD` | Seeder basic-auth password |
 
 1. Copy `.e2e.env.example` to `.e2e.env` in the repository root and fill in the five values. The tests read it for any variable that isn't in their environment. A missing or invalid value fails the test with the variable's name.
-2. Run `./Scripts/bootstrap.sh`, select the `BitwardenE2ETests` scheme and press Cmd+U.
+2. Run `./Scripts/bootstrap.sh`, select the `BitwardenE2ETests` scheme and press Cmd+U. The suite needs Xcode 27.3 or later: earlier versions don't build Swift Testing in a UI test bundle. A single test is selected with `-only-testing:BitwardenE2ETests/E2ETests/<Suite>/<function>()`.
 
 Production servers are rejected. The run also fails if `~/.bitwarden/debug-environment.json` exists, because the app reads it before the launch argument and would connect to a different server.
 

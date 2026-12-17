@@ -15,7 +15,7 @@ Do **NOT** convert the following; leave them in XCTest:
 |---------|-----|
 | **ViewInspector tests** | `imports ViewInspector`; requires XCTest infrastructure |
 | **Snapshot tests** | Functions named `disabletest_*`, uses `assertSnapshot` or `SnapshotTesting`; depends on `BitwardenTestCase` |
-| **UI automation tests** | Uses `XCUIApplication` |
+| **UI automation tests outside `BitwardenE2ETests`** | Uses `XCUIApplication`; `BitwardenE2ETests` is already Swift Testing, with its rules in `Docs/Testing.md` |
 | **Performance tests** | Uses `measure { ... }` or `XCTMetric` |
 | **Objective-C tests** | Cannot use Swift Testing |
 | **Tests asserting on alert display** | Uses `coordinator.alertShown`; alert presentation requires `UI.animated = false`, which `BitwardenTestCase.setUp()` sets |
