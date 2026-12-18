@@ -197,7 +197,8 @@ final class DefaultSavePasswordRepository {
     ///
     /// - If the form has a pending login, the request is saved to it: a login added for the
     ///   generated password gets the submitted username and password, and an existing login gets the
-    ///   submitted password (see `confirmOrUpdateLogin(_:for:userInteraction:)`).
+    ///   submitted password (see `confirmOrUpdateLogin(_:for:userInteraction:)`), unless the request
+    ///   has a different username, in which case the form is for another account.
     /// - Otherwise, if it can be determined which existing login the request is for (see
     ///   `updatableLogin(username:uri:)`), its password is updated the same way.
     /// - Otherwise a new login is added.
@@ -215,6 +216,7 @@ final class DefaultSavePasswordRepository {
         userInteraction: Bool,
     ) async throws -> SavePasswordCredentialResult {
         let date = timeProvider.presentTime
+        var existingLogin: CipherView?
 
         if let pendingPasswordSave = try await pendingPasswordSave(sessionId: request.sessionId),
            let pendingLogin = try await vaultRepository.fetchCipher(withId: pendingPasswordSave.cipherId),
@@ -235,21 +237,24 @@ final class DefaultSavePasswordRepository {
                 await upsertCredentialsInStore(for: updatedLogin)
                 return .completed
             case .existingLogin:
-                if let result = try await confirmOrUpdateLogin(
-                    pendingLogin.update(password: request.password, date: date),
-                    for: request,
-                    userInteraction: userInteraction,
-                ) {
-                    return result
+                // The form may be for another account (e.g. a sign-up form whose username was entered
+                // after the password was generated), so the pending login is only used if the
+                // submitted username, when there is one, is the login's.
+                if request.username.isEmpty || hasUsername(request.username, login: pendingLogin) {
+                    existingLogin = pendingLogin
                 }
             }
-        } else if !request.username.isEmpty,
-                  let existingLogin = await updatableLogin(username: request.username, uri: request.uri),
-                  let result = try await confirmOrUpdateLogin(
-                      existingLogin.update(password: request.password, date: date),
-                      for: request,
-                      userInteraction: userInteraction,
-                  ) {
+        }
+
+        if existingLogin == nil, !request.username.isEmpty {
+            existingLogin = await updatableLogin(username: request.username, uri: request.uri)
+        }
+        if let existingLogin,
+           let result = try await confirmOrUpdateLogin(
+               existingLogin.update(password: request.password, date: date),
+               for: request,
+               userInteraction: userInteraction,
+           ) {
             return result
         }
 

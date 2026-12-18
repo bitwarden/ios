@@ -349,6 +349,65 @@ struct SavePasswordRepositoryTests { // swiftlint:disable:this type_body_length
         #expect(stateService.pendingPasswordSave["1"] == expectedPendingPasswordSave)
     }
 
+    /// `savePassword(_:userInteraction:)` saves the submitted password to the existing login the
+    /// form's generated password was kept for when the request has the login's username.
+    @Test
+    func savePassword_userInitiated_pendingExistingLogin_sameUsername() async throws {
+        stateService.pendingPasswordSave["1"] = pendingPasswordSave(kind: .existingLogin)
+        vaultRepository.fetchCipherResult = .success(
+            .fixture(id: "pending-cipher-id", login: .fixture(password: "old", username: "user")),
+        )
+
+        let result = try await subject.savePassword(makeRequest(event: .userInitiated), userInteraction: false)
+
+        #expect(result == .completed)
+        #expect(vaultRepository.updateCipherCiphers.map(\.id) == ["pending-cipher-id"])
+        #expect(vaultRepository.addCipherCiphers.isEmpty)
+    }
+
+    /// `savePassword(_:userInteraction:)` doesn't save the submitted password to the existing login
+    /// the form's generated password was kept for when the request has another username, since the
+    /// form is for another account (e.g. a sign-up form whose username was entered after the
+    /// password was generated). A new login is added instead.
+    @Test
+    func savePassword_userInitiated_pendingExistingLogin_otherUsername() async throws {
+        stateService.pendingPasswordSave["1"] = pendingPasswordSave(kind: .existingLogin)
+        vaultRepository.fetchCipherResult = .success(
+            .fixture(id: "pending-cipher-id", login: .fixture(password: "old", username: "alice")),
+        )
+        vaultRepository.addCipherResult = .success(.fixture(id: "new-cipher-id"))
+
+        let result = try await subject.savePassword(
+            makeRequest(event: .userInitiated, username: "bob"),
+            userInteraction: false,
+        )
+
+        #expect(result == .completed)
+        #expect(vaultRepository.updateCipherCiphers.isEmpty)
+        #expect(vaultRepository.addCipherCiphers.first?.login?.username == "bob")
+        #expect(stateService.pendingPasswordSave["1"] == nil)
+    }
+
+    /// `savePassword(_:userInteraction:)` updates the login with the request's username when the
+    /// form's pending existing login has another username.
+    @Test
+    func savePassword_userInitiated_pendingExistingLogin_otherUsername_updatesMatchingLogin() async throws {
+        stateService.pendingPasswordSave["1"] = pendingPasswordSave(kind: .existingLogin)
+        vaultRepository.fetchCipherResult = .success(
+            .fixture(id: "pending-cipher-id", login: .fixture(password: "old", username: "alice")),
+        )
+        setUpdatableLogins([.fixture(id: "bob-cipher-id", login: .fixture(password: "old", username: "bob"))])
+
+        let result = try await subject.savePassword(
+            makeRequest(event: .userInitiated, username: "bob"),
+            userInteraction: false,
+        )
+
+        #expect(result == .completed)
+        #expect(vaultRepository.updateCipherCiphers.map(\.id) == ["bob-cipher-id"])
+        #expect(vaultRepository.addCipherCiphers.isEmpty)
+    }
+
     /// `savePassword(_:userInteraction:)` ignores a pending password save from another form session.
     @Test
     func savePassword_submitted_pendingOtherSession() async throws {
