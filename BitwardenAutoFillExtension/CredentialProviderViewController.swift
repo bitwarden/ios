@@ -385,7 +385,9 @@ extension CredentialProviderViewController {
         }
     }
 
-    /// Handles a save-password request from the AutoFill extension, persisting the credential to the vault.
+    /// Handles a save-password request from the AutoFill extension without user interaction, persisting
+    /// the credential to the vault. If the user needs to confirm updating an existing login, the request
+    /// is cancelled so the system asks for user interaction.
     ///
     /// - Parameter savePasswordRequest: The `ASSavePasswordRequest` containing the credential and service info to save.
     @available(iOSApplicationExtension 26.2, *)
@@ -396,14 +398,12 @@ extension CredentialProviderViewController {
         }
 
         do {
-            try await appProcessor.savePasswordCredential(
-                username: savePasswordRequest.credential.user,
-                password: savePasswordRequest.credential.password,
-                uri: savePasswordRequest.serviceIdentifier.normalizedURI,
-                name: savePasswordRequest.title,
-                event: savePasswordRequest.event,
-            )
-            extensionContext.completeSavePasswordRequest(completionHandler: nil)
+            switch try await appProcessor.savePasswordCredential(request: savePasswordRequest) {
+            case .completed:
+                extensionContext.completeSavePasswordRequest(completionHandler: nil)
+            case .needsAddConfirmation, .needsUpdateConfirmation:
+                cancel(error: ASExtensionError(.userInteractionRequired))
+            }
         } catch {
             Logger.appExtension.error("Error saving password credential without user interaction: \(error)")
             cancel(error: ASExtensionError(.userInteractionRequired))
@@ -555,24 +555,6 @@ extension CredentialProviderViewController: CredentialProviderExtensionDelegate 
         extensionContext.completeSavePasswordRequest(completionHandler: nil)
     }
 
-    func completeSavePasswordRequestIfLoginExists() async -> Bool {
-        guard #available(iOSApplicationExtension 26.2, *),
-              case let .savePasswordCredential(request, _) = context?.extensionMode,
-              let savePasswordRequest = request as? ASSavePasswordRequest,
-              let appProcessor,
-              await appProcessor.saveToExistingLogin(
-                  username: savePasswordRequest.credential.user,
-                  password: savePasswordRequest.credential.password,
-                  uri: savePasswordRequest.serviceIdentifier.normalizedURI,
-                  event: savePasswordRequest.event,
-              ) else {
-            return false
-        }
-
-        extensionContext.completeSavePasswordRequest(completionHandler: nil)
-        return true
-    }
-
     @available(iOSApplicationExtension 17.0, *)
     func completeRegistrationRequest(asPasskeyRegistrationCredential: ASPasskeyRegistrationCredential) {
         extensionContext.completeRegistrationRequest(using: asPasskeyRegistrationCredential)
@@ -587,6 +569,21 @@ extension CredentialProviderViewController: CredentialProviderExtensionDelegate 
         didAppearSubject
             .eraseToAnyPublisher()
             .values
+    }
+
+    func handleSavePasswordRequestAfterUnlock() async -> SavePasswordCredentialResult {
+        guard #available(iOSApplicationExtension 26.2, *),
+              case let .savePasswordCredential(request, _) = context?.extensionMode,
+              let savePasswordRequest = request as? ASSavePasswordRequest,
+              let appProcessor else {
+            return .needsAddConfirmation
+        }
+
+        let result = await appProcessor.savePasswordCredentialWithUserInteraction(request: savePasswordRequest)
+        if result == .completed {
+            extensionContext.completeSavePasswordRequest(completionHandler: nil)
+        }
+        return result
     }
 
     func releaseKeyboardAnchor() {

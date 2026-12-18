@@ -183,14 +183,14 @@ class AppCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertFalse(module.vaultItemCoordinator.isStarted)
     }
 
-    /// `didCompleteAuth()` in the save-password-credential flow completes the save request with an
-    /// identical existing login and doesn't navigate to the add item screen.
+    /// `didCompleteAuth()` in the save-password-credential flow doesn't navigate when the save
+    /// request was completed without the user's confirmation.
     @available(iOS 17.0, *)
     @MainActor
-    func test_didCompleteAuth_appExtension_savePasswordCredential_existingLogin() async throws {
+    func test_didCompleteAuth_appExtension_savePasswordCredential_completed() async throws {
         let credentialProviderDelegate = MockCredentialProviderExtensionDelegate()
         credentialProviderDelegate.authCompletionRoute = .vault(.autofillList)
-        credentialProviderDelegate.completeIfLoginExistsResult = true
+        credentialProviderDelegate.handleSavePasswordRequestResult = .completed
         credentialProviderDelegate.extensionMode = .savePasswordCredential(
             MockSavePasswordRequestProxy(),
             userInteraction: true,
@@ -204,7 +204,7 @@ class AppCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         )
 
         subject.didCompleteAuth(rehydratableTarget: nil)
-        try await waitForAsync { credentialProviderDelegate.completeIfLoginExistsCalled }
+        try await waitForAsync { credentialProviderDelegate.handleSavePasswordRequestCalled }
         // Give the navigation task a chance to run if it was going to.
         try await Task.sleep(nanoseconds: 100_000_000) // 0.1 seconds
 
@@ -213,13 +213,13 @@ class AppCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     }
 
     /// `didCompleteAuth()` in the save-password-credential flow navigates to the add item screen
-    /// only after the existing login check finds no identical login.
+    /// only after the save request was handled and needs the user to confirm adding a login.
     @available(iOS 17.0, *)
     @MainActor
-    func test_didCompleteAuth_appExtension_savePasswordCredential_noExistingLogin() async throws {
+    func test_didCompleteAuth_appExtension_savePasswordCredential_needsAddConfirmation() async throws {
         let credentialProviderDelegate = MockCredentialProviderExtensionDelegate()
         credentialProviderDelegate.authCompletionRoute = .vault(.autofillList)
-        credentialProviderDelegate.completeIfLoginExistsResult = false
+        credentialProviderDelegate.handleSavePasswordRequestResult = .needsAddConfirmation
         credentialProviderDelegate.extensionMode = .savePasswordCredential(
             MockSavePasswordRequestProxy(),
             userInteraction: true,
@@ -234,14 +234,42 @@ class AppCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         subject.didCompleteAuth(rehydratableTarget: nil)
 
-        // The add item screen isn't shown until the existing login check has finished.
+        // The add item screen isn't shown until the save request has been handled.
         XCTAssertTrue(module.vaultCoordinator.routes.isEmpty)
 
         try await waitForAsync { [weak self] in
             guard let self else { return false }
             return module.vaultCoordinator.routes == [.autofillList]
         }
-        XCTAssertTrue(credentialProviderDelegate.completeIfLoginExistsCalled)
+        XCTAssertTrue(credentialProviderDelegate.handleSavePasswordRequestCalled)
+    }
+
+    /// `didCompleteAuth()` in the save-password-credential flow navigates to the edit item screen
+    /// for the login when the user needs to confirm updating it.
+    @available(iOS 17.0, *)
+    @MainActor
+    func test_didCompleteAuth_appExtension_savePasswordCredential_needsUpdateConfirmation() async throws {
+        let credentialProviderDelegate = MockCredentialProviderExtensionDelegate()
+        credentialProviderDelegate.authCompletionRoute = .vault(.autofillList)
+        credentialProviderDelegate.handleSavePasswordRequestResult = .needsUpdateConfirmation(.fixture(id: "1"))
+        credentialProviderDelegate.extensionMode = .savePasswordCredential(
+            MockSavePasswordRequestProxy(),
+            userInteraction: true,
+        )
+        subject = AppCoordinator(
+            appContext: .appExtension,
+            appExtensionDelegate: credentialProviderDelegate,
+            module: module,
+            rootNavigator: rootNavigator,
+            services: services,
+        )
+
+        subject.didCompleteAuth(rehydratableTarget: nil)
+
+        try await waitForAsync { [weak self] in
+            guard let self else { return false }
+            return module.vaultCoordinator.routes == [.editItem(.fixture(id: "1"))]
+        }
     }
 
     /// `didCompleteAuth()` starts the tab coordinator and navigates to the vault list and the auth completion route.

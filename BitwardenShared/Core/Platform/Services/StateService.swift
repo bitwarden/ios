@@ -10,7 +10,7 @@ import Foundation
 
 /// A protocol for a `StateService` which manages the state of the accounts in the app.
 ///
-protocol StateService: AnyObject, DebugStateService {
+protocol StateService: AnyObject, DebugStateService, SavePasswordStateService {
     /// The language option currently selected for the app.
     var appLanguage: LanguageOption { get set }
 
@@ -2009,6 +2009,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setLastSyncTime(nil, userId: knownUserId)
         appSettingsStore.setMasterPasswordHash(nil, userId: knownUserId)
         appSettingsStore.setPasswordGenerationOptions(nil, userId: knownUserId)
+        appSettingsStore.setPendingPasswordSave(nil, userId: knownUserId)
         appSettingsStore.setUserKeyId(nil, userId: knownUserId)
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
 
@@ -2841,6 +2842,20 @@ extension DefaultStateService: AutofillStateService {
 
     func setLastRequestToTurnOnCredentialProvider(_ date: Date?) async {
         appSettingsStore.setLastRequestToTurnOnCredentialProvider(date)
+    }
+}
+
+// MARK: SavePasswordStateService
+
+extension DefaultStateService: SavePasswordStateService {
+    func getPendingPasswordSave(userId: String?) async throws -> PendingPasswordSave? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.pendingPasswordSave(userId: userId)
+    }
+
+    func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPendingPasswordSave(pendingPasswordSave, userId: userId)
     }
 }
 

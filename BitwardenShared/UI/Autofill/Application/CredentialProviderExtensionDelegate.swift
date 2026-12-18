@@ -35,22 +35,20 @@ public protocol CredentialProviderExtensionDelegate: AppExtensionDelegate {
     /// Completes the save password request.
     func completeSavePasswordRequest()
 
-    /// Completes the save password request if the credential being saved can be saved to an
-    /// existing login (see `AppProcessor.saveToExistingLogin(username:password:uri:event:)`), so a
-    /// duplicate isn't added.
-    ///
-    /// The vault must be unlocked before calling this.
-    ///
-    /// - Returns: `true` if the request was completed, `false` if the login still needs to be saved.
-    ///
-    func completeSavePasswordRequestIfLoginExists() async -> Bool
-
     /// Completes the text request with some text to insert.
     @available(iOSApplicationExtension 18.0, *)
     func completeTextRequest(text: String)
 
     /// Gets a publisher for when `didAppear` happens.
     func getDidAppearPublisher() -> AsyncPublisher<AnyPublisher<Bool, Never>>
+
+    /// Handles the save password request once the vault has been unlocked in the extension's UI,
+    /// completing the request if it doesn't need the user to confirm adding or updating a login.
+    ///
+    /// - Returns: `.completed` if the request was completed, or the confirmation the user needs to
+    ///   give before a login is added or updated.
+    ///
+    func handleSavePasswordRequestAfterUnlock() async -> SavePasswordCredentialResult
 
     /// Releases the hidden keyboard anchor text field used in the text-to-insert flow, so it
     /// no longer holds or reclaims first responder.

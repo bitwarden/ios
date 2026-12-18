@@ -678,6 +678,28 @@ final class CipherViewUpdateTests: BitwardenTestCase { // swiftlint:disable:this
         XCTAssertEqual(comparison.passwordHistory?.map(\.password), ["Old password", "Name: 1", "5", "4", "3"])
     }
 
+    /// `LoginView.update(username:)` updates the login's username and keeps the rest of the login.
+    func test_loginViewUpdateUsername() {
+        let login = BitwardenSdk.LoginView.fixture(
+            password: "password",
+            passwordRevisionDate: .distantPast,
+            uris: [.fixture(uri: "https://example.com")],
+            username: "old",
+            totp: "totp",
+        )
+
+        XCTAssertEqual(
+            login.update(username: "new"),
+            .fixture(
+                password: "password",
+                passwordRevisionDate: .distantPast,
+                uris: [.fixture(uri: "https://example.com")],
+                username: "new",
+                totp: "totp",
+            ),
+        )
+    }
+
     /// `update(password:date:)` updates the login's password and password revision date, keeps the
     /// rest of the login, and adds the previous password to the start of the password history.
     func test_updatePassword() {
