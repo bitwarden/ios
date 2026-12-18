@@ -12,6 +12,7 @@ struct BillingRepositoryTests {
     // MARK: Properties
 
     let activeAccountStateProvider: MockActiveAccountStateProvider
+    let billingService: MockBillingService
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
     let now = Date(timeIntervalSince1970: 1_000_000_000)
@@ -25,6 +26,7 @@ struct BillingRepositoryTests {
 
     init() {
         activeAccountStateProvider = MockActiveAccountStateProvider()
+        billingService = MockBillingService()
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
         premiumStatusService = MockPremiumStatusService.withDefaults()
@@ -34,6 +36,7 @@ struct BillingRepositoryTests {
 
         subject = DefaultBillingRepository(
             activeAccountStateProvider: activeAccountStateProvider,
+            billingService: billingService,
             billingStateService: billingStateService,
             errorReporter: errorReporter,
             premiumStatusService: premiumStatusService,
@@ -54,6 +57,27 @@ struct BillingRepositoryTests {
         storefrontService.isUSStorefrontReturnValue = isUSStorefront
 
         let result = await subject.isInAppUpgradeAvailable()
+
+        #expect(result == expectedResult)
+    }
+
+    /// `isInAppUpgradeAvailableOutsideSelfHosted()` returns `true` only when the storefront is US and the
+    /// server isn't self-hosted.
+    @Test(arguments: [
+        (isSelfHosted: false, isUSStorefront: false, expectedResult: false),
+        (isSelfHosted: false, isUSStorefront: true, expectedResult: true),
+        (isSelfHosted: true, isUSStorefront: false, expectedResult: false),
+        (isSelfHosted: true, isUSStorefront: true, expectedResult: false),
+    ])
+    func isInAppUpgradeAvailableOutsideSelfHosted(
+        isSelfHosted: Bool,
+        isUSStorefront: Bool,
+        expectedResult: Bool,
+    ) async {
+        billingService.isSelfHostedReturnValue = isSelfHosted
+        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+
+        let result = await subject.isInAppUpgradeAvailableOutsideSelfHosted()
 
         #expect(result == expectedResult)
     }

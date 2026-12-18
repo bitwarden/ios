@@ -10,12 +10,14 @@ import SwiftUI
 class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
     // MARK: Types
 
-    typealias Services = HasBillingService
+    typealias Services = HasBillingRepository
+        & HasBillingService
         & HasEnvironmentService
         & HasErrorReportBuilder
         & HasErrorReporter
         & HasPremiumStatusService
         & HasStateService
+        & HasStorefrontService
 
     // MARK: Properties
 
@@ -69,6 +71,8 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
             showPremiumUpgradeCompleteStandalone()
         case let .premiumPlan(subscription):
             showPremiumPlan(subscription: subscription)
+        case .premiumTrialPlan:
+            showPremiumTrialPlan()
         case let .premiumTrialWelcome(trialLengthDays):
             showPremiumTrialWelcome(trialLengthDays: trialLengthDays)
         case .premiumUpgrade:
@@ -127,6 +131,22 @@ class BillingCoordinator: NSObject, Coordinator, HasStackNavigator {
         stackNavigator?.push(viewController, navigationTitle: Localizations.plan)
     }
 
+    /// Shows the reverse Premium trial details screen.
+    ///
+    private func showPremiumTrialPlan() {
+        isUpgradeAsModalRoot = false
+        let processor = PremiumTrialPlanProcessor(
+            coordinator: asAnyCoordinator(),
+            delegate: self,
+            services: services,
+            state: PremiumTrialPlanState(),
+        )
+        let view = PremiumTrialPlanView(store: Store(processor: processor))
+        let viewController = UIHostingController(rootView: view)
+        viewController.navigationItem.largeTitleDisplayMode = .never
+        stackNavigator?.push(viewController)
+    }
+
     /// Shows the reverse Premium trial welcome screen as the sole content of this coordinator's stack.
     ///
     /// - Parameter trialLengthDays: The length of the trial in days.
@@ -171,9 +191,9 @@ extension BillingCoordinator: HasErrorAlertServices {
     var errorAlertServices: ErrorAlertServices { services }
 }
 
-// MARK: - PremiumUpgradeProcessorDelegate
+// MARK: - PremiumCheckoutHelperDelegate
 
-extension BillingCoordinator: PremiumUpgradeProcessorDelegate {
+extension BillingCoordinator: PremiumCheckoutHelperDelegate {
     func performCheckoutWebAuthSession(url: URL) async -> Result<URL, Error> {
         await withCheckedContinuation { continuation in
             let session = ASWebAuthenticationSession(
