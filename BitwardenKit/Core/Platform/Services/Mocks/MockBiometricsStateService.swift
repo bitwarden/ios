@@ -1,4 +1,5 @@
 import BitwardenKit
+import Foundation
 import TestHelpers
 
 public class MockBiometricsStateService: BiometricsStateService {
@@ -18,6 +19,10 @@ public class MockBiometricsStateService: BiometricsStateService {
     // swiftlint:enable identifier_name
 
     public init() {}
+
+    public func getActiveAccountCreationDate() async -> Date? {
+        nil
+    }
 
     public func getActiveAccountId() async throws -> String {
         if let activeAccountIdError {

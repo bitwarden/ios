@@ -167,9 +167,15 @@ public struct BitwardenMenuField<
         }
     }
 
+    /// Whether any option has a subtitle.
+    private var hasOptionSubtitles: Bool {
+        guard let optionSubtitle else { return false }
+        return options.contains { optionSubtitle($0) != nil }
+    }
+
     /// The options in the menu, as a picker, or as toggles when any option has a subtitle.
     @ViewBuilder private var menuOptions: some View {
-        if let optionSubtitle, options.contains(where: { optionSubtitle($0) != nil }) {
+        if let optionSubtitle, hasOptionSubtitles {
             ForEach(options, id: \.hashValue) { option in
                 Toggle(
                     isOn: Binding(

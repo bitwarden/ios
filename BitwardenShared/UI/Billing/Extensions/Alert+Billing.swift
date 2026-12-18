@@ -8,11 +8,12 @@ extension Alert {
 
     /// An alert shown when the user returns from Stripe without completing payment.
     ///
-    /// - Parameter goBackHandler: A closure called when the user taps "Go back".
-    /// - Returns: An `Alert` with "Close" and "Go back" actions.
+    /// - Parameters:
+    ///   - tryAgainHandler: A closure called when the user taps "Try again".
+    /// - Returns: An `Alert` with "Close" and "Try again" actions.
     ///
     static func paymentNotReceivedYet(
-        goBackHandler: @escaping () async -> Void,
+        tryAgainHandler: @escaping () async -> Void,
     ) -> Alert {
         Alert(
             title: Localizations.paymentNotReceivedYet,
@@ -23,10 +24,10 @@ extension Alert {
                     style: .cancel,
                 ),
                 AlertAction(
-                    title: Localizations.goBack,
+                    title: Localizations.tryAgain,
                     style: .default,
                     handler: { _, _ in
-                        await goBackHandler()
+                        await tryAgainHandler()
                     },
                 ),
             ],

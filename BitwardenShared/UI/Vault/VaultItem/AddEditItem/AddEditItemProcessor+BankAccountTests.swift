@@ -62,7 +62,7 @@ struct AddEditItemProcessorBankAccountTests {
         reviewPromptService = MockReviewPromptService()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
