@@ -770,8 +770,11 @@ extension DefaultAuthRepository: AuthRepository {
         let userId = try await stateService.getActiveAccountId()
         await vaultTimeoutService.remove(userId: userId)
 
-        // Delete the account last.
-        try await stateService.deleteAccount()
+        // Delete the account last. Deleting the active account can make another account active,
+        // so make sure the environment is loaded for it.
+        try await loadEnvironmentIfActiveAccountChanges {
+            try await stateService.deleteAccount()
+        }
     }
 
     func existingAccountUserId(email: String) async -> String? {
@@ -895,8 +898,11 @@ extension DefaultAuthRepository: AuthRepository {
         // Remove the user's SDK client after anything that may use it, so it isn't recreated.
         await vaultTimeoutService.remove(userId: userId)
 
-        // Log the account out last.
-        try await stateService.logoutAccount(userId: userId, userInitiated: userInitiated)
+        // Log the account out last. Logging out the active account can make another account
+        // active, so make sure the environment is loaded for it.
+        try await loadEnvironmentIfActiveAccountChanges {
+            try await stateService.logoutAccount(userId: userId, userInitiated: userInitiated)
+        }
     }
 
     func passwordStrength(email: String, password: String, isPreAuth: Bool) async throws -> UInt8 {
@@ -1292,6 +1298,37 @@ extension DefaultAuthRepository: AuthRepository {
     private func getActiveAccount() async throws -> ProfileSwitcherItem {
         let active = try await stateService.getActiveAccount()
         return await profileItem(from: active)
+    }
+
+    /// Performs an operation that may change the active account, like logging out or deleting the
+    /// active account, and loads the environment for the newly active account if it changed. This
+    /// keeps the app's environment in sync with the active account.
+    ///
+    /// The environment is loaded even if the operation throws an error, since the active account
+    /// may have changed before the operation failed.
+    ///
+    /// - Parameter operation: The operation that may change the active account.
+    ///
+    private func loadEnvironmentIfActiveAccountChanges(
+        during operation: () async throws -> Void,
+    ) async throws {
+        let previousActiveUserId = try? await stateService.getActiveAccountId()
+
+        let result: Result<Void, Error>
+        do {
+            try await operation()
+            result = .success(())
+        } catch {
+            result = .failure(error)
+        }
+
+        if let activeUserId = try? await stateService.getActiveAccountId(),
+           activeUserId != previousActiveUserId {
+            await environmentService.loadURLsForActiveAccount()
+            _ = await configService.getConfig()
+        }
+
+        try result.get()
     }
 
     /// A function to convert an `Account` to a `ProfileSwitcherItem`
