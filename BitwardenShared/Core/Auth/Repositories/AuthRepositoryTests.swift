@@ -3189,7 +3189,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 accountCryptographicState: .fixtureV2(),
                 method: .authRequest(
                     requestPrivateKey: "AUTH_REQUEST_PRIVATE_KEY",
-                    method: .userKey(protectedUserKey: "KEY"),
+                    protectedUserKey: "KEY",
                 ),
                 upgradeToken: nil,
             ),
