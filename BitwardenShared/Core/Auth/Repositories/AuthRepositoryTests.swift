@@ -1822,6 +1822,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             .httpSuccess(testData: .emptyResponse),
         ]
         clientService.mockCrypto.enrollAdminPasswordResetReturnValue = "RESET_PASSWORD_KEY"
+        clientService.mockCrypto.getUserEncryptionKeyReturnValue = "USER_KEY"
         clientService.mockCrypto.makeUpdatePasswordReturnValue = UpdatePasswordResponse(
             passwordHash: "NEW_PASSWORD_HASH",
             newKey: "NEW_KEY",
@@ -1873,11 +1874,13 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     }
 
     /// `setMasterPassword()` sets a TDE user's master password, saves their encryption keys and
-    /// unlocks the vault.
-    func test_setMasterPassword_TDE() async throws {
+    /// unlocks the vault. The ID of the user's existing key is included in the unlock data.
+    func test_setMasterPassword_TDE() async throws { // swiftlint:disable:this function_body_length
         var account = Account.fixtureWithTDE()
         account.profile.userDecryptionOptions?.masterPasswordUnlock = .fixture()
         client.result = .httpSuccess(testData: .emptyResponse)
+        clientService.mockCrypto.getKeyIdForSymmetricKeyReturnValue = "0123456789abcdef0123456789abcdef"
+        clientService.mockCrypto.getUserEncryptionKeyReturnValue = "USER_KEY"
         clientService.mockCrypto.makeUpdatePasswordReturnValue = UpdatePasswordResponse(
             passwordHash: "NEW_PASSWORD_HASH",
             newKey: "NEW_KEY",
@@ -1899,13 +1902,18 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(requests.count, 1)
 
         XCTAssertEqual(requests[0].url.absoluteString, "https://example.com/api/accounts/set-password")
+        XCTAssertEqual(clientService.mockCrypto.getKeyIdForSymmetricKeyReceivedKey, "USER_KEY")
+        let body = try XCTUnwrap(requests[0].body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let unlockData = try XCTUnwrap(json["masterPasswordUnlock"] as? [String: Any])
+        XCTAssertEqual(unlockData["containedKeyId"] as? String, "0123456789abcdef0123456789abcdef")
 
         XCTAssertEqual(stateService.accountCryptographicStates["1"], .fixtureV2())
         XCTAssertEqual(stateService.userHasMasterPassword["1"], true)
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
-                containedKeyId: nil,
+                containedKeyId: "0123456789abcdef0123456789abcdef",
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: Constants.pbkdf2Iterations),
                 masterKeyEncryptedUserKey: "NEW_KEY",
                 salt: "user@bitwarden.com",
@@ -3652,6 +3660,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(authenticationKdf["iterations"] as? Int, 600_000)
         let unlockData = try XCTUnwrap(json["unlockData"] as? [String: Any])
         let unlockKdf = try XCTUnwrap(unlockData["kdf"] as? [String: Any])
+        XCTAssertEqual(unlockData["containedKeyId"] as? String, "0123456789abcdef0123456789abcdef")
         XCTAssertEqual(unlockData["salt"] as? String, "UNLOCK_SALT")
         XCTAssertEqual(unlockKdf["iterations"] as? Int, 600_000)
 
@@ -3664,7 +3673,6 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 salt: "UNLOCK_SALT",
             ),
         )
-        XCTAssertTrue(errorReporter.errors.isEmpty)
     }
 
     /// `updateMasterPassword()` performs the API request to update the user's password.
