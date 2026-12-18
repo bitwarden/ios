@@ -45,6 +45,7 @@ struct BillingServiceActionCardTests {
             premiumStatusService: MockPremiumStatusService.withDefaults(),
             stateService: MockStateService(),
             syncService: MockSyncService(),
+            timeProvider: MockTimeProvider(.currentTime),
             debounceInterval: .milliseconds(100),
         )
     }

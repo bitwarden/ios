@@ -63,6 +63,7 @@ struct BillingServiceOutOfBandUpgradeTests {
             premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: MockSyncService(),
+            timeProvider: MockTimeProvider(.currentTime),
         )
     }
 
