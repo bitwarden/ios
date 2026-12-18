@@ -33,6 +33,9 @@ enum VaultListAction: Equatable {
     /// The user tapped the go to settings button in the flight recorder banner.
     case navigateToFlightRecorderSettings
 
+    /// The user tapped the Premium trial row.
+    case premiumTrialRowTapped
+
     /// A forwarded profile switcher action
     case profileSwitcher(ProfileSwitcherAction)
 
