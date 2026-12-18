@@ -84,7 +84,7 @@ extension Alert {
     ) -> Alert {
         var message = Localizations.upgradeNowToKeepUsingThePremiumFeaturesDescriptionLong
         if let monthlyPrice {
-            message += "\n" + Localizations.xPerMonthCancelAnytime(monthlyPrice)
+            message += .newLine + Localizations.xPerMonthCancelAnytime(monthlyPrice)
         }
         return Alert(
             title: Localizations.yourPremiumTrialEndsInXDays(daysLeft),
