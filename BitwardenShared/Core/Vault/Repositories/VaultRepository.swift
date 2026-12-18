@@ -100,22 +100,32 @@ public protocol VaultRepository: AnyObject {
         cipher: CipherView,
     ) async throws -> URL?
 
-    /// Returns an existing login in the active account's vault with an AutoFill URI that matches
-    /// `uri` and that has the same username and password, if one exists. URIs are matched against the
-    /// service identifiers the login's credential identities are registered under (see
-    /// `LoginUriView.credentialServiceIdentifier`), so URIs matched by domain or host match by their
-    /// host. Deleted and archived logins are ignored.
+    /// Returns the logins in the active account's vault with an AutoFill URI that matches `uri`.
+    /// URIs are matched against the service identifiers the login's credential identities are
+    /// registered under (see `LoginUriView.credentialServiceIdentifier`), so URIs matched by domain
+    /// or host match by their host. Deleted and archived logins are ignored.
     ///
-    /// Errors are logged and `nil` is returned, since failing to find a duplicate shouldn't prevent
-    /// the caller from saving the login.
+    /// Errors are logged and an empty list is returned, since failing to find existing logins
+    /// shouldn't prevent the caller from saving a login. If a matching login can't be decrypted,
+    /// an empty list is also returned, so the caller doesn't act on a partial list of matches.
     ///
-    /// - Parameters:
-    ///   - uri: The URI the login must contain.
-    ///   - username: The username the login must have. An empty username matches a login without one.
-    ///   - password: The password the login must have.
-    /// - Returns: The matching login, or `nil` if there's no match.
+    /// - Parameter uri: The URI the logins must match.
+    /// - Returns: The matching logins.
     ///
-    func existingLogin(matchingUri uri: String, username: String, password: String) async -> CipherView?
+    func existingLogins(matchingUri uri: String) async -> [CipherView]
+
+    /// Returns the logins in the active account's vault that `existingLogins(matchingUri:)` returns
+    /// and that also match `uri` by each login URI's own match detection setting (see
+    /// `CipherMatchingHelper`). Unlike the credential identities, which match a login URI matched
+    /// by host on any of its subdomains, a login URI matched by host only matches its own host.
+    /// Use this to decide which login a credential belongs to before changing it.
+    ///
+    /// Errors are logged and an empty list is returned, as in `existingLogins(matchingUri:)`.
+    ///
+    /// - Parameter uri: The URI the logins must match.
+    /// - Returns: The matching logins.
+    ///
+    func existingLogins(matchingUriByMatchType uri: String) async -> [CipherView]
 
     /// Attempt to fetch a cipher with the given id.
     ///
@@ -352,6 +362,9 @@ class DefaultVaultRepository {
     /// The mediator that helps with some cipher operations involving encryption.
     private let cipherEncryptionMediator: CipherEncryptionMediator
 
+    /// The factory to create helpers that check whether a cipher matches a URI.
+    private let cipherMatchingHelperFactory: CipherMatchingHelperFactory
+
     /// The service used to manage syncing and updates to the user's ciphers.
     private let cipherService: CipherService
 
@@ -415,6 +428,7 @@ class DefaultVaultRepository {
     ///
     /// - Parameters:
     ///   - cipherEncryptionMediator: The mediator that helps with some cipher operations involving encryption.
+    ///   - cipherMatchingHelperFactory: The factory to create helpers that check whether a cipher matches a URI.
     ///   - cipherService: The service used to manage syncing and updates to the user's ciphers.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - collectionHelper: The helper functions for collections.
@@ -437,6 +451,7 @@ class DefaultVaultRepository {
     ///
     init(
         cipherEncryptionMediator: CipherEncryptionMediator,
+        cipherMatchingHelperFactory: CipherMatchingHelperFactory,
         cipherService: CipherService,
         clientService: ClientService,
         collectionHelper: CollectionHelper,
@@ -458,6 +473,7 @@ class DefaultVaultRepository {
         vaultTimeoutService: VaultTimeoutService,
     ) {
         self.cipherEncryptionMediator = cipherEncryptionMediator
+        self.cipherMatchingHelperFactory = cipherMatchingHelperFactory
         self.cipherService = cipherService
         self.clientService = clientService
         self.collectionHelper = collectionHelper
@@ -483,20 +499,25 @@ class DefaultVaultRepository {
 
     // MARK: Private
 
-    /// The throwing implementation of `existingLogin(matchingUri:username:password:)`, which logs
-    /// the errors.
+    /// The throwing implementation of `existingLogins(matchingUri:)` and
+    /// `existingLogins(matchingUriByMatchType:)`, which log the errors.
     ///
-    private func findExistingLogin(
+    /// - Parameters:
+    ///   - uri: The URI the logins must match.
+    ///   - cipherMatchingHelper: When non-`nil`, logins must also match `uri` exactly by each login
+    ///     URI's own match detection setting.
+    /// - Returns: The matching logins.
+    ///
+    private func findExistingLogins(
         matchingUri uri: String,
-        username: String,
-        password: String,
-    ) async throws -> CipherView? {
+        cipherMatchingHelper: CipherMatchingHelper?,
+    ) async throws -> [CipherView] {
         // Filter on the encrypted ciphers first so only active logins are decrypted. Deleted and
         // archived logins are excluded, matching the identities synced to the identity store.
         let logins = try await cipherService.fetchAllCiphers().filter { cipher in
             cipher.type == .login && !cipher.isHidden
         }
-        guard !logins.isEmpty else { return nil }
+        guard !logins.isEmpty else { return [] }
 
         let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
@@ -505,8 +526,6 @@ class DefaultVaultRepository {
             .decryptListWithFailures(ciphers: logins)
             .successes
             .compactMap { cipherListView -> String? in
-                // Usernames and passwords are compared byte for byte, since `String` equality treats
-                // canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.
                 // URIs are matched the same way `CredentialIdentityFactory` registers the login's
                 // credential identities, so a login is found when the system already has an identity
                 // for the request's site under any of its AutoFill URIs (e.g. a login saved as
@@ -514,25 +533,24 @@ class DefaultVaultRepository {
                 // `https://www.example.com`). Desktop app URIs are skipped when the
                 // `windows-desktop-autotype-ga` feature flag excludes them from the identities.
                 guard let login = cipherListView.type.loginListView,
-                      (login.username ?? "").utf8.elementsEqual(username.utf8),
                       login.uris?.contains(where: { loginUri in
                           !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
                               && loginUri.credentialServiceIdentifier?.matches(uri: uri) == true
-                      }) == true else {
+                      }) == true,
+                      cipherMatchingHelper.map({ $0.doesCipherMatch(cipher: cipherListView) == .exact }) ?? true else {
                     return nil
                 }
                 return cipherListView.id
             }
 
+        var matchingLogins = [CipherView]()
         for cipherId in candidateIds {
-            guard let cipherView = try await fetchCipher(withId: cipherId),
-                  let existingPassword = cipherView.login?.password,
-                  existingPassword.utf8.elementsEqual(password.utf8) else {
-                continue
-            }
-            return cipherView
+            // A matching login that can't be decrypted might be the one the caller is looking for,
+            // so return no matches rather than a partial list.
+            guard let cipherView = try await fetchCipher(withId: cipherId) else { return [] }
+            matchingLogins.append(cipherView)
         }
-        return nil
+        return matchingLogins
     }
 
     /// Downloads, re-encrypts, and re-uploads an attachment without an attachment key so that it
@@ -887,12 +905,22 @@ extension DefaultVaultRepository: VaultRepository {
         return temporaryUrl
     }
 
-    func existingLogin(matchingUri uri: String, username: String, password: String) async -> CipherView? {
+    func existingLogins(matchingUri uri: String) async -> [CipherView] {
         do {
-            return try await findExistingLogin(matchingUri: uri, username: username, password: password)
+            return try await findExistingLogins(matchingUri: uri, cipherMatchingHelper: nil)
         } catch {
             errorReporter.log(error: error)
-            return nil
+            return []
+        }
+    }
+
+    func existingLogins(matchingUriByMatchType uri: String) async -> [CipherView] {
+        do {
+            let cipherMatchingHelper = await cipherMatchingHelperFactory.make(uri: uri)
+            return try await findExistingLogins(matchingUri: uri, cipherMatchingHelper: cipherMatchingHelper)
+        } catch {
+            errorReporter.log(error: error)
+            return []
         }
     }
 

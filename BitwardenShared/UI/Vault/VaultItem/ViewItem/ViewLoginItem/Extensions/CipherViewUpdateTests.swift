@@ -678,6 +678,62 @@ final class CipherViewUpdateTests: BitwardenTestCase { // swiftlint:disable:this
         XCTAssertEqual(comparison.passwordHistory?.map(\.password), ["Old password", "Name: 1", "5", "4", "3"])
     }
 
+    /// `update(password:date:)` updates the login's password and password revision date, keeps the
+    /// rest of the login, and adds the previous password to the start of the password history.
+    func test_updatePassword() {
+        subject = CipherView.loginFixture(
+            login: .fixture(
+                password: "Old password",
+                passwordRevisionDate: DateTime.distantPast,
+                uris: [.fixture(uri: "https://example.com")],
+                username: "user",
+                totp: "totp",
+            ),
+            name: "Example",
+            passwordHistory: [PasswordHistoryView(password: "Older password", lastUsedDate: .distantPast)],
+        )
+
+        let updatedCipher = subject.update(password: "New password", date: now)
+
+        XCTAssertEqual(updatedCipher.id, subject.id)
+        XCTAssertEqual(updatedCipher.name, "Example")
+        XCTAssertEqual(updatedCipher.login?.password, "New password")
+        XCTAssertEqual(updatedCipher.login?.passwordRevisionDate, now)
+        XCTAssertEqual(updatedCipher.login?.totp, "totp")
+        XCTAssertEqual(updatedCipher.login?.uris, [.fixture(uri: "https://example.com")])
+        XCTAssertEqual(updatedCipher.login?.username, "user")
+        XCTAssertEqual(
+            updatedCipher.passwordHistory,
+            [
+                PasswordHistoryView(password: "Old password", lastUsedDate: now),
+                PasswordHistoryView(password: "Older password", lastUsedDate: .distantPast),
+            ],
+        )
+    }
+
+    /// `update(password:date:)` normalizes the password history to newest-first and drops the oldest
+    /// entry when the history is full.
+    func test_updatePassword_fullPasswordHistory_dropsOldest() {
+        subject = CipherView.loginFixture(
+            login: .fixture(password: "Old password"),
+            passwordHistory: passwordHistoryFixture(),
+        )
+
+        let updatedCipher = subject.update(password: "New password", date: now)
+
+        XCTAssertEqual(updatedCipher.passwordHistory?.map(\.password), ["Old password", "5", "4", "3", "2"])
+    }
+
+    /// `update(password:date:)` doesn't add a password history entry when the login had no password.
+    func test_updatePassword_noPreviousPassword() {
+        subject = CipherView.loginFixture(login: .fixture(password: nil))
+
+        let updatedCipher = subject.update(password: "New password", date: now)
+
+        XCTAssertEqual(updatedCipher.login?.password, "New password")
+        XCTAssertNil(updatedCipher.passwordHistory)
+    }
+
     /// Tests that the update succeeds with a new password updating the password revision date.
     func test_update_login_passwordRevisionDate_succeeds() throws {
         subject = CipherView.loginFixture(
