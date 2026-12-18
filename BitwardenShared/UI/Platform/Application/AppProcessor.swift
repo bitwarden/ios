@@ -680,9 +680,10 @@ public extension AppProcessor {
     /// - For a `.generatedPasswordFilled` request, the form hasn't been submitted yet, so nothing is
     ///   saved if the request might change an existing login's password. The request sent when the
     ///   form is submitted saves the password instead.
-    /// - For a submitted form, if exactly one matching login has the same username, and the user can
-    ///   edit it and view its password without a master password reprompt, its password is updated
-    ///   and the previous password is added to its password history.
+    /// - For a submitted form, if exactly one login with the same username also matches `uri` by its
+    ///   own URI match detection setting (see `VaultRepository.existingLogins(matchingUriByMatchType:)`),
+    ///   and the user can edit it and view its password without a master password reprompt, its
+    ///   password is updated and the previous password is added to its password history.
     ///
     /// When a login matches, its credential identities are added to the identity store so the system
     /// doesn't prompt to save the same credential again. Errors updating a login are logged and
@@ -725,9 +726,14 @@ public extension AppProcessor {
             return username.isEmpty ? !logins.isEmpty : !loginsWithUsername.isEmpty
         }
 
-        guard !username.isEmpty,
-              loginsWithUsername.count == 1,
-              let existingLogin = loginsWithUsername.first,
+        guard !username.isEmpty else { return false }
+
+        // Only update a login that matches the request's URI by its own URI match detection setting,
+        // so e.g. a login matched by host isn't changed from one of its subdomains.
+        let updatableLogins = await services.vaultRepository.existingLogins(matchingUriByMatchType: uri)
+            .filter { login in (login.login?.username ?? "").utf8.elementsEqual(username.utf8) }
+        guard updatableLogins.count == 1,
+              let existingLogin = updatableLogins.first,
               existingLogin.edit,
               existingLogin.viewPassword,
               existingLogin.reprompt == .none else {

@@ -114,6 +114,19 @@ public protocol VaultRepository: AnyObject {
     ///
     func existingLogins(matchingUri uri: String) async -> [CipherView]
 
+    /// Returns the logins in the active account's vault that `existingLogins(matchingUri:)` returns
+    /// and that also match `uri` by each login URI's own match detection setting (see
+    /// `CipherMatchingHelper`). Unlike the credential identities, which match a login URI matched
+    /// by host on any of its subdomains, a login URI matched by host only matches its own host.
+    /// Use this to decide which login a credential belongs to before changing it.
+    ///
+    /// Errors are logged and an empty list is returned, as in `existingLogins(matchingUri:)`.
+    ///
+    /// - Parameter uri: The URI the logins must match.
+    /// - Returns: The matching logins.
+    ///
+    func existingLogins(matchingUriByMatchType uri: String) async -> [CipherView]
+
     /// Attempt to fetch a cipher with the given id.
     ///
     /// - Parameter id: The id of the cipher to find.
@@ -349,6 +362,9 @@ class DefaultVaultRepository {
     /// The mediator that helps with some cipher operations involving encryption.
     private let cipherEncryptionMediator: CipherEncryptionMediator
 
+    /// The factory to create helpers that check whether a cipher matches a URI.
+    private let cipherMatchingHelperFactory: CipherMatchingHelperFactory
+
     /// The service used to manage syncing and updates to the user's ciphers.
     private let cipherService: CipherService
 
@@ -409,6 +425,7 @@ class DefaultVaultRepository {
     ///
     /// - Parameters:
     ///   - cipherEncryptionMediator: The mediator that helps with some cipher operations involving encryption.
+    ///   - cipherMatchingHelperFactory: The factory to create helpers that check whether a cipher matches a URI.
     ///   - cipherService: The service used to manage syncing and updates to the user's ciphers.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - collectionHelper: The helper functions for collections.
@@ -430,6 +447,7 @@ class DefaultVaultRepository {
     ///
     init(
         cipherEncryptionMediator: CipherEncryptionMediator,
+        cipherMatchingHelperFactory: CipherMatchingHelperFactory,
         cipherService: CipherService,
         clientService: ClientService,
         collectionHelper: CollectionHelper,
@@ -450,6 +468,7 @@ class DefaultVaultRepository {
         vaultTimeoutService: VaultTimeoutService,
     ) {
         self.cipherEncryptionMediator = cipherEncryptionMediator
+        self.cipherMatchingHelperFactory = cipherMatchingHelperFactory
         self.cipherService = cipherService
         self.clientService = clientService
         self.collectionHelper = collectionHelper
@@ -474,9 +493,19 @@ class DefaultVaultRepository {
 
     // MARK: Private
 
-    /// The throwing implementation of `existingLogins(matchingUri:)`, which logs the errors.
+    /// The throwing implementation of `existingLogins(matchingUri:)` and
+    /// `existingLogins(matchingUriByMatchType:)`, which log the errors.
     ///
-    private func findExistingLogins(matchingUri uri: String) async throws -> [CipherView] {
+    /// - Parameters:
+    ///   - uri: The URI the logins must match.
+    ///   - cipherMatchingHelper: When non-`nil`, logins must also match `uri` exactly by each login
+    ///     URI's own match detection setting.
+    /// - Returns: The matching logins.
+    ///
+    private func findExistingLogins(
+        matchingUri uri: String,
+        cipherMatchingHelper: CipherMatchingHelper?,
+    ) async throws -> [CipherView] {
         // Filter on the encrypted ciphers first so only active logins are decrypted. Deleted and
         // archived logins are excluded, matching the identities synced to the identity store.
         let logins = try await cipherService.fetchAllCiphers().filter { cipher in
@@ -501,7 +530,8 @@ class DefaultVaultRepository {
                       login.uris?.contains(where: { loginUri in
                           !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
                               && loginUri.credentialServiceIdentifier?.matches(uri: uri) == true
-                      }) == true else {
+                      }) == true,
+                      cipherMatchingHelper.map({ $0.doesCipherMatch(cipher: cipherListView) == .exact }) ?? true else {
                     return nil
                 }
                 return cipherListView.id
@@ -871,7 +901,17 @@ extension DefaultVaultRepository: VaultRepository {
 
     func existingLogins(matchingUri uri: String) async -> [CipherView] {
         do {
-            return try await findExistingLogins(matchingUri: uri)
+            return try await findExistingLogins(matchingUri: uri, cipherMatchingHelper: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return []
+        }
+    }
+
+    func existingLogins(matchingUriByMatchType uri: String) async -> [CipherView] {
+        do {
+            let cipherMatchingHelper = await cipherMatchingHelperFactory.make(uri: uri)
+            return try await findExistingLogins(matchingUri: uri, cipherMatchingHelper: cipherMatchingHelper)
         } catch {
             errorReporter.log(error: error)
             return []

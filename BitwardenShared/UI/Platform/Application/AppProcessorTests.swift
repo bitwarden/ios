@@ -1202,10 +1202,11 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     func test_saveToExistingLogin_submitted_updatesLogin() async throws {
         let date = Date(year: 2026, month: 12, day: 16)
         timeProvider.timeConfig = .mockTime(date)
-        vaultRepository.existingLoginsResult = [
+        vaultRepository.existingLoginsByMatchTypeResult = [
             .fixture(id: "other-cipher-id", login: .fixture(password: "pass", username: "other")),
             .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
         ]
+        vaultRepository.existingLoginsResult = vaultRepository.existingLoginsByMatchTypeResult
 
         for event in [ASSavePasswordRequest.Event.formDidDisappear, .userInitiated] {
             vaultRepository.updateCipherCiphers = []
@@ -1227,6 +1228,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             XCTAssertEqual(updatedCipher.passwordHistory?.map(\.password), ["old"])
             XCTAssertEqual(updatedCipher.passwordHistory?.first?.lastUsedDate, date)
         }
+        XCTAssertEqual(vaultRepository.existingLoginsByMatchTypeUri, "https://example.com")
         XCTAssertEqual(
             autofillCredentialService.upsertCredentialsInStoreCipherIds,
             ["existing-cipher-id", "existing-cipher-id"],
@@ -1237,9 +1239,10 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// canonically equivalent but byte-distinct password updates the login.
     @available(iOS 26.2, *)
     func test_saveToExistingLogin_submitted_canonicallyEquivalentPassword() async throws {
-        vaultRepository.existingLoginsResult = [
+        vaultRepository.existingLoginsByMatchTypeResult = [
             .fixture(id: "existing-cipher-id", login: .fixture(password: "\u{00E9}", username: "user")),
         ]
+        vaultRepository.existingLoginsResult = vaultRepository.existingLoginsByMatchTypeResult
 
         let result = await subject.saveToExistingLogin(
             username: "user",
@@ -1297,7 +1300,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     func test_saveToExistingLogin_submitted_loginNotUpdatable() async {
         // Each login is missing one of: edit permission, view password permission, no reprompt.
         for index in 0 ..< 3 {
-            vaultRepository.existingLoginsResult = [
+            vaultRepository.existingLoginsByMatchTypeResult = [
                 .fixture(
                     edit: index != 0,
                     id: "existing-cipher-id",
@@ -1306,6 +1309,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                     viewPassword: index != 1,
                 ),
             ]
+            vaultRepository.existingLoginsResult = vaultRepository.existingLoginsByMatchTypeResult
 
             let result = await subject.saveToExistingLogin(
                 username: "user",
@@ -1319,14 +1323,36 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
     }
 
+    /// `saveToExistingLogin(username:password:uri:event:)` doesn't update a login that only matches
+    /// the request's URI through its credential identity, not by its own URI match detection setting
+    /// (e.g. a login matched by host, for a request from one of its subdomains).
+    @available(iOS 26.2, *)
+    func test_saveToExistingLogin_submitted_matchTypeMismatch() async {
+        vaultRepository.existingLoginsResult = [
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
+        ]
+
+        let result = await subject.saveToExistingLogin(
+            username: "user",
+            password: "new",
+            uri: "https://account.example.com",
+            event: .userInitiated,
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertEqual(vaultRepository.existingLoginsByMatchTypeUri, "https://account.example.com")
+        XCTAssertTrue(vaultRepository.updateCipherCiphers.isEmpty)
+    }
+
     /// `saveToExistingLogin(username:password:uri:event:)` doesn't update a login for a submitted
     /// form when several logins have the same username, since it can't tell which one is being changed.
     @available(iOS 26.2, *)
     func test_saveToExistingLogin_submitted_multipleLogins() async {
-        vaultRepository.existingLoginsResult = [
+        vaultRepository.existingLoginsByMatchTypeResult = [
             .fixture(id: "1", login: .fixture(password: "old1", username: "user")),
             .fixture(id: "2", login: .fixture(password: "old2", username: "user")),
         ]
+        vaultRepository.existingLoginsResult = vaultRepository.existingLoginsByMatchTypeResult
 
         let result = await subject.saveToExistingLogin(
             username: "user",
@@ -1343,9 +1369,10 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     /// updating the login fails, so the credential is still saved as a new login.
     @available(iOS 26.2, *)
     func test_saveToExistingLogin_submitted_updateError() async {
-        vaultRepository.existingLoginsResult = [
+        vaultRepository.existingLoginsByMatchTypeResult = [
             .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
         ]
+        vaultRepository.existingLoginsResult = vaultRepository.existingLoginsByMatchTypeResult
         vaultRepository.updateCipherResult = .failure(BitwardenTestError.example)
 
         let result = await subject.saveToExistingLogin(

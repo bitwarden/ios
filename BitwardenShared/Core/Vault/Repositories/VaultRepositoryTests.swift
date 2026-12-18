@@ -16,6 +16,8 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     // MARK: Properties
 
     var cipherEncryptionMediator: MockCipherEncryptionMediator!
+    var cipherMatchingHelper: MockCipherMatchingHelper!
+    var cipherMatchingHelperFactory: MockCipherMatchingHelperFactory!
     var cipherService: MockCipherService!
     var client: MockHTTPClient!
     var clientAttachments: MockAttachmentsClientProtocol!
@@ -57,6 +59,9 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             cipherView
         }
 
+        cipherMatchingHelper = MockCipherMatchingHelper()
+        cipherMatchingHelperFactory = MockCipherMatchingHelperFactory()
+        cipherMatchingHelperFactory.makeReturnValue = cipherMatchingHelper
         cipherService = MockCipherService()
         client = MockHTTPClient()
         clientService = MockClientService()
@@ -88,6 +93,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
         subject = DefaultVaultRepository(
             cipherEncryptionMediator: cipherEncryptionMediator,
+            cipherMatchingHelperFactory: cipherMatchingHelperFactory,
             cipherService: cipherService,
             clientService: clientService,
             collectionHelper: collectionHelper,
@@ -113,6 +119,8 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         try await super.tearDown()
 
         cipherEncryptionMediator = nil
+        cipherMatchingHelper = nil
+        cipherMatchingHelperFactory = nil
         cipherService = nil
         client = nil
         clientAttachments = nil
@@ -1302,6 +1310,51 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         cipherService.fetchAllCiphersResult = .failure(BitwardenTestError.example)
 
         let result = await subject.existingLogins(matchingUri: "https://example.com")
+
+        XCTAssertEqual(result, [])
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+    }
+
+    /// `existingLogins(matchingUriByMatchType:)` returns only the matching logins that also match
+    /// the URI exactly by their own URI match detection setting.
+    func test_existingLoginsByMatchType() async {
+        let exactMatch = Cipher.fixture(
+            id: "1",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        )
+        let fuzzyMatch = Cipher.fixture(
+            id: "2",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        )
+        let noMatch = Cipher.fixture(
+            id: "3",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://example.com")], username: "user"),
+        )
+        let otherUri = Cipher.fixture(
+            id: "4",
+            login: .fixture(password: "pass", uris: [.fixture(uri: "https://other.com")], username: "user"),
+        )
+        prepareExistingLoginCiphers([exactMatch, fuzzyMatch, noMatch, otherUri])
+        cipherMatchingHelper.doesCipherMatchClosure = { cipher in
+            switch cipher.id {
+            case "1", "4": .exact
+            case "2": .fuzzy
+            default: .none
+            }
+        }
+
+        let result = await subject.existingLogins(matchingUriByMatchType: "https://example.com")
+
+        XCTAssertEqual(result, [CipherView(cipher: exactMatch)])
+        XCTAssertEqual(cipherMatchingHelperFactory.makeReceivedUri, "https://example.com")
+    }
+
+    /// `existingLogins(matchingUriByMatchType:)` logs the error and returns no logins when fetching
+    /// the ciphers fails.
+    func test_existingLoginsByMatchType_fetchError() async {
+        cipherService.fetchAllCiphersResult = .failure(BitwardenTestError.example)
+
+        let result = await subject.existingLogins(matchingUriByMatchType: "https://example.com")
 
         XCTAssertEqual(result, [])
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])

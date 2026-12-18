@@ -48,6 +48,8 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     var downloadAttachmentAttachment: AttachmentView?
     var downloadAttachmentResult: Result<URL?, Error> = .success(nil)
 
+    var existingLoginsByMatchTypeResult = [CipherView]()
+    var existingLoginsByMatchTypeUri: String?
     var existingLoginsResult = [CipherView]()
     var existingLoginsUri: String?
 
@@ -227,6 +229,11 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     func existingLogins(matchingUri uri: String) async -> [CipherView] {
         existingLoginsUri = uri
         return existingLoginsResult
+    }
+
+    func existingLogins(matchingUriByMatchType uri: String) async -> [CipherView] {
+        existingLoginsByMatchTypeUri = uri
+        return existingLoginsByMatchTypeResult
     }
 
     func fetchCipher(withId id: String) async throws -> CipherView? {
