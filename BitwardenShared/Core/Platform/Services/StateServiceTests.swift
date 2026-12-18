@@ -1209,6 +1209,31 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(actions, [.lockAll])
     }
 
+    /// `getPendingPasswordSave(userId:)` gets the active account's pending password save from the
+    /// keychain.
+    func test_getPendingPasswordSave() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        let pendingPasswordSave = PendingPasswordSave(
+            cipherId: "1",
+            kind: .existingLogin,
+            password: "new",
+            sessionId: "session",
+        )
+        keychainRepository.getPendingPasswordSaveReturnValue = pendingPasswordSave
+
+        let result = try await subject.getPendingPasswordSave(userId: nil)
+
+        XCTAssertEqual(result, pendingPasswordSave)
+        XCTAssertEqual(keychainRepository.getPendingPasswordSaveReceivedUserId, "1")
+    }
+
+    /// `getPendingPasswordSave(userId:)` throws when there isn't an active account.
+    func test_getPendingPasswordSave_noAccount() async {
+        await assertAsyncThrows(error: StateServiceError.noActiveAccount) {
+            _ = try await subject.getPendingPasswordSave(userId: nil)
+        }
+    }
+
     /// `getPreAuthEnvironmentURLs` returns the saved pre-auth URLs.
     func test_getPreAuthEnvironmentURLs() async {
         let urls = EnvironmentURLData(base: .example)
@@ -2739,6 +2764,26 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         appSettingsStore.pendingAppIntentActions = [.lockAll]
         await subject.setPendingAppIntentActions(actions: nil)
         XCTAssertNil(appSettingsStore.pendingAppIntentActions)
+    }
+
+    /// `setPendingPasswordSave(_:userId:)` sets the active account's pending password save in the
+    /// keychain.
+    func test_setPendingPasswordSave() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        let pendingPasswordSave = PendingPasswordSave(
+            cipherId: "1",
+            kind: .addedLogin,
+            password: "new",
+            sessionId: "session",
+        )
+
+        try await subject.setPendingPasswordSave(pendingPasswordSave, userId: nil)
+
+        XCTAssertEqual(
+            keychainRepository.setPendingPasswordSaveReceivedArguments?.pendingPasswordSave,
+            pendingPasswordSave,
+        )
+        XCTAssertEqual(keychainRepository.setPendingPasswordSaveReceivedArguments?.userId, "1")
     }
 
     /// `setPinKeys(enrollPinResponse:requirePasswordAfterRestart)` sets the pin keys from the

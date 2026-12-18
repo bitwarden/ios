@@ -96,6 +96,7 @@ final class KeychainRepositoryTests: BitwardenTestCase { // swiftlint:disable:th
                 BitwardenKeychainItem.lastActiveMonotonicTime(userId: "1").unformattedKey,
                 BitwardenKeychainItem.lastActiveTime(userId: "1").unformattedKey,
                 BitwardenKeychainItem.neverLock(userId: "1").unformattedKey,
+                BitwardenKeychainItem.pendingPasswordSave(userId: "1").unformattedKey,
                 BitwardenKeychainItem.refreshToken(userId: "1").unformattedKey,
                 BitwardenKeychainItem.unsuccessfulUnlockAttempts(userId: "1").unformattedKey,
             ],

@@ -51,6 +51,9 @@ enum BitwardenKeychainItem: Equatable, KeychainItem {
     /// The keychain item for a user's pending login request.
     case pendingAdminLoginRequest(userId: String)
 
+    /// The keychain item for a user's pending password save.
+    case pendingPasswordSave(userId: String)
+
     /// The keychain item for a user's refresh token.
     case refreshToken(userId: String)
 
@@ -80,6 +83,7 @@ enum BitwardenKeychainItem: Equatable, KeychainItem {
              .localUserDataKeyStates,
              .neverLock,
              .pendingAdminLoginRequest,
+             .pendingPasswordSave,
              .refreshToken,
              .serverCommunicationConfig,
              .unsuccessfulUnlockAttempts,
@@ -103,6 +107,7 @@ enum BitwardenKeychainItem: Equatable, KeychainItem {
              .lastActiveTime,
              .neverLock,
              .pendingAdminLoginRequest,
+             .pendingPasswordSave,
              .unsuccessfulUnlockAttempts,
              .vaultTimeout:
             kSecAttrAccessibleWhenUnlockedThisDeviceOnly
@@ -149,6 +154,8 @@ enum BitwardenKeychainItem: Equatable, KeychainItem {
             "userKeyAutoUnlock_" + id
         case let .pendingAdminLoginRequest(userId):
             "pendingAdminLoginRequest_\(userId)"
+        case let .pendingPasswordSave(userId):
+            "pendingPasswordSave_\(userId)"
         case let .refreshToken(userId):
             "refreshToken_\(userId)"
         case let .serverCommunicationConfig(hostname):
@@ -164,7 +171,7 @@ enum BitwardenKeychainItem: Equatable, KeychainItem {
 // MARK: - KeychainRepository
 
 // swiftlint:disable:next line_length
-protocol KeychainRepository: AnyObject, ServerCommunicationConfigKeychainRepository, LocalUserDataKeychainRepository { // sourcery: AutoMockable
+protocol KeychainRepository: AnyObject, LocalUserDataKeychainRepository, PendingPasswordSaveKeychainRepository, ServerCommunicationConfigKeychainRepository { // sourcery: AutoMockable
     /// Deletes all items stored in the keychain.
     ///
     func deleteAllItems() async throws
@@ -375,6 +382,7 @@ extension DefaultKeychainRepository {
             .neverLock(userId: userId),
             // Exclude `pendingAdminLoginRequest` since if a TDE user is logged out before the request
             // is approved, the next login for the user will succeed with the pending request.
+            .pendingPasswordSave(userId: userId),
             .refreshToken(userId: userId),
             .unsuccessfulUnlockAttempts(userId: userId),
             // Exclude `vaultTimeout` since it should be maintained for users who log out and back in regularly.

@@ -112,6 +112,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var pendingAccountSetupOnboarding = [String: Bool]()
     var pendingAppIntentActions: [PendingAppIntentAction]?
     var pendingAppIntentActionsSubject = CurrentValueSubject<[PendingAppIntentAction]?, Never>(nil)
+    var pendingPasswordSave = [String: PendingPasswordSave]()
+    var pendingPasswordSaveError: Error?
     var pinProtectedUserKeyError: Error?
     var pinProtectedUserKeyValue = [String: String]()
     var pinProtectedUserKeyEnvelopeError: Error?
@@ -453,6 +455,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func getPendingAppIntentActions() async -> [PendingAppIntentAction]? {
         pendingAppIntentActions
+    }
+
+    func getPendingPasswordSave(userId: String?) async throws -> PendingPasswordSave? {
+        if let pendingPasswordSaveError {
+            throw pendingPasswordSaveError
+        }
+        let userId = try unwrapUserId(userId)
+        return pendingPasswordSave[userId]
     }
 
     func getAccountCreationEnvironmentURLs(email: String) async -> EnvironmentURLData? {
@@ -833,6 +843,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
 
     func setPendingAppIntentActions(actions: [PendingAppIntentAction]?) async {
         pendingAppIntentActions = actions
+    }
+
+    func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String?) async throws {
+        if let pendingPasswordSaveError {
+            throw pendingPasswordSaveError
+        }
+        let userId = try unwrapUserId(userId)
+        self.pendingPasswordSave[userId] = pendingPasswordSave
     }
 
     func setPinKeys(enrollPinResponse: EnrollPinResponse, requirePasswordAfterRestart: Bool) async throws {

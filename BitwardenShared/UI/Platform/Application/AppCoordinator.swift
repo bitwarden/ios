@@ -450,13 +450,17 @@ extension AppCoordinator: AuthCoordinatorDelegate {
         case .appExtension:
             if let credentialProviderExtensionDelegate = appExtensionDelegate as? CredentialProviderExtensionDelegate,
                credentialProviderExtensionDelegate.isSavingPasswordCredential {
-                // Only show the add item screen once it's known that the save request can't be
-                // completed with an identical existing login, so the user can't save a duplicate.
+                // Only show the add or edit item screen once it's known that the save request can't
+                // be completed without the user's confirmation, so the user can't save a duplicate.
                 Task {
-                    guard await !credentialProviderExtensionDelegate.completeSavePasswordRequestIfLoginExists() else {
-                        return
+                    switch await credentialProviderExtensionDelegate.handleSavePasswordRequestAfterUnlock() {
+                    case .completed:
+                        break
+                    case .needsAddConfirmation:
+                        navigateToAppExtensionAuthCompletionRoute()
+                    case let .needsUpdateConfirmation(cipher):
+                        navigate(to: .vault(.editItem(cipher)))
                     }
-                    navigateToAppExtensionAuthCompletionRoute()
                 }
             } else {
                 navigateToAppExtensionAuthCompletionRoute()
