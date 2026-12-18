@@ -2,20 +2,6 @@ import BitwardenKit
 import BitwardenResources
 import Foundation
 
-// MARK: - PremiumUpgradeProcessorDelegate
-
-/// A delegate for `PremiumUpgradeProcessor` to start a web authentication session for Stripe checkout.
-///
-@MainActor
-protocol PremiumUpgradeProcessorDelegate: AnyObject { // sourcery: AutoMockable
-    /// Starts an `ASWebAuthenticationSession` for the Stripe checkout and returns the result.
-    ///
-    /// - Parameter url: The Stripe checkout URL to open.
-    /// - Returns: `.success(callbackURL)` if Stripe redirected back, or `.failure` if canceled or an error occurred.
-    ///
-    func performCheckoutWebAuthSession(url: URL) async -> Result<URL, Error>
-}
-
 // MARK: - PremiumUpgradeProcessor
 
 /// The processor used to manage state and handle actions for the `PremiumUpgradeView`.
@@ -54,7 +40,7 @@ final class PremiumUpgradeProcessor: StateProcessor<
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
-        delegate: PremiumUpgradeProcessorDelegate?,
+        delegate: PremiumCheckoutHelperDelegate?,
         services: Services,
         state: PremiumUpgradeState,
     ) {

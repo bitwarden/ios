@@ -16,6 +16,15 @@ protocol BillingRepository { // sourcery: AutoMockable
     ///
     func isInAppUpgradeAvailable() async -> Bool
 
+    /// Returns `true` when the in-app Premium upgrade path is available and the server isn't self-hosted.
+    ///
+    /// Like `isInAppUpgradeAvailable()`, it does not check the user's Premium status, account age,
+    /// or vault size.
+    ///
+    /// - Returns: Whether the in-app Premium upgrade path is available outside a self-hosted server.
+    ///
+    func isInAppUpgradeAvailableOutsideSelfHosted() async -> Bool
+
     /// Returns `true` when the Upgrade to Premium banner can be shown for the active user.
     ///
     /// Requires the in-app upgrade path to be available, the user to be eligible for the upgrade
@@ -33,6 +42,12 @@ protocol BillingRepository { // sourcery: AutoMockable
 ///
 class DefaultBillingRepository: BillingRepository {
     // MARK: Properties
+
+    /// The provider used to get information about the active account.
+    private let activeAccountStateProvider: ActiveAccountStateProvider
+
+    /// The service used by the application to manage billing operations.
+    private let billingService: BillingService
 
     /// The service used to manage the app's billing state.
     private let billingStateService: BillingStateService
@@ -57,6 +72,8 @@ class DefaultBillingRepository: BillingRepository {
     /// Creates a new `DefaultBillingRepository`.
     ///
     /// - Parameters:
+    ///   - activeAccountStateProvider: The provider used to get information about the active account.
+    ///   - billingService: The service used by the application to manage billing operations.
     ///   - billingStateService: The service used to manage the app's billing state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
@@ -65,6 +82,8 @@ class DefaultBillingRepository: BillingRepository {
     ///   - vaultRepository: The repository used to manage vault data.
     ///
     init(
+        activeAccountStateProvider: ActiveAccountStateProvider,
+        billingService: BillingService,
         billingStateService: BillingStateService,
         errorReporter: ErrorReporter,
         premiumStatusService: PremiumStatusService,
@@ -72,6 +91,8 @@ class DefaultBillingRepository: BillingRepository {
         timeProvider: TimeProvider,
         vaultRepository: VaultRepository,
     ) {
+        self.activeAccountStateProvider = activeAccountStateProvider
+        self.billingService = billingService
         self.billingStateService = billingStateService
         self.errorReporter = errorReporter
         self.premiumStatusService = premiumStatusService
@@ -84,6 +105,11 @@ class DefaultBillingRepository: BillingRepository {
 
     func isInAppUpgradeAvailable() async -> Bool {
         await storefrontService.isUSStorefront()
+    }
+
+    func isInAppUpgradeAvailableOutsideSelfHosted() async -> Bool {
+        guard await !billingService.isSelfHosted() else { return false }
+        return await isInAppUpgradeAvailable()
     }
 
     func isPremiumUpgradeBannerAvailable() async -> Bool {
@@ -109,7 +135,7 @@ class DefaultBillingRepository: BillingRepository {
     /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
     ///
     private func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
-        guard let creationDate = await billingStateService.getActiveAccountCreationDate() else { return false }
+        guard let creationDate = await activeAccountStateProvider.getActiveAccountCreationDate() else { return false }
         return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 }

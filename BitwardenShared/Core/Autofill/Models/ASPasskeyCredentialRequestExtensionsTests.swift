@@ -132,9 +132,9 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
         XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es384Algorithm)
     }
 
-    /// `getPublicKeyCredentialParams` returns ES256 and ES384 in the order they appear in
-    /// supported algorithms when both are supported.
-    func test_getPublicKeyCredentialParams_es256AndES384_preservesOrder() throws {
+    /// `getPublicKeyCredentialParams` returns ES512 when
+    /// supported algorithms contains ES512.
+    func test_getPublicKeyCredentialParams_es512() throws {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("Skipped on iOS < 17.0")
         }
@@ -143,16 +143,106 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
             clientDataHash: Data(capacity: 16),
             userVerificationPreference: .discouraged,
             supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: -36),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es512Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns ML-DSA-44 when
+    /// supported algorithms contains ML-DSA-44.
+    func test_getPublicKeyCredentialParams_mlDsa44() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: -48),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.mlDsa44Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns ML-DSA-65 when
+    /// supported algorithms contains ML-DSA-65.
+    func test_getPublicKeyCredentialParams_mlDsa65() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: -49),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.mlDsa65Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns ML-DSA-87 when
+    /// supported algorithms contains ML-DSA-87.
+    func test_getPublicKeyCredentialParams_mlDsa87() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -257),
+                ASCOSEAlgorithmIdentifier(rawValue: -50),
+                ASCOSEAlgorithmIdentifier(rawValue: 0),
+            ],
+        )
+        let result = subject.getPublicKeyCredentialParams()
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.mlDsa87Algorithm)
+    }
+
+    /// `getPublicKeyCredentialParams` returns supported credentials in the order they appear in
+    /// supported algorithms when both are supported.
+    func test_getPublicKeyCredentialParams_preservesOrder() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("Skipped on iOS < 17.0")
+        }
+        let subject = ASPasskeyCredentialRequest(
+            credentialIdentity: .fixture(),
+            clientDataHash: Data(capacity: 16),
+            userVerificationPreference: .discouraged,
+            supportedAlgorithms: [
+                ASCOSEAlgorithmIdentifier(rawValue: -36),
                 ASCOSEAlgorithmIdentifier(rawValue: -35),
                 ASCOSEAlgorithmIdentifier(rawValue: -257),
                 ASCOSEAlgorithmIdentifier.ES256,
             ],
         )
         let result = subject.getPublicKeyCredentialParams()
-        XCTAssertEqual(result.count, 2)
+        XCTAssertEqual(result.count, 3)
         XCTAssertTrue(result.allSatisfy { $0.ty == "public-key" })
-        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es384Algorithm)
-        XCTAssertEqual(result[1].alg, PublicKeyCredentialParameters.es256Algorithm)
+        XCTAssertEqual(result[0].alg, PublicKeyCredentialParameters.es512Algorithm)
+        XCTAssertEqual(result[1].alg, PublicKeyCredentialParameters.es384Algorithm)
+        XCTAssertEqual(result[2].alg, PublicKeyCredentialParameters.es256Algorithm)
     }
 
     /// `getPublicKeyCredentialParams` returns empty when

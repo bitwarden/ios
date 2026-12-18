@@ -227,7 +227,12 @@ enum MoreOptionsActionKind: CaseIterable, Equatable {
         case .edit:
             return .edit(cipherView: cipherView)
         case .launch:
-            guard let uri = cipherView.login?.uris?.first?.uri, let url = URL(string: uri) else { return nil }
+            // Launch the login's first URI that can be launched (see `URL.launchURL`).
+            guard let url = cipherView.login?.uris?.lazy
+                .compactMap({ $0.uri.flatMap(URL.init(string:))?.launchURL })
+                .first else {
+                return nil
+            }
             return .launch(url: url)
         case .unarchive:
             return .unarchive(cipherView: cipherView)
@@ -271,7 +276,7 @@ extension CipherListView {
             if copyableFields.contains(.loginTotp), hasPremium || organizationUseTotp {
                 kinds.append(.copyTotp)
             }
-            if let uri = loginListView.uris?.first?.uri, URL(string: uri) != nil {
+            if loginListView.uris?.contains(where: { $0.uri.flatMap(URL.init(string:))?.launchURL != nil }) == true {
                 kinds.append(.launch)
             }
         case .identity:

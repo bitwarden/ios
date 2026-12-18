@@ -66,9 +66,9 @@ struct PremiumTrialPlanView: View {
                     .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
 
                 PillBadgeView(
+                    icon: SharedAsset.Icons.diamond16,
                     text: store.state.daysLeftBadge,
                     style: .accent,
-                    icon: SharedAsset.Icons.diamond16,
                 )
                 .accessibilityIdentifier("PremiumTrialDaysLeftBadge")
             }
