@@ -1303,46 +1303,6 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
-    /// `handleAndRoute(_ :)` activates the next account through the auth repository and redirects
-    ///     `.didLogout()` to `.vaultUnlock` when the logout is user initiated and the next account
-    ///     is already active in state.
-    func test_handleAndRoute_didLogout_userInitiated_activatesNextAccount() async {
-        let alt = Account.fixtureAccountLogin()
-        authRepository.activeAccount = alt
-        stateService.activeAccount = alt
-        stateService.accounts = [alt]
-        stateService.isAuthenticated[alt.profile.userId] = true
-
-        let route = await subject.handleAndRoute(.didLogout(userId: "123", userInitiated: true))
-
-        XCTAssertEqual(authRepository.setActiveAccountId, alt.profile.userId)
-        XCTAssertEqual(
-            route,
-            .vaultUnlock(
-                alt,
-                animated: false,
-                attemptAutomaticBiometricUnlock: true,
-                didSwitchAccountAutomatically: true,
-            ),
-        )
-    }
-
-    /// `handleAndRoute(_ :)` redirects `.didLogout()` to `.landing` when activating the next
-    ///     account fails.
-    func test_handleAndRoute_didLogout_userInitiated_setActiveFail() async {
-        let alt = Account.fixtureAccountLogin()
-        authRepository.activeAccount = alt
-        authRepository.setActiveAccountError = BitwardenTestError.example
-        stateService.activeAccount = alt
-        stateService.accounts = [alt]
-        stateService.isAuthenticated[alt.profile.userId] = true
-
-        let route = await subject.handleAndRoute(.didLogout(userId: "123", userInitiated: true))
-
-        XCTAssertEqual(route, .landing)
-        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
-    }
-
     /// `handleAndRoute(_ :)` keeps the active account without switching when the logged out
     ///     account ID matches the account that is still active.
     func test_handleAndRoute_didLogout_userInitiated_activeAccountUnchanged() async {

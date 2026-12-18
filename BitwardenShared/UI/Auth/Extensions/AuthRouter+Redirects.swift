@@ -112,20 +112,8 @@ extension AuthRouter {
     func didLogoutRedirect(userId: String?, userInitiated: Bool) async -> AuthRoute {
         // Try to get/set the available account. If `userInitiated`, attempt to switch to the next available account.
         guard let userId,
-              var activeAccount = try? await configureActiveAccount(shouldSwitchAutomatically: userInitiated) else {
+              let activeAccount = try? await configureActiveAccount(shouldSwitchAutomatically: userInitiated) else {
             return .landing
-        }
-        if activeAccount.profile.userId != userId {
-            // The next account may already be active in `StateService`.
-            // Make it active in the repository and switch to it.
-            do {
-                activeAccount = try await services.authRepository.setActiveAccount(
-                    userId: activeAccount.profile.userId,
-                )
-            } catch {
-                services.errorReporter.log(error: error)
-                return .landing
-            }
         }
         // Setup the unlock route for the newly active account.
         let event = AuthEvent.accountBecameActive(
