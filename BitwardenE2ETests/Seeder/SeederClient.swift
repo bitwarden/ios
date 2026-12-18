@@ -50,6 +50,7 @@ final class SeederClient {
         let emailVerified: Bool
         let premium: Bool
         let selfHosted: Bool
+        let kdfIterations: Int
     }
 
     /// The result of `SingleUserScene`.
@@ -82,12 +83,27 @@ final class SeederClient {
         let uri: String
     }
 
+    /// The arguments of `UserDeviceScene`.
+    private struct UserDeviceArguments: Encodable {
+        let userId: String
+        let type: Int
+        let name: String
+        let identifier: String
+    }
+
     /// A scene result the client doesn't read.
     private struct IgnoredResult: Decodable {
         init(from decoder: Decoder) throws {}
     }
 
     // MARK: Type Properties
+
+    /// The server's `DeviceType` value for a Chrome browser.
+    private static let chromeBrowserDeviceType = 9
+
+    /// The app's minimum PBKDF2 iterations. An account seeded below it makes the app upgrade the
+    /// account's KDF on every login.
+    private static let kdfIterations = 600_000
 
     /// The email requested for every seeded user. The seeder replaces it with a unique one.
     private static let requestedEmail = "bitwarden-e2e@example.com"
@@ -121,6 +137,25 @@ final class SeederClient {
     }
 
     // MARK: Methods
+
+    /// Registers a browser as a known device of an account.
+    ///
+    /// - Parameter account: The account that owns the device.
+    /// - Returns: The registered device.
+    ///
+    func addDevice(for account: SeededAccount) throws -> SeededDevice {
+        let device = SeededDevice(identifier: UUID().uuidString.lowercased(), type: Self.chromeBrowserDeviceType)
+        let _: IgnoredResult = try runScene(
+            "UserDeviceScene",
+            arguments: UserDeviceArguments(
+                userId: account.userId,
+                type: device.type,
+                name: "chrome",
+                identifier: device.identifier,
+            ),
+        ).result
+        return device
+    }
 
     /// Adds a login item to an account's vault.
     ///
@@ -156,6 +191,7 @@ final class SeederClient {
                 emailVerified: true,
                 premium: false,
                 selfHosted: configuration.isSelfHosted,
+                kdfIterations: Self.kdfIterations,
             ),
         )
         guard let email = response.mangleMap?[Self.requestedEmail] ?? nil else {
