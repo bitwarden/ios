@@ -299,15 +299,15 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
 
     /// `perform(_:)` with `.appeared` sets `isPremiumTrialEnded` and shows the Plan row without
     /// its badge while the notice that the reverse Premium trial has ended is showing, including
-    /// outside the US storefront where the Plan row is otherwise hidden.
+    /// where the in-app upgrade isn't available and the Plan row is otherwise hidden.
     @Test(arguments: [true, false])
-    func perform_appeared_premiumTrialEnded(isUSStorefront: Bool) async {
+    func perform_appeared_premiumTrialEnded(isInAppUpgradeAvailable: Bool) async {
         billingService.hasPersonalSubscriptionReturnValue = Bool?.none
         billingService.isPremiumTrialEndedNoticeVisibleReturnValue = true
         billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
-        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = isInAppUpgradeAvailable
 
         await subject.perform(.appeared)
 
@@ -320,17 +320,17 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     /// `perform(_:)` with `.appeared` goes back to the usual Plan row once the notice that the
     /// reverse Premium trial has ended is no longer showing.
     @Test(arguments: [true, false])
-    func perform_appeared_premiumTrialEnded_noticeHidden(isUSStorefront: Bool) async {
+    func perform_appeared_premiumTrialEnded_noticeHidden(isInAppUpgradeAvailable: Bool) async {
         billingService.hasPersonalSubscriptionReturnValue = Bool?.none
         billingService.premiumTrialStateReturnValue = .ended(endDate: Date(year: 2027, month: 1, day: 2))
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
-        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = isInAppUpgradeAvailable
 
         await subject.perform(.appeared)
 
         #expect(!subject.state.isPremiumTrialEnded)
-        #expect(subject.state.showPlanRow == isUSStorefront)
+        #expect(subject.state.showPlanRow == isInAppUpgradeAvailable)
     }
 
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial on a self-hosted server.
