@@ -299,9 +299,10 @@ public class AppProcessor {
         }
     }
 
-    /// Checks whether the vault already has a login with the same URI, username and password as a
-    /// save-password request. If it does, the login's credential identities are added to the identity
-    /// store so the system doesn't prompt to save the same credential again.
+    /// Checks whether the vault already has a login with a URI that matches the request's URI
+    /// (see `VaultRepository.existingLogin(matchingUri:username:password:)`) and the same username and
+    /// password as a save-password request. If it does, the login's credential identities are added to
+    /// the identity store so the system doesn't prompt to save the same credential again.
     ///
     /// The vault must be unlocked before calling this.
     ///
@@ -329,7 +330,9 @@ public class AppProcessor {
 
     /// Saves a password credential to the vault without showing UI.
     ///
-    /// If a login with the same URI, username and password already exists, no new login is added.
+    /// If the vault already has a login with a URI that matches `uri` (see
+    /// `VaultRepository.existingLogin(matchingUri:username:password:)`) and the same username and
+    /// password, no new login is added.
     /// In both cases the login's credential identities are added to the identity store before
     /// returning, so the system doesn't prompt to save the same credential again.
     ///

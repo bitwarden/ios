@@ -43,6 +43,9 @@ protocol BillingRepository { // sourcery: AutoMockable
 class DefaultBillingRepository: BillingRepository {
     // MARK: Properties
 
+    /// The provider used to get information about the active account.
+    private let activeAccountStateProvider: ActiveAccountStateProvider
+
     /// The service used by the application to manage billing operations.
     private let billingService: BillingService
 
@@ -69,6 +72,7 @@ class DefaultBillingRepository: BillingRepository {
     /// Creates a new `DefaultBillingRepository`.
     ///
     /// - Parameters:
+    ///   - activeAccountStateProvider: The provider used to get information about the active account.
     ///   - billingService: The service used by the application to manage billing operations.
     ///   - billingStateService: The service used to manage the app's billing state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
@@ -78,6 +82,7 @@ class DefaultBillingRepository: BillingRepository {
     ///   - vaultRepository: The repository used to manage vault data.
     ///
     init(
+        activeAccountStateProvider: ActiveAccountStateProvider,
         billingService: BillingService,
         billingStateService: BillingStateService,
         errorReporter: ErrorReporter,
@@ -86,6 +91,7 @@ class DefaultBillingRepository: BillingRepository {
         timeProvider: TimeProvider,
         vaultRepository: VaultRepository,
     ) {
+        self.activeAccountStateProvider = activeAccountStateProvider
         self.billingService = billingService
         self.billingStateService = billingStateService
         self.errorReporter = errorReporter
@@ -129,7 +135,7 @@ class DefaultBillingRepository: BillingRepository {
     /// - Returns: `true` if the account is old enough to be offered the Premium upgrade.
     ///
     private func isAccountOldEnoughForPremiumUpgrade() async -> Bool {
-        guard let creationDate = await billingStateService.getActiveAccountCreationDate() else { return false }
+        guard let creationDate = await activeAccountStateProvider.getActiveAccountCreationDate() else { return false }
         return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 }

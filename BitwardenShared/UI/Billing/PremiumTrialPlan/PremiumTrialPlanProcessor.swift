@@ -40,7 +40,7 @@ final class PremiumTrialPlanProcessor: StateProcessor<
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
-        delegate: PremiumUpgradeProcessorDelegate?,
+        delegate: PremiumCheckoutHelperDelegate?,
         services: Services,
         state: PremiumTrialPlanState,
     ) {

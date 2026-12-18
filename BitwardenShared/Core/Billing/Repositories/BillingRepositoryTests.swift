@@ -11,6 +11,7 @@ import Testing
 struct BillingRepositoryTests {
     // MARK: Properties
 
+    let activeAccountStateProvider: MockActiveAccountStateProvider
     let billingService: MockBillingService
     let billingStateService: MockBillingStateService
     let errorReporter: MockErrorReporter
@@ -24,6 +25,7 @@ struct BillingRepositoryTests {
     // MARK: Setup
 
     init() {
+        activeAccountStateProvider = MockActiveAccountStateProvider()
         billingService = MockBillingService()
         billingStateService = MockBillingStateService()
         errorReporter = MockErrorReporter()
@@ -33,6 +35,7 @@ struct BillingRepositoryTests {
         vaultRepository = MockVaultRepository()
 
         subject = DefaultBillingRepository(
+            activeAccountStateProvider: activeAccountStateProvider,
             billingService: billingService,
             billingStateService: billingStateService,
             errorReporter: errorReporter,
@@ -154,7 +157,7 @@ struct BillingRepositoryTests {
     @Test
     func isPremiumUpgradeBannerAvailable_noCreationDate() async {
         setUpAvailableBanner()
-        billingStateService.getActiveAccountCreationDateReturnValue = nil
+        activeAccountStateProvider.getActiveAccountCreationDateReturnValue = nil
 
         let result = await subject.isPremiumUpgradeBannerAvailable()
 
@@ -168,7 +171,7 @@ struct BillingRepositoryTests {
     /// - Parameter accountAge: The age of the active account.
     ///
     private func setUpAvailableBanner(accountAge: TimeInterval = Constants.premiumUpgradeBannerAccountAge) {
-        billingStateService.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
+        activeAccountStateProvider.getActiveAccountCreationDateReturnValue = now.addingTimeInterval(-accountAge)
         premiumStatusService.doesAccountHavePremiumReturnValue = false
         storefrontService.isUSStorefrontReturnValue = true
         vaultRepository.hasMinimumCipherCountResult = .success(true)
