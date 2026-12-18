@@ -4,7 +4,8 @@
 /// AutoFill extension.
 ///
 protocol SavePasswordStateService { // sourcery: AutoMockable
-    /// Gets the generated password that was filled into a form that hasn't been submitted yet.
+    /// Gets the login a generated password belongs to, while the form it was filled into hasn't been
+    /// submitted yet.
     ///
     /// - Parameter userId: The user ID associated with the pending password save. Defaults to the
     ///   active account if `nil`.
@@ -12,7 +13,8 @@ protocol SavePasswordStateService { // sourcery: AutoMockable
     ///
     func getPendingPasswordSave(userId: String?) async throws -> PendingPasswordSave?
 
-    /// Sets the generated password that was filled into a form that hasn't been submitted yet.
+    /// Sets the login a generated password belongs to, while the form it was filled into hasn't been
+    /// submitted yet.
     ///
     /// - Parameters:
     ///   - pendingPasswordSave: The pending password save, or `nil` to remove it.

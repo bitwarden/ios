@@ -670,12 +670,9 @@ extension AppProcessor {
 // MARK: - Save Password Credential
 
 public extension AppProcessor {
-    // MARK: Methods
-
-    /// Handles a save-password request from the AutoFill extension without showing UI.
-    ///
-    /// See `handleSavePasswordRequest(_:userInteraction:)` for how the request is handled. A new
-    /// login is added without asking the user.
+    /// Handles a save-password request from the AutoFill extension without showing UI (see
+    /// `SavePasswordRepository.savePassword(_:userInteraction:)`). A new login is added without
+    /// asking the user.
     ///
     /// - Parameter request: The save-password request.
     /// - Returns: `.completed` if the request was handled, or `.needsUpdateConfirmation` if the user
@@ -684,13 +681,14 @@ public extension AppProcessor {
     @available(iOSApplicationExtension 26.2, *)
     func savePasswordCredential(request: ASSavePasswordRequest) async throws -> SavePasswordCredentialResult {
         try await unlockVaultWithNeverlockKey()
-        return try await handleSavePasswordRequest(request, userInteraction: false)
+        return try await services.savePasswordRepository.savePassword(
+            SavePasswordRequest(request: request),
+            userInteraction: false,
+        )
     }
 
     /// Handles a save-password request from the AutoFill extension once the vault has been unlocked
-    /// in the extension's UI.
-    ///
-    /// See `handleSavePasswordRequest(_:userInteraction:)` for how the request is handled. Errors
+    /// in the extension's UI (see `SavePasswordRepository.savePassword(_:userInteraction:)`). Errors
     /// are logged and `.needsAddConfirmation` is returned, so the user can still save the login from
     /// the add item screen.
     ///
@@ -703,303 +701,14 @@ public extension AppProcessor {
         request: ASSavePasswordRequest,
     ) async -> SavePasswordCredentialResult {
         do {
-            return try await handleSavePasswordRequest(request, userInteraction: true)
+            return try await services.savePasswordRepository.savePassword(
+                SavePasswordRequest(request: request),
+                userInteraction: true,
+            )
         } catch {
             services.errorReporter.log(error: error)
             return .needsAddConfirmation
         }
-    }
-
-    // MARK: Private Methods
-
-    /// Adds a login for a save-password request and adds its credential identities to the identity
-    /// store, so the system doesn't prompt to save the same credential again.
-    ///
-    /// - Parameter request: The save-password request.
-    /// - Returns: The added login.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    private func addLogin(for request: ASSavePasswordRequest) async throws -> CipherView {
-        let addedCipher = try await services.vaultRepository.addCipher(
-            CipherView(
-                username: request.credential.user,
-                password: request.credential.password,
-                uri: request.serviceIdentifier.normalizedURI,
-                name: request.title,
-            ),
-        )
-        await upsertCredentialsInStore(for: addedCipher)
-        return addedCipher
-    }
-
-    /// Saves an updated login, or asks the user to confirm it first, following Apple's guidance for
-    /// the request's event: a `.userInitiated` request saves updated credentials, while for a
-    /// `.formDidDisappear` request the user is asked whether to overwrite them.
-    ///
-    /// The form session's pending password save is cleared once the request is handled, or when the
-    /// user is shown the confirmation.
-    ///
-    /// - Parameters:
-    ///   - updatedLogin: The existing login, with the request's password applied.
-    ///   - request: The save-password request.
-    ///   - userInteraction: Whether the request is handled in the extension's UI.
-    /// - Returns: The result of handling the request, or `nil` if updating the login failed and the
-    ///   credential should be saved as a new login instead. The error is logged.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    private func confirmOrUpdateLogin(
-        _ updatedLogin: CipherView,
-        for request: ASSavePasswordRequest,
-        userInteraction: Bool,
-    ) async throws -> SavePasswordCredentialResult? {
-        guard request.event == .userInitiated else {
-            if userInteraction {
-                // The user is shown the edit screen, so cancelling it declines the pending password.
-                try await clearPendingPasswordSave(sessionId: request.sessionID)
-            }
-            return .needsUpdateConfirmation(updatedLogin)
-        }
-
-        do {
-            try await services.vaultRepository.updateCipher(updatedLogin)
-        } catch {
-            services.errorReporter.log(error: error)
-            return nil
-        }
-        try await clearPendingPasswordSave(sessionId: request.sessionID)
-        await upsertCredentialsInStore(for: updatedLogin)
-        return .completed
-    }
-
-    /// Clears the active account's pending password save if it belongs to a form session.
-    ///
-    /// - Parameter sessionId: The identifier of the form session.
-    ///
-    private func clearPendingPasswordSave(sessionId: String) async throws {
-        guard try await pendingPasswordSave(sessionId: sessionId) != nil else { return }
-        try await services.stateService.setPendingPasswordSave(nil, userId: nil)
-    }
-
-    /// Handles a `.generatedPasswordFilled` request, sent when a generated password is filled into a
-    /// form that hasn't been submitted yet. Following Apple's guidance, the password is saved as
-    /// pending without asking the user anything, since changes can't be sent back to the form:
-    ///
-    /// - If the form already has a pending password (e.g. the password was generated again), it's
-    ///   replaced.
-    /// - If the request is for an existing login (see `updatableLogin(username:uri:)`), the login
-    ///   isn't changed until the form is submitted. The password is kept as pending for it.
-    /// - Otherwise a new login is added, and kept as pending so the submit request updates it
-    ///   instead of adding another one.
-    ///
-    /// - Parameter request: The save-password request.
-    /// - Returns: `.completed`, since the request is always handled without the user.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    private func handleGeneratedPasswordFilled(
-        _ request: ASSavePasswordRequest,
-    ) async throws -> SavePasswordCredentialResult {
-        let password = request.credential.password
-
-        if let pendingPasswordSave = try await pendingPasswordSave(sessionId: request.sessionID) {
-            if pendingPasswordSave.kind == .addedLogin,
-               let addedLogin = try await services.vaultRepository.fetchCipher(withId: pendingPasswordSave.cipherId) {
-                let updatedLogin = addedLogin.update(password: password, date: services.timeProvider.presentTime)
-                try await services.vaultRepository.updateCipher(updatedLogin)
-                await upsertCredentialsInStore(for: updatedLogin)
-            }
-            try await services.stateService.setPendingPasswordSave(
-                PendingPasswordSave(
-                    cipherId: pendingPasswordSave.cipherId,
-                    kind: pendingPasswordSave.kind,
-                    password: password,
-                    sessionId: request.sessionID,
-                ),
-                userId: nil,
-            )
-            return .completed
-        }
-
-        let (cipherId, kind): (String?, PendingPasswordSave.Kind)
-        if let existingLogin = await updatableLogin(
-            username: request.credential.user,
-            uri: request.serviceIdentifier.normalizedURI,
-        ) {
-            (cipherId, kind) = (existingLogin.id, .existingLogin)
-        } else {
-            (cipherId, kind) = try await (addLogin(for: request).id, .addedLogin)
-        }
-
-        if let cipherId {
-            try await services.stateService.setPendingPasswordSave(
-                PendingPasswordSave(cipherId: cipherId, kind: kind, password: password, sessionId: request.sessionID),
-                userId: nil,
-            )
-        }
-        return .completed
-    }
-
-    /// Handles a save-password request following Apple's guidance for its event, so that saving a
-    /// password the user changed or generated doesn't add duplicate logins.
-    ///
-    /// Logins are matched by the request's URI (see `VaultRepository.existingLogins(matchingUri:)`).
-    /// If a matching login has the request's username and password, nothing is saved. Otherwise see
-    /// `handleGeneratedPasswordFilled(_:)` and `handleSubmittedPassword(_:userInteraction:)`.
-    ///
-    /// - Parameters:
-    ///   - request: The save-password request.
-    ///   - userInteraction: Whether the request is handled in the extension's UI.
-    /// - Returns: `.completed` if the request was handled, or the confirmation the user needs to give
-    ///   before a login is added or updated.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    private func handleSavePasswordRequest(
-        _ request: ASSavePasswordRequest,
-        userInteraction: Bool,
-    ) async throws -> SavePasswordCredentialResult {
-        let password = request.credential.password
-        let username = request.credential.user
-
-        let logins = await services.vaultRepository.existingLogins(
-            matchingUri: request.serviceIdentifier.normalizedURI,
-        )
-        // Usernames and passwords are compared byte for byte, since `String` equality treats
-        // canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.
-        if let identicalLogin = logins.first(where: { login in
-            (login.login?.username ?? "").utf8.elementsEqual(username.utf8)
-                && (login.login?.password ?? "").utf8.elementsEqual(password.utf8)
-        }) {
-            if request.event != .generatedPasswordFilled {
-                try await clearPendingPasswordSave(sessionId: request.sessionID)
-            }
-            await upsertCredentialsInStore(for: identicalLogin)
-            return .completed
-        }
-
-        if request.event == .generatedPasswordFilled {
-            return try await handleGeneratedPasswordFilled(request)
-        }
-        return try await handleSubmittedPassword(request, userInteraction: userInteraction)
-    }
-
-    /// Handles a save-password request sent when a form was submitted (`.userInitiated` or
-    /// `.formDidDisappear`), following Apple's guidance: new credentials are saved, and updated
-    /// credentials are saved for a `.userInitiated` request or after the user confirms them for a
-    /// `.formDidDisappear` request.
-    ///
-    /// - If the form has a pending password, it's saved to the login it was kept for: a login added
-    ///   for the generated password gets the submitted username and password, and an existing login
-    ///   gets the submitted password (see `confirmOrUpdateLogin(_:for:userInteraction:)`).
-    /// - Otherwise, if the request is for an existing login (see `updatableLogin(username:uri:)`),
-    ///   its password is updated the same way.
-    /// - Otherwise a new login is added.
-    ///
-    /// Updated passwords move the previous password to the login's password history.
-    ///
-    /// - Parameters:
-    ///   - request: The save-password request.
-    ///   - userInteraction: Whether the request is handled in the extension's UI. If `true`, a new
-    ///     login is only added after the user confirms it.
-    /// - Returns: `.completed` if the request was handled, or the confirmation the user needs to give
-    ///   before a login is added or updated.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    private func handleSubmittedPassword(
-        _ request: ASSavePasswordRequest,
-        userInteraction: Bool,
-    ) async throws -> SavePasswordCredentialResult {
-        let date = services.timeProvider.presentTime
-        let password = request.credential.password
-        let uri = request.serviceIdentifier.normalizedURI
-        let username = request.credential.user
-
-        if let pendingPasswordSave = try await pendingPasswordSave(sessionId: request.sessionID),
-           let pendingLogin = try await services.vaultRepository.fetchCipher(withId: pendingPasswordSave.cipherId),
-           pendingLogin.deletedDate == nil {
-            switch pendingPasswordSave.kind {
-            case .addedLogin:
-                var updatedLogin = pendingLogin
-                if !(pendingLogin.login?.password ?? "").utf8.elementsEqual(password.utf8) {
-                    updatedLogin = updatedLogin.update(password: password, date: date)
-                }
-                if !username.isEmpty, let login = updatedLogin.login, login.username != username {
-                    updatedLogin = updatedLogin.update(login: login.update(username: username))
-                }
-                if updatedLogin != pendingLogin {
-                    try await services.vaultRepository.updateCipher(updatedLogin)
-                }
-                try await clearPendingPasswordSave(sessionId: request.sessionID)
-                await upsertCredentialsInStore(for: updatedLogin)
-                return .completed
-            case .existingLogin:
-                if let result = try await confirmOrUpdateLogin(
-                    pendingLogin.update(password: password, date: date),
-                    for: request,
-                    userInteraction: userInteraction,
-                ) {
-                    return result
-                }
-            }
-        } else if let existingLogin = await updatableLogin(username: username, uri: uri),
-                  let result = try await confirmOrUpdateLogin(
-                      existingLogin.update(password: password, date: date),
-                      for: request,
-                      userInteraction: userInteraction,
-                  ) {
-            return result
-        }
-
-        guard !userInteraction else { return .needsAddConfirmation }
-        _ = try await addLogin(for: request)
-        try await clearPendingPasswordSave(sessionId: request.sessionID)
-        return .completed
-    }
-
-    /// Returns the active account's pending password save if it belongs to a form session.
-    ///
-    /// - Parameter sessionId: The identifier of the form session.
-    /// - Returns: The pending password save, or `nil` if there isn't one for the session.
-    ///
-    private func pendingPasswordSave(sessionId: String) async throws -> PendingPasswordSave? {
-        guard let pendingPasswordSave = try await services.stateService.getPendingPasswordSave(userId: nil),
-              pendingPasswordSave.sessionId == sessionId else {
-            return nil
-        }
-        return pendingPasswordSave
-    }
-
-    /// Returns the existing login a save-password request is for, if it can be determined: the only
-    /// login with the request's username that matches the request's URI by its own URI match
-    /// detection setting (see `VaultRepository.existingLogins(matchingUriByMatchType:)`), and whose
-    /// password the user can edit and view without a master password reprompt.
-    ///
-    /// - Parameters:
-    ///   - username: The request's username. Without one, no login is returned, since it can't be
-    ///     determined which login the request is for.
-    ///   - uri: The request's URI.
-    /// - Returns: The login the request is for, or `nil` if it can't be determined.
-    ///
-    private func updatableLogin(username: String, uri: String) async -> CipherView? {
-        guard !username.isEmpty else { return nil }
-        let logins = await services.vaultRepository.existingLogins(matchingUriByMatchType: uri)
-            .filter { login in (login.login?.username ?? "").utf8.elementsEqual(username.utf8) }
-        guard logins.count == 1,
-              let login = logins.first,
-              login.edit,
-              login.viewPassword,
-              login.reprompt == .none else {
-            return nil
-        }
-        return login
-    }
-
-    /// Adds a login's credential identities to the identity store, so the system doesn't prompt to
-    /// save the same credential again.
-    ///
-    /// - Parameter login: The login whose credential identities are added.
-    ///
-    private func upsertCredentialsInStore(for login: CipherView) async {
-        guard let cipherId = login.id else { return }
-        await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)
     }
 }
 

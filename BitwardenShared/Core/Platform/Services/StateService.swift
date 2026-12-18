@@ -2009,6 +2009,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setLastSyncTime(nil, userId: knownUserId)
         appSettingsStore.setMasterPasswordHash(nil, userId: knownUserId)
         appSettingsStore.setPasswordGenerationOptions(nil, userId: knownUserId)
+        appSettingsStore.setPendingPasswordSave(nil, userId: knownUserId)
         appSettingsStore.setUserKeyId(nil, userId: knownUserId)
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
 
@@ -2849,12 +2850,12 @@ extension DefaultStateService: AutofillStateService {
 extension DefaultStateService: SavePasswordStateService {
     func getPendingPasswordSave(userId: String?) async throws -> PendingPasswordSave? {
         let userId = try userId ?? getActiveAccountUserId()
-        return try await keychainRepository.getPendingPasswordSave(userId: userId)
+        return appSettingsStore.pendingPasswordSave(userId: userId)
     }
 
     func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
-        try await keychainRepository.setPendingPasswordSave(pendingPasswordSave, userId: userId)
+        appSettingsStore.setPendingPasswordSave(pendingPasswordSave, userId: userId)
     }
 }
 

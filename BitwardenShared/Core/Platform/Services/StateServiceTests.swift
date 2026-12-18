@@ -1209,22 +1209,15 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(actions, [.lockAll])
     }
 
-    /// `getPendingPasswordSave(userId:)` gets the active account's pending password save from the
-    /// keychain.
+    /// `getPendingPasswordSave(userId:)` gets the active account's pending password save.
     func test_getPendingPasswordSave() async throws {
         await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
-        let pendingPasswordSave = PendingPasswordSave(
-            cipherId: "1",
-            kind: .existingLogin,
-            password: "new",
-            sessionId: "session",
-        )
-        keychainRepository.getPendingPasswordSaveReturnValue = pendingPasswordSave
+        let pendingPasswordSave = PendingPasswordSave(cipherId: "1", kind: .existingLogin, sessionId: "session")
+        appSettingsStore.pendingPasswordSave["1"] = pendingPasswordSave
 
         let result = try await subject.getPendingPasswordSave(userId: nil)
 
         XCTAssertEqual(result, pendingPasswordSave)
-        XCTAssertEqual(keychainRepository.getPendingPasswordSaveReceivedUserId, "1")
     }
 
     /// `getPendingPasswordSave(userId:)` throws when there isn't an active account.
@@ -1719,6 +1712,10 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         try await subject.setPlanBadgeDismissed(true, userId: "1")
         try await subject.setPreviousPersonalPremium(true, userId: "1")
         appSettingsStore.setPlanBadgeDismissed(true, userId: "2")
+        appSettingsStore.setPendingPasswordSave(
+            PendingPasswordSave(cipherId: "1", kind: .existingLogin, sessionId: "session"),
+            userId: "1",
+        )
         appSettingsStore.setUserKeyId("USER_KEY_ID", userId: "1")
         appSettingsStore.setV2UpgradeToken(
             V2UpgradeToken(wrappedUserKey1: "WRAPPED_USER_KEY_1", wrappedUserKey2: "WRAPPED_USER_KEY_2"),
@@ -1764,6 +1761,7 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(appSettingsStore.disableAutoTotpCopyByUserId, [:])
         XCTAssertEqual(appSettingsStore.passwordGenerationOptions, [:])
         XCTAssertEqual(appSettingsStore.pendingAccountSetupOnboarding, ["1": false])
+        XCTAssertEqual(appSettingsStore.pendingPasswordSave, [:])
         XCTAssertEqual(appSettingsStore.planBadgeDismissedByUserId, ["1": false, "2": true])
         XCTAssertEqual(appSettingsStore.previousPersonalPremiumByUserId, [:])
         XCTAssertEqual(appSettingsStore.userKeyIdByUserId, [:])
@@ -2766,24 +2764,14 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertNil(appSettingsStore.pendingAppIntentActions)
     }
 
-    /// `setPendingPasswordSave(_:userId:)` sets the active account's pending password save in the
-    /// keychain.
+    /// `setPendingPasswordSave(_:userId:)` sets the active account's pending password save.
     func test_setPendingPasswordSave() async throws {
         await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
-        let pendingPasswordSave = PendingPasswordSave(
-            cipherId: "1",
-            kind: .addedLogin,
-            password: "new",
-            sessionId: "session",
-        )
+        let pendingPasswordSave = PendingPasswordSave(cipherId: "1", kind: .addedLogin, sessionId: "session")
 
         try await subject.setPendingPasswordSave(pendingPasswordSave, userId: nil)
 
-        XCTAssertEqual(
-            keychainRepository.setPendingPasswordSaveReceivedArguments?.pendingPasswordSave,
-            pendingPasswordSave,
-        )
-        XCTAssertEqual(keychainRepository.setPendingPasswordSaveReceivedArguments?.userId, "1")
+        XCTAssertEqual(appSettingsStore.pendingPasswordSave["1"], pendingPasswordSave)
     }
 
     /// `setPinKeys(enrollPinResponse:requirePasswordAfterRestart)` sets the pin keys from the

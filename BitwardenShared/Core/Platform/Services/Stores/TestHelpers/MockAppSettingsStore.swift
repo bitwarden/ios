@@ -65,6 +65,7 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var organizationUserNotificationBannerDismissals = [String: OrganizationUserNotificationBannerDismissal]()
     var passwordGenerationOptions = [String: PasswordGenerationOptions]()
     var pendingAccountSetupOnboarding = [String: Bool]()
+    var pendingPasswordSave = [String: PendingPasswordSave]()
     var pinProtectedUserKey = [String: String]()
     var pinProtectedUserKeyEnvelope = [String: String]()
     var planBadgeDismissedByUserId = [String: Bool]()
@@ -233,6 +234,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func pendingAccountSetupOnboarding(userId: String) -> Bool? {
         pendingAccountSetupOnboarding[userId]
+    }
+
+    func pendingPasswordSave(userId: String) -> PendingPasswordSave? {
+        pendingPasswordSave[userId]
     }
 
     func pinProtectedUserKey(userId: String) -> String? {
@@ -432,6 +437,10 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
             return
         }
         pendingAccountSetupOnboarding[userId] = isPending
+    }
+
+    func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String) {
+        self.pendingPasswordSave[userId] = pendingPasswordSave
     }
 
     func setPinProtectedUserKey(key: String?, userId: String) {
