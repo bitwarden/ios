@@ -538,6 +538,33 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(vaultTimeoutService.removedIds, [anneAccount.profile.userId])
     }
 
+    /// `deleteAccount()` loads the environment for the next account when deleting the active
+    /// account makes another account active.
+    func test_deleteAccount_activeAccountChanged_loadsEnvironment() async throws {
+        stateService.accounts = [anneAccount, beeAccount]
+        stateService.activeAccount = anneAccount
+        client.result = .httpSuccess(testData: APITestData(data: Data()))
+
+        try await subject.deleteAccount(otp: nil, passwordText: "12345")
+
+        XCTAssertEqual(stateService.activeAccount, beeAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
+        XCTAssertTrue(configService.configMocker.called)
+    }
+
+    /// `deleteAccount()` doesn't load the environment when there's no other account to make active.
+    func test_deleteAccount_noOtherAccounts_doesNotLoadEnvironment() async throws {
+        stateService.accounts = [anneAccount]
+        stateService.activeAccount = anneAccount
+        client.result = .httpSuccess(testData: APITestData(data: Data()))
+
+        try await subject.deleteAccount(otp: nil, passwordText: "12345")
+
+        XCTAssertNil(stateService.activeAccount)
+        XCTAssertFalse(environmentService.loadURLsForActiveAccountCalled)
+        XCTAssertFalse(configService.configMocker.called)
+    }
+
     /// `existingAccountUserId(email:)` returns the user ID of the existing account with the same
     /// email and base URLs.
     func test_existingAccountUserId() async throws {
@@ -2934,6 +2961,51 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertFalse(vaultTimeoutService.isLocked(userId: "1"))
         XCTAssertEqual(stateService.masterPasswordHashes["1"], "hashed")
         XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+    }
+
+    /// `logout` loads the environment for the next account when logging out the active account
+    /// makes another account active.
+    func test_logout_activeAccountChanged_loadsEnvironment() async throws {
+        stateService.accounts = [anneAccount, beeAccount]
+        stateService.activeAccount = anneAccount
+        stateService.logoutAccountNextActiveAccount = beeAccount
+
+        try await subject.logout(userId: anneAccount.profile.userId, userInitiated: true)
+
+        XCTAssertEqual(stateService.accountsLoggedOut, [anneAccount.profile.userId])
+        XCTAssertEqual(stateService.activeAccount, beeAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
+        XCTAssertTrue(configService.configMocker.called)
+    }
+
+    /// `logout` loads the environment for the next account when the active account changes, even
+    /// if logging out the account throws an error.
+    func test_logout_activeAccountChanged_logoutError_loadsEnvironment() async throws {
+        stateService.accounts = [anneAccount, beeAccount]
+        stateService.activeAccount = anneAccount
+        stateService.logoutAccountError = BitwardenTestError.example
+        stateService.logoutAccountNextActiveAccount = beeAccount
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await subject.logout(userId: anneAccount.profile.userId, userInitiated: true)
+        }
+
+        XCTAssertEqual(stateService.activeAccount, beeAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
+        XCTAssertTrue(configService.configMocker.called)
+    }
+
+    /// `logout` doesn't load the environment when the active account doesn't change.
+    func test_logout_activeAccountUnchanged_doesNotLoadEnvironment() async throws {
+        stateService.accounts = [anneAccount, beeAccount]
+        stateService.activeAccount = anneAccount
+
+        try await subject.logout(userId: beeAccount.profile.userId, userInitiated: true)
+
+        XCTAssertEqual(stateService.accountsLoggedOut, [beeAccount.profile.userId])
+        XCTAssertEqual(stateService.activeAccount, anneAccount)
+        XCTAssertFalse(environmentService.loadURLsForActiveAccountCalled)
+        XCTAssertFalse(configService.configMocker.called)
     }
 
     /// `logout` throws an error with no accounts.

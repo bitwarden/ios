@@ -666,12 +666,19 @@ extension AppProcessor {
     /// - Parameter userId: The ID of the user to logout, current if `nil`.
     private func logOutAutomatically(userId: String? = nil) async {
         coordinator?.hideLoadingOverlay()
+        // Resolve the active account's ID before logging out, since logging out the active account
+        // can make another account active.
+        let loggedOutUserId: String? = if let userId {
+            userId
+        } else {
+            try? await services.stateService.getActiveAccountId()
+        }
         do {
-            try await services.authRepository.logout(userId: userId, userInitiated: true)
+            try await services.authRepository.logout(userId: loggedOutUserId, userInitiated: true)
         } catch {
             services.errorReporter.log(error: error)
         }
-        await coordinator?.handleEvent(.didLogout(userId: userId, userInitiated: true))
+        await coordinator?.handleEvent(.didLogout(userId: loggedOutUserId, userInitiated: true))
     }
 
     /// Starts timer to send organization events regularly
