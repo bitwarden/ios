@@ -15,19 +15,21 @@ import Testing
 struct PremiumTrialPlanProcessorTests {
     // MARK: Properties
 
+    let billingRepository: MockBillingRepository
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
-    let delegate: MockPremiumUpgradeProcessorDelegate
+    let delegate: MockPremiumCheckoutHelperDelegate
     let endDate = Date(year: 2027, month: 1, day: 2)
     let errorReporter: MockErrorReporter
     let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
     let stateService: MockStateService
-    let storefrontService: MockStorefrontService
     let subject: PremiumTrialPlanProcessor
 
     // MARK: Initialization
 
     init() {
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = true
         billingService = MockBillingService()
         billingService.getPremiumPlanReturnValue = PremiumPlanResponseModel(
             available: true,
@@ -37,25 +39,23 @@ struct PremiumTrialPlanProcessorTests {
             storage: PlanPricingResponseModel(price: 4, provided: 1, stripePriceId: "storage-annually"),
         )
         billingService.isPremiumTrialEndAcknowledgedReturnValue = false
-        billingService.isSelfHostedReturnValue = false
         billingService.premiumCheckoutStatusPublisherReturnValue = premiumCheckoutStatusSubject.eraseToAnyPublisher()
+        billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
         billingService.premiumTrialStateReturnValue = .active(daysLeft: 30, endDate: endDate)
         coordinator = MockCoordinator<BillingRoute, Void>()
-        delegate = MockPremiumUpgradeProcessorDelegate()
+        delegate = MockPremiumCheckoutHelperDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         stateService.activeAccount = .fixture(profile: .fixture(creationDate: Date(year: 2026, month: 12, day: 3)))
-        storefrontService = MockStorefrontService()
-        storefrontService.isUSStorefrontReturnValue = true
         subject = PremiumTrialPlanProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 billingService: billingService,
                 errorReporter: errorReporter,
                 stateService: stateService,
-                storefrontService: storefrontService,
             ),
             state: PremiumTrialPlanState(),
         )
@@ -79,10 +79,10 @@ struct PremiumTrialPlanProcessorTests {
         #expect(coordinator.routes.isEmpty)
     }
 
-    /// `perform(_:)` with `.appeared` doesn't fetch the Premium price outside the US storefront.
+    /// `perform(_:)` with `.appeared` doesn't fetch the Premium price when the in-app upgrade isn't available.
     @Test
-    func perform_appeared_notUSStorefront() async {
-        storefrontService.isUSStorefrontReturnValue = false
+    func perform_appeared_inAppUpgradeNotAvailable() async {
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = false
 
         await subject.perform(.appeared)
 
@@ -102,17 +102,6 @@ struct PremiumTrialPlanProcessorTests {
         #expect(subject.state.isInAppUpgradeAvailable)
         #expect(subject.state.premiumSeatPrice == nil)
         #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
-    }
-
-    /// `perform(_:)` with `.appeared` doesn't offer the in-app upgrade on a self-hosted server.
-    @Test
-    func perform_appeared_selfHosted() async {
-        billingService.isSelfHostedReturnValue = true
-
-        await subject.perform(.appeared)
-
-        #expect(!subject.state.isInAppUpgradeAvailable)
-        #expect(!billingService.getPremiumPlanCalled)
     }
 
     /// `perform(_:)` with `.appeared` dismisses the view when there's no trial.
@@ -225,6 +214,33 @@ struct PremiumTrialPlanProcessorTests {
         #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
         #expect(coordinator.alertShown.last?.title == Localizations.secureCheckoutDidntLoad)
         #expect(delegate.performCheckoutWebAuthSessionCallsCount == 0)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` shows the upgrade pending alert without opening the
+    /// Stripe checkout when an earlier upgrade is still pending.
+    @Test
+    func perform_keepPremiumTapped_pendingUpgrade() async {
+        billingService.premiumUpgradeLifecycleStateReturnValue = .pending
+
+        await subject.perform(.keepPremiumTapped)
+
+        #expect(coordinator.alertShown.last?.title == Localizations.upgradePending)
+        #expect(billingService.createCheckoutSessionCallsCount == 0)
+    }
+
+    /// `perform(_:)` with `.keepPremiumTapped` shows the upgrade pending alert when the checkout
+    /// ends with the upgrade still pending, and Sync now retries the pending upgrade.
+    @Test
+    func perform_keepPremiumTapped_pendingResult() async throws {
+        billingService.createCheckoutSessionReturnValue = .example
+        await subject.perform(.keepPremiumTapped)
+        coordinator.alertShown.removeAll()
+
+        premiumCheckoutStatusSubject.send(.pending)
+
+        try await waitForAsync { coordinator.alertShown.last?.title == Localizations.upgradePending }
+        try await coordinator.alertShown.last?.tapAction(title: Localizations.syncNow)
+        #expect(billingService.retryPendingUpgradeCallsCount == 1)
     }
 
     /// `perform(_:)` with `.keepPremiumTapped` reports a successful checkout to the billing service.

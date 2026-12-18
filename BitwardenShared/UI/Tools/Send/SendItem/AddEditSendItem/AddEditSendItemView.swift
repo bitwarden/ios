@@ -336,6 +336,11 @@ struct AddEditSendItemView: View { // swiftlint:disable:this type_body_length
                     send: AddEditSendItemAction.accessTypeChanged,
                 ),
             )
+            .optionSubtitle { accessType in
+                accessType == .specificPeople && store.state.isPremiumTrialActive
+                    ? Localizations.includedInYourTrial
+                    : nil
+            }
             .disabled(store.state.isAccessTypeEnforcedByPolicy)
 
             whoCanViewContent

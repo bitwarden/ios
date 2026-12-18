@@ -28,7 +28,6 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         & HasErrorReporter
         & HasPremiumStatusService
         & HasStateService
-        & HasStorefrontService
         & HasVaultRepository
 
     // MARK: Private Properties
@@ -154,12 +153,10 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     /// Returns whether the plan row can be shown at all, before the user's Premium and subscription
     /// status are considered.
     ///
-    /// - Returns: `true` if the environment is not self-hosted and the App Store storefront is in
-    ///   the US.
+    /// - Returns: `true` if the in-app upgrade is available outside a self-hosted server.
     ///
     private func isPlanRowAvailable() async -> Bool {
-        guard await !services.billingService.isSelfHosted() else { return false }
-        return await services.storefrontService.isUSStorefront()
+        await services.billingRepository.isInAppUpgradeAvailableOutsideSelfHosted()
     }
 
     /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.

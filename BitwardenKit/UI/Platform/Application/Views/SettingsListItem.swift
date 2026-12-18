@@ -142,6 +142,40 @@ public struct SettingsListItem<Content: View>: View {
             SettingsListItem("Account Security with Badge!", badgeValue: "4") {} trailingContent: {
                 Image(asset: SharedAsset.Icons.externalLink24)
             }
+
+            SettingsListItem(
+                "Account Security",
+                icon: SharedAsset.Icons.locked24,
+                subtitle: "Premium trial · 30 days left",
+            ) {} trailingContent: {
+                Text("Trailing content")
+            }
+
+            SettingsListItem("Account Security", subtitle: "Premium trial · 30 days left") {} trailingContent: {
+                Image(asset: SharedAsset.Icons.externalLink24)
+            }
+
+            SettingsListItem("Account Security", subtitle: "Premium trial · 30 days left") {}
+
+            SettingsListItem(
+                "Account Security",
+                subtitle: "Premium trial · 30 days left",
+                subtitleColor: SharedAsset.Colors.fgAccentPrimaryStrong.swiftUIColor,
+            ) {}
+
+            SettingsListItem(
+                "Account Security with Badge!",
+                badgeValue: "3",
+                subtitle: "Premium trial · 30 days left",
+            ) {}
+
+            SettingsListItem(
+                "Account Security with Badge!",
+                badgeValue: "4",
+                subtitle: "Premium trial · 30 days left",
+            ) {} trailingContent: {
+                Image(asset: SharedAsset.Icons.externalLink24)
+            }
         }
     }
     .padding()

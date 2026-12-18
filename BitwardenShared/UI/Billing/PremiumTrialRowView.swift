@@ -64,4 +64,10 @@ struct PremiumTrialRowView: View {
         .padding()
         .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor)
 }
+
+#Preview("Premium Trial Row Without Subtitle") {
+    PremiumTrialRowView(subtitle: nil, title: "Premium trial") {}
+        .padding()
+        .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor)
+}
 #endif

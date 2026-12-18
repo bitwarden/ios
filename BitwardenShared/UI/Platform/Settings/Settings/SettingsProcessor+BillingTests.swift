@@ -17,6 +17,7 @@ import Testing
 struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
+    let billingRepository: MockBillingRepository
     let billingService: MockBillingService
     let coordinator: MockCoordinator<SettingsRoute, SettingsEvent>
     let delegate: MockSettingsProcessorDelegate
@@ -24,13 +25,14 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     let premiumStatusService: MockPremiumStatusService
     let premiumUpgradeHelper: MockPremiumUpgradeHelper
     let stateService: MockStateService
-    let storefrontService: MockStorefrontService
     let subject: SettingsProcessor
     let vaultRepository: MockVaultRepository
 
     // MARK: Initialization
 
     init() {
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = true
         billingService = MockBillingService()
         billingService.isPlanBadgeDismissedReturnValue = false
         billingService.isPremiumTrialEndedNoticeVisibleReturnValue = false
@@ -43,18 +45,16 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         premiumStatusService = MockPremiumStatusService.withDefaults()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         stateService = MockStateService()
-        storefrontService = MockStorefrontService()
-        storefrontService.isUSStorefrontReturnValue = true
         vaultRepository = MockVaultRepository()
         subject = SettingsProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 billingService: billingService,
                 errorReporter: errorReporter,
                 premiumStatusService: premiumStatusService,
                 stateService: stateService,
-                storefrontService: storefrontService,
                 vaultRepository: vaultRepository,
             ),
             state: SettingsState(presentationMode: .tab),
@@ -114,7 +114,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         billingService.hasPersonalSubscriptionReturnValue = testCase.hasPersonalSubscription
         billingService.isPlanBadgeDismissedReturnValue = testCase.isDismissed
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.hasPremiumBeyondTrial
-        storefrontService.isUSStorefrontReturnValue = testCase.isRowShown
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = testCase.isRowShown
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = testCase.hasPremiumBeyondTrial
 
         await subject.perform(.appeared)
@@ -125,103 +125,91 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
 
     // MARK: Tests - perform(.appeared) — plan row
 
-    /// `perform(_:)` with `.appeared` sets `showPlanRow` across the combinations of self-hosting,
-    /// storefront, Premium ownership, and whether the user has a Stripe subscription.
+    /// `perform(_:)` with `.appeared` sets `showPlanRow` across the combinations of
+    /// in-app upgrade availability, Premium ownership, and whether the user has a Stripe subscription.
     @Test(arguments: [
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
             hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
-            isSelfHosted: true,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: false,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
             hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: false,
+            isInAppUpgradeAvailable: false,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: nil,
             hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: true,
             hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: false,
             hasPremiumBeyondTrial: false,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: nil,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: true,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: false,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: false,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: nil,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: true,
             hasPersonalSubscription: true,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
         PlanRowTestCase(
             expectedShowPlanRow: false,
             hasPersonalSubscription: false,
             hasPremiumBeyondTrial: true,
             hasPremiumPersonally: true,
-            isSelfHosted: false,
-            isUSStorefront: true,
+            isInAppUpgradeAvailable: true,
         ),
     ])
     func perform_appeared_planRow(testCase: PlanRowTestCase) async {
         billingService.hasPersonalSubscriptionReturnValue = testCase.hasPersonalSubscription
-        billingService.isSelfHostedReturnValue = testCase.isSelfHosted
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = testCase.isInAppUpgradeAvailable
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = testCase.hasPremiumPersonally
-        storefrontService.isUSStorefrontReturnValue = testCase.isUSStorefront
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = testCase.hasPremiumBeyondTrial
 
         await subject.perform(.appeared)
@@ -288,10 +276,10 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     }
 
     /// `perform(_:)` with `.appeared` sets the days left in the reverse Premium trial and shows
-    /// the Plan row without its badge, including outside the US storefront where the Plan row is
+    /// the Plan row without its badge, including where the in-app upgrade isn't available and the Plan row is
     /// otherwise hidden.
     @Test(arguments: [true, false])
-    func perform_appeared_planRow_premiumTrialDaysLeft(isUSStorefront: Bool) async {
+    func perform_appeared_planRow_premiumTrialDaysLeft(isInAppUpgradeAvailable: Bool) async {
         billingService.hasPersonalSubscriptionReturnValue = Bool?.none
         billingService.premiumTrialStateReturnValue = .active(
             daysLeft: 30,
@@ -299,11 +287,11 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
         )
         premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = false
-        storefrontService.isUSStorefrontReturnValue = isUSStorefront
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = isInAppUpgradeAvailable
 
         await subject.perform(.appeared)
 
-        #expect(subject.state.isInAppUpgradeAvailable == isUSStorefront)
+        #expect(subject.state.isInAppUpgradeAvailable == isInAppUpgradeAvailable)
         #expect(subject.state.premiumTrialDaysLeft == 30)
         #expect(!subject.state.showPlanBadge)
         #expect(subject.state.showPlanRow)
@@ -348,6 +336,7 @@ struct SettingsProcessorBillingTests { // swiftlint:disable:this type_body_lengt
     /// `perform(_:)` with `.appeared` doesn't show the reverse Premium trial on a self-hosted server.
     @Test
     func perform_appeared_planRow_premiumTrial_selfHosted() async {
+        billingRepository.isInAppUpgradeAvailableOutsideSelfHostedReturnValue = false
         billingService.hasPersonalSubscriptionReturnValue = Bool?.none
         billingService.isSelfHostedReturnValue = true
         billingService.premiumTrialStateReturnValue = .active(
@@ -537,6 +526,5 @@ struct PlanRowTestCase: Sendable {
     let hasPersonalSubscription: Bool?
     let hasPremiumBeyondTrial: Bool
     let hasPremiumPersonally: Bool
-    let isSelfHosted: Bool
-    let isUSStorefront: Bool
+    let isInAppUpgradeAvailable: Bool
 }

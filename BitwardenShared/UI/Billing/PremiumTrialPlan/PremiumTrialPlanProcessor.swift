@@ -12,10 +12,10 @@ final class PremiumTrialPlanProcessor: StateProcessor<
 > {
     // MARK: Types
 
-    typealias Services = HasBillingService
+    typealias Services = HasBillingRepository
+        & HasBillingService
         & HasErrorReporter
         & HasStateService
-        & HasStorefrontService
 
     // MARK: Properties
 
@@ -40,7 +40,7 @@ final class PremiumTrialPlanProcessor: StateProcessor<
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
-        delegate: PremiumUpgradeProcessorDelegate?,
+        delegate: PremiumCheckoutHelperDelegate?,
         services: Services,
         state: PremiumTrialPlanState,
     ) {
@@ -48,6 +48,9 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         self.coordinator = coordinator
         self.services = services
         super.init(state: state)
+        checkoutHelper.onPending = { [weak self] in
+            self?.showUpgradePendingAlert()
+        }
     }
 
     // MARK: Methods
@@ -59,6 +62,10 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         case .continueWithFreePlanTapped:
             await continueWithFreePlan()
         case .keepPremiumTapped:
+            guard await services.billingService.premiumUpgradeLifecycleState() != .pending else {
+                showUpgradePendingAlert()
+                return
+            }
             await checkoutHelper.startCheckout()
         }
     }
@@ -95,6 +102,14 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         }
     }
 
+    /// Shows the upgrade pending alert. Sync now retries the pending upgrade.
+    ///
+    private func showUpgradePendingAlert() {
+        coordinator.showAlert(.upgradePending { [weak self] in
+            await self?.checkoutHelper.retryPendingUpgrade()
+        })
+    }
+
     /// Loads the trial's details, or dismisses the view if there is no trial to show.
     ///
     private func loadTrial() async {
@@ -116,9 +131,7 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         }
         state.startDate = try? await services.stateService.getActiveAccount().profile.creationDate
 
-        let isSelfHosted = await services.billingService.isSelfHosted()
-        let isUSStorefront = await services.storefrontService.isUSStorefront()
-        state.isInAppUpgradeAvailable = !isSelfHosted && isUSStorefront
+        state.isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailableOutsideSelfHosted()
 
         if state.isInAppUpgradeAvailable {
             await fetchPremiumPrice()

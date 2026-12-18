@@ -3,6 +3,20 @@ import BitwardenResources
 import Combine
 import Foundation
 
+// MARK: - PremiumCheckoutHelperDelegate
+
+/// A delegate for `PremiumCheckoutHelper` to start a web authentication session for Stripe checkout.
+///
+@MainActor
+protocol PremiumCheckoutHelperDelegate: AnyObject { // sourcery: AutoMockable
+    /// Starts an `ASWebAuthenticationSession` for the Stripe checkout and returns the result.
+    ///
+    /// - Parameter url: The Stripe checkout URL to open.
+    /// - Returns: `.success(callbackURL)` if Stripe redirected back, or `.failure` if canceled or an error occurred.
+    ///
+    func performCheckoutWebAuthSession(url: URL) async -> Result<URL, Error>
+}
+
 // MARK: - PremiumCheckoutHelper
 
 /// A helper that runs the Stripe checkout for Premium.
@@ -19,13 +33,17 @@ final class PremiumCheckoutHelper {
     /// A closure called when the checkout session starts or stops loading.
     var onLoadingChanged: ((Bool) -> Void)?
 
+    /// A closure called when the checkout ends with the upgrade still pending. When it is `nil`,
+    /// the screen that started the checkout shows the pending alert itself.
+    var onPending: (() -> Void)?
+
     // MARK: Private Properties
 
     /// The coordinator used to manage navigation.
     private let coordinator: AnyCoordinator<BillingRoute, Void>
 
     /// A delegate used to start the Stripe web authentication session.
-    private weak var delegate: PremiumUpgradeProcessorDelegate?
+    private weak var delegate: PremiumCheckoutHelperDelegate?
 
     /// Cancellable for the Premium checkout status subscription.
     private var premiumStatusChangedCancellable: AnyCancellable?
@@ -44,7 +62,7 @@ final class PremiumCheckoutHelper {
     ///
     init(
         coordinator: AnyCoordinator<BillingRoute, Void>,
-        delegate: PremiumUpgradeProcessorDelegate?,
+        delegate: PremiumCheckoutHelperDelegate?,
         services: Services,
     ) {
         self.coordinator = coordinator
@@ -87,6 +105,13 @@ final class PremiumCheckoutHelper {
         }
     }
 
+    /// Retries the pending upgrade and follows the result of the retry.
+    ///
+    func retryPendingUpgrade() async {
+        subscribeToPremiumCheckoutStatus()
+        await services.billingService.retryPendingUpgrade()
+    }
+
     // MARK: Private Methods
 
     /// Routes the Stripe callback URL to the appropriate billing service method.
@@ -127,7 +152,7 @@ final class PremiumCheckoutHelper {
                 case .pending:
                     premiumStatusChangedCancellable = nil
                     coordinator.hideLoadingOverlay()
-                    // Vault processors own the dismiss and alert for .pending.
+                    onPending?()
                 }
             }
     }
