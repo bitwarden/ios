@@ -149,12 +149,14 @@ extension Account.AccountSettings {
 
 extension MasterPasswordUnlockResponseModel {
     static func fixture(
+        containedKeyId: String? = nil,
         kdfType: KdfType = .pbkdf2sha256,
         iterations: Int = Constants.pbkdf2Iterations,
         masterKeyEncryptedUserKey: String = "MASTER_KEY_ENCRYPTED_USER_KEY",
         salt: String = "SALT",
     ) -> MasterPasswordUnlockResponseModel {
         MasterPasswordUnlockResponseModel(
+            containedKeyId: containedKeyId,
             kdf: KdfConfig(
                 kdfType: kdfType,
                 iterations: iterations,

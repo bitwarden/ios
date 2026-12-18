@@ -167,6 +167,7 @@ extension BitwardenSdk.UpdateKdfResponse {
             kdf: .pbkdf2(iterations: 600_000),
             masterKeyWrappedUserKey: "MASTER_KEY_WRAPPED_USER_KEY",
             salt: "UNLOCK_SALT",
+            containedKeyId: "0123456789abcdef0123456789abcdef",
         ),
         oldMasterPasswordAuthenticationData: MasterPasswordAuthenticationData = MasterPasswordAuthenticationData(
             kdf: .pbkdf2(iterations: 600_000),

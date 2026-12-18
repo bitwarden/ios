@@ -34,6 +34,7 @@ extension BitwardenSdk.MasterPasswordUnlockData {
             kdf: model.kdf.sdkKdf,
             masterKeyWrappedUserKey: model.masterKeyEncryptedUserKey,
             salt: model.salt,
+            containedKeyId: model.containedKeyId,
         )
     }
 }
@@ -41,6 +42,7 @@ extension BitwardenSdk.MasterPasswordUnlockData {
 extension MasterPasswordUnlockResponseModel {
     init(unlockData: BitwardenSdk.MasterPasswordUnlockData) {
         self.init(
+            containedKeyId: unlockData.containedKeyId,
             kdf: KdfConfig(kdf: unlockData.kdf),
             masterKeyEncryptedUserKey: unlockData.masterKeyWrappedUserKey,
             salt: unlockData.salt,
