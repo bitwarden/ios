@@ -173,6 +173,24 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         )
     }
 
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` ignores a notification with a
+    /// type the app recognizes but doesn't handle, without reporting it.
+    func test_messageReceived_unhandledType() async throws {
+        stateService.setIsAuthenticated()
+        appIDSettingsStore.appID = "10"
+        let message: [AnyHashable: Any] = [
+            "data": [
+                "type": 22,
+                "payload": "{\"UserId\":\"1\"}",
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertFalse(syncService.didFetchSync)
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles messages appropriately.
     func test_messageReceived_syncCipherCreate() async throws {
         // Set up the mock data.

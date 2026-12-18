@@ -285,6 +285,19 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
                 try await syncService.fetchSync(forceSync: false)
             case .premiumStatusChanged:
                 await billingService.premiumStatusChanged()
+            case .autoConfirm,
+                 .notification,
+                 .notificationStatus,
+                 .organizationBankAccountVerified,
+                 .providerBankAccountVerified,
+                 .refreshAccessRequest,
+                 .refreshApproverInbox,
+                 .refreshSecurityTasks,
+                 .syncOrganizationCollectionSettingChanged,
+                 .syncOrganizations,
+                 .syncOrganizationStatusChanged:
+                // These notification types aren't handled by the app.
+                break
             }
         } catch {
             errorReporter.log(error: error)
