@@ -65,7 +65,7 @@ class AlertBillingTests: BitwardenTestCase {
         XCTAssertEqual(
             subject.message,
             Localizations.upgradeNowToKeepUsingThePremiumFeaturesDescriptionLong
-                + "\n$1.65 / month, cancel anytime.",
+                + "\n\n$1.65 / month, cancel anytime.",
         )
         XCTAssertEqual(subject.alertActions.count, 2)
         XCTAssertEqual(subject.alertActions[0].title, Localizations.notNow)
