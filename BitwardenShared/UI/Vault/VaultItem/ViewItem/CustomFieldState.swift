@@ -23,6 +23,28 @@ struct CustomFieldState: Equatable, Hashable, Identifiable {
     /// The field's name.
     var name: String?
 
+    /// The TOTP key represented by this field, if it is a supported TOTP URI.
+    var totpKey: TOTPKeyModel? {
+        guard type == .hidden || type == .text,
+              let value else { return nil }
+
+        let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let totpKeyModel = TOTPKeyModel(authenticatorKey: trimmedValue)
+        switch totpKeyModel.totpKey {
+        case let .otpAuthUri(model):
+            guard trimmedValue.lowercased().hasPrefix("otpauth://totp/"),
+                  !model.key.isEmpty else {
+                return nil
+            }
+            return totpKeyModel
+        case let .steamUri(key):
+            guard !key.isEmpty else { return nil }
+            return totpKeyModel
+        case .standard:
+            return nil
+        }
+    }
+
     /// The field's type.
     let type: FieldType
 
