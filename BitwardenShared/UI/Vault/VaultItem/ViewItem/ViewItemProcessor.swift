@@ -209,14 +209,20 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
         case let .attachmentTapped(attachment):
             guard case let .data(cipherState) = state.loadingState else { return }
             guard attachmentPreviewHelper.isPreviewAvailable else {
-                confirmDownload(attachment)
+                Task { await downloadAttachmentIfAvailable(attachment, cipher: cipherState.cipher) }
                 return
             }
             Task {
-                await attachmentPreviewHelper.showPreview(for: attachment, cipher: cipherState.cipher)
+                await attachmentPreviewHelper.showPreview(
+                    for: attachment,
+                    cipher: cipherState.cipher,
+                ) { [weak self] in
+                    await self?.navigateToPremiumUpgrade()
+                }
             }
         case let .downloadAttachment(attachment):
-            confirmDownload(attachment)
+            guard case let .data(cipherState) = state.loadingState else { return }
+            Task { await downloadAttachmentIfAvailable(attachment, cipher: cipherState.cipher) }
         case let .driversLicenseItemAction(action):
             handleDriversLicenseAction(action)
         case .editPressed:
@@ -392,6 +398,28 @@ private extension ViewItemProcessor {
         }
     }
 
+    /// Downloads the attachment, after confirming with the user if it's large, if the user has access to
+    /// it. Attachments on items that aren't owned by an organization require Premium, so the Premium
+    /// upgrade alert is shown instead if the user doesn't have access to Premium features.
+    ///
+    /// - Parameters:
+    ///   - attachment: The attachment to download.
+    ///   - cipher: The cipher that owns the attachment.
+    ///
+    private func downloadAttachmentIfAvailable(_ attachment: AttachmentView, cipher: CipherView) async {
+        guard await services.vaultRepository.canAccessAttachments(for: cipher) else {
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            coordinator.showAlert(.attachmentPreviewUnavailable(
+                isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                action: { [weak self] in
+                    await self?.navigateToPremiumUpgrade()
+                },
+            ))
+            return
+        }
+        confirmDownload(attachment)
+    }
+
     /// Dismisses with an action.
     /// - Parameter action: Action to execute when dismissing this view.
     private func dismiss(action: @escaping () -> Void) {
@@ -553,7 +581,11 @@ private extension ViewItemProcessor {
 
         switch action {
         case .attachments:
-            coordinator.navigate(to: .attachments(cipher))
+            Task {
+                await vaultItemActionHelper.showAttachments(cipher: cipher) { [weak self] in
+                    await self?.navigateToPremiumUpgrade()
+                }
+            }
         case .clone:
             Task {
                 await cloneItem(cipher)

@@ -54,6 +54,58 @@ class AlertVaultTests: BitwardenTestCase { // swiftlint:disable:this type_body_l
         XCTAssertTrue(called)
     }
 
+    /// `attachmentPreviewUnavailable(isInAppUpgradeAvailable:action:)` returns an `Alert` notifying the
+    /// user that previewing or downloading an attachment is unavailable and requires Premium.
+    func test_attachmentPreviewUnavailable() async throws {
+        var called = false
+        let subject = Alert.attachmentPreviewUnavailable(isInAppUpgradeAvailable: false) { called = true }
+
+        XCTAssertEqual(subject.title, Localizations.premiumSubscriptionRequired)
+        XCTAssertEqual(
+            subject.message,
+            Localizations.attachmentsAreAPremiumFeatureDescriptionLong,
+        )
+        XCTAssertEqual(subject.alertActions.count, 2)
+        XCTAssertEqual(subject.alertActions[0].title, Localizations.upgradeToPremium)
+        XCTAssertEqual(subject.alertActions[0].style, .default)
+        XCTAssertEqual(subject.alertActions[1].title, Localizations.cancel)
+        XCTAssertEqual(subject.alertActions[1].style, .cancel)
+
+        let preferredAction = try XCTUnwrap(subject.preferredAction)
+        XCTAssertTrue(preferredAction === subject.alertActions[0])
+
+        try await subject.tapAction(title: Localizations.upgradeToPremium)
+        XCTAssertTrue(called)
+    }
+
+    /// `attachmentPreviewUnavailable(isInAppUpgradeAvailable:action:)` doesn't call the action when
+    /// cancel is tapped.
+    func test_attachmentPreviewUnavailable_cancel() async throws {
+        var called = false
+        let subject = Alert.attachmentPreviewUnavailable(isInAppUpgradeAvailable: false) { called = true }
+
+        try await subject.tapCancel()
+        XCTAssertFalse(called)
+    }
+
+    /// `attachmentPreviewUnavailable(isInAppUpgradeAvailable:action:)` titles the upgrade action
+    /// "Explore Premium" and calls the action when the in-app upgrade is available.
+    func test_attachmentPreviewUnavailable_inAppUpgradeAvailable() async throws {
+        var called = false
+        let subject = Alert.attachmentPreviewUnavailable(isInAppUpgradeAvailable: true) { called = true }
+
+        XCTAssertEqual(subject.alertActions.count, 2)
+        XCTAssertEqual(subject.alertActions[0].title, Localizations.explorePremium)
+        XCTAssertEqual(subject.alertActions[0].style, .default)
+        XCTAssertEqual(subject.alertActions[1].title, Localizations.cancel)
+
+        let preferredAction = try XCTUnwrap(subject.preferredAction)
+        XCTAssertTrue(preferredAction === subject.alertActions[0])
+
+        try await subject.tapAction(title: Localizations.explorePremium)
+        XCTAssertTrue(called)
+    }
+
     /// `attachmentsUnavailable(isInAppUpgradeAvailable:action:)` returns an `Alert` notifying the user that
     /// attachments are unavailable and require Premium.
     func test_attachmentsUnavailable() async throws {
