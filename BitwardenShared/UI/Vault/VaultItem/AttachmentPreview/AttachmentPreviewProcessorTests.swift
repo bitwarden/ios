@@ -59,14 +59,14 @@ struct AttachmentPreviewProcessorTests {
 
     /// `perform(_:)` with `.downloadPressed` writes image content back to the temporary url if the
     /// file was deleted after the image was loaded, before navigating to `.saveFile`.
-    @Test
-    func perform_downloadPressed_restoresDeletedFile() async throws {
+    @Test(arguments: [true, false])
+    func perform_downloadPressed_restoresDeletedFile(isAnimated: Bool) async throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
             .appendingPathComponent("photo.png")
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let data = Data("image data".utf8)
-        let subject = makeSubject(content: .image(data), temporaryUrl: url)
+        let subject = makeSubject(content: isAnimated ? .animatedImage(data) : .image(data), temporaryUrl: url)
 
         await subject.perform(.downloadPressed)
 
