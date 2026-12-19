@@ -152,7 +152,9 @@ struct DefaultVaultListDataPreparator: VaultListDataPreparator { // swiftlint:di
             )
         }
 
-        return preparedDataBuilder.build()
+        var preparedData = preparedDataBuilder.build()
+        preparedData.searchText = searchText
+        return preparedData
     }
 
     func prepareAutofillCombinedMultipleData(

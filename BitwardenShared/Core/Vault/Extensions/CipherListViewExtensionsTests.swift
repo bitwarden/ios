@@ -302,6 +302,18 @@ class CipherListViewExtensionsTests: BitwardenTestCase { // swiftlint:disable:th
         XCTAssertEqual(cipherListView.type, .bankAccount(BankAccountListView(accountNumber: nil, accountType: nil)))
     }
 
+    /// `searchNameRank(_:)` ranks an equal name, then a prefix, then a word start, then a match inside a word.
+    func test_searchNameRank() {
+        XCTAssertEqual(CipherListView.fixture(name: "HSBC").searchNameRank("hsbc"), 0)
+        XCTAssertEqual(CipherListView.fixture(name: "HSBC HK").searchNameRank("hsbc"), 1)
+        XCTAssertEqual(CipherListView.fixture(name: "My HSBC").searchNameRank("hsbc"), 2)
+        XCTAssertEqual(CipherListView.fixture(name: "accounts.google.com").searchNameRank("google"), 2)
+        XCTAssertEqual(CipherListView.fixture(name: "Nothsbc").searchNameRank("hsbc"), 3)
+        XCTAssertEqual(CipherListView.fixture(name: "xhsbc hsbcx").searchNameRank("hsbc"), 2)
+        XCTAssertEqual(CipherListView.fixture(name: "Café").searchNameRank("cafe"), 0)
+        XCTAssertEqual(CipherListView.fixture(name: "Example").searchNameRank("hsbc"), 4)
+    }
+
     /// `matchesSearchQuery(_:)` returns `.exact` when query matches cipher name.
     func test_matchesSearchQuery_exactMatchOnName() {
         let cipher = CipherListView.fixture(name: "Example Site")
