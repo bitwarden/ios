@@ -1356,3 +1356,10 @@
 "RemoveDesktopAppX" = "Remove desktop app %1$@";
 /* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
 "ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";
+
+"AutofillAndSaveWebsite" = "Autofill and Save";
+"AutofillOnly" = "Autofill Only";
+"AutofillSaveWebsiteTitle" = "Fill this login on %@?";
+"AutofillSaveWebsiteMessage" = "Autofill and Save adds %@ to this login so Bitwarden can suggest it next time.";
+"SavingAutofillWebsite" = "Saving website…";
+"AutofillSaveWebsiteFailed" = "Couldn’t save %@ to this login.";
