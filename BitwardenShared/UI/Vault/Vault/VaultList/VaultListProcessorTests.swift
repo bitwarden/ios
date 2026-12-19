@@ -66,6 +66,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
         billingService.premiumTrialStateReturnValue = .noTrial
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
+        billingService.shouldShowPremiumTrialLastDayAlertReturnValue = false
         billingService.shouldShowPremiumTrialWelcomeReturnValue = false
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         changeKdfService = MockChangeKdfService()
