@@ -206,21 +206,21 @@
         <string>உங்கள் சந்தா காலாவதி தேதியிலிருந்து %1$d நாட்கள் தள்ளுபடி காலம் உள்ளது.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ நீங்கள் பயன்பாட்டிலிருந்து முழுமையாக வெளியேறினால் உங்கள் PIN அமைப்புகள் மீட்டமைக்கப்படும்.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>உங்கள் PIN குறைந்தது %d எழுத்து நீளமாக இருக்க வேண்டும்.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>உங்கள் PIN குறைந்தது %d எழுத்துகள் நீளமாக இருக்க வேண்டும்.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

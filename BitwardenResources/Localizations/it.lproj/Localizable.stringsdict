@@ -206,21 +206,21 @@
         <string>Hai un periodo di grazia di %1$d giorni dalla data di scadenza dell'abbonamento.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>Il PIN deve contenere almeno %#@characters@ caratteri. Ricorda che il PIN si disattiva ogni volta che fai un logout completo dall'applicazione.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Il tuo PIN deve contenere almeno %d carattere.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>Il tuo PIN deve contenere almeno %d caratteri.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

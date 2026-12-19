@@ -206,21 +206,21 @@
         <string>आपके पास अपनी सदस्यता समाप्ति तिथि से %1$d दिन की अनुग्रह अवधि है।</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ यदि आप कभी एप्लिकेशन से पूरी तरह से लॉग आउट करते हैं तो आपकी PIN सेटिंग्स रीसेट हो जाएंगी।</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>आपका PIN कम से कम %d अक्षर का होना चाहिए।</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>आपका PIN कम से कम %d अक्षरों का होना चाहिए।</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

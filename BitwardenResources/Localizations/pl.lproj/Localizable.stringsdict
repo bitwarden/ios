@@ -254,25 +254,25 @@
         <string>Masz %1$d dnia od daty wygaśnięcia subskrypcji na uregulowanie płatności.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Ustawienia kodu PIN zostaną zresetowane po wylogowaniu się z aplikacji.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Ustawienia kodu PIN zostaną zresetowane po wylogowaniu się z aplikacji.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Kod PIN musi zawierać co najmniej %d znak.</string>
+        <string>Kod PIN musi zawierać co najmniej %d cyfrę.</string>
         <key>few</key>
-        <string>Kod PIN musi zawierać co najmniej %d znaki.</string>
+        <string>Kod PIN musi zawierać co najmniej %d cyfry.</string>
         <key>many</key>
-        <string>Kod PIN musi zawierać co najmniej %d znaków.</string>
+        <string>Kod PIN musi zawierać co najmniej %d cyfr.</string>
         <key>other</key>
-        <string>Kod PIN musi zawierać co najmniej %d znaków.</string>
+        <string>Kod PIN musi zawierać co najmniej %d cyfry.</string>
       </dict>
     </dict>
   </dict>

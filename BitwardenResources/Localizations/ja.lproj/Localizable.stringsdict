@@ -182,19 +182,19 @@
         <string>サブスクリプションの有効期限から %1$d 日間の猶予期間があります。</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ アプリから完全にログアウトすると、PIN 設定はリセットされます。</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ アプリから完全にログアウトすると、PIN 設定はリセットされます。</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>other</key>
-        <string>PINは少なくとも %d 文字以上でなければなりません。</string>
+        <string>PIN は少なくとも %d 桁でなければなりません。</string>
       </dict>
     </dict>
   </dict>

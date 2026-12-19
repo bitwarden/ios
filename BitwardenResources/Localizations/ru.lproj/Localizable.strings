@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте биометрическую аутентификацию, чтобы быстро получать доступ к своему хранилищу и автоматически заполнять логины. Перейдите в Настройки, чтобы ознакомиться с дополнительными вариантами разблокировки.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Название Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Приложение для компьютера";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Неверное сопряжение приложения";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Автозаполнение на ПК доступно только в приложении Bitwarden для компьютера. [Подробнее](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Удалить приложение для компьютера %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Это сопряжение не может быть распознано. Удалите его, а затем выполните повторно в приложении Bitwarden для компьютера.";

@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "生体認証を設定すると保管庫にすばやくアクセスし、ログイン情報を自動入力できます。設定で追加のロック解除方法を設定できます。";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send 名";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "デスクトップアプリ";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "不正なアプリペアリングです";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "デスクトップアプリの自動入力機能は、Bitwarden デスクトップアプリでのみ利用できます。[詳細はこちら](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "デスクトップアプリを削除 %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "このペアリングは読み取れません。削除してから、Bitwarden デスクトップアプリで再度ペアリングしてください。";

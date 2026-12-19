@@ -206,21 +206,21 @@
         <string>Сиздин жазылууңуздун бүткөн күнүнөн баштап %1$d күндүк жеңилдик мөөнөтүңүз бар.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Колдонмодон толук чыксаңыз, PIN жөндөөлөрүңүз баштапкы абалга кайтарылат.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>PIN %d символдон кем болбошу керек.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>PIN %d символдон кем болбошу керек.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

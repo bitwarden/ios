@@ -254,25 +254,25 @@
         <string>Ви маєте пільговий період тривалістю %1$d днів з дати завершення передплати.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Налаштування PIN-коду буде скинуто, якщо ви коли-небудь вийдете зі сховища.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Ваш PIN-код має містити щонайменше %d символ.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>few</key>
-        <string>Ваш PIN-код має містити щонайменше %d символи.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>Ваш PIN-код має містити щонайменше %d символів.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Ваш PIN-код має містити щонайменше %d символів.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

@@ -1317,3 +1317,13 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Nastavte si biometrické údaje, abyste měli rychlý přístup ke svému trezoru a automatické vyplňování přihlašovacích údajů. Další volby odemykání najdete v části Nastavení > Zabezpečení účtu.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Název Send";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Aplikace pro počítač";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Neplatné párování aplikace";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Funkci automatického vyplňování lze použít jen v aplikaci pro počítač Bitwarden. [Více informací](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Odebrat aplikaci pro počítač %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Toto párování nelze načíst. Odeberte jej a poté aplikaci znovu spárujte v desktopové aplikaci Bitwarden.";

@@ -254,25 +254,25 @@
         <string>Imate odlog %1$d dni od datuma izteka naročnine.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Vaše nastavitve PIN kode bodo ponastavljene, če se kadar koli popolnoma odjavite iz aplikacije.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Vaša PIN koda mora biti dolga vsaj %d znak.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>two</key>
-        <string>Vaša PIN koda mora biti dolga vsaj %d znaka.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>few</key>
-        <string>Vaša PIN koda mora biti dolga vsaj %d znake.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Vaša PIN koda mora biti dolga vsaj %d znakov.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

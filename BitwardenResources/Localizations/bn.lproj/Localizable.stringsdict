@@ -206,21 +206,21 @@
         <string>আপনার সাবস্ক্রিপশন মেয়াদ শেষ হওয়ার তারিখ থেকে আপনার %1$d দিনের গ্রেস পিরিয়ড রয়েছে।</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ আপনি অ্যাপ্লিকেশন থেকে সম্পূর্ণরূপে লগ আউট করলে আপনার PIN সেটিংস রিসেট হবে।</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>আপনার PIN কমপক্ষে %d অক্ষরের হতে হবে।</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>আপনার PIN কমপক্ষে %d অক্ষরের হতে হবে।</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

@@ -302,29 +302,29 @@
         <string>Mae gennych gyfnod gras o %1$d diwrnod o ddyddiad dod i ben eich tanysgrifiad.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Bydd eich gosodiadau PIN yn cael eu hailosod os byddwch byth yn allgofnodi'n llwyr o'r cymhwysiad.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>zero</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>two</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>few</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>

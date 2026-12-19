@@ -206,21 +206,21 @@
         <string>మీ సభ్యత్వం గడువు ముగిసిన తేదీ నుండి మీకు %1$d రోజుల గ్రేస్ పీరియడ్ ఉంది.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ మీరు ఎప్పుడైనా అప్లికేషన్ నుండి పూర్తిగా లాగౌట్ చేస్తే మీ PIN సెట్టింగ్‌లు రీసెట్ చేయబడతాయి.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>మీ PIN కనీసం %d అక్షరం ఉండాలి.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>మీ PIN కనీసం %d అక్షరాలు ఉండాలి.</string>
+        <string>Your PIN must be at least %d digits.</string>
       </dict>
     </dict>
   </dict>
