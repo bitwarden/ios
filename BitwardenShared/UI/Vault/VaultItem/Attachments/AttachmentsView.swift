@@ -114,11 +114,49 @@ struct AttachmentsView: View {
         }
     }
 
-    /// The file name and size of an existing attachment.
+    /// A row to display an existing attachment.
+    ///
+    /// - Parameters:
+    ///   - attachment: The attachment to display.
+    ///   - hasDivider: Whether the row should display a divider.
+    ///
+    private func attachmentRow(_ attachment: AttachmentView, hasDivider: Bool) -> some View {
+        BitwardenField {
+            HStack {
+                if store.state.isPreviewAvailable {
+                    attachmentRowLabel(attachment)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            store.send(.attachmentTapped(attachment))
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction {
+                            store.send(.attachmentTapped(attachment))
+                        }
+                } else {
+                    attachmentRowLabel(attachment)
+                }
+
+                Button {
+                    store.send(.deletePressed(attachment))
+                } label: {
+                    Image(asset: SharedAsset.Icons.trash24)
+                        .imageStyle(.rowIcon(color: SharedAsset.Colors.iconSecondary.swiftUIColor))
+                }
+                .accessibilityLabel(Localizations.delete)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("AttachmentRow")
+    }
+
+    /// The file name and size of an attachment, which together act as the tappable area of an
+    /// attachment row that opens the attachment preview, when previews are available.
     ///
     /// - Parameter attachment: The attachment to display.
     ///
-    private func attachmentDetails(_ attachment: AttachmentView) -> some View {
+    private func attachmentRowLabel(_ attachment: AttachmentView) -> some View {
         HStack {
             Text(attachment.fileName ?? "")
                 .styleGuide(.body)
@@ -134,43 +172,6 @@ struct AttachmentsView: View {
                     .lineLimit(1)
             }
         }
-    }
-
-    /// A row to display an existing attachment.
-    ///
-    /// - Parameters:
-    ///   - attachment: The attachment to display.
-    ///   - hasDivider: Whether the row should display a divider.
-    ///
-    private func attachmentRow(_ attachment: AttachmentView, hasDivider: Bool) -> some View {
-        BitwardenField {
-            HStack {
-                if store.state.isPreviewAvailable {
-                    attachmentDetails(attachment)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            store.send(.attachmentTapped(attachment))
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityAction {
-                            store.send(.attachmentTapped(attachment))
-                        }
-                } else {
-                    attachmentDetails(attachment)
-                }
-
-                Button {
-                    store.send(.deletePressed(attachment))
-                } label: {
-                    Image(asset: SharedAsset.Icons.trash24)
-                        .imageStyle(.rowIcon(color: SharedAsset.Colors.iconSecondary.swiftUIColor))
-                }
-                .accessibilityLabel(Localizations.delete)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("AttachmentRow")
     }
 }
 
