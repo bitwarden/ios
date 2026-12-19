@@ -544,8 +544,10 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 }
                 await handleCipherForTextAutofill(cipher: cipher)
             } else {
+                let isPasswordMode = autofillListMode == .passwords
+                let isCombinedMode = autofillListMode == .combinedMultipleSections
                 let canSaveWebsite = credentialProviderExtensionDelegate != nil
-                    && (autofillListMode == .passwords || autofillListMode == .combinedMultipleSections)
+                    && (isPasswordMode || isCombinedMode)
                 await autofillHelper.handleCipherForAutofill(
                     cipherListView: cipher,
                     offerSaveForURI: canSaveWebsite ? appExtensionDelegate?.uri : nil,
