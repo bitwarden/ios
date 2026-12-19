@@ -7,8 +7,15 @@ A playground application for testing and demonstrating various Bitwarden iOS fea
 The Test Harness app provides a simple interface to trigger and test different scenarios within the Bitwarden iOS ecosystem, including:
 
 - Password Autofill flows
-- Passkey Autofill flows (coming soon)
-- Passkey Creation flows (coming soon)
+- Passkey registration and sign-in through the Bitwarden SDK (**Register Passkey** and **Use Passkey**)
+
+### Passkey scenarios
+
+The passkey scenarios drive `BitwardenSdk`'s Fido2 authenticator directly. They don't use the OS passkey sheet, a separate Bitwarden app, or a real account:
+
+- A throwaway synthetic identity is created on first use and kept in the Keychain, so its keys survive relaunches.
+- Registered passkeys are stored as SDK-encrypted ciphers in `UserDefaults`, under that identity's key.
+- **Use Passkey** lists the registered credentials, with cipher ID, user handle and signature-counter details. Tap a credential to sign in with it, or swipe to delete it.
 
 ## Purpose
 
