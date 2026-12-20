@@ -36,6 +36,23 @@
         <string>Ο κύριος κωδικός πρόσβασης πρέπει να αποτελείται από τουλάχιστον %d χαρακτήρες.</string>
       </dict>
     </dict>
+    <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
+    <key>PremiumTrialXDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@PremiumTrialDaysLeft@</string>
+      <key>PremiumTrialDaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Premium trial · %d day left</string>
+        <key>other</key>
+        <string>Premium trial · %d days left</string>
+      </dict>
+    </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
     <key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
     <dict>
@@ -51,6 +68,23 @@
         <string>Αυτός ο κωδικός πρόσβασης έχει εκτεθεί %d φορά σε παραβιάσεις δεδομένων.</string>
         <key>other</key>
         <string>Αυτός ο κωδικός πρόσβασης έχει εκτεθεί %d φορές σε παραβιάσεις δεδομένων.</string>
+      </dict>
+    </dict>
+    <!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
+    <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+      <key>WeveUnlockedPremiumForYourFirstDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>We’ve unlocked Premium for your first %d day.</string>
+        <key>other</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -85,6 +119,23 @@
         <string>%d ημέρα</string>
         <key>other</key>
         <string>%d ημέρες</string>
+      </dict>
+    </dict>
+    <!-- The number of days left in a Premium trial. -->
+    <key>XDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@DaysLeft@</string>
+      <key>DaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>%d day left</string>
+        <key>other</key>
+        <string>%d days left</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -206,21 +257,38 @@
         <string>Έχετε μια περίοδο χάριτος %1$d ημερών από την ημερομηνία λήξης της συνδρομής σας.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Θα γίνει επαναφορά των ρυθμίσεων του PIN σας αν πραγματοποιήσετε ποτέ πλήρη αποσύνδεση από την εφαρμογή.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Οι ρυθμίσεις του PIN σας θα επαναφερθούν αν αποσυνδεθείτε πλήρως από την εφαρμογή.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Το PIN σας πρέπει να αποτελείται από τουλάχιστον %d χαρακτήρα.</string>
+        <string>Το PIN σας πρέπει να έχει τουλάχιστον %d ψηφίο.</string>
         <key>other</key>
-        <string>Το PIN σας πρέπει να αποτελείται από τουλάχιστον %d χαρακτήρες.</string>
+        <string>Το PIN σας πρέπει να έχει τουλάχιστον %d ψηφία.</string>
+      </dict>
+    </dict>
+    <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
+    <key>YourPremiumTrialEndsInXDays</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@YourPremiumTrialEndsInDays@</string>
+      <key>YourPremiumTrialEndsInDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Your Premium trial ends in %d day</string>
+        <key>other</key>
+        <string>Your Premium trial ends in %d days</string>
       </dict>
     </dict>
   </dict>

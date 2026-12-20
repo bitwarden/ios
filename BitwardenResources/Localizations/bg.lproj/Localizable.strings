@@ -818,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "Впишете се в bitwarden.com, където можете лесно да управлявате регистрацията си и да променяте настройки";
 "AutofillPasswords" = "Автоматично попълване на пароли";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Настройте автоматичното попълвана на всички свои устройства, за да се вписвате навсякъде с едно докосване.";
-"GoBack" = "Връщане назад";
 "GotIt" = "Разбрано";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "Изчистване на masterPasswordUnlock";
@@ -1317,3 +1316,73 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Настройте ползването на биометрични данни, за да получавате бързо достъп до трезора си и да попълвате автоматично данните си за вписване. Идете в Настройките за още възможности за отключване.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Име на Изпращането";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Безплатен пробен период на платения план";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Добре дошли в безплатния си трезор на Битуорден";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Архивирайте записите, които не Ви трябват — но без да ги изтривате";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "За да започнете да използвате функционалностите на платения план, добавете данни за вписване, самоличности, карти и други елементи.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Включено във Вашия пробен период";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Пробен период за платения план";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Вашият безплатен пробен период приключва на %1$@. След това ще преминете към безплатния план.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Вашият безплатен пробен период приключва на %1$@. След това ще преминете към безплатния план, като записите ще си останат в трезора Ви.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "Ако искате да продължите с платения план след пробния период, може да надградите в приложението по уеб на Битуорден.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Пробният период започна";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Цена за платения план";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "След пробния период";
+/* The name of the Free plan. */
+"FreePlan" = "Безплатен план";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "Вижте какво е включено";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Продължаване с платения план";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Пробният период на платения план приключва скоро";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Пробният период на платения план е приключил";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Надградете сега, ако искате да продължите да използвате функционалностите на платения план, които Ви харесват. Ако не желаете, ще се превключите към безплатния план.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / месец, отказване по всяко време.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "Когато пробният период приключи, ще се превключите към безплатния план. Ако искате да продължите с платения план, надградете в приложението по уеб на Битуорден.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Пробният период е приключил";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Пробният период е приключил · Безплатен план";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "Все още може да надградите, ако искате да продължите да използвате функционалностите на платения план, които Ви харесват. Или ще се превключите към безплатния план на Битуорден.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Можете да надградите в приложението по уеб на Битуорден, ако искате да продължите да използвате функционалностите на платения план, които Ви харесват. Или ще продължите с безплатния план.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Понижаване до безплатния план";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Продължаване с безплатния план";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "Вече сте на безплатния план";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Нищо не е изтрито. Данните в платения план само са запорирани. Може да надградите по всяко време, за да продължите от същото място.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "За да надградите, идете в Настройките и изберете План.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Нищо не е изтрито. Данните в платения план само са запорирани. Може да надградите по всяко време в приложението по уеб на Битуорден, за да продължите от същото място.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Настолно приложение";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Неправилно сдвояване на приложението";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Автоматичното попълване чрез настолното приложение може да бъде ползвано само в настолното приложение на Битуорден. [Научете повече](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Премахване на настолното приложение %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Това сдвояване не може да бъде прочетено. Премахнете го, а след това сдвоете приложението отново в настолното приложение на Битуорден.";

@@ -183,7 +183,7 @@
 "Camera" = "相机";
 "Photos" = "照片";
 "CopyTotp" = "复制 TOTP";
-"CopyTotpAutomaticallyDescription" = "如果登录项目包含验证器密钥，当自动填充此登录时，TOTP 验证码将复制到剪贴板。";
+"CopyTotpAutomaticallyDescription" = "如果登录包含验证器密钥，当自动填充此登录时，将 TOTP 验证码复制到剪贴板。";
 "CopyTotpAutomatically" = "自动复制 TOTP";
 "AttachementAdded" = "附件已添加";
 "AttachmentDeleted" = "附件已删除";
@@ -539,7 +539,7 @@
 "EmailRequiredParenthesis" = "电子邮箱（必填）";
 "DomainNameRequiredParenthesis" = "域名（必填）";
 "APIKeyRequiredParenthesis" = "API 密钥（必填）";
-"DomainName" = "Domain name";
+"DomainName" = "域名";
 "APIKey" = "API 密钥";
 "Service" = "服务";
 "AddyIo" = "addy.io";
@@ -818,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "登录到 bitwarden.com 以轻松管理您的账户和更新设置。";
 "AutofillPasswords" = "自动填充密码";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "在所有设备上设置自动填充，随时随地只需点击一下即可登录。";
-"GoBack" = "返回";
 "GotIt" = "知道了";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "清除 masterPasswordUnlock";
@@ -1197,7 +1196,7 @@
 "OpeningCheckout" = "正在打开结账页面…";
 "UpgradePending" = "升级待处理";
 "YourUpgradeIsBeingProcessedDescriptionLong" = "您的升级正在处理中。完成之前，您将继续使用免费版方案。立即同步以检查升级进度，或继续操作，它将自动更新。";
-"UpgradedToPremium" = "升级到高级版";
+"UpgradedToPremium" = "已升级为高级版";
 "SubscriptionNeedsAttention" = "您的订阅需要关注";
 "CheckYourPlanForDetails" = "检查您的方案以了解详细信息。";
 "ViewPlan" = "查看方案";
@@ -1297,7 +1296,7 @@
 /* Toast shown after a bank account item is saved. */
 "BankAccountSaved" = "银行账户已保存";
 /* Toast shown after a driver's license item is saved. */
-"LicenseSaved" = "许可证已保存";
+"LicenseSaved" = "驾驶证已保存";
 /* Toast shown after a passport item is saved. */
 "PassportSaved" = "护照已保存";
 "NotNow" = "以后再说";
@@ -1312,8 +1311,78 @@
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "创建登录";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "不再提醒";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "设置生物识别以快速访问您的密码库以及自动填充您的登录。前往「设置」获取更多解锁选项。";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Send 名称";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "免费高级版试用";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "欢迎使用免费的 Bitwarden 密码库";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "归档您不需要的项目，无需删除它们";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "添加登录、ID、支付卡和其他项目以开始使用高级版功能。";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "已包含在您的试用中";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "高级版试用";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "您的免费试用将于 %1$@ 结束。之后，您将切换到免费版方案。";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "您的免费试用将于 %1$@ 结束。之后，您将切换到免费版方案，您的所有项目都会保留在密码库中。";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "要在试用后保留高级版，请在 Bitwarden 网页 App 中升级。";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "试用已开始";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "高级版价格";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "试用后";
+/* The name of the Free plan. */
+"FreePlan" = "免费版方案";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "查看包含的功能";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "保留高级版";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "高级版试用即将结束";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "高级版试用已结束";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "立即升级以继续使用您喜爱的高级版功能。如果暂不升级，您将降级为免费版方案。";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / 月，随时可取消。";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "试用结束后，您将切换到免费版方案。如需继续使用高级版，请在 Bitwarden 网页 App 中升级。";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "试用已结束";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "试用已结束 · 免费版方案";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "您仍可升级以继续使用您喜爱的高级版功能，或降级为 Bitwarden 免费版方案。";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "您可以在 Bitwarden 网页 App 中升级以继续使用您喜爱的高级版功能，或继续使用免费版方案。";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "降级为免费版";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "继续使用免费版方案";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "您现在使用的是免费版方案";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "未删除任何数据。您的高级版数据只是暂时停用。随时升级以继续使用之前的数据。";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "如需升级，请前往「设置」然后选择「方案」。";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "未删除任何数据。您的高级版数据只是暂时停用。随时在 Bitwarden 网页 App 中升级以继续使用之前的数据。";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "桌面 App";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "无效的 App 配对";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "桌面 App 自动填充只能在 Bitwarden 桌面 App 上使用。[进一步了解](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "移除桌面 App %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "此配对无法读取。请移除它，然后在 Bitwarden 桌面 App 上重新配对此 App。";
