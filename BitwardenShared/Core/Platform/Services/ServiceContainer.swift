@@ -266,6 +266,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - authRepository: The repository used by the application to manage auth data for the UI layer.
     ///   - authService: The service used by the application to handle authentication tasks.
     ///   - authenticatorSyncService: The service used by the application to sync TOTP codes with the Authenticator app.
+    ///     This is `nil` in app extensions, which don't sync with the Authenticator app.
     ///   - autofillCredentialService: The service which manages the ciphers exposed to the system
     ///     for AutoFill suggestions.
     ///   - autofillPromptService: The service that tracks whether autofill is on and whether to
@@ -350,7 +351,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         asSettingsMediator: ASSettingsMediator,
         authRepository: AuthRepository,
         authService: AuthService,
-        authenticatorSyncService: AuthenticatorSyncService,
+        authenticatorSyncService: AuthenticatorSyncService?,
         autofillCredentialService: AutofillCredentialService,
         autofillPromptService: AutofillPromptService,
         billingRepository: BillingRepository,
@@ -1209,52 +1210,58 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultRepository: vaultRepository,
         )
 
-        let authenticatorDataStore = AuthenticatorBridgeDataStore(
-            errorReporter: errorReporter,
-            groupIdentifier: Bundle.main.sharedAppGroupIdentifier,
-            storeType: .persisted,
-        )
+        // Authenticator sync only runs in the main app. App extensions don't have access to the
+        // shared app group and keychain access group used to share data with the Authenticator app.
+        var authenticatorSyncService: AuthenticatorSyncService?
+        if appContext == .mainApp {
+            let authenticatorDataStore = AuthenticatorBridgeDataStore(
+                errorReporter: errorReporter,
+                groupIdentifier: Bundle.main.sharedAppGroupIdentifier,
+                storeType: .persisted,
+            )
 
-        let sharedCryptographyService = DefaultAuthenticatorCryptographyService(
-            sharedKeychainRepository: sharedKeychainRepository,
-        )
+            let sharedCryptographyService = DefaultAuthenticatorCryptographyService(
+                sharedKeychainRepository: sharedKeychainRepository,
+            )
 
-        let authBridgeItemService = DefaultAuthenticatorBridgeItemService(
-            cryptoService: sharedCryptographyService,
-            dataStore: authenticatorDataStore,
-            sharedKeychainRepository: sharedKeychainRepository,
-            sharedTimeoutService: sharedTimeoutService,
-        )
+            let authBridgeItemService = DefaultAuthenticatorBridgeItemService(
+                cryptoService: sharedCryptographyService,
+                dataStore: authenticatorDataStore,
+                sharedKeychainRepository: sharedKeychainRepository,
+                sharedTimeoutService: sharedTimeoutService,
+            )
 
-        // Note: `DefaultAuthenticatorSyncService` gets it's own `ClientService` that's separate
-        // from what the rest of the app uses. That ensures its vault unlock and syncing doesn't
-        // affect anything outside of authenticator syncing.
-        let authenticatorClientService = DefaultClientService(
-            clientBuilder: clientBuilder,
-            configService: configService,
-            errorReporter: errorReporter,
-            sdkRepositoryFactory: DefaultSdkRepositoryFactory(
-                cipherDataStore: dataStore,
-                serverCommunicationConfigStateService: stateService,
+            // Note: `DefaultAuthenticatorSyncService` gets its own `ClientService` that's separate
+            // from what the rest of the app uses. That ensures its vault unlock and syncing doesn't
+            // affect anything outside of authenticator syncing.
+            let authenticatorClientService = DefaultClientService(
+                clientBuilder: clientBuilder,
+                configService: configService,
+                errorReporter: errorReporter,
+                sdkRepositoryFactory: DefaultSdkRepositoryFactory(
+                    cipherDataStore: dataStore,
+                    serverCommunicationConfigStateService: stateService,
+                    stateService: stateService,
+                ),
+                sdkStateBridgeStateService: stateService,
                 stateService: stateService,
-            ),
-            sdkStateBridgeStateService: stateService,
-            stateService: stateService,
-        )
-        let authenticatorSyncService = DefaultAuthenticatorSyncService(
-            authBridgeItemService: authBridgeItemService,
-            authenticatorClientService: authenticatorClientService,
-            cipherDataStore: dataStore,
-            clientService: clientService,
-            errorReporter: errorReporter,
-            flightRecorder: flightRecorder,
-            keychainRepository: keychainRepository,
-            organizationService: organizationService,
-            sharedKeychainRepository: sharedKeychainRepository,
-            stateService: stateService,
-            vaultTimeoutService: vaultTimeoutService,
-        )
-        Task { await authenticatorSyncService.start() }
+            )
+            let syncService = DefaultAuthenticatorSyncService(
+                authBridgeItemService: authBridgeItemService,
+                authenticatorClientService: authenticatorClientService,
+                cipherDataStore: dataStore,
+                clientService: clientService,
+                errorReporter: errorReporter,
+                flightRecorder: flightRecorder,
+                keychainRepository: keychainRepository,
+                organizationService: organizationService,
+                sharedKeychainRepository: sharedKeychainRepository,
+                stateService: stateService,
+                vaultTimeoutService: vaultTimeoutService,
+            )
+            Task { await syncService.start() }
+            authenticatorSyncService = syncService
+        }
 
         self.init(
             apiService: apiService,
