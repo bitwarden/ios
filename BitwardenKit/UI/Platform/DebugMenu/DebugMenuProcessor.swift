@@ -107,6 +107,8 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
             await markAccountSetupOnboardingPending()
         case .refreshFeatureFlags:
             await refreshFlags()
+        case .resetPremiumTrialNotices:
+            await resetPremiumTrialNotices()
         case let .toggleFeatureFlag(flag, newValue):
             await services.configService.toggleDebugFeatureFlag(
                 name: flag,
@@ -197,5 +199,16 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
         // TODO: PM-21029 - Inject & replace UIPasteboard with PasteboardService
         UIPasteboard.general.string = id
         state.toast = Toast(title: Localizations.userIDCopiedToTheClipboard)
+    }
+
+    /// Resets the reverse Premium trial notices the active account has seen on this device.
+    private func resetPremiumTrialNotices() async {
+        do {
+            try await services.debugStateService.resetPremiumTrialNoticesForActiveAccount()
+            state.toast = Toast(title: "Premium trial notices will show again")
+        } catch {
+            services.errorReporter.log(error: error)
+            state.toast = Toast(title: Localizations.somethingWentWrong)
+        }
     }
 }

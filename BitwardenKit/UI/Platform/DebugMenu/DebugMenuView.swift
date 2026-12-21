@@ -52,6 +52,14 @@ public struct DebugMenuView: View {
                 Text("Lock and unlock, or log in again, to see onboarding. Steps for what's already on are skipped.")
             }
 
+            Section {
+                premiumTrialSection
+            } header: {
+                Text("Premium trial")
+            } footer: {
+                Text("Resets the welcome, the last-day alert and the acknowledged end of the trial on this device.")
+            }
+
             userIDSection
 
             Section {
@@ -191,6 +199,16 @@ public struct DebugMenuView: View {
             }
             .accessibilityIdentifier("ClearFillAssistCacheButton")
         }
+    }
+
+    /// The section for resetting the reverse Premium trial notices the active account has seen.
+    private var premiumTrialSection: some View {
+        AsyncButton {
+            await store.perform(.resetPremiumTrialNotices)
+        } label: {
+            Text("Show Premium trial notices again")
+        }
+        .accessibilityIdentifier("ShowPremiumTrialNoticesAgainButton")
     }
 
     /// The SSO cookies section.

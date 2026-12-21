@@ -217,6 +217,28 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         XCTAssertTrue(configService.refreshDebugFeatureFlagsCalled)
     }
 
+    /// `perform(.resetPremiumTrialNotices)` resets the reverse Premium trial notices and shows a
+    /// success toast.
+    @MainActor
+    func test_perform_resetPremiumTrialNotices_success() async {
+        await subject.perform(.resetPremiumTrialNotices)
+
+        XCTAssertTrue(debugStateService.resetPremiumTrialNoticesForActiveAccountCalled)
+        XCTAssertEqual(subject.state.toast?.title, "Premium trial notices will show again")
+    }
+
+    /// `perform(.resetPremiumTrialNotices)` logs an error and shows an error toast when resetting
+    /// the reverse Premium trial notices fails.
+    @MainActor
+    func test_perform_resetPremiumTrialNotices_error() async {
+        debugStateService.resetPremiumTrialNoticesForActiveAccountThrowableError = BitwardenTestError.example
+
+        await subject.perform(.resetPremiumTrialNotices)
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
+    }
+
     /// `perform(.toggleFeatureFlag)` changes the state of the feature flag.
     @MainActor
     func test_perform_toggleFeatureFlag() async {

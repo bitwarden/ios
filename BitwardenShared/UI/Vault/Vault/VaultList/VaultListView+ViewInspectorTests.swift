@@ -166,7 +166,39 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
     func test_importLoginsActionCard_visible() async throws {
         processor.state.importLoginsSetupProgress = .incomplete
         processor.state.loadingState = .data([])
-        XCTAssertNoThrow(try subject.inspect().find(actionCard: Localizations.importSavedLogins))
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
+    }
+
+    /// The import logins action card mentions Premium features while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_importLoginsActionCard_premiumTrial() async throws {
+        processor.state.importLoginsSetupProgress = .incomplete
+        processor.state.isPremiumTrialActive = true
+        processor.state.loadingState = .data([])
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(
+            try actionCard.find(text: Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong),
+        )
+        XCTAssertThrowsError(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
+    }
+
+    /// The Premium trial row shows the days left in the user's reverse Premium trial and tapping
+    /// it dispatches the `.premiumTrialRowTapped` action.
+    @MainActor
+    func test_premiumTrialRow() throws {
+        processor.state.loadingState = .data([
+            VaultListSection(id: "1", items: [.fixture()], name: "Section"),
+        ])
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow"))
+
+        processor.state.premiumTrialDaysLeft = 30
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.premiumTrial))
+        XCTAssertNoThrow(try row.find(text: "30 days left"))
+        try row.button().tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .premiumTrialRowTapped)
     }
 
     /// Tapping the dismiss button in the import logins action card sends the

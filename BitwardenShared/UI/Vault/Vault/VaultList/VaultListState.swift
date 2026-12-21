@@ -38,6 +38,12 @@ struct VaultListState: Equatable {
     /// Whether the policy is enforced to disable personal vault ownership.
     var isPersonalOwnershipDisabled: Bool = false
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive: Bool = false
+
+    /// Whether the Premium trial row shows that the user's reverse Premium trial has ended.
+    var isPremiumTrialEndedRowVisible = false
+
     /// Whether the `vfo1-foundation` feature flag is enabled.
     var isVfo1FoundationFeatureFlagEnabled = false
 
@@ -52,6 +58,10 @@ struct VaultListState: Equatable {
 
     /// The data for the organization user notification banner, or `nil` if the banner should not be shown.
     var organizationUserNotificationBannerData: OrganizationUserNotificationBannerData?
+
+    /// The number of days left in the user's reverse Premium trial, or `nil` if the Premium trial
+    /// row isn't shown.
+    var premiumTrialDaysLeft: Int?
 
     /// The user's current account profile state and alternative accounts.
     var profileSwitcherState: ProfileSwitcherState = .empty()
@@ -95,6 +105,12 @@ struct VaultListState: Equatable {
 
     // MARK: Computed Properties
 
+    /// The import saved logins card to show: the reverse Premium trial's card while a trial is
+    /// running.
+    private var importItemsActionCard: VaultListActionCard {
+        isPremiumTrialActive ? .importItemsPremiumTrial : .importItems
+    }
+
     /// The active action card to show, determined by priority from highest to lowest. Only one
     /// card is shown at a time. Some cards are additionally gated on vault state: import logins
     /// requires an empty vault, and archive onboarding requires a populated vault. When the autofill
@@ -107,7 +123,7 @@ struct VaultListState: Equatable {
 
         if isAutofillOffActionCardEnabled {
             if shouldShowImportLoginsActionCard, isVaultEmpty {
-                return .importItems
+                return importItemsActionCard
             } else if shouldShowAutofillActionCard {
                 return .autofill
             }
@@ -122,7 +138,7 @@ struct VaultListState: Equatable {
         } else if shouldShowArchiveOnboardingActionCard, !isVaultEmpty {
             .introducingArchive
         } else if shouldShowImportLoginsActionCard, isVaultEmpty {
-            .importItems
+            importItemsActionCard
         } else {
             nil
         }
@@ -132,6 +148,21 @@ struct VaultListState: Equatable {
     var isVaultEmpty: Bool {
         guard case let .data(sections) = loadingState else { return false }
         return sections.isEmpty
+    }
+
+    /// The subtitle of the Premium trial row.
+    var premiumTrialRowSubtitle: String? {
+        premiumTrialDaysLeft.map { Localizations.xDaysLeft($0) }
+    }
+
+    /// The title of the Premium trial row, or `nil` if the row isn't shown.
+    var premiumTrialRowTitle: String? {
+        if let premiumTrialDaysLeft {
+            return premiumTrialDaysLeft <= Constants.premiumTrialEndingSoonDaysLeft
+                ? Localizations.premiumTrialEndsSoon
+                : Localizations.premiumTrial
+        }
+        return isPremiumTrialEndedRowVisible ? Localizations.premiumTrialHasEnded : nil
     }
 
     /// The navigation title for the view.
@@ -196,6 +227,9 @@ enum VaultListActionCard: Equatable {
 
     /// The import saved logins card.
     case importItems
+
+    /// The import saved logins card shown during a reverse Premium trial.
+    case importItemsPremiumTrial
 
     /// The card prompting the user to turn on autofill.
     case autofill

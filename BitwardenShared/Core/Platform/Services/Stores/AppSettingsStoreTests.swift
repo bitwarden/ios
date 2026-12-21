@@ -1181,6 +1181,57 @@ class AppSettingsStoreTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
+    /// `premiumTrialEndAcknowledged(userId:)` returns `false` if there isn't a previously stored value.
+    func test_premiumTrialEndAcknowledged_isInitiallyFalse() {
+        XCTAssertFalse(subject.premiumTrialEndAcknowledged(userId: "1"))
+    }
+
+    /// `premiumTrialLastDayAlertShown(userId:)` returns `false` if there isn't a previously stored value.
+    func test_premiumTrialLastDayAlertShown_isInitiallyFalse() {
+        XCTAssertFalse(subject.premiumTrialLastDayAlertShown(userId: "1"))
+    }
+
+    /// `premiumTrialWelcomeShown(userId:)` returns `false` if there isn't a previously stored value.
+    func test_premiumTrialWelcomeShown_isInitiallyFalse() {
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "1"))
+    }
+
+    /// `premiumTrialEndAcknowledged(userId:)` can be used to get and set the persisted value in user defaults.
+    func test_premiumTrialEndAcknowledged_withValue() {
+        subject.setPremiumTrialEndAcknowledged(true, userId: "1")
+        XCTAssertTrue(subject.premiumTrialEndAcknowledged(userId: "1"))
+        XCTAssertFalse(subject.premiumTrialEndAcknowledged(userId: "2"))
+        XCTAssertTrue(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialEndAcknowledged_1"))
+
+        subject.setPremiumTrialEndAcknowledged(false, userId: "1")
+        XCTAssertFalse(subject.premiumTrialEndAcknowledged(userId: "1"))
+        XCTAssertFalse(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialEndAcknowledged_1"))
+    }
+
+    /// `premiumTrialLastDayAlertShown(userId:)` can be used to get and set the persisted value in user defaults.
+    func test_premiumTrialLastDayAlertShown_withValue() {
+        subject.setPremiumTrialLastDayAlertShown(true, userId: "1")
+        XCTAssertTrue(subject.premiumTrialLastDayAlertShown(userId: "1"))
+        XCTAssertFalse(subject.premiumTrialLastDayAlertShown(userId: "2"))
+        XCTAssertTrue(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialLastDayAlertShown_1"))
+
+        subject.setPremiumTrialLastDayAlertShown(false, userId: "1")
+        XCTAssertFalse(subject.premiumTrialLastDayAlertShown(userId: "1"))
+        XCTAssertFalse(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialLastDayAlertShown_1"))
+    }
+
+    /// `premiumTrialWelcomeShown(userId:)` can be used to get and set the persisted value in user defaults.
+    func test_premiumTrialWelcomeShown_withValue() {
+        subject.setPremiumTrialWelcomeShown(true, userId: "1")
+        XCTAssertTrue(subject.premiumTrialWelcomeShown(userId: "1"))
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "2"))
+        XCTAssertTrue(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialWelcomeShown_1"))
+
+        subject.setPremiumTrialWelcomeShown(false, userId: "1")
+        XCTAssertFalse(subject.premiumTrialWelcomeShown(userId: "1"))
+        XCTAssertFalse(userDefaults.bool(forKey: "bwPreferencesStorage:premiumTrialWelcomeShown_1"))
+    }
+
     /// `premiumUpgradeBannerDismissed(userId:)` returns `false` if there isn't a previously stored value.
     func test_premiumUpgradeBannerDismissed_isInitiallyFalse() {
         XCTAssertFalse(subject.premiumUpgradeBannerDismissed(userId: "1"))

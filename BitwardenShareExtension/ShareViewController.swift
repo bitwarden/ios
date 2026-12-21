@@ -13,7 +13,11 @@ class ShareViewController: UIViewController {
     // MARK: Properties
 
     /// The app's theme.
-    var appTheme: AppTheme = .default
+    var appTheme: AppTheme = .default {
+        didSet {
+            applyAppTheme()
+        }
+    }
 
     var authCompletionRoute: AppRoute? = .sendItem(.add(content: nil))
 
@@ -42,7 +46,21 @@ class ShareViewController: UIViewController {
         }
     }
 
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+
+        applyAppTheme()
+    }
+
     // MARK: Private
+
+    /// Applies the app's theme to this view controller and its window so that presented modals,
+    /// alerts, and action sheets also use the theme.
+    ///
+    private func applyAppTheme() {
+        overrideUserInterfaceStyle = appTheme.userInterfaceStyle
+        viewIfLoaded?.window?.overrideUserInterfaceStyle = appTheme.userInterfaceStyle
+    }
 
     /// Closes the extension.
     ///

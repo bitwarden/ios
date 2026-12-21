@@ -195,6 +195,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         switch effect {
         case .appeared:
             await loadFeatureFlags()
+            state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
             await showPasswordAutofillAlertIfNeeded()
             await checkIfUserHasMasterPassword()
             await checkLearnNewLoginActionCardEligibility()

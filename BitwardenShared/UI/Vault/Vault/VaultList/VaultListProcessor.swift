@@ -32,9 +32,11 @@ final class VaultListProcessor: StateProcessor<
         & HasNotificationService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasSearchProcessorMediatorFactory
         & HasStateService
+        & HasStorefrontService
         & HasSyncService
         & HasTimeProvider
         & HasVaultRepository
@@ -203,6 +205,8 @@ final class VaultListProcessor: StateProcessor<
             Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
         case .navigateToFlightRecorderSettings:
             coordinator.navigate(to: .flightRecorderSettings)
+        case .premiumTrialRowTapped:
+            coordinator.navigate(to: .premiumTrialPlan)
         case let .profileSwitcher(profileAction):
             handleProfileSwitcherAction(profileAction)
         case let .searchStateChanged(isSearching: isSearching):
@@ -264,15 +268,25 @@ extension VaultListProcessor {
         await refreshVault(syncWithPeriodicCheck: true)
 
         // Read after sync so the cache has been refreshed by onFetchSyncSucceeded if a sync ran.
+        await refreshPremiumTrial()
         await refreshPremiumActionCards()
         await handleNotifications()
         await checkPendingLoginRequests()
         await checkPersonalOwnershipPolicy()
         await loadOrganizationUserNotificationBannerData()
 
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
 
-        state.shouldShowArchiveOnboardingActionCard = await services.stateService.shouldDoArchiveOnboarding()
+        let archiveOnboardingShown = await services.stateService.getArchiveOnboardingShown()
+        state.shouldShowArchiveOnboardingActionCard = state.hasPremium && !archiveOnboardingShown
+
+        // Shown last, after anything else this screen presents when it appears.
+        if await services.billingService.shouldShowPremiumTrialWelcome(),
+           let trialLengthDays = await services.billingService.premiumTrialLengthDays() {
+            coordinator.navigate(to: .premiumTrialWelcome(trialLengthDays: trialLengthDays))
+        } else if await services.billingService.shouldShowPremiumTrialLastDayAlert() {
+            await showPremiumTrialLastDayAlert()
+        }
     }
 
     /// Checks if the user is eligible for an app review prompt and schedules one if so.
@@ -558,13 +572,55 @@ extension VaultListProcessor {
         guard await services.billingService.premiumUpgradeLifecycleState() == .notPremium,
               !isBannerDismissed,
               !state.shouldShowSubscriptionAttentionCard,
-              await !services.billingService.isSelfHosted()
+              await !services.billingService.isSelfHosted(),
+              state.premiumTrialRowTitle == nil
         else {
             state.shouldShowPremiumUpgradeActionCard = false
             return
         }
         state.shouldShowPremiumUpgradeActionCard =
             await services.billingRepository.isPremiumUpgradeBannerAvailable()
+    }
+
+    /// Refreshes the state of the user's reverse Premium trial.
+    ///
+    private func refreshPremiumTrial() async {
+        let trialState = await services.billingService.premiumTrialState()
+        state.isPremiumTrialActive = trialState.isActive
+        state.isPremiumTrialEndedRowVisible = false
+        state.premiumTrialDaysLeft = nil
+        if await services.billingService.isSelfHosted() {
+            return
+        }
+        switch trialState {
+        case let .active(daysLeft, _):
+            state.premiumTrialDaysLeft = daysLeft
+        case .ended:
+            state.isPremiumTrialEndedRowVisible = await services.billingService.isPremiumTrialEndedNoticeVisible()
+        case .noTrial:
+            break
+        }
+    }
+
+    /// Shows the alert for the last day of the user's reverse Premium trial.
+    ///
+    private func showPremiumTrialLastDayAlert() async {
+        await services.billingService.setPremiumTrialLastDayAlertShown()
+        let daysLeft = state.premiumTrialDaysLeft ?? 1
+        guard await services.storefrontService.isUSStorefront() else {
+            coordinator.showAlert(.premiumTrialLastDayWebUpgrade(daysLeft: daysLeft))
+            return
+        }
+        var monthlyPrice: String?
+        do {
+            let yearlyPrice = try await services.billingService.getPremiumPlan().seat.price
+            monthlyPrice = NumberFormatter.usdCurrency.string(from: NSDecimalNumber(decimal: yearlyPrice / 12))
+        } catch {
+            services.errorReporter.log(error: error)
+        }
+        coordinator.showAlert(.premiumTrialLastDay(daysLeft: daysLeft, monthlyPrice: monthlyPrice) { [weak self] in
+            await self?.premiumUpgradeHelper.startInAppPremiumUpgrade(onConfirmed: nil)
+        })
     }
 
     /// Refreshes the vault's contents.
@@ -774,7 +830,7 @@ extension VaultListProcessor {
     ///
     private func handlePremiumUpgradeConfirmed() async {
         await refreshVault(syncWithPeriodicCheck: false)
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
         state.shouldShowPremiumUpgradeActionCard = !state.hasPremium
         state.shouldShowUpgradedToPremiumActionCard = state.hasPremium
     }
@@ -879,8 +935,9 @@ extension VaultListProcessor {
     private func streamSyncComplete() async {
         for await _ in services.syncService.syncCompletePublisher() {
             await loadItemTypesUserCanCreate()
+            await refreshPremiumTrial()
             await refreshPremiumActionCards()
-            state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+            state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
         }
     }
 

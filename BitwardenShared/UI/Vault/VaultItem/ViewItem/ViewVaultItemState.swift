@@ -50,6 +50,9 @@ protocol ViewVaultItemState: Sendable, VaultItemWithDecorativeIcon {
     /// A flag indicating if this item is favorited.
     var isFavoriteOn: Bool { get }
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive: Bool { get }
+
     /// Whether it's showing multiple collections or not.
     var isShowingMultipleCollections: Bool { get set }
 

@@ -51,6 +51,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         appExtensionDelegate = MockAppExtensionDelegate()
         billingRepository = MockBillingRepository()
         billingService = MockBillingService()
+        billingService.premiumTrialStateReturnValue = .noTrial
         cameraService = MockCameraService()
         cardTextParser = MockCardTextParser()
         client = MockHTTPClient()
@@ -142,6 +143,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             coordinator: coordinator.asAnyCoordinator(),
             delegate: delegate,
             services: ServiceContainer.withMocks(
+                billingService: billingService,
                 errorReporter: errorReporter,
                 eventService: eventService,
                 policyService: policyService,
@@ -672,6 +674,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -703,6 +706,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -732,6 +736,21 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         configService.featureFlagsBool[.cardScanner] = true
         await subject.perform(.appeared)
         XCTAssertTrue(subject.state.cardItemState.cardScannerEnabled)
+    }
+
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialActive` while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_perform_appeared_premiumTrial() async {
+        await subject.perform(.appeared)
+        XCTAssertFalse(subject.state.isPremiumTrialActive)
+
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.isPremiumTrialActive)
     }
 
     /// `perform(_:)` with `.appeared` loads the vfo1-foundation feature flag.
@@ -848,6 +867,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
                 errorReporter: errorReporter,
@@ -888,6 +908,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
                 errorReporter: errorReporter,
@@ -1098,6 +1119,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -3118,6 +3140,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,

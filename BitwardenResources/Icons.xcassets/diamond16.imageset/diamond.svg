@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon">
+<mask id="mask0_0_124" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+<rect id="Bounding box" width="16" height="16" fill="#D9D9D9" style="fill:#D9D9D9;fill:color(display-p3 0.8510 0.8510 0.8510);fill-opacity:1;"/>
+</mask>
+<g mask="url(#mask0_0_124)">
+<path id="diamond" d="M8 13L2 6.33333L3.8 3H12.2L14 6.33333L8 13ZM6.575 5.77778H9.425L8.525 4.11111H7.475L6.575 5.77778ZM7.4 10.5972V6.88889H4.07L7.4 10.5972ZM8.6 10.5972L11.93 6.88889H8.6V10.5972ZM10.76 5.77778H12.35L11.45 4.11111H9.86L10.76 5.77778ZM3.65 5.77778H5.24L6.14 4.11111H4.55L3.65 5.77778Z" fill="#006278" style="fill:#006278;fill:color(display-p3 0.0000 0.3843 0.4706);fill-opacity:1;"/>
+</g>
+</g>
+</svg>

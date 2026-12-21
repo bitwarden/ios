@@ -88,6 +88,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasNotificationCenterService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasSettingsRepository
         & HasStateService
         & HasStorefrontService
@@ -209,6 +210,8 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showPendingLoginRequests()
         case let .premiumPlan(subscription):
             showPremiumPlan(subscription: subscription)
+        case .premiumTrialPlan:
+            showPremiumTrialPlan()
         case .premiumUpgrade:
             showPremiumUpgrade()
         case .premiumUpgradeComplete:
@@ -511,6 +514,14 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         guard let stackNavigator else { return }
         let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
         coordinator.navigate(to: .premiumPlan(subscription))
+    }
+
+    /// Shows the reverse Premium trial details screen.
+    ///
+    private func showPremiumTrialPlan() {
+        guard let stackNavigator else { return }
+        let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
+        coordinator.navigate(to: .premiumTrialPlan)
     }
 
     /// Shows the Premium upgrade screen.

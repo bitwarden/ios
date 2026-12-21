@@ -286,6 +286,16 @@ class AddEditSendItemViewTests: BitwardenTestCase {
         )
     }
 
+    /// The Specific people option in the Who can view menu shows "Included in your trial" while the
+    /// user's reverse Premium trial is running, and not otherwise.
+    @MainActor
+    func test_whoCanView_specificPeopleOptionSubtitle() throws {
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.includedInYourTrial))
+    }
+
     /// Tapping the add email button sends the `.addRecipientEmail` action.
     @MainActor
     func test_addEmailButton_tap() throws {

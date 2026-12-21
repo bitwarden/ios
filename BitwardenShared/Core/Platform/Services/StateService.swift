@@ -41,24 +41,6 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func didAccountSwitchInExtension() async throws -> Bool
 
-    /// Returns whether an account has access to Premium features, either personally or via an
-    /// enabled organization that grants it.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
-    /// - Returns: Whether the account has access to Premium features.
-    ///
-    func doesAccountHavePremium(userId: String?) async -> Bool
-
-    /// Returns whether an account has Premium personally (i.e. Premium that the user purchased
-    /// themselves), as opposed to Premium granted by an organization.
-    ///
-    /// - Parameters:
-    ///   - userId: The user ID of the account to check. Defaults to the active account if `nil`.
-    /// - Returns: Whether the account has Premium personally.
-    ///
-    func doesAccountHavePremiumPersonally(userId: String?) async -> Bool
-
     /// Gets the access token's expiration date for an account.
     ///
     /// - Parameter userId: The user ID associated with the access token expiration date.
@@ -939,24 +921,6 @@ extension StateService {
         try await clearPins(userId: nil)
     }
 
-    /// Returns whether the active account has access to Premium features, either personally or via
-    /// an enabled organization that grants it.
-    ///
-    /// - Returns: Whether the active account has access to Premium features.
-    ///
-    func doesActiveAccountHavePremium() async -> Bool {
-        await doesAccountHavePremium(userId: nil)
-    }
-
-    /// Returns whether the active account has Premium personally (i.e. Premium that the user
-    /// purchased themselves), as opposed to Premium granted by an organization.
-    ///
-    /// - Returns: Whether the active account has Premium personally.
-    ///
-    func doesActiveAccountHavePremiumPersonally() async -> Bool {
-        await doesAccountHavePremiumPersonally(userId: nil)
-    }
-
     /// Gets the access token's expiration date for the active account.
     ///
     /// - Returns: The user's access token expiration date.
@@ -1011,6 +975,15 @@ extension StateService {
     ///
     func getAccountSetupVaultUnlock() async throws -> AccountSetupProgress? {
         try await getAccountSetupVaultUnlock(userId: getActiveAccountId())
+    }
+
+    /// Gets the creation date of the active account.
+    ///
+    /// - Returns: The creation date of the active account, or `nil` if there is no active account
+    ///     or its creation date is unknown.
+    ///
+    func getActiveAccountCreationDate() async -> Date? {
+        try? await getActiveAccount().profile.creationDate
     }
 
     /// Gets the active account id.
@@ -1482,14 +1455,6 @@ extension StateService {
     func setUsesKeyConnector(_ usesKeyConnector: Bool) async throws {
         try await setUsesKeyConnector(usesKeyConnector, userId: nil)
     }
-
-    /// Whether the user should do the archive onboarding.
-    /// - Returns: `true` if they should, `false` otherwise.
-    func shouldDoArchiveOnboarding() async -> Bool {
-        let hasPremium = await doesActiveAccountHavePremium()
-        let archiveOnboardingShown = await getArchiveOnboardingShown()
-        return hasPremium && !archiveOnboardingShown
-    }
 }
 
 // MARK: - StateServiceError
@@ -1573,9 +1538,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     /// A service used to access data in the keychain.
     let keychainRepository: KeychainRepository
 
-    /// Provides the present time for time-based calculations.
-    let timeProvider: TimeProvider
-
     /// A service used to access user session data in the keychain.
     private let userSessionKeychainRepository: UserSessionKeychainRepository
 
@@ -1600,7 +1562,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     ///  - dataStore: The data store that handles performing data requests.
     ///  - errorReporter: The service used by the application to report non-fatal errors.
     ///  - keychainRepository: A service used to access data in the keychain.
-    ///  - timeProvider: Provides the present time for time-based calculations.
     ///  - userSessionKeychainRepository: A service used to access user session data in the keychain.
     ///
     init(
@@ -1608,14 +1569,12 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         dataStore: DataStore,
         errorReporter: ErrorReporter,
         keychainRepository: KeychainRepository,
-        timeProvider: TimeProvider,
         userSessionKeychainRepository: UserSessionKeychainRepository,
     ) {
         self.appSettingsStore = appSettingsStore
         self.dataStore = dataStore
         self.errorReporter = errorReporter
         self.keychainRepository = keychainRepository
-        self.timeProvider = timeProvider
         self.userSessionKeychainRepository = userSessionKeychainRepository
 
         appThemeSubject = CurrentValueSubject(AppTheme(appSettingsStore.appTheme))
@@ -1661,36 +1620,6 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
             // reset the state to update the cached active user.
             appSettingsStore.state = appSettingsStore.state
             return cachedActiveUserId != nil
-        }
-    }
-
-    func doesAccountHavePremium(userId: String?) async -> Bool {
-        do {
-            let userId = try userId ?? getActiveAccountUserId()
-            let account = try getAccount(userId: userId)
-            let hasPremiumPersonally = account.profile.hasPremiumPersonally ?? false
-            guard !hasPremiumPersonally else {
-                return true
-            }
-
-            let organizations = try await dataStore
-                .fetchAllOrganizations(userId: userId)
-                .filter { $0.enabled && $0.usersGetPremium }
-            return !organizations.isEmpty
-        } catch {
-            errorReporter.log(error: error)
-            return false
-        }
-    }
-
-    func doesAccountHavePremiumPersonally(userId: String?) async -> Bool {
-        do {
-            let userId = try userId ?? getActiveAccountUserId()
-            let account = try getAccount(userId: userId)
-            return account.profile.hasPremiumPersonally ?? false
-        } catch {
-            errorReporter.log(error: error)
-            return false
         }
     }
 
@@ -2401,6 +2330,7 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         profile.email = response.email ?? profile.email
         profile.emailVerified = response.emailVerified
         profile.name = response.name
+        profile.premiumTrialEndDate = response.premiumTrialEndDate
         profile.stamp = response.securityStamp
         profile.twoFactorEnabled = response.twoFactorEnabled
 
@@ -2535,6 +2465,20 @@ struct AccountVolatileData {
     var hasBeenUnlockedInteractively = false
 }
 
+// MARK: PremiumStatusStateService
+
+extension DefaultStateService: PremiumStatusStateService {
+    func getHasPremiumPersonally(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return try getAccount(userId: userId).profile.hasPremiumPersonally ?? false
+    }
+
+    func getPremiumTrialEndDate(userId: String?) async throws -> Date? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return try getAccount(userId: userId).profile.premiumTrialEndDate
+    }
+}
+
 // MARK: BillingStateService
 
 extension DefaultStateService: BillingStateService {
@@ -2550,6 +2494,42 @@ extension DefaultStateService: BillingStateService {
         appSettingsStore.setPlanBadgeDismissed(dismissed, userId: userId)
     }
 
+    // MARK: Premium Trial End Acknowledged
+
+    func getPremiumTrialEndAcknowledged(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialEndAcknowledged(userId: userId)
+    }
+
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(acknowledged, userId: userId)
+    }
+
+    // MARK: Premium Trial Last Day Alert Shown
+
+    func getPremiumTrialLastDayAlertShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialLastDayAlertShown(userId: userId)
+    }
+
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialLastDayAlertShown(shown, userId: userId)
+    }
+
+    // MARK: Premium Trial Welcome Shown
+
+    func getPremiumTrialWelcomeShown(userId: String?) async throws -> Bool {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.premiumTrialWelcomeShown(userId: userId)
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialWelcomeShown(shown, userId: userId)
+    }
+
     // MARK: Premium Upgrade Banner
 
     func getPremiumUpgradeBannerDismissed(userId: String?) async throws -> Bool {
@@ -2560,17 +2540,6 @@ extension DefaultStateService: BillingStateService {
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setPremiumUpgradeBannerDismissed(dismissed, userId: userId)
-    }
-
-    // MARK: Premium Upgrade Eligibility
-
-    func isPremiumUpgradeEligible() async -> Bool {
-        guard await !doesActiveAccountHavePremium() else { return false }
-
-        // Check account age >= 7 days
-        guard let account = try? await getActiveAccount(),
-              let creationDate = account.profile.creationDate else { return false }
-        return timeProvider.timeSince(creationDate) >= Constants.premiumUpgradeBannerAccountAge
     }
 
     // MARK: Premium Upgrade Pending
@@ -2717,6 +2686,13 @@ extension DefaultStateService {
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {
         let userId = try getActiveAccountUserId()
         appSettingsStore.setPendingAccountSetupOnboarding(true, userId: userId)
+    }
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {
+        let userId = try getActiveAccountUserId()
+        appSettingsStore.setPremiumTrialEndAcknowledged(false, userId: userId)
+        appSettingsStore.setPremiumTrialLastDayAlertShown(false, userId: userId)
+        appSettingsStore.setPremiumTrialWelcomeShown(false, userId: userId)
     }
 }
 

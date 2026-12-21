@@ -29,7 +29,6 @@ struct StateServiceSdkStateBridgeTests { // swiftlint:disable:this type_body_len
             dataStore: DataStore(errorReporter: MockErrorReporter(), storeType: .memory),
             errorReporter: errorReporter,
             keychainRepository: MockKeychainRepository(),
-            timeProvider: MockTimeProvider(.currentTime),
             userSessionKeychainRepository: MockUserSessionKeychainRepository(),
         )
     }
