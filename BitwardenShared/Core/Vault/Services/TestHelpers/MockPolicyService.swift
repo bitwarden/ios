@@ -8,6 +8,7 @@ class MockPolicyService: PolicyService {
     var applyPasswordGenerationOptionsResult = false
     var applyPasswordGenerationOptionsTransform = { (_: inout PasswordGenerationOptions) in }
 
+    var fetchTimeoutPolicyValuesResult: Result<SessionTimeoutPolicy?, Error> = .success(nil)
 
     var getEarliestOrganizationRequiringItemTransferResult: String? // swiftlint:disable:this identifier_name
 
