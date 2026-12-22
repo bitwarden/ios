@@ -22,6 +22,13 @@ protocol PolicyService: AnyObject {
     ///
     func fetchTimeoutPolicyValues() async throws -> SessionTimeoutPolicy?
 
+    /// Gets the ID of the organization with the earliest revision date whose organization data
+    /// ownership policy prompts the active user to transfer their individual items.
+    ///
+    /// - Returns: The organization ID, or `nil` if no organization requires the transfer.
+    ///
+    func getEarliestOrganizationRequiringItemTransfer() async -> String?
+
     /// Go through current users policy, filter them and build a master password policy options based on enabled policy.
     /// - Returns: Optional `MasterPasswordPolicyOptions` if it exist.
     ///
@@ -46,13 +53,6 @@ protocol PolicyService: AnyObject {
     /// - Returns: An array of restricted `CipherType`s.
     ///
     func getRestrictedItemCipherTypes() async -> [CipherType]
-
-    /// Gets the ID of the organization with the earliest revision date whose organization data
-    /// ownership policy prompts the active user to transfer their individual items.
-    ///
-    /// - Returns: The organization ID, or `nil` if no organization requires the transfer.
-    ///
-    func getEarliestOrganizationRequiringItemTransfer() async -> String?
 
     /// Returns the Send restrictions enforced by policy for the active user.
     ///
@@ -359,23 +359,11 @@ extension DefaultPolicyService {
         return SessionTimeoutPolicy(timeoutAction: timeoutAction, timeoutType: timeoutType, timeoutValue: timeoutValue)
     }
 
-    func getOrganizationUserNotificationBannerData() async -> OrganizationUserNotificationBannerData? {
-        guard await configService.getFeatureFlag(.organizationUserNotificationBanner) else { return nil }
-
-        let policies = await policiesApplyingToUser(.organizationUserNotification)
-
-        guard let policy = policies.policyWithEarliestRevisionDate,
-              let description = policy[.description]?.stringValue
-        else { return nil }
-
-        return OrganizationUserNotificationBannerData(
-            buttonText: policy[.buttonText]?.stringValue,
-            description: description,
-            headerText: policy[.header]?.stringValue,
-            organizationId: policy.organizationId,
-            revisionDate: policy.revisionDate,
-            showAfterEveryLogin: policy[.showAfterEveryLogin]?.boolValue ?? false,
-        )
+    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
+        let policies = await policiesApplyingToUser(.personalOwnership) { policy in
+            policy[.enableIndividualItemsTransfer]?.boolValue == true
+        }
+        return policies.policyWithEarliestRevisionDate?.organizationId
     }
 
     func getMasterPasswordPolicyOptions() async throws -> MasterPasswordPolicyOptions? {
@@ -435,6 +423,25 @@ extension DefaultPolicyService {
         )
     }
 
+    func getOrganizationUserNotificationBannerData() async -> OrganizationUserNotificationBannerData? {
+        guard await configService.getFeatureFlag(.organizationUserNotificationBanner) else { return nil }
+
+        let policies = await policiesApplyingToUser(.organizationUserNotification)
+
+        guard let policy = policies.policyWithEarliestRevisionDate,
+              let description = policy[.description]?.stringValue
+        else { return nil }
+
+        return OrganizationUserNotificationBannerData(
+            buttonText: policy[.buttonText]?.stringValue,
+            description: description,
+            headerText: policy[.header]?.stringValue,
+            organizationId: policy.organizationId,
+            revisionDate: policy.revisionDate,
+            showAfterEveryLogin: policy[.showAfterEveryLogin]?.boolValue ?? false,
+        )
+    }
+
     func getOrganizationIdsForRestricItemTypesPolicy() async -> [String] {
         await policiesApplyingToUser(.restrictItemTypes, filter: nil).map { policy in
             policy.organizationId
@@ -448,13 +455,6 @@ extension DefaultPolicyService {
         }
 
         return [.card]
-    }
-
-    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
-        let policies = await policiesApplyingToUser(.personalOwnership) { policy in
-            policy[.enableIndividualItemsTransfer]?.boolValue == true
-        }
-        return policies.policyWithEarliestRevisionDate?.organizationId
     }
 
     func getSendPolicyOptions() async -> SendPolicyOptions {

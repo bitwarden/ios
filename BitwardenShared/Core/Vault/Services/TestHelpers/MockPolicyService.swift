@@ -8,6 +8,9 @@ class MockPolicyService: PolicyService {
     var applyPasswordGenerationOptionsResult = false
     var applyPasswordGenerationOptionsTransform = { (_: inout PasswordGenerationOptions) in }
 
+
+    var getEarliestOrganizationRequiringItemTransferResult: String? // swiftlint:disable:this identifier_name
+
     var getMasterPasswordPolicyOptionsResult: Result<MasterPasswordPolicyOptions?, Error> = .success(
         MasterPasswordPolicyOptions(
             minComplexity: 2,
@@ -20,14 +23,12 @@ class MockPolicyService: PolicyService {
         ),
     )
 
-    var getSendPolicyOptionsResult = SendPolicyOptions()
-
-    var fetchTimeoutPolicyValuesResult: Result<SessionTimeoutPolicy?, Error> = .success(nil)
-
-    var getEarliestOrganizationRequiringItemTransferResult: String? // swiftlint:disable:this identifier_name
-
     // swiftlint:disable:next identifier_name
     var getOrganizationUserNotificationBannerDataResult: OrganizationUserNotificationBannerData?
+
+    var getRestrictedItemCipherTypesResult: [BitwardenShared.CipherType] = []
+
+    var getSendPolicyOptionsResult = SendPolicyOptions()
 
     var organizationsApplyingPolicyToUserResult: [BitwardenShared.PolicyType: [String]] = [:]
 
@@ -35,7 +36,6 @@ class MockPolicyService: PolicyService {
     var policyAppliesToUserPoliciesType = [BitwardenShared.PolicyType]()
     var policyAppliesToUserPolicies = [BitwardenShared.Policy]()
     var policyAppliesToUserUserIds = [String]()
-    var getRestrictedItemCipherTypesResult: [BitwardenShared.CipherType] = []
 
     var replacePoliciesPolicies = [PolicyResponseModel]()
     var replacePoliciesUserId: String?
@@ -48,6 +48,14 @@ class MockPolicyService: PolicyService {
         }
         applyPasswordGenerationOptionsTransform(&options)
         return applyPasswordGenerationOptionsResult
+    }
+
+    func fetchTimeoutPolicyValues() async throws -> SessionTimeoutPolicy? {
+        try fetchTimeoutPolicyValuesResult.get()
+    }
+
+    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
+        getEarliestOrganizationRequiringItemTransferResult
     }
 
     func getOrganizationIdsForRestricItemTypesPolicy() async -> [String] {
@@ -68,14 +76,6 @@ class MockPolicyService: PolicyService {
 
     func getSendPolicyOptions() async -> SendPolicyOptions {
         getSendPolicyOptionsResult
-    }
-
-    func fetchTimeoutPolicyValues() async throws -> SessionTimeoutPolicy? {
-        try fetchTimeoutPolicyValuesResult.get()
-    }
-
-    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
-        getEarliestOrganizationRequiringItemTransferResult
     }
 
     func organizationsApplyingPolicyToUser(_ policyType: BitwardenShared.PolicyType) async -> [String] {
