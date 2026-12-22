@@ -260,6 +260,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
             state.isHideMyEmailOn = false
         }
         state.hasPremium = await services.sendRepository.doesActiveAccountHavePremium()
+        state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
         await refreshProfileState()
 
         if state.maximumAccessCount != 0 {
@@ -317,6 +318,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
             newState.isSendControlsPolicyEnabled = state.isSendControlsPolicyEnabled
             newState.sendPolicyOptions = state.sendPolicyOptions
             newState.hasPremium = state.hasPremium
+            newState.isPremiumTrialActive = state.isPremiumTrialActive
             if let enforcedAccessType = state.sendPolicyOptions.enforcedAccessType {
                 newState.accessType = enforcedAccessType
             }
@@ -400,7 +402,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
     ///
     private func validateSend() async -> Bool { // swiftlint:disable:this function_body_length cyclomatic_complexity
         guard !state.name.isEmpty else {
-            let alert = Alert.validationFieldRequired(fieldName: Localizations.name)
+            let alert = Alert.validationFieldRequired(fieldName: Localizations.sendName)
             coordinator.showAlert(alert)
             return false
         }
@@ -457,10 +459,16 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
 
         let hasPremium = await services.sendRepository.doesActiveAccountHavePremium()
         guard hasPremium else {
-            coordinator.showAlert(.fileSendPremiumRequired { [weak self] in
-                guard let self else { return }
-                Task { await self.premiumUpgradeHelper.navigateToPremiumUpgrade() }
-            })
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            coordinator.showAlert(
+                .fileSendPremiumRequired(
+                    isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                    action: { [weak self] in
+                        guard let self else { return }
+                        Task { await self.premiumUpgradeHelper.navigateToPremiumUpgrade() }
+                    },
+                ),
+            )
             return false
         }
 
@@ -491,13 +499,19 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
     /// Shows an alert indicating that the "Specific People" feature requires a Premium subscription.
     ///
     private func showSpecificPeoplePremiumRequiredAlert() {
-        let alert = Alert.specificPeopleUnavailable { [weak self] in
-            guard let self else { return }
-            Task {
-                await self.premiumUpgradeHelper.navigateToPremiumUpgrade()
-            }
+        Task {
+            let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+            let alert = Alert.specificPeopleUnavailable(
+                isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                action: { [weak self] in
+                    guard let self else { return }
+                    Task {
+                        await self.premiumUpgradeHelper.navigateToPremiumUpgrade()
+                    }
+                },
+            )
+            coordinator.showAlert(alert)
         }
-        coordinator.showAlert(alert)
     }
 }
 

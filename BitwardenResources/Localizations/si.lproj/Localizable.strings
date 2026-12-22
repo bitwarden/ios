@@ -539,6 +539,8 @@
 "EmailRequiredParenthesis" = "විද්‍යුත් තැපෑල (අවශ්‍යයි)";
 "DomainNameRequiredParenthesis" = "වසම් නම (අවශ්‍යයි)";
 "APIKeyRequiredParenthesis" = "API යතුර (අවශ්‍යයි)";
+"DomainName" = "Domain name";
+"APIKey" = "API යතුර";
 "Service" = "සේවාව";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "අයිතම සංරක්ෂිතයට යැවීම වාරික විශේෂාංගයකි. ඔබගේ වත්මන් සැලැස්මට මෙම විශේෂාංගය සඳහා ප්‍රවේශය ඇතුළත් නොවේ.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "ඇමුණුම් එකතු කිරීම වාරික විශේෂාංගයකි. ඔබගේ වත්මන් සැලැස්මට මෙම විශේෂාංගය සඳහා ප්‍රවේශය ඇතුළත් නොවේ.";
 "UpgradeToPremium" = "වාරිකයට උත්ශ්‍රේණි කරන්න";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "මෙම අයිතමය සංරක්ෂිත කර ඇත.";
 "YourPremiumSubscriptionEnded" = "ඔබගේ වාරික දායකත්වය අවසන් විය";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "ඔබගේ සංරක්ෂිතයට නැවත ප්‍රවේශය ලබා ගැනීමට, ඔබගේ වාරික දායකත්වය නැවත ආරම්භ කරන්න. නැවත ආරම්භ කිරීමට පෙර ඔබ සංරක්ෂිත අයිතමයක විස්තර සංස්කරණය කරන්නේ නම්, එය ඔබගේ සුරක්ෂිතාගාරයට නැවත ගෙන යනු ලැබේ.";
@@ -1308,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "ඔබගේ ආරක්ෂාව සඳහා, මෙම ගොනුව ආරක්ෂිත නොවන නාලිකා හරහා (විද්‍යුත් තැපෑල වැනි) බෙදාගන්න හෝ යවන්න එපා, භාවිතා කිරීමෙන් පසු එය මකා දමන්න.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Create login";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";

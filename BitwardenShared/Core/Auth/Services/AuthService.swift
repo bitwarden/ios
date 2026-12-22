@@ -319,6 +319,9 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     /// The API service used to make calls related to the account process.
     private let accountAPIService: AccountAPIService
 
+    /// The helper used to know the context the app is running in.
+    private let appContextHelper: AppContextHelper
+
     /// The service used by the application to manage the app's ID.
     private let appIDService: AppIDService
 
@@ -404,9 +407,13 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     }
 
     /// Whether the current environment and OS support the HTTPS auth connector callback — Cloud
-    /// regions (those exposing an `authCallbackHost`) on iOS 17.4+.
+    /// regions (those exposing an `authCallbackHost`) on iOS 17.4+, in the main app only. App
+    /// extensions don't have the Associated Domains the HTTPS callback requires, so
+    /// `ASWebAuthenticationSession` would reject it; they use the `bitwarden://` custom scheme.
     private var supportsHttpsAuthCallback: Bool {
         guard #available(iOS 17.4, *) else { return false }
+        // TODO: PM-47970 Remove once the extensions have Associated Domains and are listed in the AASA files.
+        guard appContextHelper.appContext == .mainApp else { return false }
         return environmentService.region.authCallbackHost != nil
     }
 
@@ -416,6 +423,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     ///
     /// - Parameters:
     ///   - accountAPIService: The API service used to make calls related to the account process.
+    ///   - appContextHelper: The helper used to know the context the app is running in.
     ///   - appIDService: The service used by the application to manage the app's ID.
     ///   - authAPIService: The API service used to make calls related to the auth process.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
@@ -432,6 +440,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
     ///
     init(
         accountAPIService: AccountAPIService,
+        appContextHelper: AppContextHelper,
         appIDService: AppIDService,
         authAPIService: AuthAPIService,
         clientService: ClientService,
@@ -446,6 +455,7 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
         trustDeviceService: TrustDeviceService,
     ) {
         self.accountAPIService = accountAPIService
+        self.appContextHelper = appContextHelper
         self.appIDService = appIDService
         self.authAPIService = authAPIService
         self.clientService = clientService
@@ -1058,12 +1068,14 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             }
 
             // Create the account.
-            let urls = await stateService.getPreAuthEnvironmentURLs()
+            let urls = await environmentService.getPreAuthURLs()
             let account = try Account(identityTokenResponseModel: identityTokenResponse, environmentURLs: urls)
             try await saveAccount(account, identityTokenResponse: identityTokenResponse)
 
             // Get the config so it gets updated for this particular user.
             await configService.getConfig(forceRefresh: true, isPreAuth: false)
+
+            await markAccountSetupOnboardingPendingIfNeeded(userId: account.profile.userId)
 
             return identityTokenResponse
         } catch let error as IdentityTokenRequestError {
@@ -1114,6 +1126,22 @@ class DefaultAuthService: AuthService { // swiftlint:disable:this type_body_leng
             }
             // Re-throw the error.
             throw error
+        }
+    }
+
+    /// Marks account setup onboarding as pending if this is the first login for the account on this
+    /// device, so the onboarding steps are evaluated once the user completes authentication.
+    ///
+    /// - Parameter userId: The user ID of the account that logged in.
+    ///
+    private func markAccountSetupOnboardingPendingIfNeeded(userId: String) async {
+        guard await configService.getFeatureFlag(.accountSetupOnboardingOnSignIn) else { return }
+        do {
+            if try await stateService.getPendingAccountSetupOnboarding(userId: userId) == nil {
+                try await stateService.setPendingAccountSetupOnboarding(true, userId: userId)
+            }
+        } catch {
+            errorReporter.log(error: error)
         }
     }
 

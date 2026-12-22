@@ -26,8 +26,8 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
+        & HasPremiumStatusService
         & HasStateService
-        & HasStorefrontService
         & HasVaultRepository
 
     // MARK: Private Properties
@@ -79,9 +79,19 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         if state.presentationMode == .tab {
             badgeUpdateTask = Task { @MainActor [weak self] in
                 do {
-                    guard let publisher = try await self?.services.stateService.settingsBadgePublisher() else { return }
+                    guard let services = self?.services else { return }
+                    let isAutofillOffActionCardEnabled: Bool = await services.configService.getFeatureFlag(
+                        .autofillOffActionCard,
+                    )
+                    self?.state.isAutofillOffActionCardEnabled = isAutofillOffActionCardEnabled
+
+                    let publisher = try await services.stateService.settingsBadgePublisher()
                     for await badgeState in publisher.values {
-                        self?.delegate?.updateSettingsTabBadge(badgeState.badgeValue)
+                        self?.delegate?.updateSettingsTabBadge(
+                            isAutofillOffActionCardEnabled
+                                ? badgeState.badgeValueExcludingAutofill
+                                : badgeState.badgeValue,
+                        )
                         self?.state.badgeState = badgeState
                     }
                 } catch {
@@ -101,26 +111,10 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         switch effect {
         case .appeared:
             guard state.presentationMode == .tab else { return }
-            let featureEnabled = await services.configService
-                .getFeatureFlag(.premiumUpgradePath, defaultValue: false)
-            let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
-            let hasPremium = await services.vaultRepository.doesActiveAccountHavePremium()
-            let hasPremiumPersonally = await services.stateService.doesActiveAccountHavePremiumPersonally()
-            let isSelfHosted = await services.billingService.isSelfHosted()
-            let isUSStorefront = await services.storefrontService.isUSStorefront()
-            state.hasPremium = hasPremium
-            // Users whose Premium comes only from their organization (not purchased personally)
-            // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
-            // The same applies to users with personal Premium whose Stripe subscription doesn't exist.
-            let hasPremiumFromOrganizationOnly = hasPremium && !hasPremiumPersonally
-            let hasPremiumWithoutSubscription = hasPremiumPersonally && hasPersonalSubscription == false
-            state.showPlanRow = featureEnabled
-                && !isSelfHosted
-                && isUSStorefront
-                && !hasPremiumFromOrganizationOnly
-                && !hasPremiumWithoutSubscription
+            await updatePlanRow()
             state.shouldShowUpgradedToPremiumActionCard = await services.billingService
                 .shouldShowUpgradedToPremiumActionCard()
+            await refreshPlanRow()
         case .dismissUpgradedToPremiumActionCard:
             state.shouldShowUpgradedToPremiumActionCard = false
             await services.billingService.setUpgradedToPremiumActionCardDismissed()
@@ -156,9 +150,23 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
 
     // MARK: Private Methods
 
+    /// Returns whether the plan row can be shown at all, before the user's Premium and subscription
+    /// status are considered.
+    ///
+    /// - Returns: `true` if the in-app upgrade is available outside a self-hosted server.
+    ///
+    private func isPlanRowAvailable() async -> Bool {
+        await services.billingRepository.isInAppUpgradeAvailableOutsideSelfHosted()
+    }
+
     /// Navigates to the appropriate plan screen based on the user's Premium and subscription status.
     ///
     private func navigateToPlan() async {
+        if state.premiumTrialDaysLeft != nil || state.isPremiumTrialEnded {
+            coordinator.navigate(to: .premiumTrialPlan)
+            return
+        }
+
         guard !state.hasPremium else {
             coordinator.navigate(to: .premiumPlan(nil))
             return
@@ -180,5 +188,68 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             services.errorReporter.log(error: error)
             await coordinator.showErrorAlert(error: error)
         }
+    }
+
+    /// Returns the number of days left in the user's reverse Premium trial.
+    ///
+    /// - Returns: The number of days left, or `nil` if no trial is running or the environment is
+    ///   self-hosted.
+    ///
+    private func premiumTrialDaysLeft() async -> Int? {
+        if await services.billingService.isSelfHosted() {
+            return nil
+        }
+        if case let .active(daysLeft, _) = await services.billingService.premiumTrialState() {
+            return daysLeft
+        }
+        return nil
+    }
+
+    /// Refreshes the cached subscription status from the server and updates the plan row again,
+    /// for users with personal Premium whose plan row is otherwise available.
+    ///
+    /// The cached status can be stale when the subscription is removed on the server without a
+    /// full sync, so this keeps the plan row from offering a subscription that no longer exists.
+    ///
+    private func refreshPlanRow() async {
+        guard await isPlanRowAvailable(),
+              await services.premiumStatusService.doesActiveAccountHavePremiumPersonally()
+        else {
+            return
+        }
+        await services.billingService.refreshSubscriptionStatus(subscription: nil)
+        await updatePlanRow()
+    }
+
+    /// Updates `hasPremium`, `showPlanRow`, `showPlanBadge`, and the reverse Premium trial values
+    /// from the account's Premium status, its trial, the cached subscription status, and whether
+    /// the Plan badge was dismissed.
+    ///
+    private func updatePlanRow() async {
+        let hasPersonalSubscription = await services.billingService.hasPersonalSubscription()
+        let hasPremium = await services.premiumStatusService.doesActiveAccountHavePremiumBeyondTrial()
+        let hasPremiumPersonally = await services.premiumStatusService.doesActiveAccountHavePremiumPersonally()
+        let isPlanRowAvailable = await isPlanRowAvailable()
+        let premiumTrialDaysLeft = await premiumTrialDaysLeft()
+        state.hasPremium = hasPremium
+        state.isInAppUpgradeAvailable = isPlanRowAvailable
+        state.isPremiumTrialEnded = await services.billingService.isPremiumTrialEndedNoticeVisible()
+        state.premiumTrialDaysLeft = premiumTrialDaysLeft
+        // Users whose Premium comes only from their organization (not purchased personally)
+        // have no personal subscription to manage or upgrade, so the plan row is hidden for them.
+        // The same applies to users with personal Premium whose Stripe subscription doesn't exist.
+        let hasPremiumFromOrganizationOnly = hasPremium && !hasPremiumPersonally
+        let hasPremiumWithoutSubscription = hasPremiumPersonally && hasPersonalSubscription == false
+        let showPlanRowForPlan = isPlanRowAvailable
+            && !hasPremiumFromOrganizationOnly
+            && !hasPremiumWithoutSubscription
+        state.showPlanRow = showPlanRowForPlan || premiumTrialDaysLeft != nil || state.isPremiumTrialEnded
+        let isPlanBadgeDismissed = await services.billingService.isPlanBadgeDismissed()
+        state.showPlanBadge = showPlanRowForPlan
+            && premiumTrialDaysLeft == nil
+            && !state.isPremiumTrialEnded
+            && !hasPremium
+            && hasPersonalSubscription != true
+            && !isPlanBadgeDismissed
     }
 }

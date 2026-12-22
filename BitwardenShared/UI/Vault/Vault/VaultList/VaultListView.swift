@@ -235,6 +235,15 @@ private struct SearchableVaultListView: View {
 
             vaultFilterRow
 
+            if let title = store.state.premiumTrialRowTitle {
+                PremiumTrialRowView(
+                    subtitle: store.state.premiumTrialRowSubtitle,
+                    title: title,
+                ) {
+                    store.send(.premiumTrialRowTapped)
+                }
+            }
+
             ForEach(sections) { section in
                 VaultListSectionView(
                     section: section,
@@ -266,6 +275,7 @@ private struct SearchableVaultListView: View {
                         iconBaseURL: state.iconBaseURL,
                         hasPremium: state.hasPremium,
                         isFromExtension: false,
+                        isPremiumTrialActive: state.isPremiumTrialActive,
                         isVfo1FoundationFeatureFlagEnabled: state.isVfo1FoundationFeatureFlagEnabled,
                         item: item,
                         hasDivider: !isLastInSection,
@@ -300,16 +310,25 @@ extension SearchableVaultListView {
     /// The active action card, rendered based on priority. Only one card is shown at a time.
     @ViewBuilder private var actionCard: some View {
         switch store.state.activeActionCard {
-        case .importItems:
+        case .autofill:
             ActionCard(
-                title: Localizations.importSavedLogins,
-                message: Localizations.importSavedLoginsDescriptionLong,
-                actionButtonState: ActionCard.ButtonState(title: Localizations.getStarted) {
-                    store.send(.showImportLogins)
+                title: Localizations.setUpAutofill,
+                message: Localizations.autofillWithBitwardenDescriptionLong,
+                actionButtonState: ActionCard.ButtonState(title: Localizations.turnOnAutoFill) {
+                    await store.perform(.turnOnAutofill)
                 },
                 dismissButtonState: ActionCard.ButtonState(title: Localizations.dismiss) {
-                    await store.perform(.dismissImportLoginsActionCard)
+                    await store.perform(.dismissAutofillActionCard)
                 },
+                secondaryButtonState: ActionCard.ButtonState(title: Localizations.dontRemindMeAgain) {
+                    await store.perform(.optOutOfAutofillActionCard)
+                },
+            )
+        case .importItems:
+            importItemsActionCard(message: Localizations.importSavedLoginsDescriptionLong)
+        case .importItemsPremiumTrial:
+            importItemsActionCard(
+                message: Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong,
             )
         case .introducingArchive:
             ActionCard(
@@ -370,6 +389,23 @@ extension SearchableVaultListView {
         case nil:
             EmptyView()
         }
+    }
+
+    /// The import saved logins action card.
+    ///
+    /// - Parameter message: The message to show on the card.
+    ///
+    private func importItemsActionCard(message: String) -> some View {
+        ActionCard(
+            title: Localizations.importSavedLogins,
+            message: message,
+            actionButtonState: ActionCard.ButtonState(title: Localizations.getStarted) {
+                store.send(.showImportLogins)
+            },
+            dismissButtonState: ActionCard.ButtonState(title: Localizations.dismiss) {
+                await store.perform(.dismissImportLoginsActionCard)
+            },
+        )
     }
 }
 
@@ -452,6 +488,12 @@ struct VaultListView: View {
         }
         .task {
             await store.perform(.streamAccountSetupProgress)
+        }
+        .task {
+            await store.perform(.streamAutofillActionCard)
+        }
+        .backport.onAppearsActive {
+            Task { await store.perform(.windowBecameActive) }
         }
         .task {
             await store.perform(.streamFlightRecorderLog)

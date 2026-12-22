@@ -166,7 +166,39 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
     func test_importLoginsActionCard_visible() async throws {
         processor.state.importLoginsSetupProgress = .incomplete
         processor.state.loadingState = .data([])
-        XCTAssertNoThrow(try subject.inspect().find(actionCard: Localizations.importSavedLogins))
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
+    }
+
+    /// The import logins action card mentions Premium features while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_importLoginsActionCard_premiumTrial() async throws {
+        processor.state.importLoginsSetupProgress = .incomplete
+        processor.state.isPremiumTrialActive = true
+        processor.state.loadingState = .data([])
+        let actionCard = try subject.inspect().find(actionCard: Localizations.importSavedLogins)
+        XCTAssertNoThrow(
+            try actionCard.find(text: Localizations.addLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong),
+        )
+        XCTAssertThrowsError(try actionCard.find(text: Localizations.importSavedLoginsDescriptionLong))
+    }
+
+    /// The Premium trial row shows the days left in the user's reverse Premium trial and tapping
+    /// it dispatches the `.premiumTrialRowTapped` action.
+    @MainActor
+    func test_premiumTrialRow() throws {
+        processor.state.loadingState = .data([
+            VaultListSection(id: "1", items: [.fixture()], name: "Section"),
+        ])
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow"))
+
+        processor.state.premiumTrialDaysLeft = 30
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "PremiumTrialRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.premiumTrial))
+        XCTAssertNoThrow(try row.find(text: "30 days left"))
+        try row.button().tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .premiumTrialRowTapped)
     }
 
     /// Tapping the dismiss button in the import logins action card sends the
@@ -193,6 +225,56 @@ class VaultListViewTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         let button = try actionCard.find(asyncButton: Localizations.getStarted)
         try await button.tap()
         XCTAssertEqual(processor.dispatchedActions, [.showImportLogins])
+    }
+
+    /// The autofill action card is hidden when it shouldn't be shown or the feature flag is disabled.
+    @MainActor
+    func test_autofillActionCard_hidden() {
+        processor.state.loadingState = .data([])
+        XCTAssertThrowsError(try subject.inspect().find(actionCard: Localizations.setUpAutofill))
+
+        processor.state.shouldShowAutofillActionCard = true
+        XCTAssertThrowsError(try subject.inspect().find(actionCard: Localizations.setUpAutofill))
+    }
+
+    /// Tapping the dismiss button in the autofill action card sends the `.dismissAutofillActionCard` effect.
+    @MainActor
+    func test_autofillActionCard_tapDismiss() async throws {
+        processor.state.isAutofillOffActionCardEnabled = true
+        processor.state.loadingState = .data([])
+        processor.state.shouldShowAutofillActionCard = true
+        let actionCard = try subject.inspect().find(actionCard: Localizations.setUpAutofill)
+
+        let button = try actionCard.find(asyncButton: Localizations.dismiss)
+        try await button.tap()
+        XCTAssertEqual(processor.effects, [.dismissAutofillActionCard])
+    }
+
+    /// Tapping the "Don't remind me again" button in the autofill action card sends the
+    /// `.optOutOfAutofillActionCard` effect.
+    @MainActor
+    func test_autofillActionCard_tapDontRemindMeAgain() async throws {
+        processor.state.isAutofillOffActionCardEnabled = true
+        processor.state.loadingState = .data([])
+        processor.state.shouldShowAutofillActionCard = true
+        let actionCard = try subject.inspect().find(actionCard: Localizations.setUpAutofill)
+
+        let button = try actionCard.find(asyncButton: Localizations.dontRemindMeAgain)
+        try await button.tap()
+        XCTAssertEqual(processor.effects, [.optOutOfAutofillActionCard])
+    }
+
+    /// Tapping the turn on autofill button in the autofill action card sends the `.turnOnAutofill` effect.
+    @MainActor
+    func test_autofillActionCard_tapTurnOnAutofill() async throws {
+        processor.state.isAutofillOffActionCardEnabled = true
+        processor.state.loadingState = .data([])
+        processor.state.shouldShowAutofillActionCard = true
+        let actionCard = try subject.inspect().find(actionCard: Localizations.setUpAutofill)
+
+        let button = try actionCard.find(asyncButton: Localizations.turnOnAutoFill)
+        try await button.tap()
+        XCTAssertEqual(processor.effects, [.turnOnAutofill])
     }
 
     /// The subscription attention action card is hidden when `shouldShowSubscriptionAttentionCard` is false.

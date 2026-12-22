@@ -38,8 +38,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     // MARK: Properties
 
     let billingStateService: MockBillingStateService
-    let configService: MockConfigService
+    let environmentService: MockEnvironmentService
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: DefaultBillingService
 
@@ -47,21 +48,22 @@ struct BillingServiceOutOfBandUpgradeTests {
 
     init() {
         billingStateService = MockBillingStateService()
-        configService = MockConfigService()
-        configService.featureFlagsBool[.premiumUpgradePath] = true
-        let environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         subject = DefaultBillingService(
             billingAPIService: MockBillingAPIService(),
             billingStateService: billingStateService,
-            configService: configService,
+            configService: MockConfigService(),
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: MockSyncService(),
+            timeProvider: MockTimeProvider(.currentTime),
         )
     }
 
@@ -126,9 +128,16 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_transitions(testCase: TransitionTestCase) async {
         stateService.activeAccount = .fixture(profile: .fixture(userId: "2"))
         billingStateService.getPreviousPersonalPremiumReturnValue = testCase.previous
-        stateService.doesAccountHavePremiumPersonallyByUserId["1"] = testCase.personalPremium
-        stateService.doesAccountHavePremiumByUserId["1"] = testCase.personalPremium || testCase.organizationPremium
-        stateService.setPersonalPremium(!testCase.personalPremium, userId: "2")
+        let hasPremium = testCase.personalPremium || testCase.organizationPremium
+        premiumStatusService.doesAccountHavePremiumBeyondTrialClosure = { userId in
+            userId == "1" ? hasPremium : !testCase.personalPremium
+        }
+        premiumStatusService.doesAccountHavePremiumClosure = { userId in
+            userId == "1" ? hasPremium : !testCase.personalPremium
+        }
+        premiumStatusService.doesAccountHavePremiumPersonallyClosure = { userId in
+            userId == "1" ? testCase.personalPremium : !testCase.personalPremium
+        }
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -146,7 +155,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withCardWriteError_logsError() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setUpgradedToPremiumActionCardVisibleThrowableError = BitwardenTestError.example
-        stateService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -154,13 +165,15 @@ struct BillingServiceOutOfBandUpgradeTests {
         #expect(errorReporter.errors.last as? BitwardenTestError == .example)
     }
 
-    /// `detectOutOfBandUpgrade(userId:)` records a grant without revealing the card when the account
-    /// isn't eligible for the Premium upgrade path.
+    /// `detectOutOfBandUpgrade(userId:)` records a grant without revealing the card when the
+    /// environment is self-hosted.
     @Test
-    func detectOutOfBandUpgrade_withGrant_ineligible_recordsWithoutCard() async {
-        configService.featureFlagsBool[.premiumUpgradePath] = false
+    func detectOutOfBandUpgrade_withGrant_selfHosted_recordsWithoutCard() async {
+        environmentService.region = .selfHosted
         billingStateService.getPreviousPersonalPremiumReturnValue = false
-        stateService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -173,7 +186,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     @Test
     func detectOutOfBandUpgrade_withReadError_logsError() async {
         billingStateService.getPreviousPersonalPremiumThrowableError = BitwardenTestError.example
-        stateService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 
@@ -188,7 +203,9 @@ struct BillingServiceOutOfBandUpgradeTests {
     func detectOutOfBandUpgrade_withSaveError_logsErrorWithoutCard() async {
         billingStateService.getPreviousPersonalPremiumReturnValue = false
         billingStateService.setPreviousPersonalPremiumThrowableError = BitwardenTestError.example
-        stateService.setPersonalPremium(true, userId: "1")
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumPersonallyReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.detectOutOfBandUpgrade(userId: "1")
 

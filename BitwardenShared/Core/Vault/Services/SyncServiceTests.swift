@@ -17,7 +17,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     var client: MockHTTPClient!
     var clientService: MockClientService!
     var collectionService: MockCollectionService!
-    var configService: MockConfigService!
+    var errorReporter: MockErrorReporter!
     var fillAssistRepository: MockFillAssistRepository!
     var flightRecorder: MockFlightRecorder!
     var folderService: MockFolderService!
@@ -35,7 +35,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: Setup & Teardown
 
-    override func setUp() { // swiftlint:disable:this function_body_length
+    override func setUp() {
         super.setUp()
 
         appContextHelper = MockAppContextHelper()
@@ -43,7 +43,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = MockHTTPClient()
         clientService = MockClientService()
         collectionService = MockCollectionService()
-        configService = MockConfigService()
+        errorReporter = MockErrorReporter()
         fillAssistRepository = MockFillAssistRepository()
         flightRecorder = MockFlightRecorder()
         folderService = MockFolderService()
@@ -74,7 +74,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
             cipherService: cipherService,
             clientService: clientService,
             collectionService: collectionService,
-            configService: configService,
+            errorReporter: errorReporter,
             fillAssistRepository: fillAssistRepository,
             flightRecorder: flightRecorder,
             folderService: folderService,
@@ -100,7 +100,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client = nil
         clientService = nil
         collectionService = nil
-        configService = nil
+        errorReporter = nil
         fillAssistRepository = nil
         flightRecorder = nil
         folderService = nil
@@ -169,7 +169,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appContextHelper.appContext = .appExtension
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
@@ -180,28 +179,11 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(syncServiceDelegate.migrateVaultToMyItemsOrganizationId, "org-123")
     }
 
-    /// `checkUserNeedsVaultMigration()` does not call delegate when feature flag is disabled.
-    @MainActor
-    func test_checkUserNeedsVaultMigration_featureFlagDisabled() async throws {
-        client.result = .httpSuccess(testData: .syncWithCiphers)
-        stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = false
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
-        cipherService.hasPersonalCiphersResult = .success(true)
-
-        try await subject.fetchSync(forceSync: false)
-
-        XCTAssertFalse(cipherService.hasPersonalCiphersCalled)
-        XCTAssertFalse(syncServiceDelegate.migrateVaultToMyItemsCalled)
-        XCTAssertNil(syncServiceDelegate.migrateVaultToMyItemsOrganizationId)
-    }
-
     /// `checkUserNeedsVaultMigration()` does not call delegate when no organization applies the policy.
     @MainActor
     func test_checkUserNeedsVaultMigration_noOrganizationAppliesPolicy() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = nil
         cipherService.hasPersonalCiphersResult = .success(true)
 
@@ -217,7 +199,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_noPersonalVaultItems() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .success(false)
 
@@ -233,7 +214,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_hasPersonalVaultItems() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
@@ -249,7 +229,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_multipleOrganizations() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         // The earliest organization to activate the policy
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "earliest-org"
         cipherService.hasPersonalCiphersResult = .success(true)
@@ -889,6 +868,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
                 email: "user@bitwarden.com",
                 id: "c8aa1e36-4427-11ee-be56-0242ac120002",
                 organizations: [],
+                premiumTrialEndDate: Date(year: 2027, month: 1, day: 2),
                 privateKey: "private key",
                 providerOrganizations: [],
                 securityStamp: "stamp",
@@ -1145,10 +1125,69 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         XCTAssertEqual(policyService.replacePoliciesUserId, "1")
     }
 
+    /// `fetchSync()` re-initializes the SDK's user crypto with the newly synced cryptographic state when the sync
+    /// response includes a V2 upgrade token and the user's vault is unlocked, e.g. after a no-logout key rotation.
+    @MainActor
+    func test_fetchSync_reinitUserCrypto() async throws {
+        client.result = .httpSuccess(testData: .syncWithUserDecryption)
+        stateService.activeAccount = .fixture()
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+
+        try await subject.fetchSync(forceSync: false)
+
+        XCTAssertEqual(
+            clientService.mockCrypto.reinitUserCryptoReceivedReq,
+            ReinitUserCryptoRequest(
+                accountCryptographicState: .fixtureV2(),
+                upgradeToken: V2UpgradeToken(
+                    wrappedUserKey1: "WRAPPED_USER_KEY_1",
+                    wrappedUserKey2: "WRAPPED_USER_KEY_2",
+                ),
+            ),
+        )
+        XCTAssertEqual(
+            flightRecorder.logMessages,
+            ["[Auth] Re-initialized user crypto after sync with V2 upgrade token"],
+        )
+    }
+
+    /// `fetchSync()` logs an error but still completes the sync if re-initializing the SDK's user crypto fails.
+    @MainActor
+    func test_fetchSync_reinitUserCrypto_error() async throws {
+        client.result = .httpSuccess(testData: .syncWithUserDecryption)
+        stateService.activeAccount = .fixture()
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+        clientService.mockCrypto.reinitUserCryptoThrowableError = BitwardenTestError.example
+
+        try await subject.fetchSync(forceSync: false)
+
+        XCTAssertTrue(clientService.mockCrypto.reinitUserCryptoCalled)
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertTrue(flightRecorder.logMessages.isEmpty)
+        XCTAssertNotNil(cipherService.replaceCiphersCiphers)
+        XCTAssertEqual(syncServiceDelegate.onFetchSyncSucceededCalledWithuserId, "1")
+    }
+
+    /// `fetchSync()` does not re-initialize the SDK's user crypto when the user's vault is locked, even if the
+    /// sync response includes a V2 upgrade token.
+    @MainActor
+    func test_fetchSync_reinitUserCrypto_vaultLocked() async throws {
+        client.result = .httpSuccess(testData: .syncWithUserDecryption)
+        stateService.activeAccount = .fixture()
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
+        vaultTimeoutService.isClientLocked["1"] = true
+
+        try await subject.fetchSync(forceSync: false)
+
+        XCTAssertFalse(clientService.mockCrypto.reinitUserCryptoCalled)
+        XCTAssertTrue(flightRecorder.logMessages.isEmpty)
+    }
+
     /// `fetchSync()` updates the user's master password unlock decryption options.
     func test_fetchSync_userDecryptionOptions() async throws {
         client.result = .httpSuccess(testData: .syncWithUserDecryption)
         stateService.activeAccount = .fixture()
+        stateService.accountCryptographicStates["1"] = .fixtureV2()
 
         try await subject.fetchSync(forceSync: false)
 
@@ -1178,6 +1217,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         try await subject.fetchSync(forceSync: false)
 
         XCTAssertNil(stateService.v2UpgradeTokens["1"])
+        XCTAssertFalse(clientService.mockCrypto.reinitUserCryptoCalled)
     }
 
     /// `fetchSync()` throws an error if the request fails.
@@ -1351,23 +1391,9 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: - organizationIdRequiringVaultMigration Tests
 
-    /// `organizationIdRequiringVaultMigration()` returns `nil` when the feature flag is disabled.
-    @MainActor
-    func test_organizationIdRequiringVaultMigration_featureFlagDisabled() async throws {
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = false
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
-        cipherService.hasPersonalCiphersResult = .success(true)
-
-        let result = try await subject.organizationIdRequiringVaultMigration()
-
-        XCTAssertNil(result)
-        XCTAssertFalse(cipherService.hasPersonalCiphersCalled)
-    }
-
     /// `organizationIdRequiringVaultMigration()` returns the organization ID when all conditions are met.
     @MainActor
     func test_organizationIdRequiringVaultMigration_hasPersonalVaultItems() async throws {
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
@@ -1380,7 +1406,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` throws when `hasPersonalCiphers()` throws.
     @MainActor
     func test_organizationIdRequiringVaultMigration_hasPersonalCiphersThrows() async throws {
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .failure(BitwardenTestError.example)
 
@@ -1392,7 +1417,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` returns `nil` when no organization applies the policy.
     @MainActor
     func test_organizationIdRequiringVaultMigration_noOrganizationAppliesPolicy() async throws {
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = nil
         cipherService.hasPersonalCiphersResult = .success(true)
 
@@ -1405,7 +1429,6 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` returns `nil` when user has no personal vault items.
     @MainActor
     func test_organizationIdRequiringVaultMigration_noPersonalVaultItems() async throws {
-        configService.featureFlagsBool[.migrateMyVaultToMyItems] = true
         policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
         cipherService.hasPersonalCiphersResult = .success(false)
 

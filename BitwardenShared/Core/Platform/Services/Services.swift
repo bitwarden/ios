@@ -15,6 +15,7 @@ typealias Services = HasAPIService
     & HasAuthRepository
     & HasAuthService
     & HasAutofillCredentialService
+    & HasAutofillPromptService
     & HasBillingAPIService
     & HasBillingRepository
     & HasBillingService
@@ -25,6 +26,7 @@ typealias Services = HasAPIService
     & HasCipherOwnershipHelper
     & HasClientCertificateService
     & HasClientService
+    & HasClientSettingsValidator
     & HasConfigService
     & HasDebugStateService
     & HasDeviceAPIService
@@ -52,6 +54,7 @@ typealias Services = HasAPIService
     & HasPasteboardService
     & HasPendingAppIntentActionMediator
     & HasPolicyService
+    & HasPremiumStatusService
     & HasRehydrationHelper
     & HasReviewPromptService
     & HasSearchProcessorMediatorFactory
@@ -153,6 +156,13 @@ protocol HasAutofillCredentialService {
     var autofillCredentialService: AutofillCredentialService { get }
 }
 
+/// Protocol for an object that provides an `AutofillPromptService`.
+///
+protocol HasAutofillPromptService {
+    /// The service that tracks whether autofill is on and whether to prompt the user to turn it on.
+    var autofillPromptService: AutofillPromptService { get }
+}
+
 /// Protocol for an object that provides a `BillingAPIService`.
 ///
 protocol HasBillingAPIService {
@@ -221,6 +231,13 @@ protocol HasClientCertificateService {
 protocol HasClientService {
     /// The client used by the application to handle auth related encryption and decryption tasks.
     var clientService: ClientService { get }
+}
+
+/// Protocol for an object that provides a `ClientSettingsValidator`.
+///
+protocol HasClientSettingsValidator {
+    /// The object used to check environment settings with the SDK before they're saved.
+    var clientSettingsValidator: ClientSettingsValidator { get }
 }
 
 /// Protocol for an object that provides a `DeviceAPIService`.
@@ -362,6 +379,13 @@ protocol HasPendingAppIntentActionMediator {
 protocol HasPolicyService {
     /// The service for managing the polices for the user.
     var policyService: PolicyService { get }
+}
+
+/// Protocol for an object that provides a `PremiumStatusService`.
+///
+protocol HasPremiumStatusService {
+    /// The service used to determine whether an account has access to Premium features.
+    var premiumStatusService: PremiumStatusService { get }
 }
 
 /// Protocol for an object that provides a `RehydrationHelper`.

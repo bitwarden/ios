@@ -1,3 +1,4 @@
+import AuthenticationServices
 import BitwardenKit
 import BitwardenResources
 import BitwardenSdk
@@ -98,6 +99,23 @@ public protocol VaultRepository: AnyObject {
         _ attachment: AttachmentView,
         cipher: CipherView,
     ) async throws -> URL?
+
+    /// Returns an existing login in the active account's vault with an AutoFill URI that matches
+    /// `uri` and that has the same username and password, if one exists. URIs are matched against the
+    /// service identifiers the login's credential identities are registered under (see
+    /// `LoginUriView.credentialServiceIdentifier`), so URIs matched by domain or host match by their
+    /// host. Deleted and archived logins are ignored.
+    ///
+    /// Errors are logged and `nil` is returned, since failing to find a duplicate shouldn't prevent
+    /// the caller from saving the login.
+    ///
+    /// - Parameters:
+    ///   - uri: The URI the login must contain.
+    ///   - username: The username the login must have. An empty username matches a login without one.
+    ///   - password: The password the login must have.
+    /// - Returns: The matching login, or `nil` if there's no match.
+    ///
+    func existingLogin(matchingUri uri: String, username: String, password: String) async -> CipherView?
 
     /// Attempt to fetch a cipher with the given id.
     ///
@@ -355,6 +373,9 @@ class DefaultVaultRepository {
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// The API service used to upload files.
+    private let fileAPIService: FileAPIService
+
     /// The service used to manage syncing and updates to the user's folders.
     private let folderService: FolderService
 
@@ -363,6 +384,9 @@ class DefaultVaultRepository {
 
     /// The service for managing the polices for the user.
     private let policyService: PolicyService
+
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
 
     /// The service used by the application to manage user settings.
     let settingsService: SettingsService
@@ -398,9 +422,11 @@ class DefaultVaultRepository {
     ///   - configService: The service to get server-specified configuration and feature flags.
     ///   - environmentService: The service used by the application to manage the environment settings.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
+    ///   - fileAPIService: The API service used to upload files.
     ///   - folderService: The service used to manage syncing and updates to the user's folders.
     ///   - organizationService: The service used to manage syncing and updates to the user's organizations.
     ///   - policyService: The service for managing the polices for the user.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - settingsService: The service used by the application to manage user settings.
     ///   - stateService: The service used by the application to manage account state.
     ///   - syncService: The service used to handle syncing vault data with the API.
@@ -418,9 +444,11 @@ class DefaultVaultRepository {
         configService: ConfigService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        fileAPIService: FileAPIService,
         folderService: FolderService,
         organizationService: OrganizationService,
         policyService: PolicyService,
+        premiumStatusService: PremiumStatusService,
         settingsService: SettingsService,
         stateService: StateService,
         syncService: SyncService,
@@ -437,9 +465,11 @@ class DefaultVaultRepository {
         self.configService = configService
         self.environmentService = environmentService
         self.errorReporter = errorReporter
+        self.fileAPIService = fileAPIService
         self.folderService = folderService
         self.organizationService = organizationService
         self.policyService = policyService
+        self.premiumStatusService = premiumStatusService
         self.settingsService = settingsService
         self.stateService = stateService
         self.syncService = syncService
@@ -452,6 +482,58 @@ class DefaultVaultRepository {
     }
 
     // MARK: Private
+
+    /// The throwing implementation of `existingLogin(matchingUri:username:password:)`, which logs
+    /// the errors.
+    ///
+    private func findExistingLogin(
+        matchingUri uri: String,
+        username: String,
+        password: String,
+    ) async throws -> CipherView? {
+        // Filter on the encrypted ciphers first so only active logins are decrypted. Deleted and
+        // archived logins are excluded, matching the identities synced to the identity store.
+        let logins = try await cipherService.fetchAllCiphers().filter { cipher in
+            cipher.type == .login && !cipher.isHidden
+        }
+        guard !logins.isEmpty else { return nil }
+
+        let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
+
+        // Use the lightweight list views to narrow down candidates before fully decrypting any cipher.
+        let candidateIds = try await clientService.vault().ciphers()
+            .decryptListWithFailures(ciphers: logins)
+            .successes
+            .compactMap { cipherListView -> String? in
+                // Usernames and passwords are compared byte for byte, since `String` equality treats
+                // canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.
+                // URIs are matched the same way `CredentialIdentityFactory` registers the login's
+                // credential identities, so a login is found when the system already has an identity
+                // for the request's site under any of its AutoFill URIs (e.g. a login saved as
+                // `www.example.com` or `https://www.example.com/login` matches a request for
+                // `https://www.example.com`). Desktop app URIs are skipped when the
+                // `windows-desktop-autotype-ga` feature flag excludes them from the identities.
+                guard let login = cipherListView.type.loginListView,
+                      (login.username ?? "").utf8.elementsEqual(username.utf8),
+                      login.uris?.contains(where: { loginUri in
+                          !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
+                              && loginUri.credentialServiceIdentifier?.matches(uri: uri) == true
+                      }) == true else {
+                    return nil
+                }
+                return cipherListView.id
+            }
+
+        for cipherId in candidateIds {
+            guard let cipherView = try await fetchCipher(withId: cipherId),
+                  let existingPassword = cipherView.login?.password,
+                  existingPassword.utf8.elementsEqual(password.utf8) else {
+                continue
+            }
+            return cipherView
+        }
+        return nil
+    }
 
     /// Downloads, re-encrypts, and re-uploads an attachment without an attachment key so that it
     /// can be shared to an organization.
@@ -486,6 +568,87 @@ class DefaultVaultRepository {
 
         return updatedCipher
     }
+
+    /// Saves an encrypted attachment to a cipher using the SDK. The SDK creates the attachment on
+    /// the server, then the attachment's file is uploaded. If the upload fails, the attachment is
+    /// deleted so the cipher isn't left with an attachment that has no file.
+    ///
+    /// - Parameters:
+    ///   - attachment: The encrypted attachment and its encrypted contents.
+    ///   - cipher: The cipher to add the attachment to.
+    /// - Returns: The updated cipher.
+    ///
+    private func saveAttachmentWithSdk(
+        _ attachment: AttachmentEncryptResult,
+        cipher: Cipher,
+    ) async throws -> CipherView {
+        guard let cipherId = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+        guard let fileName = attachment.attachment.fileName,
+              let fileSize = attachment.attachment.size.flatMap(UInt64.init),
+              let key = attachment.attachment.key else {
+            throw BitwardenError.dataError("Missing encrypted attachment data")
+        }
+
+        let attachmentsClient = try await clientService.vault().attachments()
+        let createdAttachment = try await attachmentsClient.createAttachment(
+            CreateAttachmentRequest(
+                key: key,
+                fileName: fileName,
+                fileSize: fileSize,
+                lastKnownRevisionDate: cipher.revisionDate,
+            ),
+            cipherId: cipherId,
+        )
+
+        do {
+            guard let uploadUrl = URL(string: createdAttachment.uploadUrl) else {
+                throw BitwardenError.dataError("Invalid attachment upload URL")
+            }
+            try await fileAPIService.uploadCipherAttachment(
+                attachmentId: createdAttachment.attachmentId,
+                cipherId: cipherId,
+                data: attachment.contents,
+                fileName: fileName,
+                type: FileUploadType(createdAttachment.fileUploadType),
+                url: uploadUrl,
+            )
+        } catch {
+            do {
+                try await attachmentsClient.deleteAttachment(id: createdAttachment.attachmentId, cipherId: cipherId)
+            } catch let cleanupError {
+                errorReporter.log(error: cleanupError)
+            }
+            throw error
+        }
+
+        return try await clientService.vault().ciphers().decrypt(cipher: createdAttachment.cipher)
+    }
+
+    /// Updates the collections of a cipher using the SDK. If the user no longer has access to the
+    /// cipher after the update, the cipher is removed from local storage.
+    ///
+    /// - Parameter cipherView: The cipher with the updated collection IDs.
+    ///
+    private func updateCipherCollectionsWithSdk(_ cipherView: CipherView) async throws {
+        guard let id = cipherView.id else { throw CipherAPIServiceError.updateMissingId }
+
+        // Use the same account for the update and the local delete, in case the active account
+        // changes while the update is in progress.
+        let userId = try await stateService.getActiveAccountId()
+        do {
+            try await clientService.vault(for: userId).ciphers().updateCipherCollections(
+                id: id,
+                collectionIds: cipherView.collectionIds,
+            )
+        } catch BitwardenSdk.BitwardenError.EditCipher(.MissingField) {
+            // The server doesn't return the cipher if the user no longer has access to it after
+            // the update. The SDK treats this as an error after the server has applied the update,
+            // so remove the cipher from local storage. `MissingField` is only thrown by the SDK's
+            // `update_collection` when the server's response doesn't include the cipher. Ideally,
+            // the SDK would remove the cipher itself or return a more specific error for this.
+            try await cipherService.deleteCipherWithLocalStorage(id: id, userId: userId)
+        }
+    }
 }
 
 extension DefaultVaultRepository: VaultRepository {
@@ -501,6 +664,10 @@ extension DefaultVaultRepository: VaultRepository {
 
     @discardableResult
     func addCipher(_ cipher: CipherView) async throws -> CipherView {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            return try await clientService.vault().ciphers().createCipher(cipher)
+        }
+
         let cipherEncryptionContext = try await clientService.vault().ciphers().encrypt(cipherView: cipher)
         let addedCipher = try await cipherService.addCipherWithServer(
             cipherEncryptionContext.cipher,
@@ -545,6 +712,16 @@ extension DefaultVaultRepository: VaultRepository {
             }
 
             preparedCiphers.append(cipherView)
+        }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            guard !preparedCiphers.isEmpty else { return }
+            try await clientService.vault().ciphers().shareCiphers(
+                preparedCiphers,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
+            return
         }
 
         // Use the SDK to prepare and encrypt all ciphers for bulk share.
@@ -628,6 +805,11 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func deleteCipher(_ id: String) async throws {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().deleteCipher(id: id)
+            return
+        }
+
         try await cipherService.deleteCipherWithServer(id: id)
     }
 
@@ -646,6 +828,14 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func deleteAttachment(withId attachmentId: String, cipherId: String) async throws -> CipherView? {
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            let updatedCipher = try await clientService.vault().attachments().deleteAttachment(
+                id: attachmentId,
+                cipherId: cipherId,
+            )
+            return try await clientService.vault().ciphers().decrypt(cipher: updatedCipher)
+        }
+
         // Delete the attachment and then decrypt the resulting updated cipher.
         if let updatedCipher = try await cipherService.deleteAttachmentWithServer(
             attachmentId: attachmentId,
@@ -658,7 +848,7 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func doesActiveAccountHavePremium() async -> Bool {
-        await stateService.doesActiveAccountHavePremium()
+        await premiumStatusService.doesActiveAccountHavePremium()
     }
 
     func downloadAttachment(_ attachmentView: AttachmentView, cipher: CipherView) async throws -> URL? {
@@ -695,6 +885,15 @@ extension DefaultVaultRepository: VaultRepository {
 
         // Return the temporary location where the downloaded data is located.
         return temporaryUrl
+    }
+
+    func existingLogin(matchingUri uri: String, username: String, password: String) async -> CipherView? {
+        do {
+            return try await findExistingLogin(matchingUri: uri, username: username, password: password)
+        } catch {
+            errorReporter.log(error: error)
+            return nil
+        }
     }
 
     func fetchOrganization(withId id: String) async throws -> Organization? {
@@ -824,6 +1023,12 @@ extension DefaultVaultRepository: VaultRepository {
 
     func restoreCipher(_ cipher: BitwardenSdk.CipherView) async throws {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().restoreCipher(id: id)
+            return
+        }
+
         let restoredCipher = cipher.update(deletedDate: nil)
         let encryptCipher = try await cipherEncryptionMediator.encryptAndUpdateCipher(restoredCipher)
         try await cipherService.restoreCipherWithServer(id: id, encryptCipher)
@@ -847,6 +1052,10 @@ extension DefaultVaultRepository: VaultRepository {
             attachment: attachmentView,
             buffer: fileData,
         )
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            return try await saveAttachmentWithSdk(attachment, cipher: cipher)
+        }
 
         // Save the attachment to the cipher and return the updated cipher.
         let updatedCipher = try await cipherService.saveAttachmentWithServer(
@@ -872,6 +1081,17 @@ extension DefaultVaultRepository: VaultRepository {
             }
         }
 
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            // The SDK moves the cipher to the organization, adds it to the collections, and
+            // shares it with the server.
+            try await clientService.vault().ciphers().shareCipher(
+                cipherView,
+                organizationId: newOrganizationId,
+                collectionIds: newCollectionIds,
+            )
+            return
+        }
+
         let organizationCipher = try await clientService.vault().ciphers()
             .moveToOrganization(
                 cipher: cipherView,
@@ -890,6 +1110,12 @@ extension DefaultVaultRepository: VaultRepository {
 
     func softDeleteCipher(_ cipher: CipherView) async throws {
         guard let id = cipher.id else { throw CipherAPIServiceError.updateMissingId }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await clientService.vault().ciphers().softDeleteCipher(id: id)
+            return
+        }
+
         let softDeletedCipher = cipher.update(deletedDate: timeProvider.presentTime)
         let encryptedCipher = try await cipherEncryptionMediator.encryptAndUpdateCipher(softDeletedCipher)
         try await cipherService.softDeleteCipherWithServer(id: id, encryptedCipher)
@@ -913,6 +1139,11 @@ extension DefaultVaultRepository: VaultRepository {
             return
         }
 
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            _ = try await clientService.vault().ciphers().editCipher(cipherView)
+            return
+        }
+
         let cipherEncryptionContext = try await clientService.vault().ciphers().encrypt(cipherView: cipherView)
         try await cipherService.updateCipherWithServer(
             cipherEncryptionContext.cipher,
@@ -924,6 +1155,11 @@ extension DefaultVaultRepository: VaultRepository {
     func updateCipherCollections(_ cipherView: CipherView) async throws {
         if await shouldUnarchiveCipherOnUpdate(cipherView) {
             try await updateCipherCollections(cipherView.update(archivedDate: nil))
+            return
+        }
+
+        if await configService.getFeatureFlag(.sdkCipherOperations) {
+            try await updateCipherCollectionsWithSdk(cipherView)
             return
         }
 
@@ -1071,7 +1307,7 @@ extension DefaultVaultRepository: VaultRepository {
             return false
         }
 
-        let hasPremium = await stateService.doesActiveAccountHavePremium()
+        let hasPremium = await premiumStatusService.doesActiveAccountHavePremium()
 
         return !hasPremium
     }

@@ -37,6 +37,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
     var identityStore: MockCredentialIdentityStore!
     var notificationCenterService: MockNotificationCenterService!
     var pasteboardService: MockPasteboardService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var timeProvider: MockTimeProvider!
     var totpService: MockTOTPService!
@@ -66,9 +67,10 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         identityStore = MockCredentialIdentityStore()
         notificationCenterService = MockNotificationCenterService()
         pasteboardService = MockPasteboardService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultTimeoutService = MockVaultTimeoutService()
 
         subject = DefaultAutofillCredentialService(
@@ -86,6 +88,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
             identityStore: identityStore,
             notificationCenterService: notificationCenterService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             timeProvider: timeProvider,
             totpService: totpService,
@@ -112,6 +115,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         identityStore = nil
         notificationCenterService = nil
         pasteboardService = nil
+        premiumStatusService = nil
         stateService = nil
         timeProvider = nil
         totpService = nil
@@ -145,7 +149,7 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
             return identityStore.saveCredentialIdentitiesCalled
         }
 
-        XCTAssertTrue(stateService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertTrue(identityStore.saveCredentialIdentitiesCalled)
         XCTAssertEqual(
             identityStore.saveCredentialIdentitiesIdentities,
@@ -353,6 +357,66 @@ class AutofillCredentialServiceAppExtensionTests: BitwardenTestCase { // swiftli
         XCTAssertNil(identityStore.replaceCredentialIdentitiesIdentities)
         XCTAssertEqual(subject.lastSyncedUserId, nil)
         XCTAssertEqual(errorReporter.errors as? [StateServiceError], [.noActiveAccount])
+    }
+
+    /// `upsertCredentialsInStore(forCipherId:)` saves the identities for the cipher in the identity store.
+    func test_upsertCredentialsInStore() async throws {
+        prepareDataForIdentitiesReplacement()
+        stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
+        cipherService.fetchCipherResult = .success(.fixture(
+            id: "1",
+            login: .fixture(
+                password: "password123",
+                uris: [.fixture(uri: "bitwarden.com")],
+                username: "user@bitwarden.com",
+            ),
+        ))
+
+        await subject.upsertCredentialsInStore(forCipherId: "1")
+
+        XCTAssertEqual(cipherService.fetchCipherId, "1")
+        XCTAssertEqual(
+            identityStore.saveCredentialIdentitiesIdentities,
+            [
+                .password(PasswordCredentialIdentity(id: "1", uri: "bitwarden.com", username: "user@bitwarden.com")),
+            ],
+        )
+    }
+
+    /// `upsertCredentialsInStore(forCipherId:)` doesn't update the identity store when the cipher
+    /// can't be found.
+    func test_upsertCredentialsInStore_cipherNotFound() async {
+        cipherService.fetchCipherResult = .success(nil)
+
+        await subject.upsertCredentialsInStore(forCipherId: "1")
+
+        XCTAssertFalse(identityStore.saveCredentialIdentitiesCalled)
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `upsertCredentialsInStore(forCipherId:)` logs the error and doesn't update the identity store
+    /// when fetching the cipher fails.
+    func test_upsertCredentialsInStore_fetchCipherError() async {
+        cipherService.fetchCipherResult = .failure(BitwardenTestError.example)
+
+        await subject.upsertCredentialsInStore(forCipherId: "1")
+
+        XCTAssertFalse(identityStore.saveCredentialIdentitiesCalled)
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+    }
+
+    /// `upsertCredentialsInStore(forCipherId:)` doesn't update the identity store when incremental
+    /// updates aren't supported.
+    func test_upsertCredentialsInStore_incrementalUpdatesNotSupported() async {
+        identityStore.state.mockSupportsIncrementalUpdates = false
+        cipherService.fetchCipherResult = .success(.fixture(
+            id: "1",
+            login: .fixture(password: "password123", uris: [.fixture(uri: "bitwarden.com")], username: "user"),
+        ))
+
+        await subject.upsertCredentialsInStore(forCipherId: "1")
+
+        XCTAssertFalse(identityStore.saveCredentialIdentitiesCalled)
     }
 
     // MARK: Private methods

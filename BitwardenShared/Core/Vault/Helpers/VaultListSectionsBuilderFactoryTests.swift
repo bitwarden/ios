@@ -29,7 +29,7 @@ class VaultListSectionsBuilderFactoryTests: BitwardenTestCase {
             collectionHelper: collectionHelper,
             configService: configService,
             errorReporter: errorReporter,
-            stateService: MockStateService(),
+            premiumStatusService: MockPremiumStatusService.withDefaults(),
         )
     }
 

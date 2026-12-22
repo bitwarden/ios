@@ -23,8 +23,8 @@ struct DefaultVaultListSectionsBuilderFactory: VaultListSectionsBuilderFactory {
     let configService: ConfigService
     /// The service used by the application to report non-fatal errors.
     let errorReporter: ErrorReporter
-    /// The service used by the application to manage account state.
-    let stateService: StateService
+    /// The service used to determine whether an account has access to Premium features.
+    let premiumStatusService: PremiumStatusService
 
     func make(withData preparedData: VaultListPreparedData) -> VaultListSectionsBuilder {
         DefaultVaultListSectionsBuilder(
@@ -32,7 +32,7 @@ struct DefaultVaultListSectionsBuilderFactory: VaultListSectionsBuilderFactory {
             collectionHelper: collectionHelper,
             configService: configService,
             errorReporter: errorReporter,
-            stateService: stateService,
+            premiumStatusService: premiumStatusService,
             withData: preparedData,
         )
     }

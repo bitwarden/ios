@@ -1,3 +1,4 @@
+import BitwardenKitMocks
 import XCTest
 
 @testable import BitwardenShared
@@ -9,6 +10,7 @@ class CipherMatchingHelperFactoryTests: BitwardenTestCase {
     // MARK: Properties
 
     var cipherMatchingHelper: MockCipherMatchingHelper!
+    var configService: MockConfigService!
     var settingsService: MockSettingsService!
     var stateService: MockStateService!
     var subject: DefaultCipherMatchingHelperFactory!
@@ -19,6 +21,7 @@ class CipherMatchingHelperFactoryTests: BitwardenTestCase {
         super.setUp()
 
         cipherMatchingHelper = MockCipherMatchingHelper()
+        configService = MockConfigService()
         settingsService = MockSettingsService()
         stateService = MockStateService()
     }
@@ -27,6 +30,7 @@ class CipherMatchingHelperFactoryTests: BitwardenTestCase {
         super.tearDown()
 
         cipherMatchingHelper = nil
+        configService = nil
         settingsService = nil
         stateService = nil
         subject = nil
@@ -37,6 +41,7 @@ class CipherMatchingHelperFactoryTests: BitwardenTestCase {
     /// `make(uri:)` makes a `DefaultCipherMatchingHelper`.
     func test_make() async {
         subject = DefaultCipherMatchingHelperFactory(
+            configService: configService,
             settingsService: settingsService,
             stateService: stateService,
         )
@@ -49,6 +54,7 @@ class CipherMatchingHelperFactoryTests: BitwardenTestCase {
     /// `prepare(uri:)` gets called in the mocked helper.
     func test_make_withMock() async {
         subject = DefaultCipherMatchingHelperFactory(
+            configService: configService,
             settingsService: settingsService,
             stateService: stateService,
             testCipherMatchingHelper: cipherMatchingHelper,

@@ -129,6 +129,20 @@ protocol AppSettingsStore: AnyObject {
     /// - Returns: The rehydration state.
     func appRehydrationState(userId: String) -> AppRehydrationState?
 
+    /// The time the user last dismissed the vault's autofill action card. This applies to all
+    /// accounts on the device.
+    ///
+    /// - Returns: The time the autofill action card was dismissed, or `nil` if it hasn't been.
+    ///
+    func autofillActionCardDismissedDate() -> Date?
+
+    /// Whether the user has opted out of the vault's autofill action card. This applies to all
+    /// accounts on the device.
+    ///
+    /// - Returns: `true` if the user tapped "Don't remind me again" on the autofill action card.
+    ///
+    func autofillActionCardOptedOut() -> Bool
+
     /// Gets the time after which the clipboard should be cleared.
     ///
     /// - Parameter userId: The user ID associated with the clipboard clearing time.
@@ -281,6 +295,19 @@ protocol AppSettingsStore: AnyObject {
     ///
     func passwordGenerationOptions(userId: String) -> PasswordGenerationOptions?
 
+    /// Gets the user's account setup onboarding state on this device. This is set to `true` when the
+    /// user logs in or creates an account on this device and no value is stored yet, and to `false`
+    /// once the account setup onboarding has been evaluated, so it's only shown once per account per
+    /// device.
+    ///
+    /// - Parameter userId: The user ID associated with the pending account setup onboarding.
+    /// - Returns: `true` if account setup onboarding is pending for the user, `false` if it has already
+    ///     been evaluated, or `nil` if the user hasn't logged in on this device since this value was
+    ///     introduced. This includes existing users who were already logged in before updating; they're
+    ///     marked as pending on their next login.
+    ///
+    func pendingAccountSetupOnboarding(userId: String) -> Bool?
+
     /// The pin protected user key.
     ///
     /// - Note: This is being replaced by ``pinProtectedUserKeyEnvelope(userId:)``.
@@ -296,6 +323,36 @@ protocol AppSettingsStore: AnyObject {
     /// - Returns: The pin protected user key envelope.
     ///
     func pinProtectedUserKeyEnvelope(userId: String) -> String?
+
+    /// Whether the Plan badge has been dismissed for the user.
+    ///
+    /// - Parameters:
+    ///   - userId: The user ID associated with the Plan badge dismissed value.
+    /// - Returns: Whether the Plan badge has been dismissed. Defaults to `false` if no value has
+    ///   been stored.
+    ///
+    func planBadgeDismissed(userId: String) -> Bool
+
+    /// Whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    /// - Parameter userId: The user ID associated with the acknowledged value.
+    /// - Returns: Whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    func premiumTrialEndAcknowledged(userId: String) -> Bool
+
+    /// Whether the reverse Premium trial last day alert has been shown to the user.
+    ///
+    /// - Parameter userId: The user ID associated with the last day alert shown value.
+    /// - Returns: Whether the reverse Premium trial last day alert has been shown.
+    ///
+    func premiumTrialLastDayAlertShown(userId: String) -> Bool
+
+    /// Whether the reverse Premium trial welcome has been shown to the user.
+    ///
+    /// - Parameter userId: The user ID associated with the welcome shown value.
+    /// - Returns: Whether the reverse Premium trial welcome has been shown.
+    ///
+    func premiumTrialWelcomeShown(userId: String) -> Bool
 
     /// Whether the Premium upgrade banner has been dismissed for the user.
     ///
@@ -394,6 +451,20 @@ protocol AppSettingsStore: AnyObject {
     ///   - state: The state to save.
     ///   - userId: The user ID the state belongs to.
     func setAppRehydrationState(_ state: AppRehydrationState?, userId: String)
+
+    /// Sets the time the user last dismissed the vault's autofill action card. This applies to all
+    /// accounts on the device.
+    ///
+    /// - Parameter date: The time the autofill action card was dismissed, or `nil` to clear it.
+    ///
+    func setAutofillActionCardDismissedDate(_ date: Date?)
+
+    /// Sets whether the user has opted out of the vault's autofill action card. This applies to
+    /// all accounts on the device.
+    ///
+    /// - Parameter optedOut: Whether the user opted out of the autofill action card.
+    ///
+    func setAutofillActionCardOptedOut(_ optedOut: Bool)
 
     /// Whether the vault should sync on refreshing.
     ///
@@ -583,6 +654,18 @@ protocol AppSettingsStore: AnyObject {
     ///
     func setPasswordGenerationOptions(_ options: PasswordGenerationOptions?, userId: String)
 
+    /// Sets the user's account setup onboarding state on this device. This is set to `true` when the
+    /// user logs in or creates an account on this device and no value is stored yet, and to `false`
+    /// once the account setup onboarding has been evaluated, so it's only shown once per account per
+    /// device.
+    ///
+    /// - Parameters:
+    ///   - isPending: `true` if account setup onboarding is pending for the user, `false` if it has
+    ///     already been evaluated, or `nil` to remove the value.
+    ///   - userId: The user ID associated with the pending account setup onboarding.
+    ///
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String)
+
     /// Sets the pin protected user key.
     ///
     /// - Note: This is being replaced by ``setPinProtectedUserKeyEnvelope(userId:)``.
@@ -600,6 +683,38 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID.
     ///
     func setPinProtectedUserKeyEnvelope(key: String?, userId: String)
+
+    /// Sets whether the Plan badge has been dismissed for the user.
+    ///
+    /// - Parameters:
+    ///   - dismissed: Whether the Plan badge has been dismissed.
+    ///   - userId: The user ID associated with the Plan badge dismissed value.
+    ///
+    func setPlanBadgeDismissed(_ dismissed: Bool, userId: String)
+
+    /// Sets whether the user has acknowledged the end of their reverse Premium trial.
+    ///
+    /// - Parameters:
+    ///   - acknowledged: Whether the user has acknowledged the end of their reverse Premium trial.
+    ///   - userId: The user ID associated with the acknowledged value.
+    ///
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String)
+
+    /// Sets whether the reverse Premium trial last day alert has been shown to the user.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial last day alert has been shown.
+    ///   - userId: The user ID associated with the last day alert shown value.
+    ///
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String)
+
+    /// Sets whether the reverse Premium trial welcome has been shown to the user.
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the reverse Premium trial welcome has been shown.
+    ///   - userId: The user ID associated with the welcome shown value.
+    ///
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String)
 
     /// Sets whether the Premium upgrade banner has been dismissed for the user.
     ///
@@ -945,6 +1060,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case appRehydrationState(userId: String)
         case appTheme
         case archiveOnboardingShown
+        case autofillActionCardDismissedDate
+        case autofillActionCardOptedOut
         case biometricAuthEnabled(userId: String)
         case clearClipboardValue(userId: String)
         case collapsedVaultListSectionIds(userId: String)
@@ -976,12 +1093,17 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         // swiftlint:disable:next identifier_name
         case organizationUserNotificationBannerDismissal(userId: String)
         case passwordGenerationOptions(userId: String)
+        case pendingAccountSetupOnboarding(userId: String)
         case pendingAppIntentActions
         case pinProtectedUserKey(userId: String) // Replaced by `pinProtectedUserKeyEnvelope`.
         case pinProtectedUserKeyEnvelope(userId: String)
+        case planBadgeDismissed(userId: String)
         case preAuthEnvironmentURLs
         case accountCreationEnvironmentURLs(email: String)
         case preAuthServerConfig
+        case premiumTrialEndAcknowledged(userId: String)
+        case premiumTrialLastDayAlertShown(userId: String)
+        case premiumTrialWelcomeShown(userId: String)
         case premiumUpgradeBannerDismissed(userId: String)
         case premiumUpgradePending(userId: String)
         case previousPersonalPremium(userId: String)
@@ -1032,6 +1154,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "theme"
             case .archiveOnboardingShown:
                 "archiveOnboardingShown"
+            case .autofillActionCardDismissedDate:
+                "autofillActionCardDismissedDate"
+            case .autofillActionCardOptedOut:
+                "autofillActionCardOptedOut"
             case let .biometricAuthEnabled(userId):
                 "biometricUnlock_\(userId)"
             case let .clearClipboardValue(userId):
@@ -1092,18 +1218,28 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "organizationUserNotificationBannerDismissal_\(userId)"
             case let .passwordGenerationOptions(userId):
                 "passwordGenerationOptions_\(userId)"
+            case let .pendingAccountSetupOnboarding(userId):
+                "pendingAccountSetupOnboarding_\(userId)"
             case .pendingAppIntentActions:
                 "pendingAppIntentActions"
             case let .pinProtectedUserKey(userId):
                 "pinKeyEncryptedUserKey_\(userId)"
             case let .pinProtectedUserKeyEnvelope(userId):
                 "pinProtectedUserKeyEnvelope_\(userId)"
+            case let .planBadgeDismissed(userId):
+                "planBadgeDismissed_\(userId)"
             case .preAuthEnvironmentURLs:
                 "preAuthEnvironmentUrls"
             case let .accountCreationEnvironmentURLs(email):
                 "accountCreationEnvironmentUrls_\(email)"
             case .preAuthServerConfig:
                 "preAuthServerConfig"
+            case let .premiumTrialEndAcknowledged(userId):
+                "premiumTrialEndAcknowledged_\(userId)"
+            case let .premiumTrialLastDayAlertShown(userId):
+                "premiumTrialLastDayAlertShown_\(userId)"
+            case let .premiumTrialWelcomeShown(userId):
+                "premiumTrialWelcomeShown_\(userId)"
             case let .premiumUpgradeBannerDismissed(userId):
                 "premiumUpgradeBannerDismissed_\(userId)"
             case let .premiumUpgradePending(userId):
@@ -1283,6 +1419,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .appRehydrationState(userId: userId))
     }
 
+    func autofillActionCardDismissedDate() -> Date? {
+        fetch(for: .autofillActionCardDismissedDate).map { Date(timeIntervalSince1970: $0) }
+    }
+
+    func autofillActionCardOptedOut() -> Bool {
+        fetch(for: .autofillActionCardOptedOut)
+    }
+
     func clearClipboardValue(userId: String) -> ClearClipboardValue {
         if let rawValue: Int = fetch(for: .clearClipboardValue(userId: userId)),
            let value = ClearClipboardValue(rawValue: rawValue) {
@@ -1381,12 +1525,32 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .passwordGenerationOptions(userId: userId))
     }
 
+    func pendingAccountSetupOnboarding(userId: String) -> Bool? {
+        fetch(for: .pendingAccountSetupOnboarding(userId: userId))
+    }
+
     func pinProtectedUserKey(userId: String) -> String? {
         fetch(for: .pinProtectedUserKey(userId: userId))
     }
 
     func pinProtectedUserKeyEnvelope(userId: String) -> String? {
         fetch(for: .pinProtectedUserKeyEnvelope(userId: userId))
+    }
+
+    func planBadgeDismissed(userId: String) -> Bool {
+        fetch(for: .planBadgeDismissed(userId: userId))
+    }
+
+    func premiumTrialEndAcknowledged(userId: String) -> Bool {
+        fetch(for: .premiumTrialEndAcknowledged(userId: userId))
+    }
+
+    func premiumTrialLastDayAlertShown(userId: String) -> Bool {
+        fetch(for: .premiumTrialLastDayAlertShown(userId: userId))
+    }
+
+    func premiumTrialWelcomeShown(userId: String) -> Bool {
+        fetch(for: .premiumTrialWelcomeShown(userId: userId))
     }
 
     func premiumUpgradeBannerDismissed(userId: String) -> Bool {
@@ -1449,6 +1613,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setAppRehydrationState(_ state: AppRehydrationState?, userId: String) {
         store(state, for: .appRehydrationState(userId: userId))
+    }
+
+    func setAutofillActionCardDismissedDate(_ date: Date?) {
+        store(date?.timeIntervalSince1970, for: .autofillActionCardDismissedDate)
+    }
+
+    func setAutofillActionCardOptedOut(_ optedOut: Bool) {
+        store(optedOut, for: .autofillActionCardOptedOut)
     }
 
     func setBiometricAuthenticationEnabled(_ isEnabled: Bool?, for userId: String) {
@@ -1538,12 +1710,32 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         store(options, for: .passwordGenerationOptions(userId: userId))
     }
 
+    func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String) {
+        store(isPending, for: .pendingAccountSetupOnboarding(userId: userId))
+    }
+
     func setPinProtectedUserKey(key: String?, userId: String) {
         store(key, for: .pinProtectedUserKey(userId: userId))
     }
 
     func setPinProtectedUserKeyEnvelope(key: String?, userId: String) {
         store(key, for: .pinProtectedUserKeyEnvelope(userId: userId))
+    }
+
+    func setPlanBadgeDismissed(_ dismissed: Bool, userId: String) {
+        store(dismissed, for: .planBadgeDismissed(userId: userId))
+    }
+
+    func setPremiumTrialEndAcknowledged(_ acknowledged: Bool, userId: String) {
+        store(acknowledged, for: .premiumTrialEndAcknowledged(userId: userId))
+    }
+
+    func setPremiumTrialLastDayAlertShown(_ shown: Bool, userId: String) {
+        store(shown, for: .premiumTrialLastDayAlertShown(userId: userId))
+    }
+
+    func setPremiumTrialWelcomeShown(_ shown: Bool, userId: String) {
+        store(shown, for: .premiumTrialWelcomeShown(userId: userId))
     }
 
     func setPremiumUpgradeBannerDismissed(_ dismissed: Bool, userId: String) {

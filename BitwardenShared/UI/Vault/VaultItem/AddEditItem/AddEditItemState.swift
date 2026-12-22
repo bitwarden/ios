@@ -89,6 +89,9 @@ protocol AddEditItemState: Sendable {
     /// Whether the policy is enforced to disable personal vault ownership.
     var isPersonalOwnershipDisabled: Bool { get set }
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive: Bool { get set }
+
     /// Whether the cipher is read-only.
     var isReadOnly: Bool { get }
 

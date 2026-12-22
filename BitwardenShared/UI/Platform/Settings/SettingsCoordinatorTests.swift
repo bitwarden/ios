@@ -392,6 +392,15 @@ class SettingsCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertEqual(module.billingCoordinator.routes, [.premiumPlan(nil)])
     }
 
+    /// `navigate(to:)` with `.premiumTrialPlan` shows the reverse Premium trial details via the
+    /// billing coordinator.
+    @MainActor
+    func test_navigateTo_premiumTrialPlan() throws {
+        subject.navigate(to: .premiumTrialPlan)
+
+        XCTAssertEqual(module.billingCoordinator.routes, [.premiumTrialPlan])
+    }
+
     /// `navigate(to:)` with `.premiumUpgrade` shows the Premium upgrade via the billing coordinator.
     @MainActor
     func test_navigateTo_premiumUpgrade() throws {

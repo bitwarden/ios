@@ -14,13 +14,13 @@ include:
 packages:
   BitwardenSdk:
     url: https://github.com/bitwarden/sdk-swift
-    revision: e8dfdbaecc482655f824495e115645a23d500575 # 4.0.0-9536-8d6a671
+    revision: 052e1852d186e5d6ac810e52eb9254938c331f1b # 4.0.0-11011-bd006d0
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    exactVersion: 12.14.0
+    exactVersion: 13.2.0
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
-    exactVersion: 1.19.4
+    exactVersion: 1.19.7
   ViewInspector:
     url: https://github.com/nalexn/ViewInspector
     exactVersion: 0.10.5

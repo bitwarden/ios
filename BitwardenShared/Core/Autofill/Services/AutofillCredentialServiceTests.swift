@@ -31,6 +31,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
     var identityStore: MockCredentialIdentityStore!
     var notificationCenterService: MockNotificationCenterService!
     var pasteboardService: MockPasteboardService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var timeProvider: MockTimeProvider!
     var totpService: MockTOTPService!
@@ -62,9 +63,10 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         identityStore = MockCredentialIdentityStore()
         notificationCenterService = MockNotificationCenterService()
         pasteboardService = MockPasteboardService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         vaultTimeoutService = MockVaultTimeoutService()
 
         deviceAuthKeyService.deviceAuthKeyPublisherReturnValue = deviceAuthKeySubject.eraseToAnyPublisher()
@@ -84,6 +86,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
             identityStore: identityStore,
             notificationCenterService: notificationCenterService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             timeProvider: timeProvider,
             totpService: totpService,
@@ -116,6 +119,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         identityStore = nil
         notificationCenterService = nil
         pasteboardService = nil
+        premiumStatusService = nil
         stateService = nil
         timeProvider = nil
         totpService = nil
@@ -311,7 +315,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         )
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
-        totpService.copyTotpIfPossibleError = BitwardenTestError.example
+        totpService.copyTotpIfPossibleThrowableError = BitwardenTestError.example
 
         let credential = try await subject.provideCredential(
             for: "1",
@@ -400,7 +404,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
                 ),
             ),
         )
-        totpService.copyTotpIfPossibleError = BitwardenTestError.example
+        totpService.copyTotpIfPossibleThrowableError = BitwardenTestError.example
         fido2AuthenticatorMock.getAssertionReturnValue = expectedAssertionResult
 
         let result = try await subject.provideFido2Credential(
@@ -929,7 +933,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
         clientService.mockVault.generateTOTPCodeResult = .success("123456")
-        totpService.isTotpAuthorizedResult = true
+        totpService.isTotpAuthorizedReturnValue = true
 
         let credential = try await subject.provideOTPCredential(
             for: "1",
@@ -951,7 +955,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         )
         stateService.activeAccount = .fixture()
         vaultTimeoutService.isClientLocked["1"] = false
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
 
         await assertAsyncThrows(error: ASExtensionError(.credentialIdentityNotFound)) {
             _ = try await subject.provideOTPCredential(
@@ -1055,7 +1059,7 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
         waitFor(identityStore.replaceCredentialIdentitiesIdentities != nil)
 
-        XCTAssertTrue(stateService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertEqual(
             identityStore.replaceCredentialIdentitiesIdentities,
             [
@@ -1295,6 +1299,30 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
             identityStore.replaceCredentialIdentitiesIdentities,
             [],
         )
+    }
+
+    /// `syncIdentities(vaultLockStatus:)` excludes desktop app URIs when creating the identities if
+    /// the windows-desktop-autotype-ga feature flag is enabled.
+    func test_syncIdentities_windowsDesktopAutotypeGA_enabled() {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        cipherService.fetchAllCiphersResult = .success([.fixture(id: "1", login: .fixture())])
+
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
+        waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
+
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppURIs, true)
+    }
+
+    /// `syncIdentities(vaultLockStatus:)` doesn't exclude desktop app URIs when creating the
+    /// identities if the windows-desktop-autotype-ga feature flag is disabled.
+    func test_syncIdentities_windowsDesktopAutotypeGA_disabled() {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = false
+        cipherService.fetchAllCiphersResult = .success([.fixture(id: "1", login: .fixture())])
+
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
+        waitFor(identityStore.replaceCredentialIdentitiesCalled == true)
+
+        XCTAssertEqual(credentialIdentityFactory.excludeDesktopAppURIs, false)
     }
 
     /// `syncIdentities(vaultLockStatus:)` doesn't remove identities if the store's state is disabled.

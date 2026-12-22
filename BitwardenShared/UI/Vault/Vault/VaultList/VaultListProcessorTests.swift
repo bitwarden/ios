@@ -26,7 +26,6 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var changeKdfService: MockChangeKdfService!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<VaultRoute, AuthAction>!
-    var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var eventService: MockEventService!
     var flightRecorder: MockFlightRecorder!
@@ -34,6 +33,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var notificationService: MockNotificationService!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var reviewPromptService: MockReviewPromptService!
     var searchProcessorMediator: MockSearchProcessorMediator!
@@ -64,13 +64,14 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         billingService.isSelfHostedReturnValue = false
         billingService.shouldShowSubscriptionAttentionCardReturnValue = false
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
+        billingService.premiumTrialStateReturnValue = .noTrial
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
+        billingService.shouldShowPremiumTrialLastDayAlertReturnValue = false
+        billingService.shouldShowPremiumTrialWelcomeReturnValue = false
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
-        errorReporter = MockErrorReporter()
         changeKdfService = MockChangeKdfService()
         configService = MockConfigService()
         coordinator = MockCoordinator()
-        environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
         eventService = MockEventService()
         flightRecorder = MockFlightRecorder()
@@ -78,6 +79,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         notificationService = MockNotificationService()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         reviewPromptService = MockReviewPromptService()
 
         searchProcessorMediator = MockSearchProcessorMediator()
@@ -105,6 +107,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
             notificationService: notificationService,
             pasteboardService: pasteboardService,
             policyService: policyService,
+            premiumStatusService: premiumStatusService,
             reviewPromptService: reviewPromptService,
             searchProcessorMediatorFactory: searchProcessorMediatorFactory,
             stateService: stateService,
@@ -134,13 +137,13 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         changeKdfService = nil
         configService = nil
         coordinator = nil
-        environmentService = nil
         errorReporter = nil
         eventService = nil
         flightRecorder = nil
         masterPasswordRepromptHelper = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         premiumUpgradeHelper = nil
         reviewPromptService = nil
         searchProcessorMediator = nil
@@ -564,6 +567,26 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         waitFor(vaultRepository.fetchSyncCalled)
     }
 
+    /// `perform(_:)` with `.streamSyncComplete` lets a tap on an empty Archive group navigate to it
+    /// once a sync reveals that the user has Premium.
+    @MainActor
+    func test_perform_streamSyncComplete_archiveGroupNavigatesAfterPremiumGranted() async throws {
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        let archiveItem = VaultListItem(id: "Archive", hasPremium: true, itemType: .group(.archive, 0))
+
+        let task = Task { [subject = self.subject] in
+            await subject?.perform(.streamSyncComplete)
+        }
+        defer { task.cancel() }
+        syncService.syncCompleteSubject.send(())
+        try await waitForAsync { self.subject.state.hasPremium }
+
+        await subject.perform(.itemPressed(archiveItem))
+
+        XCTAssertEqual(coordinator.routes.last, .group(.archive, filter: .allVaults))
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+    }
+
     /// `perform(_:)` with `.streamSyncComplete` reloads the item types the user can create
     /// whenever a sync completes, so feature-flag or policy changes picked up by the sync are
     /// reflected without needing the screen to reappear.
@@ -603,6 +626,29 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         waitFor(subject.state.shouldShowPremiumUpgradeActionCard == true)
         XCTAssertTrue(subject.state.shouldShowPremiumUpgradeActionCard)
+    }
+
+    /// `perform(_:)` with `.streamSyncComplete` updates whether the user has Premium each time a
+    /// sync completes, not only when the stream starts.
+    @MainActor
+    func test_perform_streamSyncComplete_updatesHasPremium() {
+        subject.state.hasPremium = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
+
+        let task = Task { [subject = self.subject] in
+            await subject?.perform(.streamSyncComplete)
+        }
+        defer { task.cancel() }
+        // The sync-complete subject replays on subscribe, so wait for that emission to be handled
+        // before sending a real one.
+        waitFor(premiumStatusService.doesAccountHavePremiumCalled)
+
+        premiumStatusService.doesAccountHavePremiumCallsCount = 0
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        syncService.syncCompleteSubject.send(())
+
+        waitFor(subject.state.hasPremium)
+        XCTAssertTrue(subject.state.hasPremium)
     }
 
     /// Loading the item types the user can create discards a stale result from an older,
@@ -818,7 +864,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` updates whether to show the archive onboarding card.
     @MainActor
     func test_perform_appeared_loadArchiveOnboarding() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         stateService.archiveOnboardingShown = false
 
         await subject.perform(.appeared)
@@ -829,7 +875,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` loads hasPremium state when user has Premium.
     @MainActor
     func test_perform_appeared_hasPremium_true() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.appeared)
 
@@ -839,7 +885,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// `perform(_:)` with `.appeared` loads hasPremium state when user doesn't have Premium.
     @MainActor
     func test_perform_appeared_hasPremium_false() async {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         await subject.perform(.appeared)
 
@@ -1900,7 +1946,7 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         await subject.perform(.itemPressed(archiveItem))
 
-        XCTAssertEqual(coordinator.alertShown.last, .archiveUnavailable(action: {}))
+        XCTAssertEqual(coordinator.alertShown.last, .archiveUnavailable(isInAppUpgradeAvailable: false, action: {}))
         XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
@@ -1921,6 +1967,20 @@ class VaultListProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         try await waitForAsync { self.premiumUpgradeHelper.navigateToPremiumUpgradeCalled }
 
         XCTAssertTrue(premiumUpgradeHelper.navigateToPremiumUpgradeCalled)
+    }
+
+    /// `perform(_:)` with `.itemPressed` shows the archive unavailable alert with the "Explore Premium"
+    /// action when the in-app upgrade is available.
+    @MainActor
+    func test_perform_itemPressed_archiveGroup_noPremium_noItems_inAppUpgradeAvailable() async {
+        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        subject.state.hasPremium = false
+        let archiveItem = VaultListItem(id: "Archive", hasPremium: false, itemType: .group(.archive, 0))
+
+        await subject.perform(.itemPressed(archiveItem))
+
+        XCTAssertEqual(coordinator.alertShown.last, .archiveUnavailable(isInAppUpgradeAvailable: true, action: {}))
+        XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
     /// `perform(_:)` with `.itemPressed` navigates to archive when user has Premium.

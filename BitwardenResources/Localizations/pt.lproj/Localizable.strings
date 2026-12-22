@@ -338,7 +338,7 @@
 "Share" = "Partilhar";
 "ShareAll" = "Partilhar tudo";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
-"MoveToOrganization" = "Mover para organização";
+"MoveToOrganization" = "Mover para a organização";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
 "NoVaultsToList" = "Não existem cofres para apresentar.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
@@ -538,7 +538,9 @@
 "RandomWord" = "Palavra aleatória";
 "EmailRequiredParenthesis" = "E-mail (obrigatório)";
 "DomainNameRequiredParenthesis" = "Nome do domínio (obrigatório)";
-"APIKeyRequiredParenthesis" = "Chave da API (obrigatório)";
+"APIKeyRequiredParenthesis" = "Chave de API (obrigatório)";
+"DomainName" = "Nome do domínio";
+"APIKey" = "Chave API";
 "Service" = "Serviço";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -1085,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "O arquivo de itens é uma funcionalidade Premium. O seu plano atual não inclui acesso a esta funcionalidade.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Adicionar anexos é uma funcionalidade Premium. O seu plano atual não inclui acesso a esta funcionalidade.";
 "UpgradeToPremium" = "Atualize para o Premium";
+"ExplorePremium" = "Explorar o Premium";
 "ThisItemIsArchived" = "Este item está arquivado.";
 "YourPremiumSubscriptionEnded" = "A sua subscrição Premium terminou";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Para recuperar o acesso ao seu arquivo, reinicie a sua subscrição Premium. Se editar os detalhes de um item arquivado antes de reiniciar, ele será movido de volta para o seu cofre.";
@@ -1308,3 +1311,9 @@
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Para sua segurança, não partilhe nem envie este ficheiro por canais não seguros (como e-mail) e elimine-o quando terminar.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "Criar credencial";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Não voltar a lembrar-me";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Configure a biometria para aceder rapidamente ao seu cofre e preencher automaticamente as suas credenciais. Aceda às Definições para ver outras opções de desbloqueio.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Nome do Send";

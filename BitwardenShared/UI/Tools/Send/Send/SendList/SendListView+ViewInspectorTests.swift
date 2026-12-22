@@ -37,7 +37,7 @@ class SendListViewTests: BitwardenTestCase {
     /// that type directly, performing the `.addItemPressed` effect without showing the menu.
     @MainActor
     func test_addItemFloatingActionButton_restrictedSendType_tap() async throws {
-        processor.state.restrictedSendType = .text
+        processor.state.sendPolicyOptions.enforcedSendType = .text
         let fab = try subject.inspect().find(
             floatingActionButtonWithAccessibilityIdentifier: "AddItemFloatingActionButton",
         )
@@ -67,6 +67,20 @@ class SendListViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.effects.last, .addItemPressed(.text))
     }
 
+    /// The file type in the add item floating action menu is labeled as included in the trial
+    /// while the user's reverse Premium trial is running, and the text type isn't.
+    @MainActor
+    func test_addItemFloatingActionMenu_includedInYourTrial() throws {
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+
+        let fileButton = try subject.inspect().find(asyncButton: Localizations.file)
+        XCTAssertNoThrow(try fileButton.find(text: Localizations.includedInYourTrial))
+        let textButton = try subject.inspect().find(asyncButton: Localizations.text)
+        XCTAssertThrowsError(try textButton.find(text: Localizations.includedInYourTrial))
+    }
+
     /// Tapping the add item floating action menu and selecting the file type performs the `.addItemPressed` effect.
     @MainActor
     func test_addItemFloatingActionMenu_file_tap() async throws {
@@ -79,7 +93,7 @@ class SendListViewTests: BitwardenTestCase {
     /// shown (the chooser is bypassed).
     @MainActor
     func test_addItemFloatingActionMenu_restrictedSendType_hidden() throws {
-        processor.state.restrictedSendType = .text
+        processor.state.sendPolicyOptions.enforcedSendType = .text
         XCTAssertThrowsError(try subject.inspect().find(asyncButton: Localizations.file))
     }
 
@@ -96,7 +110,7 @@ class SendListViewTests: BitwardenTestCase {
     @MainActor
     func test_emptyState_addSendButton_restrictedSendType_tap() async throws {
         processor.state = .empty
-        processor.state.restrictedSendType = .file
+        processor.state.sendPolicyOptions.enforcedSendType = .file
         let button = try subject.inspect().find(asyncButton: Localizations.newSend)
         try await button.tap()
         XCTAssertEqual(processor.effects.last, .addItemPressed(.file))

@@ -124,6 +124,9 @@ extension Account {
         /// The organization identifier for the account.
         let orgIdentifier: String?
 
+        /// The date the account's reverse Premium trial ends.
+        var premiumTrialEndDate: Date?
+
         /// The account's security stamp.
         var stamp: String?
 

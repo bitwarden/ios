@@ -135,6 +135,82 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(processor.dispatchedActions.contains(.copyPressed(value: "Notes", field: CopyableField.notes)))
     }
 
+    /// With the windows-desktop-autotype-ga feature flag enabled, a desktop app URI is shown as a
+    /// desktop app with the paired app's name and the desktop app autofill footer, without launch or
+    /// copy buttons.
+    @MainActor
+    func test_desktopAppURI() throws {
+        var loginState = CipherItemState(
+            existing: .loginFixture(
+                login: .fixture(
+                    uris: [
+                        .fixture(uri: DesktopAutotypePairingURI.fixtureURI, match: nil),
+                    ],
+                ),
+                name: "Name",
+                revisionDate: Date(),
+            ),
+            hasPremium: true,
+        )!
+        loginState.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loadingState = .data(loginState)
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.autofillOptions))
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.desktopApp))
+        XCTAssertNoThrow(try row.find(text: "Microsoft Teams"))
+        XCTAssertThrowsError(try row.find(text: Localizations.thisPairingCantBeReadDescriptionLong))
+        XCTAssertThrowsError(try row.find(ViewType.Button.self))
+        XCTAssertThrowsError(try subject.inspect().find(buttonWithAccessibilityLabel: Localizations.launch))
+        XCTAssertNoThrow(try subject.inspect().find(DesktopAppAutofillFooter.self))
+    }
+
+    /// With the windows-desktop-autotype-ga feature flag disabled, desktop app URIs are shown like
+    /// any other URI, without the desktop app autofill footer.
+    @MainActor
+    func test_desktopAppURI_flagDisabled() throws {
+        let loginState = CipherItemState(
+            existing: .loginFixture(
+                login: .fixture(
+                    uris: [
+                        .fixture(uri: DesktopAutotypePairingURI.fixtureURI, match: nil),
+                    ],
+                ),
+                name: "Name",
+                revisionDate: Date(),
+            ),
+            hasPremium: true,
+        )!
+        processor.state.loadingState = .data(loginState)
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.autofillOptions))
+        XCTAssertNoThrow(try subject.inspect().find(viewWithAccessibilityIdentifier: "UriRow"))
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
+        XCTAssertThrowsError(try subject.inspect().find(DesktopAppAutofillFooter.self))
+    }
+
+    /// A desktop app URI that isn't a valid pairing is shown as "Invalid app pairing" with a
+    /// message explaining how to fix it.
+    @MainActor
+    func test_desktopAppURI_invalidPairing() throws {
+        var loginState = CipherItemState(
+            existing: .loginFixture(
+                login: .fixture(
+                    uris: [
+                        .fixture(uri: "desktopapp://autotype?version=2.0.0&data=abc", match: nil),
+                    ],
+                ),
+                name: "Name",
+                revisionDate: Date(),
+            ),
+            hasPremium: true,
+        )!
+        loginState.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loadingState = .data(loginState)
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.invalidAppPairing))
+        XCTAssertNoThrow(try row.find(text: Localizations.thisPairingCantBeReadDescriptionLong))
+        XCTAssertThrowsError(try row.find(ViewType.Button.self))
+    }
+
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.
     @MainActor
     func test_dismissButton_tap() throws {
@@ -327,6 +403,34 @@ class ViewItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_body
         )
         try await button.tap()
         XCTAssertTrue(processor.effects.contains(.toggleDisplayMultipleCollections))
+    }
+
+    /// The verification code is labeled as included in the trial while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_includedInYourTrial_totp() throws {
+        var state = loginState()
+        processor.state.loadingState = .data(state)
+        XCTAssertThrowsError(
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel"),
+        )
+
+        state.isPremiumTrialActive = true
+        processor.state.loadingState = .data(state)
+        let label = try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel")
+        XCTAssertNoThrow(try label.find(text: Localizations.includedInYourTrial))
+    }
+
+    /// The verification code isn't labeled as included in the trial when the login has no code.
+    @MainActor
+    func test_includedInYourTrial_noTotp() throws {
+        var state = loginState(hasTotp: false)
+        state.isPremiumTrialActive = true
+        processor.state.loadingState = .data(state)
+
+        XCTAssertThrowsError(
+            try subject.inspect().find(viewWithAccessibilityIdentifier: "IncludedInYourTrialLabel"),
+        )
     }
 
     /// Tapping the "Premium subscription required" button dispatches the `.premiumSubscriptionRequiredTapped` action.

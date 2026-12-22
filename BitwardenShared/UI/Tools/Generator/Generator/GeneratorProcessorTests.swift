@@ -20,6 +20,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     var generatorRepository: MockGeneratorRepository!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var reviewPromptService: MockReviewPromptService!
     var stateService: MockStateService!
     var subject: GeneratorProcessor!
@@ -37,6 +38,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = MockGeneratorRepository()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         reviewPromptService = MockReviewPromptService()
         stateService = MockStateService()
 
@@ -53,6 +55,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         generatorRepository = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         reviewPromptService = nil
         stateService = nil
         subject = nil
@@ -69,6 +72,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
                 generatorRepository: generatorRepository,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
+                premiumStatusService: premiumStatusService,
                 reviewPromptService: reviewPromptService,
                 stateService: stateService,
             ),
@@ -281,6 +285,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     func test_generateUsername_error() {
         subject.state.generatorType = .username
         subject.state.usernameState.usernameGeneratorType = .plusAddressedEmail
+        subject.state.usernameState.email = "user@bitwarden.com"
 
         struct UsernameGeneratorError: Error, Equatable {}
         generatorRepository.usernameResult = .failure(UsernameGeneratorError())
@@ -289,6 +294,67 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         waitFor { !coordinator.errorAlertsShown.isEmpty }
         XCTAssertEqual(coordinator.errorAlertsShown as? [UsernameGeneratorError], [UsernameGeneratorError()])
+    }
+
+    /// `receive(_:)` with `.refreshGeneratedValue` shows a required field alert if a required
+    /// catch-all email field is empty.
+    @MainActor
+    func test_receive_refreshGeneratedValue_username_catchAllMissingDomain() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.usernameGeneratorType = .catchAllEmail
+
+        subject.receive(.refreshGeneratedValue)
+
+        waitFor { !coordinator.alertShown.isEmpty }
+        XCTAssertEqual(coordinator.alertShown, [.validationFieldRequired(fieldName: "Domain name")])
+        XCTAssertEqual(subject.state.generatedValue, "-")
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+    }
+
+    /// `receive(_:)` with `.refreshGeneratedValue` shows a required field alert if a required
+    /// forwarded email field is empty.
+    @MainActor
+    func test_receive_refreshGeneratedValue_username_forwardedEmailMissingAPIKey() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.usernameGeneratorType = .forwardedEmail
+        subject.state.usernameState.forwardedEmailService = .duckDuckGo
+
+        subject.receive(.refreshGeneratedValue)
+
+        waitFor { !coordinator.alertShown.isEmpty }
+        XCTAssertEqual(coordinator.alertShown, [.validationFieldRequired(fieldName: "API key")])
+        XCTAssertEqual(subject.state.generatedValue, "-")
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+    }
+
+    /// `receive(_:)` with `.refreshGeneratedValue` shows a required field alert if the required
+    /// plus-addressed email field is empty.
+    @MainActor
+    func test_receive_refreshGeneratedValue_username_plusAddressedMissingEmail() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.usernameGeneratorType = .plusAddressedEmail
+
+        subject.receive(.refreshGeneratedValue)
+
+        waitFor { !coordinator.alertShown.isEmpty }
+        XCTAssertEqual(coordinator.alertShown, [.validationFieldRequired(fieldName: "Email")])
+        XCTAssertEqual(subject.state.generatedValue, "-")
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+    }
+
+    /// `receive(_:)` with `.usernameGeneratorTypeChanged` doesn't show a required field alert if a
+    /// required field is empty, since the user hasn't had a chance to fill it in yet.
+    @MainActor
+    func test_receive_usernameGeneratorTypeChanged_missingRequiredField_noAlert() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.forwardedEmailService = .duckDuckGo
+
+        subject.receive(.usernameGeneratorTypeChanged(.forwardedEmail))
+
+        waitFor { generatorRepository.usernameGenerationOptions.type == .forwardedEmail }
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+        XCTAssertEqual(subject.state.generatedValue, "-")
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
     }
 
     /// If an error occurs loading the generator options, an alert is shown and a new value isn't generated.
@@ -437,6 +503,26 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         XCTAssertTrue(generatorRepository.getPasswordGenerationOptionsCalled)
     }
 
+    /// `perform(_:)` with `.appeared` doesn't generate a forwarded email alias, since doing so
+    /// creates an alias with the user's forwarding service, and shows the placeholder instead.
+    @MainActor
+    func test_perform_appeared_forwardedEmail_doesNotGenerateValue() async {
+        generatorRepository.getUsernameGenerationOptionsResult = .success(UsernameGenerationOptions(
+            anonAddyApiAccessToken: "TOKEN",
+            anonAddyDomainName: "bitwarden.com",
+            serviceType: .addyIO,
+            type: .forwardedEmail,
+        ))
+        setUpSubject()
+        subject.state.generatorType = .username
+
+        await subject.perform(.appeared)
+
+        XCTAssertEqual(subject.state.usernameState.usernameGeneratorType, .forwardedEmail)
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+        XCTAssertEqual(subject.state.generatedValue, Constants.defaultGeneratedUsername)
+    }
+
     /// `perform(_:)` with `.appeared` logs an error when `loadGeneratorOptions` throws an error.
     @MainActor
     func test_perform_appear_reloadGeneratorOptions_logsError() {
@@ -556,13 +642,13 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
     /// password prefilled and the user's premium status.
     @MainActor
     func test_perform_createLoginPressed_password() async {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         subject.state.generatorType = .password
         subject.state.generatedValue = "password"
 
         await subject.perform(.createLoginPressed)
 
-        XCTAssertTrue(stateService.doesActiveAccountHavePremiumCalled)
+        XCTAssertTrue(premiumStatusService.doesAccountHavePremiumCalled)
         XCTAssertEqual(
             coordinator.routes.last,
             .addLogin(hasPremium: false, newCipherOptions: NewCipherOptions(password: "password")),
@@ -653,6 +739,19 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
         XCTAssertEqual(coordinator.routes.last, .complete(type: .password, value: "password"))
         waitFor(!reviewPromptService.userActions.isEmpty)
         XCTAssertEqual(reviewPromptService.userActions, [.copiedOrInsertedGeneratedValue])
+    }
+
+    /// `receive(_:)` with `.fillGeneratedValue` doesn't fill the placeholder username, which is shown
+    /// for a forwarded email until the user generates an alias.
+    @MainActor
+    func test_receive_fillGeneratedValue_placeholderUsername() {
+        subject.state.generatorType = .username
+        subject.state.usernameState.usernameGeneratorType = .forwardedEmail
+        subject.state.generatedValue = Constants.defaultGeneratedUsername
+
+        subject.receive(.fillGeneratedValue)
+
+        XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
     /// `receive(_:)` with `.generatorTypeChanged` updates the state's generator type value.
@@ -798,6 +897,88 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
 
         XCTAssertEqual(subject.state.generatedValue, "USERNAME")
         XCTAssertFalse(generatorRepository.addPasswordHistoryCalled)
+    }
+
+    /// `receive(_:)` with `.refreshGeneratedValue` generates a new forwarded email alias, since the
+    /// user explicitly requested it.
+    @MainActor
+    func test_receive_refreshGeneratedValue_forwardedEmail() {
+        subject.state.generatorType = .username
+        subject.state.generatedValue = ""
+        subject.state.usernameState.usernameGeneratorType = .forwardedEmail
+        subject.state.usernameState.forwardedEmailService = .addyIO
+        subject.state.usernameState.addyIOAPIAccessToken = "TOKEN"
+        subject.state.usernameState.addyIODomainName = "bitwarden.com"
+
+        subject.receive(.refreshGeneratedValue)
+
+        waitFor { subject.state.generatedValue == "USERNAME" }
+
+        guard case .forwarded = generatorRepository.usernameGeneratorRequest else {
+            XCTFail("Expected a forwarded username generator request.")
+            return
+        }
+        XCTAssertEqual(subject.state.generatedValue, "USERNAME")
+    }
+
+    /// `receive(_:)` keeps showing a generated forwarded email alias when an action that doesn't
+    /// request a new value is received, and when the view appears again, while the username options
+    /// are unchanged. It shows the placeholder once the options change.
+    @MainActor
+    func test_receive_forwardedEmail_keepsGeneratedAliasUntilOptionsChange() {
+        generatorRepository.getUsernameGenerationOptionsResult = .success(UsernameGenerationOptions(
+            anonAddyApiAccessToken: "TOKEN",
+            anonAddyDomainName: "bitwarden.com",
+            serviceType: .addyIO,
+            type: .forwardedEmail,
+        ))
+        setUpSubject()
+        subject.state.generatorType = .username
+        subject.state.generatedValue = ""
+        Task { await subject.perform(.appeared) }
+        waitFor { subject.state.generatedValue == Constants.defaultGeneratedUsername }
+
+        subject.receive(.refreshGeneratedValue)
+        waitFor { subject.state.generatedValue == "USERNAME" }
+        generatorRepository.usernameGeneratorRequest = nil
+
+        // Leaving a text field would otherwise regenerate; the existing alias is shown instead.
+        subject.state.generatedValue = "OTHER"
+        subject.receive(.textFieldFocusChanged(keyPath: nil))
+        waitFor { subject.state.generatedValue == "USERNAME" }
+
+        // Showing or hiding the API key is display-only and doesn't discard the alias.
+        subject.state.usernameState.isAPIKeyVisible.toggle()
+        subject.state.generatedValue = "OTHER"
+        Task { await subject.perform(.appeared) }
+        waitFor { subject.state.generatedValue == "USERNAME" }
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+
+        subject.receive(.usernameForwardedEmailServiceChanged(.duckDuckGo))
+        waitFor { subject.state.generatedValue == Constants.defaultGeneratedUsername }
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+    }
+
+    /// `receive(_:)` with `.generatorTypeChanged` to username doesn't generate a forwarded email
+    /// alias, but still saves the generator options.
+    @MainActor
+    func test_receive_generatorTypeChanged_forwardedEmail_doesNotGenerateValue() {
+        generatorRepository.getUsernameGenerationOptionsResult = .success(UsernameGenerationOptions(
+            anonAddyApiAccessToken: "TOKEN",
+            anonAddyDomainName: "bitwarden.com",
+            serviceType: .addyIO,
+            type: .forwardedEmail,
+        ))
+        setUpSubject()
+        waitFor(subject.didLoadGeneratorOptions)
+        subject.state.generatedValue = "PASSWORD"
+        XCTAssertEqual(subject.state.generatorType, .password)
+
+        subject.receive(.generatorTypeChanged(.username))
+
+        waitFor { generatorRepository.usernameGenerationOptions.type == .forwardedEmail }
+        XCTAssertNil(generatorRepository.usernameGeneratorRequest)
+        XCTAssertEqual(subject.state.generatedValue, Constants.defaultGeneratedUsername)
     }
 
     /// `receive(_:)` with `.showPasswordHistory` asks the coordinator to show the password history.
@@ -1027,6 +1208,7 @@ class GeneratorProcessorTests: BitwardenTestCase { // swiftlint:disable:this typ
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 generatorRepository: generatorRepository,
+                premiumStatusService: premiumStatusService,
             ),
             state: GeneratorState(savePasswordHistory: false),
         )

@@ -22,6 +22,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     var configService: MockConfigService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var syncService: MockSyncService!
     var subject: DefaultBillingService!
@@ -35,10 +36,10 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         billingStateService.getSubscriptionAttentionCardVisibleReturnValue = false
         billingStateService.getUpgradedToPremiumActionCardVisibleReturnValue = false
         configService = MockConfigService()
-        configService.featureFlagsBool[.premiumUpgradePath] = true
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         environmentService.region = .unitedStates
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         stateService.activeAccount = .fixture()
         syncService = MockSyncService()
@@ -48,8 +49,10 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
             configService: configService,
             environmentService: environmentService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
             syncService: syncService,
+            timeProvider: MockTimeProvider(.currentTime),
             debounceInterval: .milliseconds(100),
         )
     }
@@ -292,6 +295,27 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         #expect(result.cancelAt != nil)
     }
 
+    /// `isPlanBadgeDismissed()` returns the dismissed value read from the state service.
+    @Test(arguments: [false, true])
+    func isPlanBadgeDismissed(dismissed: Bool) async {
+        billingStateService.getPlanBadgeDismissedReturnValue = dismissed
+
+        let result = await subject.isPlanBadgeDismissed()
+
+        #expect(result == dismissed)
+    }
+
+    /// `isPlanBadgeDismissed()` logs the error and returns `false` when the state read throws.
+    @Test
+    func isPlanBadgeDismissed_error() async {
+        billingStateService.getPlanBadgeDismissedThrowableError = StateServiceError.noActiveAccount
+
+        let result = await subject.isPlanBadgeDismissed()
+
+        #expect(result == false)
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
+    }
+
     /// `premiumCheckoutCanceled()` publishes `.canceled`.
     @Test
     func premiumCheckoutCanceled() async throws {
@@ -332,18 +356,7 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// which a Premium account's attention card needs to pick up.
     @Test
     func premiumStatusChanged_alreadyHasPremium_forceSyncs() async {
-        stateService.doesActiveAccountHavePremiumResult = true
-
-        await subject.premiumStatusChanged()
-
-        #expect(syncService.didFetchSync)
-        #expect(syncService.fetchSyncForceSync == true)
-    }
-
-    /// `premiumStatusChanged()` force-syncs even when the premiumUpgradePath flag is disabled.
-    @Test
-    func premiumStatusChanged_featureFlagDisabled_forceSyncs() async {
-        configService.featureFlagsBool[.premiumUpgradePath] = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.premiumStatusChanged()
 
@@ -356,9 +369,9 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
     /// even when the sync lands Premium.
     @Test
     func premiumStatusChanged_premiumLanded_onlySyncs() async throws {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         syncService.fetchSyncHandler = {
-            stateService.doesActiveAccountHavePremiumResult = true
+            premiumStatusService.doesAccountHavePremiumReturnValue = true
         }
         var statuses = [PremiumCheckoutStatus]()
         let cancellable = subject.premiumCheckoutStatusPublisher()
@@ -459,5 +472,24 @@ struct BillingServiceTests { // swiftlint:disable:this type_body_length
         let result = await subject.isSelfHosted()
 
         #expect(result == false)
+    }
+
+    /// `setPlanBadgeDismissed()` records the Plan badge as dismissed.
+    @Test
+    func setPlanBadgeDismissed() async {
+        await subject.setPlanBadgeDismissed()
+
+        #expect(billingStateService.setPlanBadgeDismissedReceivedArguments?.dismissed == true)
+        #expect(billingStateService.setPlanBadgeDismissedReceivedArguments?.userId == nil)
+    }
+
+    /// `setPlanBadgeDismissed()` logs the error when the state write throws.
+    @Test
+    func setPlanBadgeDismissed_error() async {
+        billingStateService.setPlanBadgeDismissedThrowableError = StateServiceError.noActiveAccount
+
+        await subject.setPlanBadgeDismissed()
+
+        #expect(errorReporter.errors as? [StateServiceError] == [.noActiveAccount])
     }
 }

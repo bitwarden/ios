@@ -31,7 +31,7 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
         timeProvider = MockTimeProvider(.currentTime)
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         subject = DefaultVaultListPreparedDataBuilder(
             cipherService: cipherService,
             clientService: clientService,
@@ -468,7 +468,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// `incrementTOTPCount(cipher:)` increments the TOTP items count when cipher has TOTP and user has access.
     func test_incrementTOTPCount_incrementsWhenCipherHasTOTPAndAccess() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: "123456")))
-        stateService.doesActiveAccountHavePremiumResult = true
 
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
 
@@ -478,7 +477,7 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// `incrementTOTPCount(cipher:)` does not increment the TOTP items count when cipher does not have TOTP.
     func test_incrementTOTPCount_doesNotIncrementWhenCipherHasNoTOTP() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: nil)))
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
 
         XCTAssertEqual(preparedData.totpItemsCount, 0)
@@ -488,7 +487,7 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     ///  or organization access.
     func test_incrementTOTPCount_doesNotIncrementWhenNoAccess() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: "123456")), organizationUseTotp: false)
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
 
         XCTAssertEqual(preparedData.totpItemsCount, 0)
@@ -498,7 +497,7 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// but cipher is not a login.
     func test_incrementTOTPCount_doesNotIncrementWhenNotALogin() async {
         let cipher = CipherListView.fixture(type: .secureNote)
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
 
         XCTAssertEqual(preparedData.totpItemsCount, 0)
@@ -508,7 +507,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// is present but invalid (code generation fails).
     func test_incrementTOTPCount_doesNotIncrementWhenTOTPCodeIsInvalid() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: "otpauth://totp")))
-        stateService.doesActiveAccountHavePremiumResult = true
         clientService.mockVault.generateTOTPCodeResult = .failure(BitwardenTestError.example)
 
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
@@ -520,7 +518,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     ///  with TOTP enabled.
     func test_incrementTOTPCount_incrementsWhenOrgHasTotpEnabled() async {
         let cipher = CipherListView.fixture(type: .login(.fixture(totp: "123456")), organizationUseTotp: true)
-        stateService.doesActiveAccountHavePremiumResult = false
 
         let preparedData = await subject.incrementTOTPCount(cipher: cipher).build()
 
@@ -676,7 +673,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// when match result is exact and group is TOTP.
     func test_addSearchResultItem_exactMatch_totpGroup() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: "123456")))
-        stateService.doesActiveAccountHavePremiumResult = true
 
         let preparedData = await subject
             .addSearchResultItem(withMatchResult: .exact, cipher: cipher, for: .totp)
@@ -691,7 +687,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// when match result is fuzzy and group is TOTP.
     func test_addSearchResultItem_fuzzyMatch_totpGroup() async {
         let cipher = CipherListView.fixture(id: "2", type: .login(.fixture(totp: "654321")))
-        stateService.doesActiveAccountHavePremiumResult = true
 
         let preparedData = await subject
             .addSearchResultItem(withMatchResult: .fuzzy, cipher: cipher, for: .totp)
@@ -706,7 +701,6 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// has no TOTP configured.
     func test_addSearchResultItem_totpGroup_noTOTP() async {
         let cipher = CipherListView.fixture(id: "3", type: .login(.fixture(totp: nil)))
-        stateService.doesActiveAccountHavePremiumResult = true
 
         let preparedData = await subject
             .addSearchResultItem(withMatchResult: .exact, cipher: cipher, for: .totp)
@@ -720,7 +714,7 @@ class VaultListPreparedDataBuilderTests: BitwardenTestCase { // swiftlint:disabl
     /// does not have Premium access.
     func test_addSearchResultItem_totpGroup_noPremiumAccess() async {
         let cipher = CipherListView.fixture(id: "4", type: .login(.fixture(totp: "123456")), organizationUseTotp: false)
-        totpService.isTotpAuthorizedResult = false
+        totpService.isTotpAuthorizedReturnValue = false
 
         let preparedData = await subject
             .addSearchResultItem(withMatchResult: .exact, cipher: cipher, for: .totp)

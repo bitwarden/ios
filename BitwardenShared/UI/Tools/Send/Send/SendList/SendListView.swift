@@ -43,7 +43,9 @@ private struct MainSendListView: View {
                             await store.perform(.addItemPressed(sendType))
                         }
                     } else {
-                        addSendItemFloatingActionMenu { sendType in
+                        addSendItemFloatingActionMenu(
+                            isPremiumTrialActive: store.state.isPremiumTrialActive,
+                        ) { sendType in
                             await store.perform(.addItemPressed(sendType))
                         }
                     }
@@ -105,8 +107,14 @@ private struct MainSendListView: View {
                     } else {
                         Menu {
                             ForEach(SendType.allCases.reversed()) { sendType in
-                                AsyncButton(sendType.localizedName) {
+                                AsyncButton {
                                     await store.perform(.addItemPressed(sendType))
+                                } label: {
+                                    PremiumTrialMenuLabel(
+                                        isPremiumTrialActive: store.state.isPremiumTrialActive
+                                            && sendType.requiresPremium,
+                                        title: sendType.localizedName,
+                                    )
                                 }
                             }
                         } label: {
@@ -203,6 +211,7 @@ private struct MainSendListView: View {
                         store: store.child(
                             state: { _ in
                                 SendListItemRowState(
+                                    isAccessTypeEnforcedByPolicy: store.state.isAccessTypeEnforcedByPolicy,
                                     isSendDisabled: store.state.isSendDisabled,
                                     item: item,
                                     hasDivider: items.last != item,

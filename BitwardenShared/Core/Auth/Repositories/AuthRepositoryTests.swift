@@ -25,6 +25,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var clientService: MockClientService!
     var configService: MockConfigService!
     var environmentService: MockEnvironmentService!
+    var environmentStateService: MockEnvironmentStateService!
     var errorReporter: MockErrorReporter!
     var fillAssistRepository: MockFillAssistRepository!
     var flightRecorder: MockFlightRecorder!
@@ -36,6 +37,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     var stateService: MockStateService!
     var syncService: MockSyncService!
     var trustDeviceService: MockTrustDeviceService!
+    var unlockKeyMaintenanceService: MockUnlockKeyMaintenanceService!
     var userSessionStateService: MockUserSessionStateService!
     var vaultTimeoutService: MockVaultTimeoutService!
 
@@ -111,7 +113,8 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         clientCertificateService = MockClientCertificateService()
         clientRegistration = MockRegistrationClientProtocol()
         configService = MockConfigService()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
+        environmentStateService = MockEnvironmentStateService()
         errorReporter = MockErrorReporter()
         fillAssistRepository = MockFillAssistRepository()
         flightRecorder = MockFlightRecorder()
@@ -122,6 +125,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService = MockStateService()
         syncService = MockSyncService()
         trustDeviceService = MockTrustDeviceService()
+        unlockKeyMaintenanceService = MockUnlockKeyMaintenanceService()
         userSessionStateService = MockUserSessionStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -150,6 +154,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             clientService: clientService,
             configService: configService,
             environmentService: environmentService,
+            environmentStateService: environmentStateService,
             errorReporter: errorReporter,
             fillAssistRepository: fillAssistRepository,
             flightRecorder: flightRecorder,
@@ -162,6 +167,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             stateService: stateService,
             syncService: syncService,
             trustDeviceService: trustDeviceService,
+            unlockKeyMaintenanceService: unlockKeyMaintenanceService,
             userSessionStateService: userSessionStateService,
             vaultTimeoutService: vaultTimeoutService,
         )
@@ -182,6 +188,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         clientService = nil
         configService = nil
         environmentService = nil
+        environmentStateService = nil
         errorReporter = nil
         fillAssistRepository = nil
         keychainService = nil
@@ -190,6 +197,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         subject = nil
         stateService = nil
         syncService = nil
+        unlockKeyMaintenanceService = nil
         vaultTimeoutService = nil
     }
 
@@ -535,7 +543,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -548,7 +560,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_getEnvironmentURLsError() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLsError = StateServiceError.noAccounts
+        environmentStateService.getEnvironmentURLsThrowableError = StateServiceError.noAccounts
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -561,7 +573,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_isAuthenticatedError() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticatedError = BitwardenTestError.example
         stateService.userIds = ["1"]
 
@@ -576,7 +592,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_matchingAccountDifferentBaseURL() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultEU.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.userIds = ["1"]
 
@@ -589,8 +609,14 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     /// there are multiple matches for the user's email.
     func test_existingAccountUserId_multipleMatching() async throws {
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
-        stateService.environmentURLs["2"] = .defaultEU
+        let environmentURLsByUserId: [String: EnvironmentURLData] = [
+            "1": .defaultUS,
+            "2": .defaultEU,
+        ]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = true
         stateService.isAuthenticated["2"] = true
         stateService.userIds = ["1", "2"]
@@ -609,7 +635,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
     func test_existingAccountUserId_notAuthenticated() async throws {
         environmentService.baseURL = try XCTUnwrap(EnvironmentURLData.defaultUS.base)
         stateService.activeAccount = .fixture(profile: .fixture(email: "user@bitwarden.com", userId: "1"))
-        stateService.environmentURLs["1"] = .defaultUS
+        let environmentURLsByUserId: [String: EnvironmentURLData] = ["1": .defaultUS]
+        environmentStateService.getEnvironmentURLsClosure = { userId in
+            guard let userId else { throw StateServiceError.noActiveAccount }
+            return environmentURLsByUserId[userId]
+        }
         stateService.isAuthenticated["1"] = false
         stateService.userIds = ["1"]
 
@@ -2003,6 +2033,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         }
         XCTAssertFalse(vaultTimeoutService.unlockVaultHadUserInteraction)
         XCTAssertEqual(stateService.manuallyLockedAccounts["1"], false)
+
+        // The biometric key is only refreshed when actually unlocking with biometrics, so a
+        // never-lock unlock skips it entirely, but still refreshes the never-lock key itself.
+        XCTAssertFalse(unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStaleCalled)
+        XCTAssertTrue(unlockKeyMaintenanceService.refreshNeverLockKeyIfStaleCalled)
     }
 
     /// `test_unlockVaultWithDeviceKey` attempts to unlock the vault using the device key from the keychain.
@@ -2191,7 +2226,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         let account = Account.fixture(settings: .fixture(environmentURLs: urls))
         stateService.accounts = [account]
         _ = try await subject.setActiveAccount(userId: account.profile.userId)
-        XCTAssertTrue(environmentService.didLoadURLsForActiveAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
     }
 
     /// `setActiveAccount(userId: )` succeeds when there is a match.
@@ -2550,20 +2585,27 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(stateService.manuallyLockedAccounts["1"], false)
     }
 
-    /// `unlockVaultWithBiometrics` does not call restoreBiometricUnlockKey — the key was just
-    /// retrieved to unlock, so writing it again would trigger a second Face ID prompt.
-    func test_unlockVaultWithBiometrics_doesNotRestoreKeyWhenKeyAlreadyExists() async throws {
+    /// `unlockVaultWithBiometrics` passes the key and `LAContext` it just used to unlock to the
+    /// unlock key maintenance service's contextual staleness check, so refreshing a stale
+    /// biometric key (e.g., after a no-logout key rotation) costs no additional Face/Touch ID
+    /// prompt. The staleness logic itself is covered by `UnlockKeyMaintenanceServiceTests`.
+    func test_unlockVaultWithBiometrics_refreshesBiometricKeyWithReusedContext() async throws {
         stateService.activeAccount = .fixture()
         stateService.accountCryptographicStates = [
             "1": .fixtureV2(),
         ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = true
+        biometricsRepository.getUserAuthKeyReturnValue = "DECRYPTED_USER_KEY"
 
         try await subject.unlockVaultWithBiometrics()
 
-        XCTAssertFalse(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertFalse(clientService.mockCrypto.getUserEncryptionKeyCalled)
+        XCTAssertEqual(
+            unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStaleReceivedArguments?.storedKey,
+            "DECRYPTED_USER_KEY",
+        )
+        XCTAssertIdentical(
+            unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStaleReceivedArguments?.context,
+            try XCTUnwrap(biometricsRepository.getUserAuthKeyReceivedContext),
+        )
     }
 
     /// `unlockVaultWithBiometrics()` clears the PIN if enrolling the PIN fails.
@@ -2967,10 +3009,6 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.accountCryptographicStates = [
             "1": .fixtureV2(),
         ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = false
-        let restoredKey = "RESTORED_ENCRYPTION_KEY"
-        clientService.mockCrypto.getUserEncryptionKeyReturnValue = restoredKey
 
         // Step 1: logout — must NOT call setBiometricUnlockKey, which was clearing the preference.
         try await subject.logout(userInitiated: true)
@@ -2980,14 +3018,14 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
             "logout must not clear the biometric preference",
         )
 
-        // Step 2: re-login with master password — must silently restore the biometric key.
+        // Step 2: re-login with master password — must reach the unlock key maintenance service
+        // that silently restores the biometric key (see `UnlockKeyMaintenanceServiceTests`).
         try await subject.unlockVaultWithPassword(password: "password")
 
         XCTAssertTrue(
-            biometricsRepository.restoreBiometricUnlockKeyCalled,
-            "unlockVaultWithPassword must restore the biometric key after logout",
+            unlockKeyMaintenanceService.configureBiometricUnlockIfNeededCalled,
+            "unlockVaultWithPassword must reach the biometric key restore after logout",
         )
-        XCTAssertEqual(biometricsRepository.restoreBiometricUnlockKeyReceivedArguments?.authKey, restoredKey)
     }
 
     /// `logout` successfully logs out a user clearing pins because of policy Remove unlock with pin being enabled.
@@ -3151,7 +3189,7 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
                 accountCryptographicState: .fixtureV2(),
                 method: .authRequest(
                     requestPrivateKey: "AUTH_REQUEST_PRIVATE_KEY",
-                    method: .userKey(protectedUserKey: "KEY"),
+                    protectedUserKey: "KEY",
                 ),
                 upgradeToken: nil,
             ),
@@ -3160,23 +3198,21 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertEqual(stateService.manuallyLockedAccounts["1"], false)
     }
 
-    /// `unlockVaultFromLoginWithDevice` restores the biometric key when biometrics was previously enabled.
+    /// `unlockVaultFromLoginWithDevice` reaches the unlock key maintenance service that restores
+    /// the biometric key when biometrics was previously enabled (see `UnlockKeyMaintenanceServiceTests`
+    /// for the restore logic itself).
     func test_unlockVaultFromLoginWithDevice_restoresBiometricKeyWhenEnabled() async throws {
         stateService.activeAccount = Account.fixture()
         stateService.accountCryptographicStates = [
             "1": .fixtureV2(),
         ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = false
-        clientService.mockCrypto.getUserEncryptionKeyReturnValue = "ENC_KEY"
 
         try await subject.unlockVaultFromLoginWithDevice(
             privateKey: "AUTH_REQUEST_PRIVATE_KEY",
             key: "KEY",
         )
 
-        XCTAssertTrue(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertEqual(biometricsRepository.restoreBiometricUnlockKeyReceivedArguments?.authKey, "ENC_KEY")
+        XCTAssertTrue(unlockKeyMaintenanceService.configureBiometricUnlockIfNeededCalled)
     }
 
     // `unlockVaultWithPassword(_:)` unlocks the vault with the user's password and clears an
@@ -3487,8 +3523,11 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         ])
     }
 
-    /// `unlockVaultWithPassword` restores the biometric key after a successful unlock when biometrics is enabled.
-    func test_unlockVaultWithPassword_restoresBiometricKeyWhenEnabled() async throws {
+    /// `unlockVaultWithPassword` calls the unlock key maintenance service to configure biometric
+    /// unlock and refresh the stale never-lock key, but not the biometric key, since password
+    /// isn't a biometric unlock. The maintenance logic itself (missing vs. stale vs. current key
+    /// handling) is covered by `UnlockKeyMaintenanceServiceTests`.
+    func test_unlockVaultWithPassword_callsUnlockKeyMaintenanceService() async throws {
         let account = Account.fixture(profile: .fixture(
             userDecryptionOptions: UserDecryptionOptions(
                 hasMasterPassword: true,
@@ -3501,93 +3540,30 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         stateService.accountCryptographicStates = [
             "1": .fixtureV2(),
         ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = false
-        clientService.mockCrypto.getUserEncryptionKeyReturnValue = "ENC_KEY"
 
         try await subject.unlockVaultWithPassword(password: "password")
 
-        XCTAssertTrue(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertEqual(biometricsRepository.restoreBiometricUnlockKeyReceivedArguments?.authKey, "ENC_KEY")
+        XCTAssertTrue(unlockKeyMaintenanceService.configureBiometricUnlockIfNeededCalled)
+        XCTAssertFalse(unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStaleCalled)
+        XCTAssertTrue(unlockKeyMaintenanceService.refreshNeverLockKeyIfStaleCalled)
     }
 
-    /// `unlockVaultWithPassword` skips key generation and restore when the biometric key already exists.
-    func test_unlockVaultWithPassword_doesNotRestoreWhenBiometricKeyAlreadyExists() async throws {
-        let account = Account.fixture(profile: .fixture(
-            userDecryptionOptions: UserDecryptionOptions(
-                hasMasterPassword: true,
-                masterPasswordUnlock: .fixture(),
-                keyConnectorOption: nil,
-                trustedDeviceOption: nil,
-            ),
-        ))
-        stateService.activeAccount = account
-        stateService.accountCryptographicStates = [
-            "1": .fixtureV2(),
-        ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = true
-
-        try await subject.unlockVaultWithPassword(password: "password")
-
-        XCTAssertFalse(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertFalse(clientService.mockCrypto.getUserEncryptionKeyCalled)
-    }
-
-    /// `unlockVaultWithPassword` does not call restoreBiometricUnlockKey when biometrics is not enabled.
-    func test_unlockVaultWithPassword_doesNotRestoreBiometricKeyWhenDisabled() async throws {
-        let account = Account.fixture(profile: .fixture(
-            userDecryptionOptions: UserDecryptionOptions(
-                hasMasterPassword: true,
-                masterPasswordUnlock: .fixture(),
-                keyConnectorOption: nil,
-                trustedDeviceOption: nil,
-            ),
-        ))
-        stateService.activeAccount = account
-        stateService.accountCryptographicStates = [
-            "1": .fixtureV2(),
-        ]
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .notAvailable
-
-        try await subject.unlockVaultWithPassword(password: "password")
-
-        XCTAssertFalse(biometricsRepository.restoreBiometricUnlockKeyCalled)
-    }
-
-    /// `unlockVaultWithPIN` restores the biometric key after a successful unlock when biometrics is enabled.
-    func test_unlockVaultWithPIN_restoresBiometricKeyWhenEnabled() async throws {
+    /// `unlockVaultWithPIN` calls the unlock key maintenance service to configure biometric unlock
+    /// and refresh the stale never-lock key, but not the biometric key, since PIN isn't a
+    /// biometric unlock. The maintenance logic itself is covered by `UnlockKeyMaintenanceServiceTests`.
+    func test_unlockVaultWithPIN_callsUnlockKeyMaintenanceService() async throws {
         let account = Account.fixture()
         stateService.activeAccount = account
         stateService.accountCryptographicStates = [
             "1": .fixtureV2(),
         ]
         stateService.pinProtectedUserKeyEnvelopeValue[account.profile.userId] = "pinProtectedUserKeyEnvelope"
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = false
-        clientService.mockCrypto.getUserEncryptionKeyReturnValue = "ENC_KEY"
 
         try await subject.unlockVaultWithPIN(pin: "1234")
 
-        XCTAssertTrue(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertEqual(biometricsRepository.restoreBiometricUnlockKeyReceivedArguments?.authKey, "ENC_KEY")
-    }
-
-    /// `unlockVaultWithPIN` skips key generation and restore when the biometric key already exists.
-    func test_unlockVaultWithPIN_doesNotRestoreWhenBiometricKeyAlreadyExists() async throws {
-        let account = Account.fixture()
-        stateService.activeAccount = account
-        stateService.accountCryptographicStates = [
-            "1": .fixtureV2(),
-        ]
-        stateService.pinProtectedUserKeyEnvelopeValue[account.profile.userId] = "pinProtectedUserKeyEnvelope"
-        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
-        biometricsRepository.hasBiometricUnlockKeyReturnValue = true
-
-        try await subject.unlockVaultWithPIN(pin: "1234")
-
-        XCTAssertFalse(biometricsRepository.restoreBiometricUnlockKeyCalled)
-        XCTAssertFalse(clientService.mockCrypto.getUserEncryptionKeyCalled)
+        XCTAssertTrue(unlockKeyMaintenanceService.configureBiometricUnlockIfNeededCalled)
+        XCTAssertFalse(unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStaleCalled)
+        XCTAssertTrue(unlockKeyMaintenanceService.refreshNeverLockKeyIfStaleCalled)
     }
 
     /// `unlockVaultWithPIN(_:)` throws an error if there's no pin.
@@ -3658,6 +3634,19 @@ class AuthRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_bo
 
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.email, "UNLOCK_SALT")
         XCTAssertEqual(clientService.mockAuth.hashPasswordReceivedArguments?.kdfParams, .pbkdf2(iterations: 600_000))
+
+        XCTAssertEqual(client.requests.count, 1)
+        let body = try XCTUnwrap(client.requests[0].body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let authenticationData = try XCTUnwrap(json["authenticationData"] as? [String: Any])
+        let authenticationKdf = try XCTUnwrap(authenticationData["kdf"] as? [String: Any])
+        XCTAssertEqual(authenticationData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(authenticationKdf["iterations"] as? Int, 600_000)
+        let unlockData = try XCTUnwrap(json["unlockData"] as? [String: Any])
+        let unlockKdf = try XCTUnwrap(unlockData["kdf"] as? [String: Any])
+        XCTAssertEqual(unlockData["salt"] as? String, "UNLOCK_SALT")
+        XCTAssertEqual(unlockKdf["iterations"] as? Int, 600_000)
+
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(

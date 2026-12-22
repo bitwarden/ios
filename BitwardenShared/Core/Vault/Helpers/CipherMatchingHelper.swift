@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import Foundation
 
@@ -26,8 +27,15 @@ protocol CipherMatchingHelper { // sourcery: AutoMockable
 class DefaultCipherMatchingHelper: CipherMatchingHelper {
     // MARK: Properties
 
+    /// The service to get server-specified configuration and feature flags.
+    let configService: ConfigService
+
     /// The default URI match type to use when a login URI doesn't have one specified.
     var defaultMatchType: UriMatchType = .domain
+
+    /// Whether the login's desktop app URIs are skipped when matching, which is the case when the
+    /// `windows-desktop-autotype-ga` feature flag is enabled.
+    var excludeDesktopAppURIs = false
 
     /// Domains exactly matching the URI.
     var matchingDomains: Set<String> = []
@@ -49,10 +57,12 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     /// Initialize a `CipherMatchingHelper`.
     ///
     /// - Parameters:
+    ///   - configService: The service to get server-specified configuration and feature flags.
     ///   - settingsService: The service used by the application to manage user settings.
     ///   - stateService: The service used by the application to manage account state.
     ///
-    init(settingsService: SettingsService, stateService: StateService) {
+    init(configService: ConfigService, settingsService: SettingsService, stateService: StateService) {
+        self.configService = configService
         self.settingsService = settingsService
         self.stateService = stateService
     }
@@ -69,7 +79,14 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
 
         var matchResult = CipherMatchResult.none
         for loginUri in loginUris {
-            guard let uri = loginUri.uri, !uri.isEmpty else { continue }
+            // Desktop app URIs pair the login with an app on the Bitwarden desktop app and aren't
+            // used to autofill on mobile.
+            guard let uri = loginUri.uri,
+                  !uri.isEmpty,
+                  !(excludeDesktopAppURIs && loginUri.isDesktopAppURI)
+            else {
+                continue
+            }
             let uriMatchType = loginUri.match ?? BitwardenSdk.UriMatchType(type: defaultMatchType)
 
             switch uriMatchType {
@@ -114,6 +131,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     func prepare(uri: String) async {
         uriToMatch = uri
         defaultMatchType = await stateService.getDefaultUriMatchType()
+        excludeDesktopAppURIs = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
         (matchingDomains, matchingFuzzyDomains) = await getMatchingDomains(matchUri: uri)
     }
 
@@ -138,7 +156,11 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
         let loginURLSanitized = isApp
             ? loginURL
             : loginURL?.sanitized
-        let loginUriDomain = loginURLSanitized?.domain?.lowercased()
+        // A website only matches a login URI with a web scheme (or no scheme, which is treated as
+        // `https`). Login URIs with other schemes, such as app URIs (e.g. `iosapp://`), `ssh://`, or
+        // `mailto:`, aren't matched to a website by their domain.
+        let isLoginUriMatchable = isApp || loginURLSanitized?.hasHTTPScheme == true
+        let loginUriDomain = isLoginUriMatchable ? loginURLSanitized?.domain?.lowercased() : nil
 
         if matchingDomains.contains(loginUri) {
             return .exact
@@ -168,7 +190,16 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     private func getMatchingDomains(matchUri: String) async -> (matching: Set<String>, fuzzyMatching: Set<String>) {
         let matchURL = URL(string: matchUri)
         let isApp = matchURL?.isApp ?? false
-        let matchDomain = isApp ? matchURL?.domain : matchURL?.sanitized.domain
+        // A URI with a non-web scheme (e.g. `myapp://bank.com`) isn't matched by its domain, the same
+        // as a login URI with a non-web scheme in `checkForCipherDomainMatch`.
+        let sanitizedMatchURL = matchURL?.sanitized
+        let matchDomain: String? = if isApp {
+            matchURL?.domain
+        } else if sanitizedMatchURL?.hasHTTPScheme == true {
+            sanitizedMatchURL?.domain
+        } else {
+            nil
+        }
 
         guard let matchDomain else {
             return ([], [])

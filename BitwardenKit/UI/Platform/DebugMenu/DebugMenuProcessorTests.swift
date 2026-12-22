@@ -26,7 +26,7 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         configService = MockConfigService()
         coordinator = MockCoordinator<DebugMenuRoute, Void>()
         debugStateService = MockDebugStateService()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReportBuilder = MockErrorReportBuilder()
         errorReporter = MockErrorReporter()
         serverCommunicationConfigClientSingleton = MockServerCommunicationConfigClientSingleton()
@@ -187,11 +187,56 @@ class DebugMenuProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
     }
 
+    /// `perform(.markAccountSetupOnboardingPending)` marks account setup onboarding as pending and
+    /// shows a success toast.
+    @MainActor
+    func test_perform_markAccountSetupOnboardingPending_success() async {
+        await subject.perform(.markAccountSetupOnboardingPending)
+
+        XCTAssertTrue(debugStateService.markAccountSetupOnboardingPendingForActiveAccountCalled)
+        XCTAssertEqual(subject.state.toast?.title, "Account setup onboarding will show again")
+    }
+
+    /// `perform(.markAccountSetupOnboardingPending)` logs an error and shows an error toast when
+    /// marking account setup onboarding as pending fails.
+    @MainActor
+    func test_perform_markAccountSetupOnboardingPending_error() async {
+        debugStateService.markAccountSetupOnboardingPendingForActiveAccountThrowableError =
+            BitwardenTestError.example
+
+        await subject.perform(.markAccountSetupOnboardingPending)
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
+    }
+
     /// `perform(.refreshFeatureFlags)` refreshes the current feature flags.
     @MainActor
     func test_perform_refreshFeatureFlags() async {
         await subject.perform(.refreshFeatureFlags)
         XCTAssertTrue(configService.refreshDebugFeatureFlagsCalled)
+    }
+
+    /// `perform(.resetPremiumTrialNotices)` resets the reverse Premium trial notices and shows a
+    /// success toast.
+    @MainActor
+    func test_perform_resetPremiumTrialNotices_success() async {
+        await subject.perform(.resetPremiumTrialNotices)
+
+        XCTAssertTrue(debugStateService.resetPremiumTrialNoticesForActiveAccountCalled)
+        XCTAssertEqual(subject.state.toast?.title, "Premium trial notices will show again")
+    }
+
+    /// `perform(.resetPremiumTrialNotices)` logs an error and shows an error toast when resetting
+    /// the reverse Premium trial notices fails.
+    @MainActor
+    func test_perform_resetPremiumTrialNotices_error() async {
+        debugStateService.resetPremiumTrialNoticesForActiveAccountThrowableError = BitwardenTestError.example
+
+        await subject.perform(.resetPremiumTrialNotices)
+
+        XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
+        XCTAssertEqual(subject.state.toast?.title, Localizations.somethingWentWrong)
     }
 
     /// `perform(.toggleFeatureFlag)` changes the state of the feature flag.

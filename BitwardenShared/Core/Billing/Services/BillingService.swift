@@ -67,6 +67,29 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func hasPersonalSubscription() async -> Bool?
 
+    /// Gets whether the Plan badge has been dismissed by the active account.
+    ///
+    /// If the stored value can't be read, the error is logged and the badge is treated as not
+    /// dismissed.
+    ///
+    /// - Returns: Whether the Plan badge has been dismissed.
+    ///
+    func isPlanBadgeDismissed() async -> Bool
+
+    /// Returns whether the active account has acknowledged the end of its reverse Premium trial.
+    ///
+    /// - Returns: Whether the end of the trial has been acknowledged.
+    ///
+    func isPremiumTrialEndAcknowledged() async -> Bool
+
+    /// Returns whether the active account is being told that its reverse Premium trial has ended:
+    /// for `Constants.premiumTrialEndedNoticeDays` days after the trial ends, or until the user
+    /// acknowledges it.
+    ///
+    /// - Returns: Whether the notice that the trial has ended is showing.
+    ///
+    func isPremiumTrialEndedNoticeVisible() async -> Bool
+
     /// Gets whether the Premium upgrade banner has been dismissed by the active account.
     ///
     /// - Returns: Whether the banner has been dismissed.
@@ -109,6 +132,21 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func premiumStatusChanged() async
 
+    /// Returns the length in days of the active account's reverse Premium trial, from the
+    /// account's creation date to the trial's end date.
+    ///
+    /// - Returns: The length of the trial in days, or `nil` if it can't be derived.
+    ///
+    func premiumTrialLengthDays() async -> Int?
+
+    /// Returns the state of the active account's reverse Premium trial for display.
+    ///
+    /// - Returns: The state of the trial, or `.noTrial` if the reverse Premium trial feature flag
+    ///   is off, the account has Premium personally or from an organization, or the state can't
+    ///   be read.
+    ///
+    func premiumTrialState() async -> PremiumTrialState
+
     /// Derives an account's position in the Premium upgrade lifecycle from its Premium status
     /// and its persisted pending flag.
     ///
@@ -144,6 +182,23 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     ///
     func retryPendingUpgrade() async
 
+    /// Sets the Plan badge as dismissed for the active account, so it is not shown again until the
+    /// account logs out.
+    ///
+    func setPlanBadgeDismissed() async
+
+    /// Sets the end of the reverse Premium trial as acknowledged for the active account.
+    ///
+    func setPremiumTrialEndAcknowledged() async
+
+    /// Sets the reverse Premium trial last day alert as shown for the active account.
+    ///
+    func setPremiumTrialLastDayAlertShown() async
+
+    /// Sets the reverse Premium trial welcome as shown for the active account.
+    ///
+    func setPremiumTrialWelcomeShown() async
+
     /// Sets the Premium upgrade banner as dismissed for the active account, so it is not shown again.
     ///
     func setPremiumUpgradeBannerDismissed() async throws
@@ -151,6 +206,22 @@ protocol BillingService: AnyObject { // sourcery: AutoMockable
     /// Sets the "Upgraded to Premium" action card as dismissed and clears its visibility flag.
     ///
     func setUpgradedToPremiumActionCardDismissed() async
+
+    /// Returns whether the reverse Premium trial last day alert should be shown to the active
+    /// account: its trial has one day left, the alert hasn't been shown on this device, and the
+    /// server isn't self-hosted.
+    ///
+    /// - Returns: Whether the reverse Premium trial last day alert should be shown.
+    ///
+    func shouldShowPremiumTrialLastDayAlert() async -> Bool
+
+    /// Returns whether the reverse Premium trial welcome should be shown to the active account:
+    /// its trial is running with more than `Constants.premiumTrialEndingSoonDaysLeft` days left
+    /// and the welcome hasn't been shown on this device.
+    ///
+    /// - Returns: Whether the reverse Premium trial welcome should be shown.
+    ///
+    func shouldShowPremiumTrialWelcome() async -> Bool
 
     /// Gets whether the subscription attention action card should be shown for the active account.
     ///
@@ -207,11 +278,17 @@ class DefaultBillingService: BillingService {
     /// Subject that emits the Premium checkout sync status.
     private let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used to manage the app's state.
     private let stateService: StateService
 
     /// The service used to handle syncing vault data with the API.
     private let syncService: SyncService
+
+    /// The service used to get the present time.
+    private let timeProvider: TimeProvider
 
     // MARK: Initialization
 
@@ -223,8 +300,10 @@ class DefaultBillingService: BillingService {
     ///   - configService: The service used to manage feature flags.
     ///   - environmentService: The service used to manage the app's environment URLs.
     ///   - errorReporter: The service used to report non-fatal errors.
-    ///   - stateService: The service used to query premium account status.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
+    ///   - stateService: The service used to manage the app's state.
     ///   - syncService: The service used to handle syncing vault data with the API.
+    ///   - timeProvider: The service used to get the present time.
     ///   - debounceInterval: The debounce interval for the status publisher. Defaults to
     ///     `Constants.premiumCheckoutStatusDebounceInterval`.
     ///
@@ -234,8 +313,10 @@ class DefaultBillingService: BillingService {
         configService: ConfigService,
         environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
         syncService: SyncService,
+        timeProvider: TimeProvider,
         debounceInterval: DispatchQueue.SchedulerTimeType.Stride = Constants.premiumCheckoutStatusDebounceInterval,
     ) {
         self.billingAPIService = billingAPIService
@@ -243,8 +324,10 @@ class DefaultBillingService: BillingService {
         self.configService = configService
         self.environmentService = environmentService
         self.errorReporter = errorReporter
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
         self.syncService = syncService
+        self.timeProvider = timeProvider
         self.debounceInterval = debounceInterval
     }
 
@@ -255,7 +338,7 @@ class DefaultBillingService: BillingService {
             // A pending upgrade always comes from a personal checkout, so only personal Premium
             // completes it — an organization grant arriving mid-flight isn't the purchase landing.
             guard try await billingStateService.getPremiumUpgradePending(userId: userId),
-                  await stateService.doesAccountHavePremiumPersonally(userId: userId)
+                  await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
             else {
                 return
             }
@@ -280,7 +363,7 @@ class DefaultBillingService: BillingService {
     func detectOutOfBandUpgrade(userId: String) async {
         do {
             let previous = try await billingStateService.getPreviousPersonalPremium(userId: userId)
-            let current = await stateService.doesAccountHavePremiumPersonally(userId: userId)
+            let current = await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
             if previous != current {
                 try await billingStateService.setPreviousPersonalPremium(current, userId: userId)
             }
@@ -318,6 +401,15 @@ class DefaultBillingService: BillingService {
         } catch {
             errorReporter.log(error: error)
             return nil
+        }
+    }
+
+    func isPlanBadgeDismissed() async -> Bool {
+        do {
+            return try await billingStateService.getPlanBadgeDismissed()
+        } catch {
+            errorReporter.log(error: error)
+            return false
         }
     }
 
@@ -390,7 +482,7 @@ class DefaultBillingService: BillingService {
         // Personal Premium wins over the pending flag. `completeUpgradeIfPending(userId:)` clears
         // the flag in a separate write after a sync reports Premium, so between the two — or if
         // that write fails — the flag is stale.
-        if await stateService.doesAccountHavePremiumPersonally(userId: resolvedUserId) { return .premium }
+        if await premiumStatusService.doesAccountHavePremiumPersonally(userId: resolvedUserId) { return .premium }
 
         // The pending flag wins over organization-granted Premium. Only a personal checkout sets
         // the flag, so an organization grant arriving while that purchase is in flight isn't the
@@ -402,7 +494,8 @@ class DefaultBillingService: BillingService {
         }
 
         // Personal Premium was ruled out above, so any Premium here is organization-granted.
-        return await stateService.doesAccountHavePremium(userId: resolvedUserId) ? .premium : .notPremium
+        let hasPremium = await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: resolvedUserId)
+        return hasPremium ? .premium : .notPremium
     }
 
     func refreshSubscriptionStatus(subscription: PremiumSubscription?) async {
@@ -450,6 +543,14 @@ class DefaultBillingService: BillingService {
         await syncAndReport(userId: userId)
     }
 
+    func setPlanBadgeDismissed() async {
+        do {
+            try await billingStateService.setPlanBadgeDismissed(true)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
     func setPremiumUpgradeBannerDismissed() async throws {
         try await billingStateService.setPremiumUpgradeBannerDismissed(true)
     }
@@ -479,21 +580,18 @@ class DefaultBillingService: BillingService {
             return false
         }
     }
+}
 
-    // MARK: Private Methods
+// MARK: - Private Methods
 
-    /// Reports whether the Premium upgrade path is available: not self-hosted, and the
-    /// `premiumUpgradePath` feature flag is enabled.
+private extension DefaultBillingService {
+    /// Reports whether the Premium upgrade path is available, which requires the environment not
+    /// to be self-hosted.
     ///
     /// - Returns: Whether the Premium upgrade path is available.
     ///
-    private func isEligibleForPremiumUpgradePath() async -> Bool {
-        guard await !isSelfHosted(),
-              await configService.getFeatureFlag(.premiumUpgradePath)
-        else {
-            return false
-        }
-        return true
+    func isEligibleForPremiumUpgradePath() async -> Bool {
+        await !isSelfHosted()
     }
 
     /// Publishes `.syncing`, force-syncs, and publishes whether the sync landed `userId`'s
@@ -507,7 +605,7 @@ class DefaultBillingService: BillingService {
     /// - Parameters:
     ///   - userId: The account whose purchased Premium to check for after the sync.
     ///
-    private func syncAndReport(userId: String) async {
+    func syncAndReport(userId: String) async {
         premiumCheckoutStatusSubject.send(.syncing)
         do {
             try await syncService.fetchSync(forceSync: true)
@@ -516,7 +614,112 @@ class DefaultBillingService: BillingService {
             premiumCheckoutStatusSubject.send(.pending)
             return
         }
-        let hasPremium = await stateService.doesAccountHavePremiumPersonally(userId: userId)
+        let hasPremium = await premiumStatusService.doesAccountHavePremiumPersonally(userId: userId)
         premiumCheckoutStatusSubject.send(hasPremium ? .confirmed : .pending)
+    }
+}
+
+// MARK: - Reverse Premium Trial
+
+extension DefaultBillingService {
+    func isPremiumTrialEndAcknowledged() async -> Bool {
+        do {
+            return try await billingStateService.getPremiumTrialEndAcknowledged(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
+    func isPremiumTrialEndedNoticeVisible() async -> Bool {
+        guard case let .ended(endDate) = await premiumTrialState() else {
+            return false
+        }
+        if await isSelfHosted() {
+            return false
+        }
+        if await isPremiumTrialEndAcknowledged() {
+            return false
+        }
+        let lastDate = Calendar.current.date(
+            byAdding: .day,
+            value: Constants.premiumTrialEndedNoticeDays,
+            to: endDate,
+        ) ?? endDate
+        return timeProvider.presentTime < lastDate
+    }
+
+    func premiumTrialLengthDays() async -> Int? {
+        // The server sets the trial's end date from the account's creation date in UTC.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        guard case let .active(_, endDate) = await premiumTrialState(),
+              let creationDate = try? await stateService.getActiveAccount().profile.creationDate,
+              let days = calendar.dateComponents([.day], from: creationDate, to: endDate).day,
+              days > 0
+        else {
+            return nil
+        }
+        return days
+    }
+
+    func premiumTrialState() async -> PremiumTrialState {
+        if await premiumStatusService.doesAccountHavePremiumBeyondTrial(userId: nil) {
+            return .noTrial
+        }
+        return await premiumStatusService.premiumTrialState(userId: nil)
+    }
+
+    func setPremiumTrialEndAcknowledged() async {
+        do {
+            try await billingStateService.setPremiumTrialEndAcknowledged(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func setPremiumTrialLastDayAlertShown() async {
+        do {
+            try await billingStateService.setPremiumTrialLastDayAlertShown(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func setPremiumTrialWelcomeShown() async {
+        do {
+            try await billingStateService.setPremiumTrialWelcomeShown(true, userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
+    func shouldShowPremiumTrialLastDayAlert() async -> Bool {
+        guard case .active(daysLeft: 1, _) = await premiumTrialState() else {
+            return false
+        }
+        if await isSelfHosted() {
+            return false
+        }
+        do {
+            return try await !billingStateService.getPremiumTrialLastDayAlertShown(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
+    func shouldShowPremiumTrialWelcome() async -> Bool {
+        guard case let .active(daysLeft, _) = await premiumTrialState(),
+              daysLeft > Constants.premiumTrialEndingSoonDaysLeft
+        else {
+            return false
+        }
+        do {
+            return try await !billingStateService.getPremiumTrialWelcomeShown(userId: nil)
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
     }
 }

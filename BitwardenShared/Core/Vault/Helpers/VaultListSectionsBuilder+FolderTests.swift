@@ -334,7 +334,7 @@ class VaultListSectionsBuilderFolderTests: BitwardenTestCase { // swiftlint:disa
             collectionHelper: collectionHelper,
             configService: configService,
             errorReporter: errorReporter,
-            stateService: MockStateService(),
+            premiumStatusService: MockPremiumStatusService.withDefaults(),
             withData: withData,
         )
     }

@@ -52,6 +52,28 @@ class VaultItemManagementMenuViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.effects.last, .archiveItem)
     }
 
+    /// The Premium options aren't labeled as included in the trial without a running trial.
+    @MainActor
+    func test_includedInYourTrial_notShown() throws {
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+    }
+
+    /// The attachments and archive options are labeled as included in the trial while the user's
+    /// reverse Premium trial is running.
+    @MainActor
+    func test_includedInYourTrial_premiumTrial() throws {
+        subject.isPremiumTrialActive = true
+
+        let attachments = try subject.inspect().find(button: Localizations.attachments)
+        XCTAssertNoThrow(try attachments.find(text: Localizations.includedInYourTrial))
+        let archive = try subject.inspect().find(asyncButton: Localizations.archive)
+        XCTAssertNoThrow(try archive.find(text: Localizations.includedInYourTrial))
+        let labels = try subject.inspect().findAll(ViewType.Text.self) { text in
+            try text.string() == Localizations.includedInYourTrial
+        }
+        XCTAssertEqual(labels.count, 2)
+    }
+
     /// Tapping the attachments option dispatches the `.attachments` action.
     @MainActor
     func test_attachmentsOption_tap() throws {

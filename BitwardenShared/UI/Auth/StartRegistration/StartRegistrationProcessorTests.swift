@@ -33,7 +33,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
         configService = MockConfigService()
         coordinator = MockCoordinator<AuthRoute, AuthEvent>()
         delegate = MockStartRegistrationDelegate()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         stateService = MockStateService()
 
@@ -99,7 +99,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     @MainActor
     func test_startRegistration_registrationDisabled_vaultURLNil_skipsCheck() async throws {
         subject.state = .fixture()
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         client.result = .httpSuccess(testData: .nilResponse)
         configService.configMocker.withResult(ServerConfig(
             date: Date(),
@@ -125,7 +125,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     @MainActor
     func test_startRegistration_registrationDisabled_vaultHostMatches() async {
         subject.state = .fixture()
-        stateService.preAuthEnvironmentURLs = EnvironmentURLData(
+        environmentService.getPreAuthURLsReturnValue = EnvironmentURLData(
             webVault: URL(string: "https://vault.example.com"),
         )
         configService.configMocker.withResult(ServerConfig(
@@ -165,7 +165,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     @MainActor
     func test_startRegistration_registrationDisabled_vaultHostMismatch_skipsCheck() async throws {
         subject.state = .fixture()
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
         client.result = .httpSuccess(testData: .nilResponse)
         configService.configMocker.withResult(ServerConfig(
             date: Date(),
@@ -208,7 +208,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     func test_perform_startRegistration_setPreAuthUrls_checkEmail() async throws {
         subject.state = .fixture()
         client.result = .httpSuccess(testData: .nilResponse)
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
 
         await subject.perform(.startRegistration)
 
@@ -236,7 +236,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     func test_perform_startRegistration_setPreAuthUrls_checkEmail_emailWithSpaceAndCapitals() async throws {
         subject.state = .fixture(emailText: "  example@EMAIL.com   ")
         client.result = .httpSuccess(testData: .nilResponse)
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
 
         await subject.perform(.startRegistration)
 
@@ -264,7 +264,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     func test_perform_startRegistration_setPreAuthUrls_checkEmail_noUrls() async throws {
         subject.state = .fixture()
         client.result = .httpSuccess(testData: .nilResponse)
-        stateService.preAuthEnvironmentURLs = nil
+        environmentService.getPreAuthURLsReturnValue = nil
 
         await subject.perform(.startRegistration)
 
@@ -621,7 +621,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(subject.state.region, .selfHosted)
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.environmentSaved))
         XCTAssertEqual(
-            environmentService.setPreAuthEnvironmentURLsData,
+            environmentService.setPreAuthURLsReceivedUrls,
             EnvironmentURLData(base: .example),
         )
     }
@@ -632,7 +632,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
         subject.state.region = .unitedStates
         await subject.didSaveEnvironment(urls: EnvironmentURLData())
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertNil(environmentService.setPreAuthEnvironmentURLsData)
+        XCTAssertNil(environmentService.setPreAuthURLsReceivedUrls)
     }
 
     /// `perform(.appeared)` with no pre-auth URLs defaults the region and URLs to the US environment.
@@ -640,17 +640,17 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     func test_perform_appeared_loadsRegion_noPreAuthUrls() async {
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultUS)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
     }
 
     /// `perform(.appeared)` with EU pre-auth URLs sets the state to the EU region and sets the
     /// environment URLs.
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_europe() async {
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .europe)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultEU)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultEU)
     }
 
     /// `perform(.appeared)` with self-hosted pre-auth URLs sets the state to the self-hosted region
@@ -658,20 +658,20 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_selfHosted() async {
         let urls = EnvironmentURLData(base: .example)
-        stateService.preAuthEnvironmentURLs = urls
+        environmentService.getPreAuthURLsReturnValue = urls
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .selfHosted)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, urls)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, urls)
     }
 
     /// `perform(.appeared)` with US pre-auth URLs sets the state to the US region and sets the
     /// environment URLs.
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_unitedStates() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultUS)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
     }
 
     /// `perform(.appeared)` with US pre-auth URLs sets the state to the US region and sets the
@@ -679,10 +679,10 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     /// Test if isReceiveMarketingToggle is On
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_unitedStates_isReceiveMarketingToggle_on() async {
-        stateService.preAuthEnvironmentURLs = .defaultUS
+        environmentService.getPreAuthURLsReturnValue = .defaultUS
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .unitedStates)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultUS)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
         XCTAssertTrue(subject.state.isReceiveMarketingToggleOn)
     }
 
@@ -691,10 +691,10 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     /// Test if isReceiveMarketingToggle is Off
     @MainActor
     func test_perform_appeared_loadsRegion_withPreAuthUrls_europe_isReceiveMarketingToggle_off() async {
-        stateService.preAuthEnvironmentURLs = .defaultEU
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
         await subject.perform(.appeared)
         XCTAssertEqual(subject.state.region, .europe)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultEU)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultEU)
         XCTAssertFalse(subject.state.isReceiveMarketingToggleOn)
     }
 }

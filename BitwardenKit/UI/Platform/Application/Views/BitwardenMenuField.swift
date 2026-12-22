@@ -62,6 +62,9 @@ public struct BitwardenMenuField<
     /// The options displayed in the menu.
     let options: [T]
 
+    /// Returns the subtitle displayed beneath an option in the menu, or `nil` for none.
+    var optionSubtitle: ((T) -> String?)?
+
     /// The (optional) footer content to display underneath the field.
     var footerContent: FooterContent?
 
@@ -96,13 +99,7 @@ public struct BitwardenMenuField<
     /// The menu that displays the list of options.
     private var menu: some View {
         Menu {
-            Picker(selection: $selection) {
-                ForEach(options, id: \.hashValue) { option in
-                    Text(option.localizedName).tag(option)
-                }
-            } label: {
-                Text("")
-            }
+            menuOptions
 
             if let additionalMenu {
                 additionalMenu
@@ -166,6 +163,39 @@ public struct BitwardenMenuField<
                         alignment: .topLeading,
                     )
                     .offset(x: titleWidth + 4, y: 12)
+            }
+        }
+    }
+
+    /// Whether any option has a subtitle.
+    private var hasOptionSubtitles: Bool {
+        guard let optionSubtitle else { return false }
+        return options.contains { optionSubtitle($0) != nil }
+    }
+
+    /// The options in the menu, as a picker, or as toggles when any option has a subtitle.
+    @ViewBuilder private var menuOptions: some View {
+        if let optionSubtitle, hasOptionSubtitles {
+            ForEach(options, id: \.hashValue) { option in
+                Toggle(
+                    isOn: Binding(
+                        get: { selection == option },
+                        set: { _ in selection = option },
+                    ),
+                ) {
+                    Text(option.localizedName)
+                    if let subtitle = optionSubtitle(option) {
+                        Text(subtitle)
+                    }
+                }
+            }
+        } else {
+            Picker(selection: $selection) {
+                ForEach(options, id: \.hashValue) { option in
+                    Text(option.localizedName).tag(option)
+                }
+            } label: {
+                Text("")
             }
         }
     }
@@ -343,6 +373,19 @@ public struct BitwardenMenuField<
         trailingContent = nil
     }
 
+    // MARK: Modifiers
+
+    /// Displays a subtitle beneath each option the closure returns one for.
+    ///
+    /// - Parameter subtitle: Returns the subtitle for an option, or `nil` for none.
+    /// - Returns: The menu field with option subtitles.
+    ///
+    public func optionSubtitle(_ subtitle: @escaping (T) -> String?) -> Self {
+        var field = self
+        field.optionSubtitle = subtitle
+        return field
+    }
+
     /// The view to display at the footer below the main content.
     @ViewBuilder
     private func footerView() -> some View {
@@ -411,6 +454,19 @@ private enum MenuPreviewOptions: CaseIterable, Menuable {
                 .buttonStyle(.accessory)
             },
         )
+        .padding()
+    }
+    .background(Color(.systemGroupedBackground))
+}
+
+#Preview("Option Subtitle") {
+    Group {
+        BitwardenMenuField(
+            title: "Animals",
+            options: MenuPreviewOptions.allCases,
+            selection: .constant(.dog),
+        )
+        .optionSubtitle { $0 == .bird ? "Included in your trial" : nil }
         .padding()
     }
     .background(Color(.systemGroupedBackground))
