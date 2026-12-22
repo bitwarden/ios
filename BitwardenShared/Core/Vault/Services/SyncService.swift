@@ -297,7 +297,7 @@ class DefaultSyncService: SyncService {
     }
 
     func organizationIdRequiringVaultMigration() async throws -> String? {
-        guard let organizationId = await policyService.getEarliestOrganizationApplyingPolicy(.personalOwnership)
+        guard let organizationId = await policyService.getEarliestOrganizationRequiringItemTransfer()
         else {
             return nil
         }
@@ -433,6 +433,7 @@ class DefaultSyncService: SyncService {
 }
 
 extension DefaultSyncService {
+    // swiftlint:disable:next function_body_length
     func fetchSync(forceSync: Bool, isPeriodic: Bool) async throws {
         let account = try await stateService.getActiveAccount()
         let userId = account.profile.userId

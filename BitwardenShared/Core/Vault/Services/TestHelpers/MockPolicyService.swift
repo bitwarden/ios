@@ -24,7 +24,7 @@ class MockPolicyService: PolicyService {
 
     var fetchTimeoutPolicyValuesResult: Result<SessionTimeoutPolicy?, Error> = .success(nil)
 
-    var getEarliestOrganizationApplyingPolicyResult: [BitwardenShared.PolicyType: String?] = [:] // swiftlint:disable:this identifier_name line_length
+    var getEarliestOrganizationRequiringItemTransferResult: String? // swiftlint:disable:this identifier_name
 
     // swiftlint:disable:next identifier_name
     var getOrganizationUserNotificationBannerDataResult: OrganizationUserNotificationBannerData?
@@ -74,8 +74,8 @@ class MockPolicyService: PolicyService {
         try fetchTimeoutPolicyValuesResult.get()
     }
 
-    func getEarliestOrganizationApplyingPolicy(_ policyType: BitwardenShared.PolicyType) async -> String? {
-        getEarliestOrganizationApplyingPolicyResult[policyType] ?? nil
+    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
+        getEarliestOrganizationRequiringItemTransferResult
     }
 
     func organizationsApplyingPolicyToUser(_ policyType: BitwardenShared.PolicyType) async -> [String] {

@@ -47,15 +47,12 @@ protocol PolicyService: AnyObject {
     ///
     func getRestrictedItemCipherTypes() async -> [CipherType]
 
-    /// Gets the organization ID with the earliest revision date that is applying a policy to the active user.
+    /// Gets the ID of the organization with the earliest revision date whose organization data
+    /// ownership policy prompts the active user to transfer their individual items.
     ///
-    /// For the `.personalOwnership` policy, only organizations that prompt users to transfer their
-    /// individual items (`enableIndividualItemsTransfer`) are considered.
+    /// - Returns: The organization ID, or `nil` if no organization requires the transfer.
     ///
-    /// - Parameter policyType: The policy to check.
-    /// - Returns: The organization ID with the earliest revision date applying the policy, or `nil` if none.
-    ///
-    func getEarliestOrganizationApplyingPolicy(_ policyType: PolicyType) async -> String?
+    func getEarliestOrganizationRequiringItemTransfer() async -> String?
 
     /// Returns the Send restrictions enforced by policy for the active user.
     ///
@@ -453,9 +450,9 @@ extension DefaultPolicyService {
         return [.card]
     }
 
-    func getEarliestOrganizationApplyingPolicy(_ policyType: PolicyType) async -> String? {
-        let policies = await policiesApplyingToUser(policyType) { policy in
-            policyType != .personalOwnership || policy[.enableIndividualItemsTransfer]?.boolValue == true
+    func getEarliestOrganizationRequiringItemTransfer() async -> String? {
+        let policies = await policiesApplyingToUser(.personalOwnership) { policy in
+            policy[.enableIndividualItemsTransfer]?.boolValue == true
         }
         return policies.policyWithEarliestRevisionDate?.organizationId
     }
