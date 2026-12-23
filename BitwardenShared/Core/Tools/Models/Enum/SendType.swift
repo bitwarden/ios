@@ -6,15 +6,17 @@ import BitwardenSdk
 
 /// An enum describing the type of data in a send.
 ///
-public enum SendType: Int, CaseIterable, Codable, Equatable, Identifiable, Menuable, Sendable {
+/// - Note: This is only `Encodable`, for `SendRequestModel.type`. Response models decode it through
+///   `@OpenEnumValue` so that a send type the app doesn't recognize doesn't fail decoding of the
+///   whole response. It's intentionally not `Decodable`, so a bare decode can't bring back the
+///   strict behavior.
+///
+public enum SendType: Int, CaseIterable, Encodable, Equatable, Identifiable, Menuable, Sendable {
     /// The send contains text data.
     case text = 0
 
     /// The send contains an attached file.
     case file = 1
-
-    /// An unknown or unimplemented send type.
-    case unknown = -1
 
     // MARK: Type Properties
 
@@ -26,7 +28,6 @@ public enum SendType: Int, CaseIterable, Codable, Equatable, Identifiable, Menua
         switch self {
         case .text: "SendTextButton"
         case .file: "SendFileButton"
-        case .unknown: ""
         }
     }
 
@@ -38,7 +39,6 @@ public enum SendType: Int, CaseIterable, Codable, Equatable, Identifiable, Menua
         switch self {
         case .text: Localizations.text
         case .file: Localizations.file
-        case .unknown: ""
         }
     }
 
@@ -47,13 +47,6 @@ public enum SendType: Int, CaseIterable, Codable, Equatable, Identifiable, Menua
         switch self {
         case .text: false
         case .file: true
-        case .unknown: false
         }
     }
-}
-
-// MARK: - DefaultValueProvider
-
-extension SendType: DefaultValueProvider {
-    public static var defaultValue: SendType { .unknown }
 }
