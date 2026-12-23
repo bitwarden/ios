@@ -91,6 +91,13 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// certificates (PM-39915).
     static let sdkCipherOperations = FeatureFlag(rawValue: "pm-44389-mobile-sdk-cipher-operations")
 
+    /// Flag to enable/disable routing sync crypto state through the SDK.
+    ///
+    /// When enabled, `SyncService` passes the synced user decryption options and account
+    /// cryptographic state to the SDK's `CryptoSyncHandlerClient`, which persists them, instead of
+    /// the app storing them directly.
+    static let sdkCryptoSyncHandler = FeatureFlag(rawValue: "pm-30377-crypto-sync-handler")
+
     /// Flag to enable/disable SDK-managed PIN unlock.
     ///
     /// When enabled, PIN unlock, enrollment, and validation route through the Bitwarden SDK's
@@ -135,6 +142,7 @@ extension FeatureFlag: @retroactive CaseIterable {
             .passwordPreloginFromSdk,
             .reversePremiumTrial,
             .sdkCipherOperations,
+            .sdkCryptoSyncHandler,
             .sdkManagedPinUnlock,
             .sendControls,
             .vfo1Foundation,
