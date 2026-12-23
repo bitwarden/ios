@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
@@ -8,14 +10,16 @@ import Testing
 import UIKit
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 // MARK: - AttachmentPreviewHelperTests
 
 @MainActor
-struct AttachmentPreviewHelperTests {
+struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
     let appExtensionDelegate: MockAppExtensionDelegate
+    let billingRepository: MockBillingRepository
     let coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>
     let errorReporter: MockErrorReporter
     let vaultRepository: MockVaultRepository
@@ -25,6 +29,8 @@ struct AttachmentPreviewHelperTests {
 
     init() {
         appExtensionDelegate = MockAppExtensionDelegate()
+        billingRepository = MockBillingRepository()
+        billingRepository.isInAppUpgradeAvailableReturnValue = false
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
         errorReporter = MockErrorReporter()
         vaultRepository = MockVaultRepository()
@@ -32,6 +38,7 @@ struct AttachmentPreviewHelperTests {
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),
@@ -65,7 +72,7 @@ struct AttachmentPreviewHelperTests {
         let attachment = AttachmentView.fixture(fileName: "photo.png", size: "11000000", sizeName: "big")
         let cipher = CipherView.loginFixture()
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(coordinator.alertShown.isEmpty)
         #expect(vaultRepository.downloadAttachmentAttachment == nil)
@@ -73,6 +80,7 @@ struct AttachmentPreviewHelperTests {
             Issue.record("Expected a navigation to .attachmentPreview")
             return
         }
+
         #expect(state.attachment == attachment)
         #expect(state.cipher == cipher)
         #expect(state.content == .fileTooLarge)
@@ -86,7 +94,7 @@ struct AttachmentPreviewHelperTests {
         let attachment = AttachmentView.fixture(fileName: "photo.png", size: "11000000", sizeName: nil)
         let cipher = CipherView.loginFixture()
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(vaultRepository.downloadAttachmentAttachment == nil)
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
@@ -103,7 +111,7 @@ struct AttachmentPreviewHelperTests {
         let cipher = CipherView.loginFixture()
         vaultRepository.downloadAttachmentResult = try .success(writeTemporaryImage())
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(coordinator.alertShown.isEmpty)
         #expect(vaultRepository.downloadAttachmentAttachment == attachment)
@@ -118,7 +126,7 @@ struct AttachmentPreviewHelperTests {
         let temporaryUrl = try writeTemporaryImage()
         vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -145,7 +153,7 @@ struct AttachmentPreviewHelperTests {
         let temporaryUrl = try writeTemporaryFile(data: Data("not an image".utf8))
         vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -164,7 +172,7 @@ struct AttachmentPreviewHelperTests {
         let temporaryUrl = try writeTemporaryGif(frameCount: 3)
         vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -186,7 +194,7 @@ struct AttachmentPreviewHelperTests {
         let cipher = CipherView.loginFixture()
         vaultRepository.downloadAttachmentResult = try .success(writeTemporaryGif(frameCount: 1))
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -206,7 +214,7 @@ struct AttachmentPreviewHelperTests {
         let cipher = CipherView.loginFixture()
         vaultRepository.downloadAttachmentResult = try .success(writeTemporaryGif(frameCount: 3))
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -232,7 +240,7 @@ struct AttachmentPreviewHelperTests {
         let temporaryUrl = try writeTemporaryFile(data: data)
         vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -250,7 +258,7 @@ struct AttachmentPreviewHelperTests {
         let attachment = AttachmentView.fixture(fileName: "statement.pdf", size: "10", sizeName: "small")
         let cipher = CipherView.loginFixture()
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         guard case let .attachmentPreview(state) = coordinator.routes.last else {
             Issue.record("Expected a navigation to .attachmentPreview")
@@ -264,6 +272,43 @@ struct AttachmentPreviewHelperTests {
         #expect(coordinator.loadingOverlaysShown.isEmpty)
     }
 
+    /// `showPreview(for:cipher:handleNavigateToPremiumUpgrade:)` shows the Premium-required alert for a
+    /// non-image attachment when the active account lacks Premium, rather than the unsupported state.
+    @Test
+    func showPreview_nonImage_noPremium() async throws {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let attachment = AttachmentView.fixture(fileName: "statement.pdf", size: "10", sizeName: "small")
+        let cipher = CipherView.loginFixture()
+
+        await subject.showPreview(for: attachment, cipher: cipher) {}
+
+        #expect(
+            coordinator.alertShown.last == .attachmentPreviewUnavailable(isInAppUpgradeAvailable: false, action: {}),
+        )
+        #expect(coordinator.routes.isEmpty)
+        #expect(vaultRepository.downloadAttachmentAttachment == nil)
+    }
+
+    /// `showPreview(for:cipher:handleNavigateToPremiumUpgrade:)` downloads and previews the attachment of
+    /// an organization-owned item even if the active account lacks Premium.
+    @Test
+    func showPreview_organizationItem_noPremium() async throws {
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+        let attachment = AttachmentView.fixture(fileName: "photo.webp", size: "10", sizeName: "small")
+        let cipher = CipherView.loginFixture(organizationId: "org-1")
+        vaultRepository.downloadAttachmentResult = try .success(writeTemporaryFile(data: .testWebP))
+
+        await subject.showPreview(for: attachment, cipher: cipher) {}
+
+        guard case let .attachmentPreview(state) = coordinator.routes.last else {
+            Issue.record("Expected a navigation to .attachmentPreview")
+            return
+        }
+        #expect(state.content == .image(.testWebP))
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(vaultRepository.downloadAttachmentAttachment == attachment)
+    }
+
     /// `showPreview(for:cipher:)` doesn't ask for confirmation before showing a large non-image
     /// attachment, since it isn't downloaded when it's previewed.
     @Test
@@ -271,7 +316,7 @@ struct AttachmentPreviewHelperTests {
         let attachment = AttachmentView.fixture(fileName: "archive.zip", size: "11000000", sizeName: "big")
         let cipher = CipherView.loginFixture()
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(coordinator.alertShown.isEmpty)
         #expect(vaultRepository.downloadAttachmentAttachment == nil)
@@ -282,6 +327,34 @@ struct AttachmentPreviewHelperTests {
         #expect(state.content == .unsupportedFileType(fileExtension: "zip"))
     }
 
+    /// `showPreview(for:cipher:)` navigates to the preview screen with `.unsupportedFileType`
+    /// content, carrying the file's extension, for common non-image file types of any size
+    /// without downloading them. A file name without an extension has an empty file extension.
+    @Test(arguments: [
+        ("statement.pdf", "10", "pdf"),
+        ("clip.mp4", "10", "mp4"),
+        ("clip.mp4", "52428800", "mp4"),
+        ("clip.MP4", "10", "MP4"),
+        ("song.mp3", "10", "mp3"),
+        ("notes.txt", "10", "txt"),
+        ("README", "10", ""),
+    ])
+    func showPreview_nonImage_fileExtensions(fileName: String, size: String, fileExtension: String) async throws {
+        let attachment = AttachmentView.fixture(fileName: fileName, size: size, sizeName: "size")
+        let cipher = CipherView.loginFixture()
+
+        await subject.showPreview(for: attachment, cipher: cipher) {}
+
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(vaultRepository.downloadAttachmentAttachment == nil)
+        guard case let .attachmentPreview(state) = coordinator.routes.last else {
+            Issue.record("Expected a navigation to .attachmentPreview")
+            return
+        }
+        #expect(state.content == .unsupportedFileType(fileExtension: fileExtension))
+        #expect(state.temporaryUrl == nil)
+    }
+
     /// `showPreview(for:cipher:)` shows the existing blocking alert and doesn't navigate when the
     /// download returns no url.
     @Test
@@ -290,7 +363,7 @@ struct AttachmentPreviewHelperTests {
         let cipher = CipherView.loginFixture()
         vaultRepository.downloadAttachmentResult = .success(nil)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(coordinator.alertShown.last == .defaultAlert(title: Localizations.unableToDownloadFile))
         #expect(coordinator.routes.isEmpty)
@@ -304,7 +377,7 @@ struct AttachmentPreviewHelperTests {
         let cipher = CipherView.loginFixture()
         vaultRepository.downloadAttachmentResult = .failure(BitwardenTestError.example)
 
-        await subject.showPreview(for: attachment, cipher: cipher)
+        await subject.showPreview(for: attachment, cipher: cipher) {}
 
         #expect(coordinator.alertShown.last == .defaultAlert(title: Localizations.unableToDownloadFile))
         #expect(coordinator.routes.isEmpty)
@@ -320,6 +393,7 @@ struct AttachmentPreviewHelperTests {
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                billingRepository: billingRepository,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),

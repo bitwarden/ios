@@ -145,6 +145,69 @@ struct VaultItemActionHelperTests {
         #expect(!completionCalled)
     }
 
+    /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` shows the attachments unavailable
+    /// alert, titled by whether the in-app upgrade is available, and doesn't navigate when the user
+    /// does not have Premium.
+    @Test(arguments: [(true, Localizations.explorePremium), (false, Localizations.upgradeToPremium)])
+    func showAttachments_noPremium(isInAppUpgradeAvailable: Bool, expectedTitle: String) async throws {
+        var navigatedToPremiumUpgrade = false
+        let cipher = CipherView.loginFixture(id: "123")
+
+        billingRepository.isInAppUpgradeAvailableReturnValue = isInAppUpgradeAvailable
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+
+        await subject.showAttachments(
+            cipher: cipher,
+            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
+        )
+
+        let alert = try #require(coordinator.alertShown.last)
+        #expect(alert.title == Localizations.premiumSubscriptionRequired)
+        #expect(alert.message == Localizations.attachmentsAreAPremiumFeatureDescriptionLong)
+        #expect(coordinator.routes.isEmpty)
+
+        try await alert.tapAction(title: expectedTitle)
+        #expect(navigatedToPremiumUpgrade)
+    }
+
+    /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` navigates to the attachments view for
+    /// an organization-owned item even if the user doesn't have Premium.
+    @Test
+    func showAttachments_organizationItem_noPremium() async {
+        var navigatedToPremiumUpgrade = false
+        let cipher = CipherView.loginFixture(id: "123", organizationId: "org-1")
+
+        vaultRepository.doesActiveAccountHavePremiumResult = false
+
+        await subject.showAttachments(
+            cipher: cipher,
+            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
+        )
+
+        #expect(coordinator.routes.last == .attachments(cipher))
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!navigatedToPremiumUpgrade)
+    }
+
+    /// `showAttachments(cipher:handleNavigateToPremiumUpgrade:)` navigates to the attachments view
+    /// when the user has Premium.
+    @Test
+    func showAttachments_premium() async {
+        var navigatedToPremiumUpgrade = false
+        let cipher = CipherView.loginFixture(id: "123")
+
+        vaultRepository.doesActiveAccountHavePremiumResult = true
+
+        await subject.showAttachments(
+            cipher: cipher,
+            handleNavigateToPremiumUpgrade: { navigatedToPremiumUpgrade = true },
+        )
+
+        #expect(coordinator.routes.last == .attachments(cipher))
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!navigatedToPremiumUpgrade)
+    }
+
     /// `unarchive(cipher:completionHandler:)` shows the confirmation alert and unarchives
     /// the cipher when the user confirms.
     @Test
