@@ -29,6 +29,10 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         type: .masterPassword,
     )
 
+    /// The data for an organization data ownership policy that prompts users to transfer their
+    /// individual items to the organization.
+    let itemTransferEnabledData: [String: AnyCodable] = ["enableIndividualItemsTransfer": .bool(true)]
+
     let policies: [PolicyResponseModel] = [
         .fixture(id: "1"),
         .fixture(id: "2"),
@@ -332,25 +336,27 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         XCTAssertEqual(safePolicy.requireNumbers, false)
     }
 
-    // MARK: - getEarliestOrganizationApplyingPolicy Tests
+    // MARK: - getEarliestOrganizationRequiringItemTransfer Tests
 
-    /// `getEarliestOrganizationApplyingPolicy()` returns nil when no policies apply.
-    func test_getEarliestOrganizationApplyingPolicy_noPolicies() async {
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns nil when no policies apply.
+    func test_getEarliestOrganizationRequiringItemTransfer_noPolicies() async {
         stateService.activeAccount = .fixture()
         organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture()])
         policyDataStore.fetchPoliciesResult = .success([])
 
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
 
         XCTAssertNil(organizationId)
     }
 
-    /// `getEarliestOrganizationApplyingPolicy()` returns the organization ID when a single policy applies.
-    func test_getEarliestOrganizationApplyingPolicy_singlePolicy() async {
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns the organization ID when a single
+    /// organization requires the transfer.
+    func test_getEarliestOrganizationRequiringItemTransfer_singlePolicy() async {
         stateService.activeAccount = .fixture()
         organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture(id: "org-1")])
         policyDataStore.fetchPoliciesResult = .success([
             .fixture(
+                data: itemTransferEnabledData,
                 id: "policy-1",
                 organizationId: "org-1",
                 revisionDate: Date(year: 2024, month: 1, day: 15),
@@ -358,118 +364,54 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
             ),
         ])
 
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
 
         XCTAssertEqual(organizationId, "org-1")
     }
 
-    /// `getEarliestOrganizationApplyingPolicy()` returns the organization with the earliest revision date.
-    func test_getEarliestOrganizationApplyingPolicy_multipleOrganizations_earliestFirst() async {
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns nil when the organization doesn't
+    /// prompt users to transfer their individual items.
+    func test_getEarliestOrganizationRequiringItemTransfer_itemTransferDisabled() async {
         stateService.activeAccount = .fixture()
-        organizationService.fetchAllOrganizationsUserIdResult = .success([
-            .fixture(id: "org-1"),
-            .fixture(id: "org-2"),
-            .fixture(id: "org-3"),
-        ])
+        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture(id: "org-1")])
         policyDataStore.fetchPoliciesResult = .success([
             .fixture(
+                data: ["enableIndividualItemsTransfer": .bool(false)],
                 id: "policy-1",
                 organizationId: "org-1",
-                revisionDate: Date(year: 2024, month: 3, day: 15),
-                type: .personalOwnership,
-            ),
-            .fixture(
-                id: "policy-2",
-                organizationId: "org-2",
-                revisionDate: Date(year: 2024, month: 1, day: 10), // Earliest
-                type: .personalOwnership,
-            ),
-            .fixture(
-                id: "policy-3",
-                organizationId: "org-3",
-                revisionDate: Date(year: 2024, month: 2, day: 20),
+                revisionDate: Date(year: 2024, month: 1, day: 15),
                 type: .personalOwnership,
             ),
         ])
 
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
-
-        XCTAssertEqual(organizationId, "org-2")
-    }
-
-    /// `getEarliestOrganizationApplyingPolicy()` handles policies with nil revision dates.
-    func test_getEarliestOrganizationApplyingPolicy_nilRevisionDates() async {
-        stateService.activeAccount = .fixture()
-        organizationService.fetchAllOrganizationsUserIdResult = .success([
-            .fixture(id: "org-1"),
-            .fixture(id: "org-2"),
-        ])
-        policyDataStore.fetchPoliciesResult = .success([
-            .fixture(
-                id: "policy-1",
-                organizationId: "org-1",
-                revisionDate: nil, // nil revision date should be treated as distant future
-                type: .personalOwnership,
-            ),
-            .fixture(
-                id: "policy-2",
-                organizationId: "org-2",
-                revisionDate: Date(year: 2024, month: 1, day: 10),
-                type: .personalOwnership,
-            ),
-        ])
-
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
-
-        XCTAssertEqual(organizationId, "org-2")
-    }
-
-    /// `getEarliestOrganizationApplyingPolicy()` returns an organization when all policies have nil revision dates.
-    func test_getEarliestOrganizationApplyingPolicy_allNilRevisionDates() async {
-        stateService.activeAccount = .fixture()
-        organizationService.fetchAllOrganizationsUserIdResult = .success([
-            .fixture(id: "org-1"),
-            .fixture(id: "org-2"),
-            .fixture(id: "org-3"),
-        ])
-        policyDataStore.fetchPoliciesResult = .success([
-            .fixture(
-                id: "policy-1",
-                organizationId: "org-1",
-                revisionDate: nil,
-                type: .personalOwnership,
-            ),
-            .fixture(
-                id: "policy-2",
-                organizationId: "org-2",
-                revisionDate: nil,
-                type: .personalOwnership,
-            ),
-            .fixture(
-                id: "policy-3",
-                organizationId: "org-3",
-                revisionDate: nil,
-                type: .personalOwnership,
-            ),
-        ])
-
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
-
-        // When all policies have nil revisionDate (treated as distantFuture), any organization is acceptable
-        XCTAssertNotNil(organizationId)
-    }
-
-    /// `getEarliestOrganizationApplyingPolicy()` returns nil when no active account.
-    func test_getEarliestOrganizationApplyingPolicy_noActiveAccount() async {
-        stateService.activeAccount = nil
-
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
 
         XCTAssertNil(organizationId)
     }
 
-    /// `getEarliestOrganizationApplyingPolicy()` only considers policies of the specified type.
-    func test_getEarliestOrganizationApplyingPolicy_onlyMatchingPolicyType() async {
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns nil when the policy has no data
+    /// indicating that users should transfer their individual items.
+    func test_getEarliestOrganizationRequiringItemTransfer_itemTransferMissing() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture(id: "org-1")])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: nil,
+                id: "policy-1",
+                organizationId: "org-1",
+                revisionDate: Date(year: 2024, month: 1, day: 15),
+                type: .personalOwnership,
+            ),
+        ])
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        XCTAssertNil(organizationId)
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` skips personal ownership policies that don't
+    /// prompt users to transfer their individual items, even if they have an earlier revision date.
+    func test_getEarliestOrganizationRequiringItemTransfer_skipsItemTransferDisabled() async {
         stateService.activeAccount = .fixture()
         organizationService.fetchAllOrganizationsUserIdResult = .success([
             .fixture(id: "org-1"),
@@ -477,12 +419,14 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
         ])
         policyDataStore.fetchPoliciesResult = .success([
             .fixture(
+                data: ["enableIndividualItemsTransfer": .bool(false)],
                 id: "policy-1",
                 organizationId: "org-1",
-                revisionDate: Date(year: 2024, month: 1, day: 1), // Earlier but wrong type
-                type: .twoFactorAuthentication,
+                revisionDate: Date(year: 2024, month: 1, day: 1),
+                type: .personalOwnership,
             ),
             .fixture(
+                data: itemTransferEnabledData,
                 id: "policy-2",
                 organizationId: "org-2",
                 revisionDate: Date(year: 2024, month: 6, day: 15),
@@ -490,7 +434,170 @@ class PolicyServiceTests: BitwardenTestCase { // swiftlint:disable:this type_bod
             ),
         ])
 
-        let organizationId = await subject.getEarliestOrganizationApplyingPolicy(.personalOwnership)
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        XCTAssertEqual(organizationId, "org-2")
+    }
+
+    /// `policyAppliesToUser(_:)` still applies the personal ownership policy when the organization
+    /// doesn't prompt users to transfer their individual items.
+    func test_policyAppliesToUser_personalOwnership_itemTransferDisabled() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([.fixture(id: "org-1")])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: ["enableIndividualItemsTransfer": .bool(false)],
+                organizationId: "org-1",
+                type: .personalOwnership,
+            ),
+        ])
+
+        let policyApplies = await subject.policyAppliesToUser(.personalOwnership)
+
+        XCTAssertTrue(policyApplies)
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns the organization with the earliest
+    /// revision date.
+    func test_getEarliestOrganizationRequiringItemTransfer_multipleOrganizations_earliestFirst() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-1"),
+            .fixture(id: "org-2"),
+            .fixture(id: "org-3"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-1",
+                organizationId: "org-1",
+                revisionDate: Date(year: 2024, month: 3, day: 15),
+                type: .personalOwnership,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-2",
+                organizationId: "org-2",
+                revisionDate: Date(year: 2024, month: 1, day: 10), // Earliest
+                type: .personalOwnership,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-3",
+                organizationId: "org-3",
+                revisionDate: Date(year: 2024, month: 2, day: 20),
+                type: .personalOwnership,
+            ),
+        ])
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        XCTAssertEqual(organizationId, "org-2")
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` handles policies with nil revision dates.
+    func test_getEarliestOrganizationRequiringItemTransfer_nilRevisionDates() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-1"),
+            .fixture(id: "org-2"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-1",
+                organizationId: "org-1",
+                revisionDate: nil, // nil revision date should be treated as distant future
+                type: .personalOwnership,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-2",
+                organizationId: "org-2",
+                revisionDate: Date(year: 2024, month: 1, day: 10),
+                type: .personalOwnership,
+            ),
+        ])
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        XCTAssertEqual(organizationId, "org-2")
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns an organization when all policies
+    /// have nil revision dates.
+    func test_getEarliestOrganizationRequiringItemTransfer_allNilRevisionDates() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-1"),
+            .fixture(id: "org-2"),
+            .fixture(id: "org-3"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-1",
+                organizationId: "org-1",
+                revisionDate: nil,
+                type: .personalOwnership,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-2",
+                organizationId: "org-2",
+                revisionDate: nil,
+                type: .personalOwnership,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-3",
+                organizationId: "org-3",
+                revisionDate: nil,
+                type: .personalOwnership,
+            ),
+        ])
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        // When all policies have nil revisionDate (treated as distantFuture), any organization is acceptable
+        XCTAssertNotNil(organizationId)
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` returns nil when no active account.
+    func test_getEarliestOrganizationRequiringItemTransfer_noActiveAccount() async {
+        stateService.activeAccount = nil
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
+
+        XCTAssertNil(organizationId)
+    }
+
+    /// `getEarliestOrganizationRequiringItemTransfer()` ignores policies of other types, even
+    /// if they have an earlier revision date and the transfer option enabled.
+    func test_getEarliestOrganizationRequiringItemTransfer_ignoresOtherPolicyTypes() async {
+        stateService.activeAccount = .fixture()
+        organizationService.fetchAllOrganizationsUserIdResult = .success([
+            .fixture(id: "org-1"),
+            .fixture(id: "org-2"),
+        ])
+        policyDataStore.fetchPoliciesResult = .success([
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-1",
+                organizationId: "org-1",
+                revisionDate: Date(year: 2024, month: 1, day: 1), // Earlier but wrong type
+                type: .twoFactorAuthentication,
+            ),
+            .fixture(
+                data: itemTransferEnabledData,
+                id: "policy-2",
+                organizationId: "org-2",
+                revisionDate: Date(year: 2024, month: 6, day: 15),
+                type: .personalOwnership,
+            ),
+        ])
+
+        let organizationId = await subject.getEarliestOrganizationRequiringItemTransfer()
 
         XCTAssertEqual(organizationId, "org-2")
     }
