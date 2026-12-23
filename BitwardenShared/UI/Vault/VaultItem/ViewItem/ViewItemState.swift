@@ -2,12 +2,16 @@ import BitwardenKit
 import BitwardenResources
 @preconcurrency import BitwardenSdk
 import Foundation
+import UIKit
 
 // MARK: - ViewItemState
 
 /// The state of a `ViewItemProcessor`.
 struct ViewItemState: Equatable, Sendable {
     // MARK: Properties
+
+    /// The decoded images of the cipher's image attachments, keyed by attachment ID.
+    var attachmentImages: [String: UIImage] = [:]
 
     /// A flag indicating if the current cipher can be cloned.
     var canClone: Bool {
