@@ -52,6 +52,31 @@
         <string>Rhaid i'r cyfrinair meistr fod o leiaf %d nod o hyd.</string>
       </dict>
     </dict>
+    <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
+    <key>PremiumTrialXDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@PremiumTrialDaysLeft@</string>
+      <key>PremiumTrialDaysLeft</key>
+      <dict>
+        <key>zero</key>
+        <string>Premium trial · %d days left</string>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Premium trial · %d day left</string>
+        <key>two</key>
+        <string>Premium trial · %d days left</string>
+        <key>few</key>
+        <string>Premium trial · %d days left</string>
+        <key>many</key>
+        <string>Premium trial · %d days left</string>
+        <key>other</key>
+        <string>Premium trial · %d days left</string>
+      </dict>
+    </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
     <key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
     <dict>
@@ -75,6 +100,31 @@
         <string>Mae'r cyfrinair hwn wedi bod yn agored %d o weithiau mewn toriadau data.</string>
         <key>other</key>
         <string>Mae'r cyfrinair hwn wedi bod yn agored %d o weithiau mewn toriadau data.</string>
+      </dict>
+    </dict>
+    <!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
+    <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+      <key>WeveUnlockedPremiumForYourFirstDays</key>
+      <dict>
+        <key>zero</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>We’ve unlocked Premium for your first %d day.</string>
+        <key>two</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
+        <key>few</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
+        <key>many</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
+        <key>other</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -125,6 +175,31 @@
         <string>%d diwrnod</string>
         <key>other</key>
         <string>%d diwrnod</string>
+      </dict>
+    </dict>
+    <!-- The number of days left in a Premium trial. -->
+    <key>XDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@DaysLeft@</string>
+      <key>DaysLeft</key>
+      <dict>
+        <key>zero</key>
+        <string>%d days left</string>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>%d day left</string>
+        <key>two</key>
+        <string>%d days left</string>
+        <key>few</key>
+        <string>%d days left</string>
+        <key>many</key>
+        <string>%d days left</string>
+        <key>other</key>
+        <string>%d days left</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -302,29 +377,54 @@
         <string>Mae gennych gyfnod gras o %1$d diwrnod o ddyddiad dod i ben eich tanysgrifiad.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Bydd eich gosodiadau PIN yn cael eu hailosod os byddwch byth yn allgofnodi'n llwyr o'r cymhwysiad.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>zero</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>two</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>few</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>many</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
         <key>other</key>
-        <string>Rhaid i'ch PIN fod o leiaf %d nod.</string>
+        <string>Your PIN must be at least %d digits.</string>
+      </dict>
+    </dict>
+    <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
+    <key>YourPremiumTrialEndsInXDays</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@YourPremiumTrialEndsInDays@</string>
+      <key>YourPremiumTrialEndsInDays</key>
+      <dict>
+        <key>zero</key>
+        <string>Your Premium trial ends in %d days</string>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Your Premium trial ends in %d day</string>
+        <key>two</key>
+        <string>Your Premium trial ends in %d days</string>
+        <key>few</key>
+        <string>Your Premium trial ends in %d days</string>
+        <key>many</key>
+        <string>Your Premium trial ends in %d days</string>
+        <key>other</key>
+        <string>Your Premium trial ends in %d days</string>
       </dict>
     </dict>
   </dict>

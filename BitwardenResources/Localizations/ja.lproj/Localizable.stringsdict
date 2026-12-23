@@ -32,6 +32,21 @@
         <string>マスターパスワードは、少なくとも %d 文字以上で設定してください。</string>
       </dict>
     </dict>
+    <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
+    <key>PremiumTrialXDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@PremiumTrialDaysLeft@</string>
+      <key>PremiumTrialDaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>other</key>
+        <string>プレミアムトライアル · 残り%d日</string>
+      </dict>
+    </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
     <key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
     <dict>
@@ -45,6 +60,21 @@
         <string>d</string>
         <key>other</key>
         <string>このパスワードはデータ漏洩で %d 回公開されています。</string>
+      </dict>
+    </dict>
+    <!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
+    <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ カードは必要ありません。終了後は自動で無料プランに切り替わり、いつでもアップグレードしてプレミアム機能を利用できます。</string>
+      <key>WeveUnlockedPremiumForYourFirstDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>other</key>
+        <string>最初の %d 日間はプレミアム機能を利用できます。</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -75,6 +105,21 @@
         <string>d</string>
         <key>other</key>
         <string>%d 日</string>
+      </dict>
+    </dict>
+    <!-- The number of days left in a Premium trial. -->
+    <key>XDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@DaysLeft@</string>
+      <key>DaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>other</key>
+        <string>残り%d日</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -182,19 +227,34 @@
         <string>サブスクリプションの有効期限から %1$d 日間の猶予期間があります。</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ アプリから完全にログアウトすると、PIN 設定はリセットされます。</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ アプリから完全にログアウトすると、PIN 設定はリセットされます。</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>other</key>
-        <string>PINは少なくとも %d 文字以上でなければなりません。</string>
+        <string>PIN は少なくとも %d 桁でなければなりません。</string>
+      </dict>
+    </dict>
+    <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
+    <key>YourPremiumTrialEndsInXDays</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@YourPremiumTrialEndsInDays@</string>
+      <key>YourPremiumTrialEndsInDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>other</key>
+        <string>Your Premium trial ends in %d days</string>
       </dict>
     </dict>
   </dict>

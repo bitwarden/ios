@@ -36,6 +36,23 @@
         <string>O contrasinal mestre debe ter polo menos %d caracteres de longo.</string>
       </dict>
     </dict>
+    <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
+    <key>PremiumTrialXDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@PremiumTrialDaysLeft@</string>
+      <key>PremiumTrialDaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Premium trial · %d day left</string>
+        <key>other</key>
+        <string>Premium trial · %d days left</string>
+      </dict>
+    </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
     <key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
     <dict>
@@ -51,6 +68,23 @@
         <string>Este contrasinal foi exposto %d vez en violacións de datos.</string>
         <key>other</key>
         <string>Este contrasinal foi exposto %d veces en violacións de datos.</string>
+      </dict>
+    </dict>
+    <!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
+    <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+      <key>WeveUnlockedPremiumForYourFirstDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>We’ve unlocked Premium for your first %d day.</string>
+        <key>other</key>
+        <string>We’ve unlocked Premium for your first %d days.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -85,6 +119,23 @@
         <string>%d día</string>
         <key>other</key>
         <string>%d días</string>
+      </dict>
+    </dict>
+    <!-- The number of days left in a Premium trial. -->
+    <key>XDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@DaysLeft@</string>
+      <key>DaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>%d day left</string>
+        <key>other</key>
+        <string>%d days left</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -206,21 +257,38 @@
         <string>Tes un período de carencia de %1$d días desde a data de caducidade da túa subscrición.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Os axustes do teu PIN restableceranse se pechas sesión por completo na aplicación.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>O teu PIN debe ter polo menos %d carácter.</string>
+        <string>Your PIN must be at least %d digit.</string>
         <key>other</key>
-        <string>O teu PIN debe ter polo menos %d caracteres.</string>
+        <string>Your PIN must be at least %d digits.</string>
+      </dict>
+    </dict>
+    <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
+    <key>YourPremiumTrialEndsInXDays</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@YourPremiumTrialEndsInDays@</string>
+      <key>YourPremiumTrialEndsInDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Your Premium trial ends in %d day</string>
+        <key>other</key>
+        <string>Your Premium trial ends in %d days</string>
       </dict>
     </dict>
   </dict>
