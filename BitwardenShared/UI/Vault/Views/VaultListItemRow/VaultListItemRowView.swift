@@ -125,6 +125,20 @@ struct VaultListItemRowView: View {
         return cipherItem.applicableMoreOptionsActionKinds(hasPremium: store.state.hasPremium)
     }
 
+    // MARK: - Private Methods
+
+    /// Returns the name to display in the row, with any leading and trailing whitespace removed.
+    ///
+    /// Surrounding whitespace isn't meaningful in a list row, and leaving it in causes the name to
+    /// render misaligned with the other rows (e.g. `"Name "` appears as `" Name"`).
+    ///
+    /// - Parameter name: The name of the item to display.
+    /// - Returns: The name with leading and trailing whitespace and newlines removed.
+    ///
+    private func displayName(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     // MARK: - Private Views
 
     /// The label content for a cipher row, excluding the more-options button.
@@ -132,7 +146,7 @@ struct VaultListItemRowView: View {
     private func cipherRowLabel(_ cipherItem: CipherListView) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(cipherItem.name)
+                Text(displayName(cipherItem.name))
                     .styleGuide(.body)
                     .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
                     .lineLimit(1)
@@ -185,7 +199,7 @@ struct VaultListItemRowView: View {
     @ViewBuilder
     private func groupRowLabel(_ group: VaultListGroup, _ count: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(group.name)
+            Text(displayName(group.name))
                 .styleGuide(.body)
                 .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
                 .accessibilityIdentifier("GroupNameLabel")
@@ -227,7 +241,7 @@ struct VaultListItemRowView: View {
         _ model: VaultListTOTP,
     ) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(name)
+            Text(displayName(name))
                 .styleGuide(.body)
                 .lineLimit(1)
                 .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
