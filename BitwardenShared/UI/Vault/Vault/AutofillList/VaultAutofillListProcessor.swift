@@ -29,6 +29,7 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
         & HasPasteboardService
         & HasPolicyService
         & HasSearchProcessorMediatorFactory
+        & HasSettingsService
         & HasStateService
         & HasSyncService
         & HasTOTPExpirationManagerFactory
@@ -101,6 +102,11 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator,
             services: services,
+            cipherMatchingHelper: DefaultCipherMatchingHelper(
+                configService: services.configService,
+                settingsService: services.settingsService,
+                stateService: services.stateService,
+            ),
         )
         self.coordinator = coordinator
         self.services = services
@@ -538,7 +544,14 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 }
                 await handleCipherForTextAutofill(cipher: cipher)
             } else {
-                await autofillHelper.handleCipherForAutofill(cipherListView: cipher) { [weak self] toastText in
+                let isPasswordMode = autofillListMode == .passwords
+                let isCombinedMode = autofillListMode == .combinedMultipleSections
+                let canSaveWebsite = credentialProviderExtensionDelegate != nil
+                    && (isPasswordMode || isCombinedMode)
+                await autofillHelper.handleCipherForAutofill(
+                    cipherListView: cipher,
+                    offerSaveForURI: canSaveWebsite ? appExtensionDelegate?.uri : nil,
+                ) { [weak self] toastText in
                     self?.state.toast = Toast(title: toastText)
                 }
             }
