@@ -80,6 +80,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
     var learnGeneratorActionCardStatus: AccountSetupProgress?
     var learnNewLoginActionCardStatus: AccountSetupProgress?
     var loginRequest: LoginRequestNotification?
+    var logoutAccountError: Error?
+    var logoutAccountNextActiveAccount: Account?
     var logoutAccountUserInitiated = false
     var getAccountCryptographicStateError: Error?
     // swiftlint:disable:next identifier_name
@@ -207,6 +209,8 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         accounts?.removeAll(where: { account in
             account == activeAccount
         })
+        // Deleting the active account makes the next account active.
+        activeAccount = accounts?.first
     }
 
     func getAccessTokenExpirationDate(userId: String) async -> Date? {
@@ -530,6 +534,10 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         let userId = try unwrapUserId(userId)
         accountsLoggedOut.append(userId)
         logoutAccountUserInitiated = userInitiated
+        if let logoutAccountNextActiveAccount {
+            activeAccount = logoutAccountNextActiveAccount
+        }
+        if let logoutAccountError { throw logoutAccountError }
     }
 
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {

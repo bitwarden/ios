@@ -1303,6 +1303,31 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
+    /// `handleAndRoute(_ :)` keeps the active account without switching when the logged out
+    ///     account ID matches the account that is still active.
+    func test_handleAndRoute_didLogout_userInitiated_activeAccountUnchanged() async {
+        let active = Account.fixture()
+        authRepository.activeAccount = active
+        stateService.activeAccount = active
+        stateService.accounts = [active]
+        stateService.isAuthenticated[active.profile.userId] = true
+
+        let route = await subject.handleAndRoute(
+            .didLogout(userId: active.profile.userId, userInitiated: true),
+        )
+
+        XCTAssertNil(authRepository.setActiveAccountId)
+        XCTAssertEqual(
+            route,
+            .vaultUnlock(
+                active,
+                animated: false,
+                attemptAutomaticBiometricUnlock: true,
+                didSwitchAccountAutomatically: false,
+            ),
+        )
+    }
+
     /// `handleAndRoute(_ :)` redirects `.didStart` to `.vaultUnlock`
     ///     when there are only locked accounts.
     func test_handleAndRoute_didStart_alternateAccount() async {
