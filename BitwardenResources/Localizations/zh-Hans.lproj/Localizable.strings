@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "证书已过期。";
 "TheCertificateFileIsInvalidOrCorrupted" = "证书文件无效或损坏。";
 "TheCertificatePasswordIsIncorrect" = "证书密码不正确。";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "此证书无法用于客户端身份验证。";
 "CertificateUsedForClientAuthentication" = "用于客户端身份验证的证书。";
 "ClientCertificateMtls" = "客户端证书 (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "别名为「%1$@」的证书已存在。要替换它吗？";
@@ -1351,11 +1353,11 @@
 /* Title of the Premium trial row and screen after the trial has ended. */
 "PremiumTrialHasEnded" = "高级版试用已结束";
 /* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
-"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "立即升级以继续使用您喜爱的高级版功能。如果暂不升级，您将降级为免费版方案。";
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "立即升级以继续使用您喜爱的高级版功能。如果选择不升级，您将降级为免费版方案。";
 /* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
 "XPerMonthCancelAnytime" = "%1$@ / 月，随时可取消。";
 /* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
-"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "试用结束后，您将切换到免费版方案。如需继续使用高级版，请在 Bitwarden 网页 App 中升级。";
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "试用结束后，您将切换到免费版方案。要保留高级版，请在 Bitwarden 网页 App 中升级。";
 /* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
 "TrialEnded" = "试用已结束";
 /* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */

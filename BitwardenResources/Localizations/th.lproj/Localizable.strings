@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "ใบรับรองหมดอายุแล้ว";
 "TheCertificateFileIsInvalidOrCorrupted" = "ไฟล์ใบรับรองไม่ถูกต้องหรือเสียหาย";
 "TheCertificatePasswordIsIncorrect" = "รหัสผ่านใบรับรองไม่ถูกต้อง";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "ใบรับรองที่ใช้สำหรับการยืนยันตัวตนไคลเอ็นต์";
 "ClientCertificateMtls" = "ใบรับรองไคลเอ็นต์ (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "มีใบรับรองที่มีชื่อแทน \"%1$@\" อยู่แล้ว คุณต้องการแทนที่หรือไม่?";

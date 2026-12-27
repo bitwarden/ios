@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Sertifikatın müddəti bitib.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Sertifikat faylı yararsızdır və ya zədəlidir.";
 "TheCertificatePasswordIsIncorrect" = "Sertifikat parolu yanlışdır.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "Bu sertifikat, istəkçi kimlik doğrulaması üçün istifadə oluna bilməz.";
 "CertificateUsedForClientAuthentication" = "İstəkçi kimlik doğrulaması üçün istifadə olunan sertifikat.";
 "ClientCertificateMtls" = "İstəkçi sertifikatı (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" təxəllüslü bir sertifikat artıq mövcuddur. Onu əvəz etmək istəyirsiniz?";

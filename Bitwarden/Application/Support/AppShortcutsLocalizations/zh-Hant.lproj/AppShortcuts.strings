@@ -21,14 +21,14 @@
 "Erase all ${applicationName} sessions" = "清除所有 ${applicationName} 會話";
 "Exit every ${applicationName} account" = "退出每個 ${applicationName} 帳戶";
 "Open password generator using ${applicationName}" = "使用 ${applicationName} 開啟密碼產生器";
-"Launch ${applicationName} password creator" = "啟動 ${applicationName} 密碼創建工具";
+"Launch ${applicationName} password creator" = "啟動 ${applicationName} 密碼建立工具";
 "Show the ${applicationName} generator" = "顯示 ${applicationName} 產生器";
 "Access password maker in ${applicationName}" = "在 ${applicationName} 中存取密碼製作工具";
 "${applicationName}, open generator tool" = "${applicationName}，開啟產生器工具";
 "Go to password generator in ${applicationName}" = "前往 ${applicationName} 的密碼產生器";
 "Start ${applicationName} password builder" = "啟動 ${applicationName} 密碼建構器";
 "Open up the ${applicationName} generator" = "開啟 ${applicationName} 產生器";
-"Load the password creator in ${applicationName}" = "載入 ${applicationName} 密碼創建工具";
+"Load the password creator in ${applicationName}" = "載入 ${applicationName} 密碼建立工具";
 "Take me to ${applicationName}'s generator" = "帶我前往 ${applicationName} 的產生器";
 "Begin generating passwords with ${applicationName}" = "開始使用 ${applicationName} 產生密碼";
 "Generate passphrase using ${applicationName}" = "使用 ${applicationName} 生成通行短語";

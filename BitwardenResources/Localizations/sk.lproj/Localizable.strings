@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Platnosť certifikátu vypršala.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Certifikát je neplatný alebo poškodený.";
 "TheCertificatePasswordIsIncorrect" = "Heslo certifikátu je nesprávne.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "Tento certifikát nie je možné použiť na overenie identity klienta.";
 "CertificateUsedForClientAuthentication" = "Certifikát používaný na overenie klienta.";
 "ClientCertificateMtls" = "Klientský certifikát (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Certifikát s aliasom \"%1$@\" už existuje. Chcete ho nahradiť?";

@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "A tanúsítvány lejárt.";
 "TheCertificateFileIsInvalidOrCorrupted" = "A tanúsítvány fájl érvénytelen vagy sérült.";
 "TheCertificatePasswordIsIncorrect" = "A tanúsítvány jelszó helytelen.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Az ügyfél hitelesítéshez használt tanúsítvány.";
 "ClientCertificateMtls" = "Ügyfél tanúsítvány (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Már létezik \"%1$@\" álnevű tanúsítvány. Lecserélésre kerüljön?";

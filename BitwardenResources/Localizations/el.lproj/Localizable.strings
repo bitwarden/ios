@@ -8,12 +8,12 @@
 "Copy" = "Αντιγραφή";
 "CopyLicenseNumber" = "Αντιγραφή αριθμού άδειας";
 "CopyPassportNumber" = "Αντιγραφή αριθμού διαβατηρίου";
-"CopyPassphrase" = "Copy passphrase";
+"CopyPassphrase" = "Αντιγραφή φράσης πρόσβασης";
 "CopyPassword" = "Αντιγραφή κωδικού";
 "CopyUsername" = "Αντιγραφή ονόματος χρήστη";
-"UseThisPassphrase" = "Use this passphrase";
-"UseThisPassword" = "Use this password";
-"UseThisUsername" = "Use this username";
+"UseThisPassphrase" = "Χρήση αυτής της φράσης πρόσβασης";
+"UseThisPassword" = "Χρήση αυτού του κωδικού πρόσβασης";
+"UseThisUsername" = "Χρήση αυτού του ονόματος χρήστη";
 "Delete" = "Διαγραφή";
 "DeleteAll" = "Διαγραφή όλων";
 "Deleting" = "Διαγραφή…";
@@ -31,7 +31,7 @@
 "Folders" = "Φάκελοι";
 "FolderUpdated" = "Ο φάκελος ενημερώθηκε";
 "MyFolder" = "Ο φάκελός μου";
-"MyFolders" = "My folders";
+"MyFolders" = "Οι φάκελοί μου";
 "InternetConnectionRequiredMessage" = "Συνδεθείτε στο διαδίκτυο πριν συνεχίσετε.";
 "InternetConnectionRequiredTitle" = "Απαιτείται σύνδεση στο διαδίκτυο";
 "InvalidMasterPassword" = "Μη έγκυρος κύριος κωδικός. Δοκιμάστε ξανά.";
@@ -265,11 +265,11 @@
 /* Section header and screen title for viewing/managing a cipher's collections. */
 "Collections" = "Συλλογές";
 /* Section header and screen title for viewing/managing a cipher's shared folders. */
-"SharedFolders" = "Shared folders";
+"SharedFolders" = "Κοινόχρηστοι φάκελοι";
 /* Empty state message shown when a collection has no items. */
 "NoItemsCollection" = "Δεν υπάρχουν αντικείμενα σε αυτή τη συλλογή";
 /* Empty state message shown when a shared folder has no items. */
-"ThereAreNoItemsInThisSharedFolder" = "There are no items in this shared folder";
+"ThereAreNoItemsInThisSharedFolder" = "Δεν υπάρχουν στοιχεία σε αυτόν τον κοινόχρηστο φάκελο";
 "NoItemsFolder" = "Δεν υπάρχουν αντικείμενα σε αυτόν τον φάκελο";
 "NoItemsTrash" = "Δεν υπάρχουν αντικείμενα στον κάδο απορριμμάτων.";
 "FaceID" = "Face ID";
@@ -310,7 +310,7 @@
 "NoEmailAddressesEntered" = "Δεν εισήχθησαν διευθύνσεις email";
 "EnterAtLeastOneValidEmailToShareSend" = "Εισάγετε τουλάχιστον μία έγκυρη διεύθυνση email για να μοιραστείτε αυτό το Send.";
 "OneOrMoreEmailAddressesIncorrect" = "Μία ή περισσότερες διευθύνσεις email είναι λανθασμένες. Παρακαλώ ελέγξτε και δοκιμάστε ξανά.";
-"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Only include the following domains: %1$@. Please review and try again.";
+"OnlyIncludeTheFollowingDomainsDescriptionLong" = "Συμπεριλάβετε μόνο τους ακόλουθους τομείς: %1$@. Ελέγξτε και προσπαθήστε ξανά.";
 "Cards" = "Κάρτες";
 "Identities" = "Ταυτότητες";
 "Logins" = "Συνδέσεις";
@@ -329,22 +329,22 @@
 /* Empty state message on the Collections screen shown when a user has no collections. */
 "NoCollectionsToList" = "Δεν υπάρχουν επιλογές στη λίστα.";
 /* Empty state message on the Shared folders screen shown when a user has no shared folders. */
-"ThereAreNoSharedFoldersToList" = "There are no shared folders to list.";
+"ThereAreNoSharedFoldersToList" = "Δεν υπάρχουν κοινόχρηστοι φάκελοι για εμφάνιση.";
 "MovedItemToOrg" = "%1$@ μετακινήθηκε στο %2$@.";
 /* Alert message shown when saving an item with no collection selected. */
 "SelectOneCollection" = "Πρέπει να επιλέξετε τουλάχιστον μία συλλογή.";
 /* Alert message shown when saving an item with no shared folder selected. */
-"YouMustSelectAtLeastOneSharedFolder" = "You must select at least one shared folder.";
+"YouMustSelectAtLeastOneSharedFolder" = "Πρέπει να επιλέξετε τουλάχιστον έναν κοινόχρηστο φάκελο.";
 "Share" = "Κοινοποίηση";
 "ShareAll" = "Κοινή χρήση όλων";
 /* Overflow menu item and screen title on the Move screen shown when the "vfo1-foundation" feature flag is disabled; superseded by "Move" when enabled. */
 "MoveToOrganization" = "Μετακίνηση στον Οργανισμό";
 /* Empty state message shown when a user has no vaults available to move an item into, when the "vfo1-foundation" feature flag is enabled. */
-"NoVaultsToList" = "No vaults to list.";
+"NoVaultsToList" = "Δεν υπάρχουν κρύπτες για εμφάνιση.";
 /* Empty state message shown when a user has no organizations available to move an item into, when the "vfo1-foundation" feature flag is disabled. */
 "NoOrgsToList" = "Δεν υπάρχουν οργανισμοί προς εμφάνιση.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination vault's organization, when the "vfo1-foundation" feature flag is enabled. */
-"ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Choose a vault that you wish to move this item to. Moving to another vault transfers ownership of the item to that organization. You will no longer be the direct owner of this item once it has been moved.";
+"ChooseAVaultThatYouWishToMoveThisItemToDescriptionLong" = "Επιλέξτε την κρύπτη στην οποία θέλετε να μετακινήσετε αυτό το στοιχείο. Η μετακίνηση σε άλλη κρύπτη μεταβιβάζει την κυριότητα του στοιχείου σε εκείνον τον οργανισμό. Μετά τη μετακίνηση δεν θα είστε πλέον ο άμεσος κάτοχος αυτού του στοιχείου.";
 /* Footer text on the Move screen explaining that moving an item transfers its ownership to the destination organization, when the "vfo1-foundation" feature flag is disabled. */
 "MoveToOrgDesc" = "Επιλέξτε έναν οργανισμό στον οποίο θέλετε να μετακινήσετε αυτό το στοιχείο. Η μετακίνηση σε έναν οργανισμό μεταβιβάζει την ιδιοκτησία του στοιχείου σε αυτό τον οργανισμό. Δεν θα είστε πλέον ο άμεσος ιδιοκτήτης αυτού του στοιχείου μόλις το μετακινήσετε.";
 "NumberOfWords" = "Αριθμός λέξεων";
@@ -446,20 +446,20 @@
 "NewSendCreated" = "Το Send δημιουργήθηκε";
 "Custom" = "Προσαρμοσμένο";
 "SendDisabledWarning" = "Λόγω μιας επιχειρηματικής πολιτικής, είστε σε θέση να διαγράψετε μόνο ένα υπάρχον Send";
-"ThisDateIsEnforcedByYourOrganization" = "This date is enforced by your organization";
+"ThisDateIsEnforcedByYourOrganization" = "Αυτή η ημερομηνία επιβάλλεται από τον οργανισμό σας";
 "AboutSend" = "Σχετικά με το Send";
 "HideEmail" = "Απόκρυψη της διεύθυνσης email μου από τους παραλήπτες.";
 "SendOptionsPolicyInEffect" = "Μία ή περισσότερες οργανωτικές πολιτικές επηρεάζουν τις επιλογές send σας.";
 "SendFilePremiumRequired" = "Οι δωρεάν λογαριασμοί περιορίζονται μόνο στην κοινή χρήση κειμένου. Μια premium συνδρομή απαιτείται για τη χρήση αρχείων με Αποστολή.";
 /* Alert message shown when Send Controls policy restricts creation to File Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Due to an enterprise policy, you can only create File Sends.";
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Λόγω εταιρικής πολιτικής, μπορείτε να δημιουργήσετε μόνο Send αρχείων.";
 /* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
-"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Due to an enterprise policy, you can only create Text Sends.";
-"OrganizationPolicyRestriction" = "Organization policy restriction";
-"TextSendsAreNotAllowedDescriptionLong" = "Text Sends are not allowed for your organization and this Send will automatically expire at the set deletion date.";
-"ThisSendIsNotCompliantDescriptionLong" = "This Send is not compliant with your organization's Send policy and will automatically expire at the set deletion date.";
-"ToEditThisSendMakeACopyDescriptionLong" = "To edit this Send, make a copy. If this Send can expire at the set deletion date, no action is needed.";
-"MakeACopy" = "Make a copy";
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Λόγω εταιρικής πολιτικής, μπορείτε να δημιουργήσετε μόνο Send κειμένου.";
+"OrganizationPolicyRestriction" = "Περιορισμός πολιτικής οργανισμού";
+"TextSendsAreNotAllowedDescriptionLong" = "Τα Send κειμένου δεν επιτρέπονται στον οργανισμό σας και αυτό το Send θα λήξει αυτόματα κατά την καθορισμένη ημερομηνία διαγραφής.";
+"ThisSendIsNotCompliantDescriptionLong" = "Αυτό το Send δεν συμμορφώνεται με την πολιτική Send του οργανισμού σας και θα λήξει αυτόματα κατά την καθορισμένη ημερομηνία διαγραφής.";
+"ToEditThisSendMakeACopyDescriptionLong" = "Για να επεξεργαστείτε αυτό το Send, δημιουργήστε ένα αντίγραφο. Αν αυτό το Send μπορεί να λήξει κατά την καθορισμένη ημερομηνία διαγραφής, δεν απαιτείται καμία ενέργεια.";
+"MakeACopy" = "Δημιουργία αντιγράφου";
 "PasswordPrompt" = "Προτροπή κύριου κωδικού πρόσβασης";
 "PasswordConfirmation" = "Επιβεβαίωση κύριου κωδικού πρόσβασης";
 "PasswordConfirmationDesc" = "Αυτή η ενέργεια προστατεύεται, για να συνεχίσετε, πληκτρολογήστε ξανά τον κύριο κωδικό πρόσβασης για να επαληθεύσετε την ταυτότητα σας.";
@@ -501,8 +501,8 @@
 "SpecialCharacters" = "Ειδικοί Χαρακτήρες (!@#$%^&*)";
 "PasswordIsVisibleTapToHide" = "Ο κωδικός πρόσβασης είναι ορατός, πατήστε για απόκρυψη.";
 "PasswordIsNotVisibleTapToShow" = "Ο κωδικός πρόσβασης δεν είναι ορατός, πατήστε για εμφάνιση.";
-"FieldValueIsVisibleTapToHide" = "%1$@ is visible, tap to hide.";
-"FieldValueIsNotVisibleTapToShow" = "%1$@ is not visible, tap to show.";
+"FieldValueIsVisibleTapToHide" = "Το πεδίο %1$@ είναι ορατό, πατήστε για απόκρυψη.";
+"FieldValueIsNotVisibleTapToShow" = "Το πεδίο %1$@ δεν είναι ορατό, πατήστε για εμφάνιση.";
 "FilterByVault" = "Φιλτράρισμα αντικειμένων ανά κρύπτη";
 "AllVaults" = "Όλες οι κρύπτες";
 "Vaults" = "Vaults";
@@ -539,7 +539,7 @@
 "EmailRequiredParenthesis" = "Διεύθυνση ηλ. ταχυδρομείου (απαιτείται)";
 "DomainNameRequiredParenthesis" = "Όνομα Τομέα (απαιτείται)";
 "APIKeyRequiredParenthesis" = "Κλειδί API (απαιτείται)";
-"DomainName" = "Domain name";
+"DomainName" = "Όνομα τομέα";
 "APIKey" = "Kλειδί API";
 "Service" = "Υπηρεσία";
 "AddyIo" = "addy.io";
@@ -893,10 +893,10 @@
 "Identification" = "Ταυτοποίηση";
 "Owner" = "Ιδιοκτήτης";
 "VerifyYourIdentity" = "Επαλήθευση ταυτότητας";
-"ThisOperationIsNotAllowedOnThisAccount" = "This operation is not allowed on this account";
-"AnErrorOccurredWhileTryingToLockTheCurrentUser" = "An error occurred while trying to lock the current user";
-"LockAllAccounts" = "Lock all accounts";
-"AllAccountsHaveBeenLocked" = "All accounts have been locked";
+"ThisOperationIsNotAllowedOnThisAccount" = "Αυτή η λειτουργία δεν επιτρέπεται σε αυτόν τον λογαριασμό";
+"AnErrorOccurredWhileTryingToLockTheCurrentUser" = "Παρουσιάστηκε σφάλμα κατά την προσπάθεια κλειδώματος του τρέχοντος χρήστη";
+"LockAllAccounts" = "Κλείδωμα όλων των λογαριασμών";
+"AllAccountsHaveBeenLocked" = "Όλοι οι λογαριασμοί κλειδώθηκαν";
 "ShareErrorDetails" = "Κοινοποίηση λεπτομερειών σφάλματος";
 "FlightRecorder" = "Καταγραφέας πτήσης";
 "EnableFlightRecorder" = "Ενεργοποίηση καταγραφέα πτήσης";
@@ -910,13 +910,13 @@
 "ShowLess" = "Εμφάνιση λιγότερων";
 "ItemNameX" = "Όνομα στοιχείου, %1$@";
 "OwnerX" = "Ιδιοκτήτης, %1$@";
-"VaultX" = "Vault, %1$@";
+"VaultX" = "Κρύπτη, %1$@";
 /* VoiceOver accessibility label for a collection the item belongs to. */
 "CollectionX" = "Συλλογή, %1$@";
 /* VoiceOver accessibility label for a shared folder the item belongs to. */
-"SharedFolderX" = "Shared folder, %1$@";
+"SharedFolderX" = "Κοινόχρηστος φάκελος, %1$@";
 "FolderX" = "Φάκελος, %1$@";
-"MyFolderX" = "My folder, %1$@";
+"MyFolderX" = "Ο φάκελός μου, %1$@";
 "ItemXOfY" = "Στοιχείο %1$@ από %2$@";
 "ViewRecordedLogs" = "Προβολή καταγεγραμμένων αρχείων καταγραφής";
 "RecordedLogs" = "Καταγεγραμμένα αρχεία καταγραφής";
@@ -925,13 +925,13 @@
 "ExpiresOnXDate" = "Λήγει στις %1$@";
 "ExpiresTomorrow" = "Λήγει αύριο";
 "DateRangeXToY" = "%1$@ έως %2$@";
-"LogOutAllAccounts" = "Log out all accounts";
-"AllAccountsHaveBeenLoggedOut" = "All accounts have been logged out";
-"AnErrorOccurredWhileTryingToLogOutAllAccounts" = "An error occurred while trying to log out all accounts";
+"LogOutAllAccounts" = "Αποσύνδεση από όλους τους λογαριασμούς";
+"AllAccountsHaveBeenLoggedOut" = "Έγινε αποσύνδεση από όλους τους λογαριασμούς";
+"AnErrorOccurredWhileTryingToLogOutAllAccounts" = "Παρουσιάστηκε σφάλμα κατά την προσπάθεια αποσύνδεσης από όλους τους λογαριασμούς";
 "SelfHostServerURL" = "Διεύθυνση URL διακομιστή αυτοεξυπηρετητή";
-"OpenGenerator" = "Open generator";
-"OpenPasswordGenerator" = "Open password generator";
-"GeneratePassphrase" = "Generate passphrase";
+"OpenGenerator" = "Άνοιγμα γεννήτριας";
+"OpenPasswordGenerator" = "Άνοιγμα γεννήτριας κωδικών πρόσβασης";
+"GeneratePassphrase" = "Δημιουργία φράσης πρόσβασης";
 "AllowUniversalClipboard" = "Να επιτρέπεται το Universal Clipboard";
 "UseUniversalClipboardToCopyDescriptionLong" = "Χρησιμοποιήστε το Universal Clipboard για αντιγραφή εδώ και επικόλληση σε άλλες συσκευές που είναι συνδεδεμένες με το ίδιο Apple ID.";
 "RemoveMasterPasswordConfirmDomain" = "Δεν απαιτείται πλέον κύριος κωδικός πρόσβασης για τα μέλη του ακόλουθου οργανισμού. Παρακαλώ επιβεβαιώστε τον παρακάτω τομέα με τον διαχειριστή του οργανισμού σας.";
@@ -951,7 +951,7 @@
 "GoToSettings" = "Μετάβαση στις ρυθμίσεις";
 "SiriAndShortcutsAccess" = "Πρόσβαση Siri & Συντομεύσεων";
 "EnableToAllowTheAppToRespondToSiriAndShortcutsUsingAppIntents" = "Ενεργοποιήστε για να επιτρέψετε στην εφαρμογή να ανταποκρίνεται στη Siri και στις Συντομεύσεις χρησιμοποιώντας App Intents.";
-"ThereIsNoActiveAccount" = "There is no active account.";
+"ThereIsNoActiveAccount" = "Δεν υπάρχει ενεργός λογαριασμός.";
 "NewFileSend" = "Νέο Send αρχείου";
 "NewTextSend" = "Νέο Send κειμένου";
 "EditFileSend" = "Επεξεργασία Send αρχείου";
@@ -1086,7 +1086,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Η αρχειοθέτηση αντικειμένων είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Η προσθήκη συνημμένων είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
 "UpgradeToPremium" = "Αναβάθμιση σε Premium";
-"ExplorePremium" = "Explore Premium";
+"ExplorePremium" = "Εξερευνήστε το Premium";
 "ThisItemIsArchived" = "Αυτό το αντικείμενο είναι αρχειοθετημένο.";
 "YourPremiumSubscriptionEnded" = "Η συνδρομή σας Premium έληξε";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Για να ανακτήσετε την πρόσβαση στο αρχείο σας, επανεκκινήστε τη συνδρομή σας Premium. Αν επεξεργαστείτε λεπτομέρειες για ένα αρχειοθετημένο αντικείμενο πριν από την επανεκκίνηση, θα μετακινηθεί πίσω στο θησαυροφυλάκιό σας.";
@@ -1098,7 +1098,7 @@
 "AnyoneWithTheLink" = "Οποιοσδήποτε με τον σύνδεσμο";
 "AnyoneWithThisLinkCanViewThisSend" = "Οποιοσδήποτε με αυτόν τον σύνδεσμο μπορεί να δει αυτό το Send.";
 "AfterSharingThisSendLinkDescriptionLong" = "Μετά την κοινοποίηση αυτού του συνδέσμου Send, τα άτομα θα πρέπει να επαληθεύσουν το email τους με έναν κωδικό για να δουν αυτό το Send.";
-"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Individuals will need to enter this password to view this Send";
+"IndividualsWillNeedToEnterThisPasswordDescriptionLong" = "Τα άτομα θα πρέπει να εισαγάγουν αυτόν τον κωδικό πρόσβασης για να δουν αυτό το Send";
 "SpecificPeople" = "Συγκεκριμένα άτομα";
 "WhoCanView" = "Ποιος μπορεί να δει";
 "SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "Η κοινή χρήση με συγκεκριμένα άτομα είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Το πιστοποιητικό έχει λήξει.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Το αρχείο του πιστοποιητικού δεν είναι έγκυρο ή έχει καταστραφεί.";
 "TheCertificatePasswordIsIncorrect" = "Ο κωδικός πρόσβασης του πιστοποιητικού είναι εσφαλμένος.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "Το πιστοποιητικό δεν μπορεί να χρησιμοποιηθεί για έλεγχο ταυτότητας πελάτη.";
 "CertificateUsedForClientAuthentication" = "Πιστοποιητικό που χρησιμοποιείται για τον έλεγχο ταυτότητας πελάτη.";
 "ClientCertificateMtls" = "Πιστοποιητικό πελάτη (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Υπάρχει ήδη πιστοποιητικό με το ψευδώνυμο «%1$@». Θέλετε να το αντικαταστήσετε;";
@@ -1277,105 +1279,105 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "Εκκαθάριση %1$@";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "Πατήστε δύο φορές για να ενεργοποιήσετε τον επιλογέα";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "Πατήστε δύο φορές για να κλείσετε τον επιλογέα";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
-"FutureDatesUnavailable" = "Future dates unavailable";
+"FutureDatesUnavailable" = "Οι μελλοντικές ημερομηνίες δεν είναι διαθέσιμες";
 "PremiumRequiredTOTPDescriptionLong" = "Το κλειδί εφαρμογής ελέγχου ταυτότητας (TOTP) είναι δυνατότητα Premium. Το τρέχον πρόγραμμά σας δεν περιλαμβάνει πρόσβαση σε αυτήν τη δυνατότητα.";
 /* Toast shown after a login item is saved. */
-"LoginSaved" = "Login saved";
+"LoginSaved" = "Η σύνδεση αποθηκεύτηκε";
 /* Toast shown after a card item is saved. */
-"CardSaved" = "Card saved";
+"CardSaved" = "Η κάρτα αποθηκεύτηκε";
 /* Toast shown after an identity item is saved. */
-"IdentitySaved" = "Identity saved";
+"IdentitySaved" = "Η ταυτότητα αποθηκεύτηκε";
 /* Toast shown after a secure note item is saved. */
-"SecureNoteSaved" = "Secure note saved";
+"SecureNoteSaved" = "Η ασφαλής σημείωση αποθηκεύτηκε";
 /* Toast shown after an SSH key item is saved. */
-"SSHKeySaved" = "SSH key saved";
+"SSHKeySaved" = "Το κλειδί SSH αποθηκεύτηκε";
 /* Toast shown after a bank account item is saved. */
-"BankAccountSaved" = "Bank account saved";
+"BankAccountSaved" = "Ο τραπεζικός λογαριασμός αποθηκεύτηκε";
 /* Toast shown after a driver's license item is saved. */
-"LicenseSaved" = "License saved";
+"LicenseSaved" = "Η άδεια αποθηκεύτηκε";
 /* Toast shown after a passport item is saved. */
-"PassportSaved" = "Passport saved";
+"PassportSaved" = "Το διαβατήριο αποθηκεύτηκε";
 "NotNow" = "Όχι τώρα";
 "SyncUnsuccessful" = "Ο συγχρονισμός ήταν ανεπιτυχής";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Δεν μπορέσαμε να συγχρονίσουμε το θησαυροφυλάκιό σας με τον διακομιστή. Το θησαυροφυλάκιό σας μπορεί να μην αντικατοπτρίζει τις τελευταίες σας αλλαγές. Μπορείτε να δοκιμάσετε ξανά τώρα ή θα συγχρονιστεί αυτόματα αργότερα.";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "Κείμενο για κοινοποίηση (απαιτείται)";
 /* Header on the Authenticator export screen, shown above a description of which codes are exported. */
-"IncludedInThisReport" = "Included in this report";
-"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Only codes stored locally on this device will be exported. Synced codes aren’t included.";
+"IncludedInThisReport" = "Περιλαμβάνονται σε αυτή την αναφορά";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Θα εξαχθούν μόνο οι κωδικοί που είναι αποθηκευμένοι τοπικά σε αυτή τη συσκευή. Οι συγχρονισμένοι κωδικοί δεν περιλαμβάνονται.";
 "ConfirmExport" = "Επιβεβαίωση εξαγωγής";
 "ForYourSecurityDontShareOrSendDescriptionLong" = "Αυτή η εξαγωγή περιέχει τα δεδομένα σε αποκρυπτογραφημένη μορφή. Δεν πρέπει να αποθηκεύετε ή να στείλετε το εξαγόμενο αρχείο μέσω μη ασφαλών τρόπων (όπως μέσω ηλ. ταχυδρομείου). Διαγράψτε το αμέσως μόλις τελειώσετε με τη χρήση του.";
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
-"CreateLogin" = "Create login";
+"CreateLogin" = "Δημιουργία σύνδεσης";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "Να μην γίνει ξανά υπενθύμιση";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
-"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Ρυθμίστε τα βιομετρικά για γρήγορη πρόσβαση στην κρύπτη σας και αυτόματη συμπλήρωση των συνδέσεών σας. Μεταβείτε στις Ρυθμίσεις για επιπλέον επιλογές ξεκλειδώματος.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
-"SendName" = "Send name";
+"SendName" = "Όνομα Send";
 /* Navigation title of the Premium trial welcome sheet. */
-"FreePremiumTrial" = "Free Premium Trial";
+"FreePremiumTrial" = "Δωρεάν δοκιμή Premium";
 /* Headline on the Premium trial welcome sheet. */
-"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+"WelcomeToYourFreeBitwardenVault" = "Καλώς ορίσατε στη δωρεάν κρύπτη σας Bitwarden";
 /* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
-"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Αρχειοθετήστε στοιχεία που δεν χρειάζεστε χωρίς να τα διαγράψετε";
 /* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
-"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Προσθέστε συνδέσεις, ταυτότητες, κάρτες και άλλα στοιχεία για να αρχίσετε να χρησιμοποιείτε τις λειτουργίες Premium.";
 /* Label on a Premium feature during a Premium trial. */
-"IncludedInYourTrial" = "Included in your trial";
+"IncludedInYourTrial" = "Περιλαμβάνεται στη δοκιμή σας";
 /* Title of the Premium trial row and screen. */
-"PremiumTrial" = "Premium trial";
+"PremiumTrial" = "Δοκιμή Premium";
 /* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
-"YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
+"YourFreeTrialEndsOnXDescriptionLong" = "Η δωρεάν δοκιμή σας λήγει στις %1$@. Στη συνέχεια, θα μεταβείτε στο Δωρεάν πρόγραμμα.";
 /* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
-"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Η δωρεάν δοκιμή σας λήγει στις %1$@. Στη συνέχεια, θα μεταβείτε στο Δωρεάν πρόγραμμα και τα στοιχεία σας θα παραμείνουν στην κρύπτη σας.";
 /* Message on the Premium trial screen where Premium can't be purchased in the app. */
-"ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "Για να διατηρήσετε το Premium μετά τη δοκιμή, αναβαθμίστε στην εφαρμογή web του Bitwarden.";
 /* Label for the date a Premium trial started. */
-"TrialStarted" = "Trial started";
+"TrialStarted" = "Έναρξη δοκιμής";
 /* Label for the yearly price of Premium. */
-"PremiumPrice" = "Premium price";
+"PremiumPrice" = "Τιμή Premium";
 /* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
-"AfterTheTrial" = "After the trial";
+"AfterTheTrial" = "Μετά τη δοκιμή";
 /* The name of the Free plan. */
-"FreePlan" = "Free plan";
+"FreePlan" = "Δωρεάν πρόγραμμα";
 /* Button on the Premium trial screen that shows the Premium benefits. */
-"SeeWhatsIncluded" = "See what’s included";
+"SeeWhatsIncluded" = "Δείτε τι περιλαμβάνεται";
 /* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
-"KeepPremium" = "Keep Premium";
+"KeepPremium" = "Διατήρηση Premium";
 /* Title of the Premium trial row on the vault when the trial is about to end. */
-"PremiumTrialEndsSoon" = "Premium trial ends soon";
+"PremiumTrialEndsSoon" = "Η δοκιμή Premium λήγει σύντομα";
 /* Title of the Premium trial row and screen after the trial has ended. */
-"PremiumTrialHasEnded" = "Premium trial has ended";
+"PremiumTrialHasEnded" = "Η δοκιμή Premium έληξε";
 /* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
-"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Αναβαθμίστε τώρα για να συνεχίσετε να χρησιμοποιείτε τις λειτουργίες Premium που αγαπάτε. Αν επιλέξετε να μην το κάνετε, θα υποβαθμιστείτε στο Δωρεάν πρόγραμμα.";
 /* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
-"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+"XPerMonthCancelAnytime" = "%1$@ / μήνα, ακύρωση οποτεδήποτε.";
 /* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
-"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "Όταν λήξει η δοκιμή σας, θα μεταβείτε στο Δωρεάν πρόγραμμα. Για να διατηρήσετε το Premium, αναβαθμίστε στην εφαρμογή web του Bitwarden.";
 /* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
-"TrialEnded" = "Trial ended";
+"TrialEnded" = "Λήξη δοκιμής";
 /* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
-"TrialEndedFreePlan" = "Trial ended · Free plan";
+"TrialEndedFreePlan" = "Η δοκιμή έληξε · Δωρεάν πρόγραμμα";
 /* Message on the Premium trial screen after the trial has ended. */
-"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "Μπορείτε ακόμη να αναβαθμίσετε για να συνεχίσετε να χρησιμοποιείτε τις λειτουργίες Premium που αγαπάτε ή να υποβαθμίσετε στο Δωρεάν πρόγραμμα του Bitwarden.";
 /* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Μπορείτε να αναβαθμίσετε στην εφαρμογή web του Bitwarden για να συνεχίσετε να χρησιμοποιείτε τις λειτουργίες Premium που αγαπάτε ή να συνεχίσετε με το Δωρεάν πρόγραμμα.";
 /* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
-"DowngradeToFree" = "Downgrade to Free";
+"DowngradeToFree" = "Υποβάθμιση σε Δωρεάν";
 /* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"ContinueWithFreePlan" = "Continue with Free plan";
+"ContinueWithFreePlan" = "Συνέχεια με το Δωρεάν πρόγραμμα";
 /* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
-"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+"YoureOnAFreePlanNow" = "Βρίσκεστε πλέον στο Δωρεάν πρόγραμμα";
 /* Message of the alert shown after the user stays on the Free plan. */
-"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Δεν διαγράφηκε τίποτα. Τα δεδομένα Premium σας έχουν απλώς τεθεί σε παύση. Αναβαθμίστε οποτεδήποτε για να συνεχίσετε από εκεί που σταματήσατε.";
 /* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
-"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+"ToUpgradeGoToSettingsAndSelectPlan" = "Για να αναβαθμίσετε, μεταβείτε στις Ρυθμίσεις και επιλέξτε «Πρόγραμμα».";
 /* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
-"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Δεν διαγράφηκε τίποτα. Τα δεδομένα Premium σας έχουν απλώς τεθεί σε παύση. Αναβαθμίστε οποτεδήποτε στην εφαρμογή web του Bitwarden για να συνεχίσετε από εκεί που σταματήσατε.";
 /* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
 "DesktopApp" = "Εφαρμογή υπολογιστή";
 /* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */

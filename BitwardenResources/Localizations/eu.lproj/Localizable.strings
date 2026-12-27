@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Ziurtagiria iraungi da.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Ziurtagiriaren fitxategia baliogabea edo hondatua da.";
 "TheCertificatePasswordIsIncorrect" = "Ziurtagiriaren pasahitza ez da zuzena.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Bezeroaren autentifikaziorako erabiltzen den ziurtagiria.";
 "ClientCertificateMtls" = "Bezeroaren ziurtagiria (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" goitizeneko ziurtagiri bat dagoeneko existitzen da. Ordezkatu nahi duzu?";

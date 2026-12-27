@@ -1108,7 +1108,9 @@
 "TheCertificateHasExpired" = "O certificado expirou.";
 "TheCertificateFileIsInvalidOrCorrupted" = "O ficheiro do certificado é inválido ou está corrompido.";
 "TheCertificatePasswordIsIncorrect" = "A palavra-passe do certificado está incorreta.";
-"CertificateUsedForClientAuthentication" = "Certificado utilizado para a autenticação do cliente.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "O certificado não pode ser utilizado para autenticação de cliente.";
+"CertificateUsedForClientAuthentication" = "Certificado utilizado para autenticação de cliente.";
 "ClientCertificateMtls" = "Certificado de cliente (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Já existe um certificado com o alias \"%1$@\". Pretende substituí-lo?";
 "EnterTheCertificatePasswordAndAlias" = "Introduza a palavra-passe do certificado e o alias pretendido.";
@@ -1347,35 +1349,35 @@
 /* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
 "KeepPremium" = "Manter o Premium";
 /* Title of the Premium trial row on the vault when the trial is about to end. */
-"PremiumTrialEndsSoon" = "Premium trial ends soon";
+"PremiumTrialEndsSoon" = "O período experimental do Premium termina em breve";
 /* Title of the Premium trial row and screen after the trial has ended. */
-"PremiumTrialHasEnded" = "Premium trial has ended";
+"PremiumTrialHasEnded" = "O período experimental do Premium terminou";
 /* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
-"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Faça upgrade agora para continuar a utilizar as funcionalidades Premium de que tanto gosta. Caso contrário, passará para o plano Gratuito.";
 /* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
-"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+"XPerMonthCancelAnytime" = "%1$@ / mês, cancele a qualquer momento.";
 /* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
-"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "Quando o período experimental terminar, passará para o plano Gratuito. Para continuar a utilizar o Premium, faça upgrade na aplicação web do Bitwarden.";
 /* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
-"TrialEnded" = "Trial ended";
+"TrialEnded" = "Período experimental terminado a";
 /* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
-"TrialEndedFreePlan" = "Trial ended · Free plan";
+"TrialEndedFreePlan" = "Período experimental terminado · Plano Gratuito";
 /* Message on the Premium trial screen after the trial has ended. */
-"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "Pode sempre fazer upgrade para continuar a utilizar as funcionalidades Premium de que tanto gosta ou mudar para o plano Gratuito do Bitwarden.";
 /* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Pode fazer upgrade na aplicação web do Bitwarden para continuar a utilizar as funcionalidades Premium de que tanto gosta ou continuar com o plano Gratuito.";
 /* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
-"DowngradeToFree" = "Downgrade to Free";
+"DowngradeToFree" = "Passar para o plano Gratuito";
 /* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"ContinueWithFreePlan" = "Continue with Free plan";
+"ContinueWithFreePlan" = "Continuar com o plano Gratuito";
 /* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
-"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+"YoureOnAFreePlanNow" = "Está agora no plano Gratuito";
 /* Message of the alert shown after the user stays on the Free plan. */
-"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Não foi eliminado nada. Os seus dados Premium estão apenas suspensos. Pode fazer upgrade a qualquer momento para retomar tudo onde ficou.";
 /* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
-"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+"ToUpgradeGoToSettingsAndSelectPlan" = "Para fazer upgrade, aceda a Definições e selecione Plano.";
 /* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
-"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Não foi eliminado nada. Os seus dados Premium estão apenas suspensos. Pode fazer upgrade a qualquer momento na aplicação web do Bitwarden para retomar tudo onde ficou.";
 /* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
 "DesktopApp" = "App para computador";
 /* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */

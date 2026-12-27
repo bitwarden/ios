@@ -286,9 +286,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Your Premium trial ends in %d day</string>
+        <string>O seu período experimental do Premium termina dentro de %d dia</string>
         <key>other</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>O seu período experimental do Premium termina dentro de %d dias</string>
       </dict>
     </dict>
   </dict>

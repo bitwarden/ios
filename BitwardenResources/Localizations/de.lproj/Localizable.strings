@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Das Zertifikat ist abgelaufen.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Die Zertifikatsdatei ist ungültig oder beschädigt.";
 "TheCertificatePasswordIsIncorrect" = "Das Zertifikatspasswort ist falsch.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Für die Client-Authentifizierung verwendetes Zertifikat.";
 "ClientCertificateMtls" = "Client-Zertifikat (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Ein Zertifikat mit dem Alias \"%1$@\" existiert bereits. Möchtest du es ersetzen?";
@@ -1345,7 +1347,7 @@
 /* Button on the Premium trial screen that shows the Premium benefits. */
 "SeeWhatsIncluded" = "See what’s included";
 /* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
-"KeepPremium" = "Keep Premium";
+"KeepPremium" = "Premium behalten";
 /* Title of the Premium trial row on the vault when the trial is about to end. */
 "PremiumTrialEndsSoon" = "Premium trial ends soon";
 /* Title of the Premium trial row and screen after the trial has ended. */

@@ -6,7 +6,7 @@
     <key>BitwardenCouldNotDecryptXVaultItemsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@BitwardenCouldNotDecryptVaultItems@ Kopéier an deel dëse Feelerberiicht mam Support, fir zousätzlechen Dateverloscht ze vermeiden.</string>
+      <string>%#@BitwardenCouldNotDecryptVaultItems@ Kopéier an deel dëse Feelerbericht mam Support, fir zousätzlechen Dateverloscht ze vermeiden.</string>
       <key>BitwardenCouldNotDecryptVaultItems</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
@@ -31,9 +31,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>D'Masterpasswuert muss mindestens %d Zeeche laang sinn.</string>
+        <string>D'Master-Passwuert muss op d'mannst %d Zeeche laang sinn.</string>
         <key>other</key>
-        <string>D'Masterpasswuert muss mindestens %d Zeeche laang sinn.</string>
+        <string>D'Master-Passwuert muss op d'mannst %d Zeeche laang sinn.</string>
       </dict>
     </dict>
     <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
@@ -48,9 +48,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Premium trial · %d day left</string>
+        <string>Premium-Proufzäit · nach %d Dag</string>
         <key>other</key>
-        <string>Premium trial · %d days left</string>
+        <string>Premium-Proufzäit · nach %d Deeg</string>
       </dict>
     </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
@@ -74,7 +74,7 @@
     <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ Du brauchs keng Kaart. Duerno hues de de gratis Plang. Du kanns ëmmer op Premium wiesselen, fir d'Premium-Funktioune weider ze benotzen.</string>
       <key>WeveUnlockedPremiumForYourFirstDays</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
@@ -82,9 +82,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>We’ve unlocked Premium for your first %d day.</string>
+        <string>Du hues Premium elo %d Dag gratis.</string>
         <key>other</key>
-        <string>We’ve unlocked Premium for your first %d days.</string>
+        <string>Du hues Premium elo %d Deeg gratis.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -133,9 +133,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>%d day left</string>
+        <string>Nach %d Dag</string>
         <key>other</key>
-        <string>%d days left</string>
+        <string>Nach %d Deeg</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -244,7 +244,7 @@
     <key>YouHaveAGracePeriodOfXDaysFromYourSubscriptionDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%1$#@YouHaveAGracePeriodOfXDaysFromYourSubscriptionExpirationDate@ Wannechgelift bezuel d'iwwerfälleg Recnunge bis zum **%2$@**.</string>
+      <string>%1$#@YouHaveAGracePeriodOfXDaysFromYourSubscriptionExpirationDate@ Wannechgelift bezuel déi iwwerfälleg Rechnunge bis zum **%2$@**.</string>
       <key>YouHaveAGracePeriodOfXDaysFromYourSubscriptionExpirationDate</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
@@ -252,16 +252,16 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Du hues eng Nofrist vun %1$d Dag nom Oflaf vun dengem Abonnement.</string>
+        <string>Nofrist nom Oflaf vun dengem Abonnement: %1$d Dag.</string>
         <key>other</key>
-        <string>Du hues eng Nofrist vu(n) %1$d Deeg nom Oflaf vun dengem Abonnement.</string>
+        <string>Nofrist nom Oflaf vun dengem Abonnement: %1$d Deeg.</string>
       </dict>
     </dict>
     <!-- A message indicating the minimum length of a PIN in digits. -->
     <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastDigits@ Your PIN settings will be reset if you ever fully log out of the application.</string>
+      <string>%#@YourPINMustBeAtLeastDigits@ Wann s de dech ganz aus der App ofmells, ginn deng PIN-Astellungen zeréckgesat.</string>
       <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
@@ -269,9 +269,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Your PIN must be at least %d digit.</string>
+        <string>Deng PIN muss op d'mannst %d Ziffer hunn.</string>
         <key>other</key>
-        <string>Your PIN must be at least %d digits.</string>
+        <string>Deng PIN muss op d'mannst %d Zifferen hunn.</string>
       </dict>
     </dict>
     <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
@@ -286,9 +286,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Your Premium trial ends in %d day</string>
+        <string>Nach %d Dag, da leeft deng Premium-Proufzäit of</string>
         <key>other</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>Nach %d Deeg, da leeft deng Premium-Proufzäit of</string>
       </dict>
     </dict>
   </dict>

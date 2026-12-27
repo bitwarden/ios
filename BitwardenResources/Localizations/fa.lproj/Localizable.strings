@@ -1109,6 +1109,8 @@
 "TheCertificateHasExpired" = "این گواهينامه منقضی شده است.";
 "TheCertificateFileIsInvalidOrCorrupted" = "پرونده گواهی‌نامه نامعتبر یا خراب است.";
 "TheCertificatePasswordIsIncorrect" = "کلمه عبور گواهی‌نامه نادرست است.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "گواهی‌نامه استفاده شده برای احراز هویت مشتری.";
 "ClientCertificateMtls" = "گواهی‌نامه مشتری (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "یک گواهی‌نامه با نام مستعار \"%1$@\" از قبل وجود دارد. آیا می‌خواهید آن را جایگزین کنید؟";

@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Certyfikat wygasł.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Plik certyfikatu jest nieprawidłowy lub uszkodzony.";
 "TheCertificatePasswordIsIncorrect" = "Hasło certyfikatu jest nieprawidłowe.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certyfikat używany do uwierzytelniania klienta.";
 "ClientCertificateMtls" = "Certyfikat klienta (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Certyfikat z aliasem „%1$@” już istnieje. Czy chcesz go zastąpić?";
@@ -1317,13 +1319,13 @@
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Nazwa wysyłki";
 /* Navigation title of the Premium trial welcome sheet. */
-"FreePremiumTrial" = "Free Premium Trial";
+"FreePremiumTrial" = "Darmowa wersja próbna planu Premium";
 /* Headline on the Premium trial welcome sheet. */
-"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+"WelcomeToYourFreeBitwardenVault" = "Witaj w darmowym sejfie Bitwarden";
 /* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
-"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archiwizuj elementy, których nie potrzebujesz bez ich usuwania";
 /* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
-"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Dodaj dane logowania, identyfikatory, karty i inne elementy za pomocą funkcji Premium.";
 /* Label on a Premium feature during a Premium trial. */
 "IncludedInYourTrial" = "Included in your trial";
 /* Title of the Premium trial row and screen. */
@@ -1335,17 +1337,17 @@
 /* Message on the Premium trial screen where Premium can't be purchased in the app. */
 "ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
 /* Label for the date a Premium trial started. */
-"TrialStarted" = "Trial started";
+"TrialStarted" = "Rozpoczęcie okresu próbnego";
 /* Label for the yearly price of Premium. */
-"PremiumPrice" = "Premium price";
+"PremiumPrice" = "Cena planu Premium";
 /* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
-"AfterTheTrial" = "After the trial";
+"AfterTheTrial" = "Po okresie próbnym";
 /* The name of the Free plan. */
 "FreePlan" = "Free plan";
 /* Button on the Premium trial screen that shows the Premium benefits. */
 "SeeWhatsIncluded" = "See what’s included";
 /* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
-"KeepPremium" = "Keep Premium";
+"KeepPremium" = "Zachowaj plan Premium";
 /* Title of the Premium trial row on the vault when the trial is about to end. */
 "PremiumTrialEndsSoon" = "Premium trial ends soon";
 /* Title of the Premium trial row and screen after the trial has ended. */
@@ -1365,7 +1367,7 @@
 /* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
 "YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
 /* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
-"DowngradeToFree" = "Downgrade to Free";
+"DowngradeToFree" = "Obniż plan do wersji darmowej";
 /* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
 "ContinueWithFreePlan" = "Continue with Free plan";
 /* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */

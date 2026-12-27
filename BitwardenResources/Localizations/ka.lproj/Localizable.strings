@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "სერტიფიკატის ვადა ამოიწურა.";
 "TheCertificateFileIsInvalidOrCorrupted" = "სერტიფიკატის ფაილი არასწორია ან დაზიანებულია.";
 "TheCertificatePasswordIsIncorrect" = "სერტიფიკატის პაროლი არასწორია.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "სერტიფიკატი, რომელიც გამოიყენება კლიენტის ავთენტიფიკაციისთვის.";
 "ClientCertificateMtls" = "კლიენტის სერტიფიკატი (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "სერტიფიკატი იმავე ალიასით \"%1$@\" უკვე არსებობს. გსურთ მისი შეცვლა?";

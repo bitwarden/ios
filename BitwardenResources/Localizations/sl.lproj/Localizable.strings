@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Potrdilo je poteklo.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Datoteka potrdila je neveljavna ali poškodovana.";
 "TheCertificatePasswordIsIncorrect" = "Geslo potrdila je napačno.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Potrdilo, ki se uporablja za overitev odjemalca.";
 "ClientCertificateMtls" = "Odjemalsko potrdilo (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Potrdilo z vzdevkom »%1$@« že obstaja. Ali ga želite zamenjati?";

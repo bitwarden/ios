@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Certifikatet har löpt ut.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Certifikatfilen är ogiltig eller skadad.";
 "TheCertificatePasswordIsIncorrect" = "Certifikatets lösenord är felaktigt.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certifikat som används för klientautentisering.";
 "ClientCertificateMtls" = "Klientcertifikat (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Ett certifikat med alias \"%1$@\" finns redan. Vill du ersätta det?";

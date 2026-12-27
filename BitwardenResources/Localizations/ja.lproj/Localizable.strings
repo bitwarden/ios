@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "証明書が有効期限切れです。";
 "TheCertificateFileIsInvalidOrCorrupted" = "証明書ファイルが不正か壊れています。";
 "TheCertificatePasswordIsIncorrect" = "証明書パスワードが正しくありません。";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "証明書はクライアント認証に使用できません。";
 "CertificateUsedForClientAuthentication" = "クライアント認証に使用される証明書";
 "ClientCertificateMtls" = "クライアント証明書 (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "エイリアス「%1$@」の証明書がすでに存在します。置き換えますか？";
@@ -1347,35 +1349,35 @@
 /* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
 "KeepPremium" = "プレミアムを維持する";
 /* Title of the Premium trial row on the vault when the trial is about to end. */
-"PremiumTrialEndsSoon" = "Premium trial ends soon";
+"PremiumTrialEndsSoon" = "プレミアムトライアルはまもなく終了します";
 /* Title of the Premium trial row and screen after the trial has ended. */
-"PremiumTrialHasEnded" = "Premium trial has ended";
+"PremiumTrialHasEnded" = "プレミアムトライアルは終了しました";
 /* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
-"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "お気に入りのプレミアム機能を引き続き利用するにはアップグレードしてください。アップグレードしない場合は、無料プランに切り替わります。";
 /* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
-"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+"XPerMonthCancelAnytime" = "月額%1$@、いつでも解約できます。";
 /* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
-"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "トライアル期間が終了すると、無料プランに切り替わります。プレミアムを維持するには、Bitwarden ウェブアプリでアップグレードしてください。";
 /* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
-"TrialEnded" = "Trial ended";
+"TrialEnded" = "トライアル終了";
 /* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
-"TrialEndedFreePlan" = "Trial ended · Free plan";
+"TrialEndedFreePlan" = "トライアル終了 · 無料プラン";
 /* Message on the Premium trial screen after the trial has ended. */
-"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "アップグレードしてお気に入りのプレミアム機能を利用し続けることも、Bitwarden 無料プランにダウングレードすることも可能です。";
 /* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Bitwarden ウェブアプリでアップグレードしてこれまで通りプレミアム機能を利用し続けることも、そのまま無料プランを使い続けることも可能です。";
 /* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
-"DowngradeToFree" = "Downgrade to Free";
+"DowngradeToFree" = "無料プランにダウングレード";
 /* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
-"ContinueWithFreePlan" = "Continue with Free plan";
+"ContinueWithFreePlan" = "無料プランを継続";
 /* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
-"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+"YoureOnAFreePlanNow" = "現在無料プランです";
 /* Message of the alert shown after the user stays on the Free plan. */
-"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "何も削除されていません。プレミアムデータは一時停止されている状態です。いつでもアップグレードして、中断したところから再開できます。";
 /* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
-"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+"ToUpgradeGoToSettingsAndSelectPlan" = "アップグレードするには、「設定」で「プラン」を選択してください。";
 /* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
-"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "何も削除されていません。プレミアムデータは一時停止されている状態です。Bitwarden ウェブアプリからいつでもアップグレードして、中断したところから再開できます。";
 /* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
 "DesktopApp" = "デスクトップアプリ";
 /* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */

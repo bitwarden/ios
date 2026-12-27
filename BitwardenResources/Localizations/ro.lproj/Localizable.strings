@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Certificatul a expirat.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Fișierul certificatului este invalid sau corupt.";
 "TheCertificatePasswordIsIncorrect" = "Parola certificatului este incorectă.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certificat utilizat pentru autentificarea clientului.";
 "ClientCertificateMtls" = "Certificat client (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Există deja un certificat cu aliasul „%1$@”. Dorești să îl înlocuiești?";

@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Nag-expire na ang certificate.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Ang certificate file ay hindi wasto o sira.";
 "TheCertificatePasswordIsIncorrect" = "Mali ang password ng certificate.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certificate na ginagamit para sa client authentication.";
 "ClientCertificateMtls" = "Client certificate (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Mayroon nang certificate na may alias na \"%1$@\". Gusto mo bang palitan ito?";

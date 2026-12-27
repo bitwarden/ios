@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Тэрмін дзеяння сертыфіката скончыўся.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Файл сертыфіката несапраўдны або пашкоджаны.";
 "TheCertificatePasswordIsIncorrect" = "Пароль сертыфіката няправільны.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Сертыфікат выкарыстоўваецца для аўтэнтыфікацыі кліента.";
 "ClientCertificateMtls" = "Кліенцкі сертыфікат (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Сертыфікат з псеўданімам «%1$@» ужо існуе. Замяніць яго?";

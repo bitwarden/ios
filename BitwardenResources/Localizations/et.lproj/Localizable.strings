@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Sertifikaat on aegunud.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Sertifikaadi fail on vigane või rikutud.";
 "TheCertificatePasswordIsIncorrect" = "Sertifikaadi parool on vale.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Kliendi autentimiseks kasutatav sertifikaat.";
 "ClientCertificateMtls" = "Kliendi sertifikaat (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Sertifikaat nimega „%1$@” on juba olemas. Kas soovite selle asendada?";
