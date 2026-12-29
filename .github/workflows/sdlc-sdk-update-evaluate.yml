@@ -33,10 +33,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          _BOT_EMAIL: "178206702+bw-ghapp[bot]@users.noreply.github.com"
         run: |
-          LATEST_SUBJECT=$(gh pr view "$PR_NUMBER" -R "$REPO" --json commits --jq '.commits[-1].messageHeadline')
-          if [[ "$LATEST_SUBJECT" != "SDK Update - "* ]]; then
-            echo "Branch tip is not a fresh SDK version bump ('$LATEST_SUBJECT') — already evaluated, skipping."
+          TIP=$(gh pr view "$PR_NUMBER" -R "$REPO" --json commits \
+            --jq '.commits[-1] | "\(.authors[0].email)\t\(.messageHeadline)"')
+          TIP_EMAIL=${TIP%%$'\t'*}
+          TIP_SUBJECT=${TIP#*$'\t'}
+
+          if [[ "$TIP_SUBJECT" != "SDK Update - "* || "$TIP_EMAIL" != "$_BOT_EMAIL" ]]; then
+            echo "Branch tip is not a fresh bot-authored version bump ('$TIP_SUBJECT', $TIP_EMAIL) — skipping."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -225,6 +230,7 @@ jobs:
         with:
           anthropic_api_key: ${{ steps.get-kv-secrets.outputs.ANTHROPIC-RESPONSE-API-KEY }}
           allowed_bots: "bw-ghapp"
+          restrict_untrusted_prs: "false"
           bot_id: "178206702"
           bot_name: "bw-ghapp[bot]"
           track_progress: true
