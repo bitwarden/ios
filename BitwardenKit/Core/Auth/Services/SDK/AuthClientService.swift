@@ -35,7 +35,7 @@ public protocol AuthClientService: AnyObject, Sendable { // sourcery: AutoMockab
 
     /// Initialize a new auth request.
     ///
-    func newAuthRequest(email: String) throws -> AuthRequestResponse
+    func newAuthRequest(email: String) async throws -> AuthRequestResponse
 
     /// Calculate password strength.
     ///

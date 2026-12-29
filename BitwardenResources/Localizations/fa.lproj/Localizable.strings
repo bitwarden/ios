@@ -819,7 +819,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "در bitwarden.com وارد شوید تا به‌راحتی حساب کاربری خود را مدیریت کرده و تنظیمات را به‌روزرسانی کنید.";
 "AutofillPasswords" = "پر کردن خودکار کلمات عبور";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "تنظیمات پر کردن خودکار را روی همه دستگاه‌های خود فعال کنید تا بتوانید تنها با یک ضربه در هر جایی وارد شوید.";
-"GoBack" = "بازگشت به عقب";
 "GotIt" = "فهمیدم";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "حذف باز کردن قفل با کلمه عبور اصلی";
@@ -1318,3 +1317,73 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send name";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Free Premium Trial";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Included in your trial";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Premium trial";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Trial started";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Premium price";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "After the trial";
+/* The name of the Free plan. */
+"FreePlan" = "Free plan";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "See what’s included";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Keep Premium";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Premium trial ends soon";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Premium trial has ended";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Trial ended";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Trial ended · Free plan";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Downgrade to Free";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Continue with Free plan";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Invalid app pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Desktop app autofill can only be used on the Bitwarden desktop app. [Learn more](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remove desktop app %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";

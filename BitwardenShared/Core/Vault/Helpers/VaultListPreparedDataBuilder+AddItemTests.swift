@@ -185,7 +185,6 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
     /// and code generation succeeds.
     func test_addItem_addsTotpItemWhenCipherHasTotpAndAccessAndCodeGenerationSucceeds() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: "123456")))
-        stateService.doesActiveAccountHavePremiumResult = true
         clientService.mockVault.generateTOTPCodeResult = .success("654321")
 
         let preparedData = await subject.addItem(forGroup: .totp, with: cipher).build()
@@ -202,7 +201,6 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
     /// `addItem(forGroup:with:)` does not add a TOTP item when cipher does not have TOTP.
     func test_addItem_doesNotAddTotpItemWhenCipherDoesNotHaveTotp() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: nil)))
-        stateService.doesActiveAccountHavePremiumResult = true
 
         let preparedData = await subject.addItem(forGroup: .totp, with: cipher).build()
 
@@ -222,7 +220,6 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
     /// `addItem(forGroup:with:)` does not add a TOTP item when code generation fails.
     func test_addItem_doesNotAddTotpItemWhenCodeGenerationFails() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: "123456")))
-        stateService.doesActiveAccountHavePremiumResult = true
         clientService.mockVault.generateTOTPCodeResult = .failure(TOTPServiceError.unableToGenerateCode("fail"))
 
         let preparedData = await subject.addItem(forGroup: .totp, with: cipher).build()
@@ -235,7 +232,6 @@ class VaultListPreparedDataBuilderAddItemTests: BitwardenTestCase {
     /// and code generation succeeds.
     func test_addItem_addsTotpItemWhenOrgHasTotpEnabled() async {
         let cipher = CipherListView.fixture(id: "1", type: .login(.fixture(totp: "123456")), organizationUseTotp: true)
-        stateService.doesActiveAccountHavePremiumResult = false
         clientService.mockVault.generateTOTPCodeResult = .success("654321")
 
         let preparedData = await subject.addItem(forGroup: .totp, with: cipher).build()

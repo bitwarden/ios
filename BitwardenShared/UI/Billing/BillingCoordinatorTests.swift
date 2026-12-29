@@ -129,6 +129,32 @@ struct BillingCoordinatorTests {
         #expect(action.view is PremiumUpgradeCompleteView)
     }
 
+    /// `navigate(to:)` with `.premiumTrialWelcome` replaces the stack with the reverse Premium
+    /// trial welcome view.
+    @Test
+    func navigate_premiumTrialWelcome() throws {
+        subject.navigate(to: .premiumTrialWelcome(trialLengthDays: 30))
+
+        #expect(stackNavigator.actions.count == 1)
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .replaced)
+        #expect(action.view is PremiumTrialWelcomeView)
+    }
+
+    /// `navigate(to:)` with `.dismiss` after `.premiumTrialWelcome` dismisses the modal.
+    @Test
+    func navigate_dismiss_afterPremiumTrialWelcome() throws {
+        subject.navigate(to: .premiumTrialWelcome(trialLengthDays: 30))
+        stackNavigator.actions.removeAll()
+
+        stackNavigator.isPresenting = false
+        // viewControllersToPop is empty by default, so pop() returns nil.
+        subject.navigate(to: .dismiss)
+
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .dismissed)
+    }
+
     /// `navigate(to:)` with `.dismiss` after `.premiumUpgradeCompleteStandalone` dismisses the modal.
     @Test
     func navigate_dismiss_afterPremiumUpgradeCompleteStandalone() throws {
@@ -151,6 +177,17 @@ struct BillingCoordinatorTests {
         #expect(stackNavigator.actions.count == 1)
         let action = try #require(stackNavigator.actions.last)
         #expect(action.type == .pushed)
+    }
+
+    /// `navigate(to:)` with `.premiumTrialPlan` pushes the reverse Premium trial details view.
+    @Test
+    func navigate_premiumTrialPlan() throws {
+        subject.navigate(to: .premiumTrialPlan)
+
+        #expect(stackNavigator.actions.count == 1)
+        let action = try #require(stackNavigator.actions.last)
+        #expect(action.type == .pushed)
+        #expect(action.view is UIHostingController<PremiumTrialPlanView>)
     }
 
     /// `navigate(to:)` with `.premiumUpgrade` pushes the Premium upgrade view when the stack is non-empty

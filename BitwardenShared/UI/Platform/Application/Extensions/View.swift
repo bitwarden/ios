@@ -60,17 +60,24 @@ extension View {
     ///
     /// - Parameters:
     ///   - hidden: Whether the menu button should be hidden.
+    ///   - isPremiumTrialActive: Whether the user's reverse Premium trial is running.
     ///   - action: The action to perform when a send type is tapped in the menu.
     /// - Returns: A `FloatingActionMenu` configured for adding a send item.
     ///
     func addSendItemFloatingActionMenu(
         hidden: Bool = false,
+        isPremiumTrialActive: Bool = false,
         action: @escaping (SendType) async -> Void,
     ) -> some View {
         FloatingActionMenu(image: SharedAsset.Icons.plus32.swiftUIImage) {
             ForEach(SendType.allCases) { type in
-                AsyncButton(type.localizedName) {
+                AsyncButton {
                     await action(type)
+                } label: {
+                    PremiumTrialMenuLabel(
+                        isPremiumTrialActive: isPremiumTrialActive && type.requiresPremium,
+                        title: type.localizedName,
+                    )
                 }
             }
         }

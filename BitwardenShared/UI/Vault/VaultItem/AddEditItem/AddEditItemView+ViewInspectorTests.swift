@@ -49,6 +49,20 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .newUriPressed)
     }
 
+    /// The item menu labels Attachments and Archive as included in the trial while the user's
+    /// reverse Premium trial is running.
+    @MainActor
+    func test_includedInYourTrial_itemMenu() throws {
+        processor.state = try XCTUnwrap(CipherItemState(existing: .fixture(id: "1"), hasPremium: true))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        let labels = try subject.inspect().findAll(ViewType.Text.self) { text in
+            try text.string() == Localizations.includedInYourTrial
+        }
+        XCTAssertEqual(labels.count, 2)
+    }
+
     /// Tapping the cancel button dispatches the `.dismissPressed` action.
     @MainActor
     func test_cancelButton_tap() throws {
@@ -248,17 +262,6 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Updating the folder text field dispatches the `.folderChanged()` action.
     @MainActor
     func test_folderTextField_updateValue() throws {
-        let folder = FolderView.fixture(name: "Folder")
-        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.folder)
-        try menuField.select(newValue: DefaultableType<FolderView>.custom(folder))
-        XCTAssertEqual(processor.dispatchedActions.last, .folderChanged(.custom(folder)))
-    }
-
-    /// Updating the folder text field dispatches the `.folderChanged()` action when the
-    /// `vfo1-foundation` feature flag is enabled.
-    @MainActor
-    func test_folderTextField_updateValue_vfo1FoundationEnabled() throws {
-        processor.state.isVfo1FoundationFeatureFlagEnabled = true
         let folder = FolderView.fixture(name: "Folder")
         let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.myFolder)
         try menuField.select(newValue: DefaultableType<FolderView>.custom(folder))

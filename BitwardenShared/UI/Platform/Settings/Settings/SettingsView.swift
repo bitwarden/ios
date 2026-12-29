@@ -144,9 +144,11 @@ struct SettingsView: View {
     /// The plan settings row.
     private var planRow: some View {
         SettingsListItem(
-            Localizations.plan,
+            store.state.planRowTitle,
             badgeValue: store.state.planBadgeValue,
             icon: SharedAsset.Icons.card24,
+            subtitle: store.state.planRowSubtitle,
+            subtitleColor: SharedAsset.Colors.fgAccentPrimaryStrong.swiftUIColor,
         ) {
             Task { await store.perform(.planPressed) }
         } trailingContent: {

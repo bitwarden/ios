@@ -88,6 +88,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & HasNotificationCenterService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasSettingsRepository
         & HasStateService
         & HasStorefrontService
@@ -195,8 +196,8 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showExportVaultToFile()
         case let .flightRecorder(route):
             showFlightRecorder(route: route)
-        case let .folders(isVfo1FoundationFeatureFlagEnabled):
-            showFolders(isVfo1FoundationFeatureFlagEnabled: isVfo1FoundationFeatureFlagEnabled)
+        case .folders:
+            showFolders()
         case .importLogins:
             showImportLogins()
         case let .loginRequest(loginRequest):
@@ -209,6 +210,8 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showPendingLoginRequests()
         case let .premiumPlan(subscription):
             showPremiumPlan(subscription: subscription)
+        case .premiumTrialPlan:
+            showPremiumTrialPlan()
         case .premiumUpgrade:
             showPremiumUpgrade()
         case .premiumUpgradeComplete:
@@ -422,19 +425,16 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
 
     /// Shows the folders screen.
     ///
-    /// - Parameter isVfo1FoundationFeatureFlagEnabled: Whether the `vfo1-foundation` feature flag is enabled.
-    ///
-    private func showFolders(isVfo1FoundationFeatureFlagEnabled: Bool) {
-        let state = FoldersState(isVfo1FoundationFeatureFlagEnabled: isVfo1FoundationFeatureFlagEnabled)
+    private func showFolders() {
         let processor = FoldersProcessor(
             coordinator: asAnyCoordinator(),
             services: services,
-            state: state,
+            state: FoldersState(),
         )
         let view = FoldersView(store: Store(processor: processor))
         let viewController = UIHostingController(rootView: view)
         viewController.navigationItem.largeTitleDisplayMode = .never
-        stackNavigator?.push(viewController, navigationTitle: state.navigationTitle)
+        stackNavigator?.push(viewController, navigationTitle: Localizations.myFolders)
     }
 
     /// Shows the import login items screen.
@@ -511,6 +511,14 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         guard let stackNavigator else { return }
         let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
         coordinator.navigate(to: .premiumPlan(subscription))
+    }
+
+    /// Shows the reverse Premium trial details screen.
+    ///
+    private func showPremiumTrialPlan() {
+        guard let stackNavigator else { return }
+        let coordinator = module.makeBillingCoordinator(stackNavigator: stackNavigator)
+        coordinator.navigate(to: .premiumTrialPlan)
     }
 
     /// Shows the Premium upgrade screen.
