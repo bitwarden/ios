@@ -689,11 +689,22 @@ extension AppProcessor {
     /// even if the app is suspended before it's complete, and off the main actor, since the attachments
     /// can be large.
     private func removeDownloadedAttachments() async {
+        let application = services.application
         let errorReporter = services.errorReporter
-        let taskId = services.application?.startBackgroundTask(
+
+        // End the background task once, either when the deletion finishes or when its time expires. The
+        // system terminates the app if an expired background task isn't ended.
+        var taskId: UIBackgroundTaskIdentifier?
+        let endTask = {
+            guard let id = taskId else { return }
+            taskId = nil
+            application?.endBackgroundTask(id)
+        }
+        taskId = application?.startBackgroundTask(
             withName: "RemoveDownloadedAttachments",
-            expirationHandler: nil,
+            expirationHandler: endTask,
         )
+
         await Task.detached {
             do {
                 try FileManager.default.removeAllAttachments()
@@ -701,9 +712,7 @@ extension AppProcessor {
                 errorReporter.log(error: error)
             }
         }.value
-        if let taskId {
-            services.application?.endBackgroundTask(taskId)
-        }
+        endTask()
     }
 
     /// Starts timer to send organization events regularly

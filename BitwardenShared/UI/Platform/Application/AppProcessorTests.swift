@@ -18,6 +18,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
 
     var acquireCookiesSubject: CurrentValueSubject<String?, Never>!
     var appIntentMediator: MockAppIntentMediator!
+    var application: MockApplication!
     var appModule: MockAppModule!
     var authRepository: MockAuthRepository!
     var authenticatorSyncService: MockAuthenticatorSyncService!
@@ -59,6 +60,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         router = MockRouter(routeForEvent: { _ in .landing })
         acquireCookiesSubject = CurrentValueSubject<String?, Never>(nil)
         appIntentMediator = MockAppIntentMediator()
+        application = MockApplication()
         appModule = MockAppModule()
         authRepository = MockAuthRepository()
         authenticatorSyncService = MockAuthenticatorSyncService()
@@ -95,6 +97,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             debugDidEnterBackground: { [weak self] in self?.didEnterBackgroundCalled += 1 },
             debugWillEnterForeground: { [weak self] in self?.willEnterForegroundCalled += 1 },
             services: ServiceContainer.withMocks(
+                application: application,
                 authRepository: authRepository,
                 authenticatorSyncService: authenticatorSyncService,
                 autofillCredentialService: autofillCredentialService,
@@ -136,6 +139,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         UserDefaults.standard.removePersistentDomain(forName: debugUserDefaultsSuiteName)
 
         acquireCookiesSubject = nil
+        application = nil
         appModule = nil
         authRepository = nil
         autofillCredentialService = nil
@@ -194,6 +198,26 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         waitFor(didEnterBackgroundCalled == 1)
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentUrl.path))
+    }
+
+    /// The background task for deleting the downloaded attachments has an expiration handler, and is ended
+    /// only once if it expires after the deletion has finished.
+    @MainActor
+    func test_appBackgrounded_removesAttachments_endsBackgroundTask() async throws {
+        try await waitForAsync { self.didEnterBackgroundCalled == 1 }
+        let taskId = UIBackgroundTaskIdentifier(rawValue: 5)
+        application.beginBackgroundTaskIdentifier = taskId
+
+        notificationCenterService.didEnterBackgroundSubject.send()
+        try await waitForAsync { self.didEnterBackgroundCalled == 2 }
+
+        XCTAssertEqual(application.beginBackgroundTaskName, "RemoveDownloadedAttachments")
+        XCTAssertEqual(application.endBackgroundTaskIdentifier, taskId)
+
+        application.endBackgroundTaskIdentifier = nil
+        let expirationHandler = try XCTUnwrap(application.beginBackgroundTaskHandler)
+        expirationHandler()
+        XCTAssertNil(application.endBackgroundTaskIdentifier)
     }
 
     /// The user's last active time is updated when the app is backgrounded.

@@ -23,6 +23,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         & GeneratorCoordinator.Services
         & HasAPIService
         & HasAppContextHelper
+        & HasApplication
         & HasAuthRepository
         & HasAutofillCredentialService
         & HasBillingRepository
@@ -33,6 +34,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         & HasErrorAlertServices.ErrorAlertServices
         & HasEventService
         & HasFido2UserInterfaceHelper
+        & HasNotificationCenterService
         & HasRehydrationHelper
         & HasSettingsRepository
         & HasStateService
@@ -51,6 +53,9 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
 
     /// The module used by this coordinator to create child coordinators.
     private let module: Module
+
+    /// The task that dismisses the save file picker when the app is backgrounded.
+    private var saveFileDismissTask: Task<Void, Never>?
 
     /// The services used by this coordinator.
     private let services: Services
@@ -481,12 +486,24 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
     }
 
     /// Present the `UIDocumentPickerViewController` that allows users to save the newly downloaded file.
+    /// The picker is dismissed if the app is backgrounded, since the file it saves is deleted then.
     ///
     /// - Parameter temporaryUrl: The temporary url where the file is currently stored.
     ///
     private func showSaveFile(_ temporaryUrl: URL) {
         let documentController = UIDocumentPickerViewController(forExporting: [temporaryUrl])
         stackNavigator?.present(documentController)
+
+        let didEnterBackgroundPublisher = services.notificationCenterService.didEnterBackgroundPublisher()
+        saveFileDismissTask?.cancel()
+        saveFileDismissTask = Task { @MainActor [weak documentController] in
+            for await _ in didEnterBackgroundPublisher {
+                // Dismiss from the presenting view controller, so that nothing else is dismissed if the
+                // picker has already been closed.
+                documentController?.presentingViewController?.dismiss(animated: false)
+                return
+            }
+        }
     }
 
     /// Shows the view item screen.

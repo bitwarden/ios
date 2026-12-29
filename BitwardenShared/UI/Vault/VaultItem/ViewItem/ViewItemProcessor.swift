@@ -11,6 +11,7 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
     // MARK: Types
 
     typealias Services = HasAPIService
+        & HasApplication
         & HasAuthRepository
         & HasBillingRepository
         & HasBillingService
@@ -365,6 +366,13 @@ private extension ViewItemProcessor {
                 return coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             }
 
+            // If the app was backgrounded during the download, the cleanup of downloaded attachments has
+            // already run, so delete the file instead of leaving it on disk while in the background.
+            guard services.application?.applicationState != .background else {
+                services.vaultRepository.removeTemporaryDownload(at: temporaryUrl)
+                return
+            }
+
             // Only the most recent download is kept, so delete the one it replaces.
             if let previousUrl = temporaryDownloadUrl, previousUrl != temporaryUrl {
                 services.vaultRepository.removeTemporaryDownload(at: previousUrl)
@@ -373,6 +381,8 @@ private extension ViewItemProcessor {
 
             coordinator.hideLoadingOverlay()
             coordinator.navigate(to: .saveFile(temporaryUrl: temporaryUrl))
+        } catch is CancellationError {
+            // No-op: the active account changed during the download, so there's nothing to show the user.
         } catch {
             coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             services.errorReporter.log(error: error)

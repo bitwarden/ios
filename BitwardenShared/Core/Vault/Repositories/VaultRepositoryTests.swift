@@ -972,7 +972,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         try FileManager.default.removeAttachments(for: account.profile.userId)
     }
 
-    /// `downloadAttachment(_:cipher:)` throws an error and removes the attachments of the account if the
+    /// `downloadAttachment(_:cipher:)` throws a cancellation and removes the attachments of the account if the
     /// account is logged out while the attachment is downloading.
     func test_downloadAttachment_activeAccountChanged_removesAttachments() async throws {
         let account = Account.fixture()
@@ -1004,10 +1004,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
         )
         cipherService.fetchCipherResult = .success(cipher)
 
-        await assertAsyncThrows(
-            error: BitwardenError.dataError("The active account changed while downloading an attachment"),
-        ) {
+        do {
             _ = try await subject.downloadAttachment(attachment, cipher: cipherView)
+            XCTFail("Expected downloading the attachment to throw")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
         }
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: attachmentsUrl.path))
@@ -2397,6 +2398,40 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
             CipherView(cipher: cipherAfterAttachmentDelete),
         )
         XCTAssertEqual(clientCiphers.moveToOrganizationReceivedArguments?.organizationId, "5")
+    }
+
+    /// `shareCipher()` removes the downloaded files if saving the migrated attachment fails.
+    func test_shareCipher_attachmentMigration_saveFails_removesDownloadedFiles() async throws {
+        stateService.activeAccount = .fixtureAccountLogin()
+        let cipherView = CipherView.fixture(
+            attachments: [.fixture(fileName: "file.txt", id: "1", key: nil)],
+            id: "1",
+        )
+        cipherService.fetchCipherResult = .success(Cipher(cipherView: cipherView))
+        cipherService.saveAttachmentWithServerResult = .failure(BitwardenTestError.example)
+
+        let downloadUrl = FileManager.default.temporaryDirectory.appendingPathComponent("saveFails.txt")
+        try Data("📁".utf8).write(to: downloadUrl)
+        cipherService.downloadAttachmentResult = .success(downloadUrl)
+        clientService.mockVault.clientAttachments.decryptFileClosure = { _, _, _, decryptedFilePath in
+            try Data("🗂️".utf8).write(to: URL(fileURLWithPath: decryptedFilePath))
+        }
+        clientService.mockVault.clientAttachments.encryptBufferReturnValue = AttachmentEncryptResult(
+            attachment: .fixture(),
+            contents: Data(),
+        )
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await subject.shareCipher(cipherView, newOrganizationId: "5", newCollectionIds: ["6", "7"])
+        }
+
+        let decryptedFilePath = try XCTUnwrap(
+            clientService.mockVault.clientAttachments.decryptFileReceivedArguments?.decryptedFilePath,
+        )
+        let decryptedDirectoryUrl = URL(fileURLWithPath: decryptedFilePath).deletingLastPathComponent()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: decryptedDirectoryUrl.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: downloadUrl.path))
+        XCTAssertNil(cipherService.deleteAttachmentWithServerAttachmentId)
     }
 
     /// `shareCipher()` ensures the cipher has a key and shares the cipher with the SDK when the SDK

@@ -558,12 +558,14 @@ class DefaultVaultRepository {
             throw BitwardenError.dataError("Unable to download attachment")
         }
 
+        // Remove the decrypted file once it's been uploaded, or if anything fails along the way.
+        defer { removeTemporaryDownload(at: downloadUrl) }
+
         guard let cipherId = cipher.id else { throw CipherAPIServiceError.updateMissingId }
         guard let fileName = attachment.fileName else { throw BitwardenError.dataError("Missing filename") }
 
         let attachmentData = try Data(contentsOf: downloadUrl)
         var updatedCipher = try await saveAttachment(cipherView: cipher, fileData: attachmentData, fileName: fileName)
-        try FileManager.default.removeDownloadedFile(at: downloadUrl)
 
         if let attachmentId = attachment.id,
            let cipher = try await deleteAttachment(withId: attachmentId, cipherId: cipherId) {
@@ -890,11 +892,16 @@ extension DefaultVaultRepository: VaultRepository {
 
         // The file must not outlive its account. If the account was logged out, deleted, or switched
         // while the attachment was downloading, its attachments were already removed, so remove this
-        // file as well.
+        // file as well. This is thrown as a cancellation, since the user has already left the account and
+        // doesn't need to see an error for it.
         let activeUserId = try? await stateService.getActiveAccountId()
         guard activeUserId == userId else {
-            try FileManager.default.removeAttachments(for: userId)
-            throw BitwardenError.dataError("The active account changed while downloading an attachment")
+            do {
+                try FileManager.default.removeAttachments(for: userId)
+            } catch {
+                errorReporter.log(error: error)
+            }
+            throw CancellationError()
         }
 
         // Return the temporary location where the downloaded data is located.
