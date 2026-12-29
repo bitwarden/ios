@@ -17,12 +17,12 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     typealias Services = HasAuthRepository
         & HasBillingRepository
         & HasBillingService
-        & HasConfigService
         & HasEnvironmentService
         & HasErrorReporter
         & HasEventService
         & HasPasteboardService
         & HasPolicyService
+        & HasPremiumStatusService
         & HasSearchProcessorMediatorFactory
         & HasStateService
         & HasSyncService
@@ -127,7 +127,6 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         case let .accessibilityMoreOptionsActionPressed(item, kind):
             await performMoreOptionsAction(kind, for: item)
         case .appeared:
-            await loadFeatureFlags()
             await loadHasPremiumAccount()
             await checkPersonalOwnershipPolicy()
             await loadItemTypesUserCanCreate()
@@ -212,15 +211,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         state.canShowVaultFilter = await services.vaultRepository.canShowVaultFilter()
     }
 
-    /// Loads the feature flags required for this processor.
-    private func loadFeatureFlags() async {
-        state.isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
-    }
-
     /// Loads whether the current account has Premium subscription.
     ///
     private func loadHasPremiumAccount() async {
-        state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        state.hasPremium = await services.premiumStatusService.doesActiveAccountHavePremium()
     }
 
     /// Checks available item types user can create.

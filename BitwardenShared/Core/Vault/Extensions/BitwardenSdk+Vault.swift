@@ -446,14 +446,27 @@ extension BitwardenSdk.Passport {
 }
 
 extension BitwardenSdk.Cipher {
+    /// Creates a `Cipher` from a persisted `CipherData` object.
+    ///
+    /// - Parameter cipherData: The persisted cipher data.
+    /// - Throws: `DataMappingError.invalidData` if the cipher data's model can't be decoded, or an
+    ///   `UnknownEnumValueError` if the cipher's type isn't recognized by this version of the app.
+    ///
     init(cipherData: CipherData) throws {
         guard let model = cipherData.model else {
             throw DataMappingError.invalidData
         }
-        self.init(responseModel: model)
+        try self.init(responseModel: model)
     }
 
-    init(responseModel model: CipherDetailsResponseModel) {
+    /// Creates a `Cipher` from a `CipherDetailsResponseModel`.
+    ///
+    /// - Parameter model: The cipher details response model from the API.
+    /// - Throws: An `UnknownEnumValueError` if the cipher's type isn't recognized by this version
+    ///   of the app.
+    ///
+    init(responseModel model: CipherDetailsResponseModel) throws {
+        let type = try model.$type.requireKnown(itemId: model.id)
         self.init(
             id: model.id,
             organizationId: model.organizationId,
@@ -462,7 +475,7 @@ extension BitwardenSdk.Cipher {
             key: model.key,
             name: model.name,
             notes: model.notes,
-            type: BitwardenSdk.CipherType(model.type),
+            type: BitwardenSdk.CipherType(type),
             login: model.login.map(Login.init),
             identity: model.identity.map(Identity.init),
             card: model.card.map(Card.init),
@@ -498,11 +511,15 @@ extension BitwardenSdk.Cipher {
     ///   - collectionIds: The collection IDs to associate with the cipher.
     ///   - originalCipher: The original cipher to preserve fields from (folderId, favorite, edit,
     ///     permissions, viewPassword, localData).
+    /// - Throws: An `UnknownEnumValueError` if the cipher's type isn't recognized by this version
+    ///   of the app.
+    ///
     init(
         cipherMiniResponseModel model: CipherMiniResponseModel,
         collectionIds: [String],
         originalCipher: Cipher?,
-    ) {
+    ) throws {
+        let type = try model.$type.requireKnown(itemId: model.id)
         self.init(
             id: model.id,
             organizationId: model.organizationId,
@@ -511,7 +528,7 @@ extension BitwardenSdk.Cipher {
             key: model.key,
             name: model.name,
             notes: model.notes,
-            type: BitwardenSdk.CipherType(model.type),
+            type: BitwardenSdk.CipherType(type),
             login: model.login.map(Login.init),
             identity: model.identity.map(Identity.init),
             card: model.card.map(Card.init),

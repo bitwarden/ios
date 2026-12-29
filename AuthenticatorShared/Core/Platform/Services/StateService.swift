@@ -104,6 +104,8 @@ extension StateService {
     func clearMasterPasswordUnlockForActiveAccount() async throws {}
 
     func markAccountSetupOnboardingPendingForActiveAccount() async throws {}
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {}
 }
 
 // MARK: - StateServiceError
@@ -184,6 +186,10 @@ actor DefaultStateService:
 
     func clearServerCommunicationCookieValue(hostname: String) async throws {
         // no-op as there's no cookie to clear on the BWA app.
+    }
+
+    func getActiveAccountCreationDate() async -> Date? {
+        nil
     }
 
     func getActiveAccountId() async -> String {

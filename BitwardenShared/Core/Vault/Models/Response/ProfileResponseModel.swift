@@ -49,6 +49,9 @@ struct ProfileResponseModel: Codable, Equatable, AccountKeysResponseModelProtoco
     /// Whether the user has a Premium account from their organization.
     @DefaultFalse var premiumFromOrganization: Bool
 
+    /// The date the user's reverse Premium trial ends, or `nil` if the user has no trial.
+    let premiumTrialEndDate: Date?
+
     /// The user's private key.
     @available(*, deprecated, message: "Use accountKeys instead when possible") // TODO: PM-24659 remove
     let privateKey: String?

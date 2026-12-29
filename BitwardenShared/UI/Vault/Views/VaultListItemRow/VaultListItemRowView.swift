@@ -139,9 +139,7 @@ struct VaultListItemRowView: View {
                     .accessibilityIdentifier("CipherNameLabel")
 
                 if cipherItem.organizationId != nil {
-                    (store.state.isVfo1FoundationFeatureFlagEnabled
-                        ? SharedAsset.Icons.sharedFolder16
-                        : SharedAsset.Icons.collections16).swiftUIImage
+                    SharedAsset.Icons.sharedFolder16.swiftUIImage
                         .imageStyle(.accessoryIcon16(
                             color: SharedAsset.Colors.textSecondary.swiftUIColor,
                             scaleWithFont: true,
@@ -190,7 +188,13 @@ struct VaultListItemRowView: View {
                 .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
                 .accessibilityIdentifier("GroupNameLabel")
 
-            if let subTitle = store.state.item.subtitle, !subTitle.isEmpty {
+            if store.state.isPremiumTrialActive, group == .archive {
+                Text(Localizations.includedInYourTrial)
+                    .styleGuide(.subheadline)
+                    .foregroundColor(SharedAsset.Colors.fgAccentPrimaryStrong.swiftUIColor)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("GroupSubTitleLabel")
+            } else if let subTitle = store.state.item.subtitle, !subTitle.isEmpty {
                 Text(subTitle)
                     .styleGuide(.subheadline)
                     .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)

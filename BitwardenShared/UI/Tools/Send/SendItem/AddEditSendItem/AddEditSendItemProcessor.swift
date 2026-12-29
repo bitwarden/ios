@@ -260,6 +260,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
             state.isHideMyEmailOn = false
         }
         state.hasPremium = await services.sendRepository.doesActiveAccountHavePremium()
+        state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
         await refreshProfileState()
 
         if state.maximumAccessCount != 0 {
@@ -317,6 +318,7 @@ class AddEditSendItemProcessor: // swiftlint:disable:this type_body_length
             newState.isSendControlsPolicyEnabled = state.isSendControlsPolicyEnabled
             newState.sendPolicyOptions = state.sendPolicyOptions
             newState.hasPremium = state.hasPremium
+            newState.isPremiumTrialActive = state.isPremiumTrialActive
             if let enforcedAccessType = state.sendPolicyOptions.enforcedAccessType {
                 newState.accessType = enforcedAccessType
             }

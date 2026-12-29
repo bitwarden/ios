@@ -17,8 +17,9 @@ struct PremiumUpgradeProcessorTests {
 
     let billingService: MockBillingService
     let coordinator: MockCoordinator<BillingRoute, Void>
-    let delegate: MockPremiumUpgradeProcessorDelegate
+    let delegate: MockPremiumCheckoutHelperDelegate
     let errorReporter: MockErrorReporter
+    let premiumStatusService: MockPremiumStatusService
     let stateService: MockStateService
     let subject: PremiumUpgradeProcessor
 
@@ -37,14 +38,16 @@ struct PremiumUpgradeProcessorTests {
         billingService.premiumCheckoutStatusPublisherReturnValue = PassthroughSubject<PremiumCheckoutStatus, Never>()
             .eraseToAnyPublisher()
         coordinator = MockCoordinator<BillingRoute, Void>()
-        delegate = MockPremiumUpgradeProcessorDelegate()
+        delegate = MockPremiumCheckoutHelperDelegate()
         delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
         errorReporter = MockErrorReporter()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
         stateService = MockStateService()
-        stateService.doesActiveAccountHavePremiumResult = false
         let services = ServiceContainer.withMocks(
             billingService: billingService,
             errorReporter: errorReporter,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
         )
         subject = PremiumUpgradeProcessor(
@@ -94,12 +97,26 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.appeared` dismisses the view when the user already has Premium.
     @Test
     func perform_appeared_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.appeared)
 
         #expect(coordinator.routes.last == .dismiss)
         #expect(!billingService.getPremiumPlanCalled)
+    }
+
+    /// `perform(_:)` with `.appeared` keeps the view open and fetches the price for a reverse
+    /// Premium trial user.
+    @Test
+    func perform_appeared_premiumTrial_fetchesPremiumPrice() async {
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = false
+
+        await subject.perform(.appeared)
+
+        #expect(coordinator.routes.isEmpty)
+        #expect(billingService.getPremiumPlanCalled)
     }
 
     /// `perform(_:)` with `.appeared` sets `isSelfHosted` to `false` when the billing service reports not self-hosted.
@@ -147,7 +164,8 @@ struct PremiumUpgradeProcessorTests {
     /// `perform(_:)` with `.retryFetchPriceTapped` dismisses the view when the user already has Premium.
     @Test
     func perform_retryFetchPriceTapped_hasPremium_dismisses() async {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumBeyondTrialReturnValue = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await subject.perform(.retryFetchPriceTapped)
 
@@ -224,6 +242,23 @@ struct PremiumUpgradeProcessorTests {
         #expect(delegate.performCheckoutWebAuthSessionReceivedUrl == checkoutURL)
         let alert = try #require(coordinator.alertShown.last)
         #expect(alert.title == Localizations.paymentNotReceivedYet)
+    }
+
+    /// `perform(_:)` with `.upgradeNowTapped` creates a new checkout session when the user taps
+    /// "Try again" on the payment-not-received alert.
+    @Test
+    func perform_upgradeNowTapped_checkoutCanceled_tryAgainTapped() async throws {
+        let checkoutURL = URL(string: "https://checkout.stripe.com/session")!
+        billingService.createCheckoutSessionReturnValue = checkoutURL
+        billingService.premiumCheckoutStatusPublisherReturnValue = PassthroughSubject<PremiumCheckoutStatus, Never>()
+            .eraseToAnyPublisher()
+        delegate.performCheckoutWebAuthSessionReturnValue = .failure(CancellationError())
+        await subject.perform(.upgradeNowTapped)
+        let alert = try #require(coordinator.alertShown.last)
+
+        try await alert.tapAction(title: Localizations.tryAgain)
+
+        #expect(billingService.createCheckoutSessionCallsCount == 2)
     }
 
     /// `receive(_:)` with `.cancelTapped` navigates to dismiss.

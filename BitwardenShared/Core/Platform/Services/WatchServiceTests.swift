@@ -21,7 +21,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
     var clientService: MockClientService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
-    var organizationService: MockOrganizationService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var vaultTimeoutService: MockVaultTimeoutService!
     var watchSession: MockWatchSession!
@@ -35,7 +35,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         clientService = MockClientService()
         environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
-        organizationService = MockOrganizationService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -48,7 +48,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         watchSessionFactory.isSupportedReturnValue = true
         watchSessionFactory.makeSessionReturnValue = watchSession
 
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: true))
+        stateService.activeAccount = .fixture()
         stateService.connectToWatchSubject = CurrentValueSubject((nil, false))
 
         // Let the sync task in DefaultWatchService start up and run the initial pass to prevent
@@ -66,7 +66,7 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
                 clientService: clientService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
-                organizationService: organizationService,
+                premiumStatusService: premiumStatusService,
                 stateService: stateService,
                 watchSessionFactory: watchSessionFactory,
                 vaultTimeoutService: vaultTimeoutService,
@@ -221,12 +221,11 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         #expect(dto.state == .needSetup)
     }
 
-    /// `syncWithWatch()` sends a `.needPremium` state when the user has no Premium personally and
-    /// no qualifying org.
+    /// `syncWithWatch()` sends a `.needPremium` state when the account doesn't have access to
+    /// Premium features.
     @Test
     func syncWithWatch_noPremium_sendsNeedPremium() async throws {
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
-        organizationService.fetchAllOrganizationsResult = .success([])
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }
@@ -239,13 +238,11 @@ struct WatchServiceTests { // swiftlint:disable:this type_body_length
         #expect(dto.state == .needPremium)
     }
 
-    /// `syncWithWatch()` proceeds past the Premium gate with sync when the user has Premium via org.
+    /// `syncWithWatch()` proceeds past the Premium gate with sync when the account has access to
+    /// Premium features.
     @Test
-    func syncWithWatch_premiumViaOrg_proceedsToSync() async throws {
-        stateService.activeAccount = .fixture(profile: .fixture(hasPremiumPersonally: false))
-        organizationService.fetchAllOrganizationsResult = .success([
-            .fixture(enabled: true, usersGetPremium: true),
-        ])
+    func syncWithWatch_premium_proceedsToSync() async throws {
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         await withContinuationTimeout { resume in
             watchSession.updateApplicationContextClosure = { _ in resume() }

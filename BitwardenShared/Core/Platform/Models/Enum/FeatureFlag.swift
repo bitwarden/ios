@@ -55,8 +55,14 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Feature flag for device management screen.
     static let manageDevices = FeatureFlag(rawValue: "pm-4516-devices-add-last-activity-date")
 
+    /// An SDK flag that allows creating ML-DSA passkeys.
+    static let mlDsaPasskeys = FeatureFlag(rawValue: "ml-dsa-passkeys")
+
     /// An SDK flag that allows creating ES384 (P-384) passkeys.
     static let p384Passkeys = FeatureFlag(rawValue: "p384-passkeys")
+
+    /// An SDK flag that allows creating ES512 (P-521) passkeys.
+    static let p521Passkeys = FeatureFlag(rawValue: "p521-passkeys")
 
     /// Flag to enable/disable the new vault item types (Bank Account, Driver's License, Passport).
     static let newItemTypes = FeatureFlag(rawValue: "pm-32009-new-item-types")
@@ -72,6 +78,9 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// When enabled, `AuthService.loginWithMasterPassword` calls the SDK's
     /// `LoginClientProtocol.getPasswordPrelogin(email:)` instead of the `/prelogin` REST endpoint.
     static let passwordPreloginFromSdk = FeatureFlag(rawValue: "pm-27060-password-prelogin-from-sdk")
+
+    /// Flag to enable/disable the reverse Premium trial.
+    static let reversePremiumTrial = FeatureFlag(rawValue: "pm-35254-reverse-premium-trial")
 
     /// Flag to enable/disable routing cipher operations through the SDK.
     ///
@@ -92,9 +101,6 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// Flag to enable/disable the Send Controls policy, which supersedes the `disableSend` and
     /// `sendOptions` policies when active.
     static let sendControls = FeatureFlag(rawValue: "pm-31885-send-controls")
-
-    /// Flag for the VFO1 terminology-alignment foundation work (vault/organization renames).
-    static let vfo1Foundation = FeatureFlag(rawValue: "vfo1-foundation")
 
     /// Flag for the Windows desktop Autotype GA release. On mobile, it enables support for the
     /// desktop app URIs that pair logins with apps on the Bitwarden desktop app: they're shown as
@@ -117,15 +123,17 @@ extension FeatureFlag: @retroactive CaseIterable {
             .fedrampGovRegion,
             .fillAssistTargetingRules,
             .manageDevices,
+            .mlDsaPasskeys,
             .newItemTypes,
             .noLogoutOnKdfChange,
             .organizationUserNotificationBanner,
             .p384Passkeys,
+            .p521Passkeys,
             .passwordPreloginFromSdk,
+            .reversePremiumTrial,
             .sdkCipherOperations,
             .sdkManagedPinUnlock,
             .sendControls,
-            .vfo1Foundation,
             .windowsDesktopAutotypeGA,
         ]
     }
