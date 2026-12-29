@@ -51,6 +51,13 @@ struct SendListState: Sendable {
     /// The Send restrictions enforced by policy for the active user.
     var sendPolicyOptions = SendPolicyOptions()
 
+    /// The Send type that the add-Send entry points open directly, or `nil` if the user should choose
+    /// a type. A type restriction enforced by policy takes priority over the type this list is
+    /// focused on, since the policy can change while the list is visible.
+    var sendTypeToAdd: SendType? {
+        restrictedSendType ?? type
+    }
+
     /// Whether the "Upgraded to Premium" action card should be shown.
     var shouldShowUpgradedToPremiumActionCard: Bool = false
 

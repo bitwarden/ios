@@ -43,4 +43,20 @@ class SendListStateTests: BitwardenTestCase {
         let subject = SendListState(type: .text)
         XCTAssertEqual(subject.navigationTitle, Localizations.text)
     }
+
+    /// `sendTypeToAdd` prioritizes the type enforced by policy over the type the list is focused on,
+    /// and is `nil` when neither is set.
+    func test_sendTypeToAdd() {
+        var subject = SendListState()
+        XCTAssertNil(subject.sendTypeToAdd)
+
+        subject.type = .text
+        XCTAssertEqual(subject.sendTypeToAdd, .text)
+
+        subject.sendPolicyOptions.enforcedSendType = .file
+        XCTAssertEqual(subject.sendTypeToAdd, .file)
+
+        subject.type = nil
+        XCTAssertEqual(subject.sendTypeToAdd, .file)
+    }
 }

@@ -45,6 +45,19 @@ class SendListViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.effects.last, .addItemPressed(.text))
     }
 
+    /// When restricted to a single Send type by policy, tapping the floating action button in a list
+    /// focused on another type opens the type allowed by the policy.
+    @MainActor
+    func test_addItemFloatingActionButton_restrictedSendType_otherTypeList_tap() async throws {
+        processor.state.type = .text
+        processor.state.sendPolicyOptions.enforcedSendType = .file
+        let fab = try subject.inspect().find(
+            floatingActionButtonWithAccessibilityIdentifier: "AddItemFloatingActionButton",
+        )
+        try await fab.tap()
+        XCTAssertEqual(processor.effects.last, .addItemPressed(.file))
+    }
+
     /// Tapping the add item floating action button in the file type list performs the `.addItemPressed` effect.
     @MainActor
     func test_addItemFloatingActionButton_sendTypeFile_tap() async throws {
@@ -110,6 +123,18 @@ class SendListViewTests: BitwardenTestCase {
     @MainActor
     func test_emptyState_addSendButton_restrictedSendType_tap() async throws {
         processor.state = .empty
+        processor.state.sendPolicyOptions.enforcedSendType = .file
+        let button = try subject.inspect().find(asyncButton: Localizations.newSend)
+        try await button.tap()
+        XCTAssertEqual(processor.effects.last, .addItemPressed(.file))
+    }
+
+    /// When restricted to a single Send type by policy, tapping the empty state's New Send button in
+    /// a list focused on another type opens the type allowed by the policy.
+    @MainActor
+    func test_emptyState_addSendButton_restrictedSendType_otherTypeList_tap() async throws {
+        processor.state = .empty
+        processor.state.type = .text
         processor.state.sendPolicyOptions.enforcedSendType = .file
         let button = try subject.inspect().find(asyncButton: Localizations.newSend)
         try await button.tap()

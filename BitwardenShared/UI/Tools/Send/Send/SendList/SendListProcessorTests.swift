@@ -179,6 +179,20 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         waitFor(subject.state.restrictedSendType == .text)
     }
 
+    /// `perform(_:)` with `loadData` updates the Send type to add when a sync restricts the user to a
+    /// different type than the one the list is focused on.
+    @MainActor
+    func test_perform_loadData_sendTypeToAdd_typeList() {
+        subject.state.type = .text
+        let task = Task { await subject.perform(.loadData) }
+        defer { task.cancel() }
+        XCTAssertEqual(subject.state.sendTypeToAdd, .text)
+
+        policyService.getSendPolicyOptionsResult.enforcedSendType = .file
+        syncService.syncCompleteSubject.send(())
+        waitFor(subject.state.sendTypeToAdd == .file)
+    }
+
     /// `perform(_:)` with `refresh` requests a fetch sync update, but does not force a sync.
     func test_perform_refresh() async {
         await subject.perform(.refresh)

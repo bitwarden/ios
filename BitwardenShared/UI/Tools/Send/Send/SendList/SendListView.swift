@@ -38,7 +38,7 @@ private struct MainSendListView: View {
             content
                 .hidden(isSearching)
                 .overlay(alignment: .bottomTrailing) {
-                    if let sendType = store.state.type ?? store.state.restrictedSendType {
+                    if let sendType = store.state.sendTypeToAdd {
                         addItemFloatingActionButton {
                             await store.perform(.addItemPressed(sendType))
                         }
@@ -98,7 +98,7 @@ private struct MainSendListView: View {
             ) {
                 Group {
                     let newSendLabel = Label(Localizations.newSend, image: SharedAsset.Icons.plus16.swiftUIImage)
-                    if let sendType = store.state.type ?? store.state.restrictedSendType {
+                    if let sendType = store.state.sendTypeToAdd {
                         AsyncButton {
                             await store.perform(.addItemPressed(sendType))
                         } label: {
