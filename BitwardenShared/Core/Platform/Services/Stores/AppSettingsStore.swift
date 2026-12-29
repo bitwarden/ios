@@ -308,6 +308,14 @@ protocol AppSettingsStore: AnyObject {
     ///
     func pendingAccountSetupOnboarding(userId: String) -> Bool?
 
+    /// The login a generated password belongs to, while the form it was filled into hasn't been
+    /// submitted yet.
+    ///
+    /// - Parameter userId: The user ID associated with the pending password save.
+    /// - Returns: The pending password save, or `nil` if there isn't one.
+    ///
+    func pendingPasswordSave(userId: String) -> PendingPasswordSave?
+
     /// The pin protected user key.
     ///
     /// - Note: This is being replaced by ``pinProtectedUserKeyEnvelope(userId:)``.
@@ -644,6 +652,15 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the pending account setup onboarding.
     ///
     func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String)
+
+    /// Sets the login a generated password belongs to, while the form it was filled into hasn't
+    /// been submitted yet.
+    ///
+    /// - Parameters:
+    ///   - pendingPasswordSave: The pending password save, or `nil` to remove it.
+    ///   - userId: The user ID associated with the pending password save.
+    ///
+    func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String)
 
     /// Sets the pin protected user key.
     ///
@@ -1050,6 +1067,7 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case passwordGenerationOptions(userId: String)
         case pendingAccountSetupOnboarding(userId: String)
         case pendingAppIntentActions
+        case pendingPasswordSave(userId: String)
         case pinProtectedUserKey(userId: String) // Replaced by `pinProtectedUserKeyEnvelope`.
         case pinProtectedUserKeyEnvelope(userId: String)
         case planBadgeDismissed(userId: String)
@@ -1174,6 +1192,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "pendingAccountSetupOnboarding_\(userId)"
             case .pendingAppIntentActions:
                 "pendingAppIntentActions"
+            case let .pendingPasswordSave(userId):
+                "pendingPasswordSave_\(userId)"
             case let .pinProtectedUserKey(userId):
                 "pinKeyEncryptedUserKey_\(userId)"
             case let .pinProtectedUserKeyEnvelope(userId):
@@ -1475,6 +1495,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .pendingAccountSetupOnboarding(userId: userId))
     }
 
+    func pendingPasswordSave(userId: String) -> PendingPasswordSave? {
+        fetch(for: .pendingPasswordSave(userId: userId))
+    }
+
     func pinProtectedUserKey(userId: String) -> String? {
         fetch(for: .pinProtectedUserKey(userId: userId))
     }
@@ -1646,6 +1670,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setPendingAccountSetupOnboarding(_ isPending: Bool?, userId: String) {
         store(isPending, for: .pendingAccountSetupOnboarding(userId: userId))
+    }
+
+    func setPendingPasswordSave(_ pendingPasswordSave: PendingPasswordSave?, userId: String) {
+        store(pendingPasswordSave, for: .pendingPasswordSave(userId: userId))
     }
 
     func setPinProtectedUserKey(key: String?, userId: String) {
