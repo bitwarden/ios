@@ -386,8 +386,8 @@ extension CredentialProviderViewController {
     }
 
     /// Handles a save-password request from the AutoFill extension without user interaction, persisting
-    /// the credential to the vault. If the user needs to confirm the save, the request is cancelled so the
-    /// system asks for user interaction.
+    /// the credential to the vault. If the user needs to confirm updating an existing login, the request
+    /// is cancelled so the system asks for user interaction.
     ///
     /// - Parameter savePasswordRequest: The `ASSavePasswordRequest` containing the credential and service info to save.
     @available(iOSApplicationExtension 26.2, *)
@@ -401,7 +401,7 @@ extension CredentialProviderViewController {
             switch try await appProcessor.savePasswordCredential(request: savePasswordRequest) {
             case .completed:
                 extensionContext.completeSavePasswordRequest(completionHandler: nil)
-            case .needsAddConfirmation:
+            case .needsAddConfirmation, .needsUpdateConfirmation:
                 cancel(error: ASExtensionError(.userInteractionRequired))
             }
         } catch {

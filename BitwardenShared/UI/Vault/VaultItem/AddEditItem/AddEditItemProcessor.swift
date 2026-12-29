@@ -1084,7 +1084,15 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     /// other login fields (password, username, URIs, etc.) are updated normally. When the current
     /// TOTP state is `.none`, the full cipher view is applied so that any TOTP key added on
     /// another client is not silently discarded.
+    ///
+    /// In the AutoFill extension's save-password flow, the cipher isn't streamed: it has the save
+    /// request's password applied, which the stored cipher doesn't have yet, so the stored cipher
+    /// would replace the password the user is confirming.
     private func streamCipherDetails() async {
+        if let credentialProviderExtensionDelegate = appExtensionDelegate as? CredentialProviderExtensionDelegate,
+           credentialProviderExtensionDelegate.isSavingPasswordCredential {
+            return
+        }
         guard let cipherId = state.cipher.id else { return }
         do {
             for try await cipherView in try await services.vaultRepository.cipherDetailsPublisher(id: cipherId) {
@@ -1191,8 +1199,22 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
 
     /// Updates the item currently in `state`.
     ///
+    /// For a save-password request from the AutoFill extension, the updated login's credential
+    /// identities are added to the identity store and the request is completed.
+    ///
     private func updateItem(cipherView: CipherView) async throws {
         try await services.vaultRepository.updateCipher(cipherView.updatedView(with: state))
+
+        if let credentialProviderExtensionDelegate = appExtensionDelegate as? CredentialProviderExtensionDelegate,
+           credentialProviderExtensionDelegate.isSavingPasswordCredential {
+            if let cipherId = cipherView.id {
+                await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)
+            }
+            coordinator.hideLoadingOverlay()
+            credentialProviderExtensionDelegate.completeSavePasswordRequest()
+            return
+        }
+
         coordinator.hideLoadingOverlay()
         let shouldDismissed = delegate?.itemUpdated(type: state.type) ?? true
         if shouldDismissed {

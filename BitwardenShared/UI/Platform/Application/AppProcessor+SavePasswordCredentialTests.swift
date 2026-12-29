@@ -64,9 +64,11 @@ final class AppProcessorSavePasswordCredentialTests {
     @Test
     @available(iOS 26.2, *)
     func savePasswordCredential() async throws {
+        savePasswordRepository.savePasswordReturnValue = .needsUpdateConfirmation(.fixture(id: "1"))
+
         let result = try await subject.savePasswordCredential(request: makeRequest())
 
-        #expect(result == .completed)
+        #expect(result == .needsUpdateConfirmation(.fixture(id: "1")))
         #expect(authRepository.unlockVaultWithNeverlockKeyCalled)
         #expect(savePasswordRepository.savePasswordReceivedArguments?.request == expectedRequest)
         #expect(savePasswordRepository.savePasswordReceivedArguments?.userInteraction == false)
