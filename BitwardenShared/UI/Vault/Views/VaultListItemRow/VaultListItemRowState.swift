@@ -18,9 +18,6 @@ struct VaultListItemRowState {
     /// Whether the user's reverse Premium trial is running.
     var isPremiumTrialActive = false
 
-    /// Whether the `vfo1-foundation` feature flag is enabled.
-    var isVfo1FoundationFeatureFlagEnabled = false
-
     /// The item displayed in this row.
     var item: VaultListItem
 
