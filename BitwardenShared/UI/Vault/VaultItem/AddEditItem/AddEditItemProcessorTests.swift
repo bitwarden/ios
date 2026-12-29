@@ -25,6 +25,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     var client: MockHTTPClient!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>!
+    var defaultItemOwnershipStateService: MockDefaultItemOwnershipStateService!
     var delegate: MockCipherItemOperationDelegate!
     var errorReporter: MockErrorReporter!
     var eventService: MockEventService!
@@ -57,6 +58,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         client = MockHTTPClient()
         configService = MockConfigService()
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
+        defaultItemOwnershipStateService = MockDefaultItemOwnershipStateService()
         delegate = MockCipherItemOperationDelegate()
         errorReporter = MockErrorReporter()
         eventService = MockEventService()
@@ -81,6 +83,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                 cameraService: cameraService,
                 cardTextParser: cardTextParser,
                 configService: configService,
+                defaultItemOwnershipStateService: defaultItemOwnershipStateService,
                 errorReporter: errorReporter,
                 eventService: eventService,
                 httpClient: client,
@@ -119,6 +122,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         client = nil
         configService = nil
         coordinator = nil
+        defaultItemOwnershipStateService = nil
         errorReporter = nil
         eventService = nil
         pasteboardService = nil
@@ -133,6 +137,39 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     }
 
     // MARK: Private
+
+    /// Recreates the subject for a fresh add-login session so one-shot initialization guards
+    /// start unset.
+    @MainActor
+    private func setUpSubjectForAddLogin() {
+        subject = AddEditItemProcessor(
+            appExtensionDelegate: appExtensionDelegate,
+            coordinator: coordinator.asAnyCoordinator(),
+            delegate: delegate,
+            services: ServiceContainer.withMocks(
+                authRepository: authRepository,
+                billingRepository: billingRepository,
+                billingService: billingService,
+                cameraService: cameraService,
+                cardTextParser: cardTextParser,
+                configService: configService,
+                defaultItemOwnershipStateService: defaultItemOwnershipStateService,
+                errorReporter: errorReporter,
+                eventService: eventService,
+                httpClient: client,
+                pasteboardService: pasteboardService,
+                policyService: policyService,
+                rehydrationHelper: rehydrationHelper,
+                reviewPromptService: reviewPromptService,
+                settingsRepository: settingsRepository,
+                stateService: stateService,
+                totpService: totpService,
+                vaultRepository: vaultRepository,
+            ),
+            state: CipherItemState(addItem: .login, hasPremium: false),
+            vaultItemActionHelper: vaultItemActionHelper,
+        )
+    }
 
     /// Recreates the subject in the add login configuration, set to navigate to the new item's
     /// view screen in the same navigation stack when saved.
@@ -862,6 +899,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                 billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
+                defaultItemOwnershipStateService: defaultItemOwnershipStateService,
                 errorReporter: errorReporter,
                 eventService: eventService,
                 httpClient: client,
@@ -903,6 +941,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                 billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
+                defaultItemOwnershipStateService: defaultItemOwnershipStateService,
                 errorReporter: errorReporter,
                 eventService: eventService,
                 httpClient: client,
@@ -1402,6 +1441,317 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.allUserCollections, collections)
         XCTAssertEqual(subject.state.ownershipOptions, [.organization(id: "1", name: "OrgTest")])
         XCTAssertEqual(subject.state.collectionIds, [])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` skips saved defaults when cloning an item.
+    @MainActor
+    func test_perform_fetchCipherOptions_cloningSkipsDefaults() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        subject.state = CipherItemState(
+            cloneItem: .fixture(collectionIds: [], organizationId: nil),
+            hasPremium: false,
+        )
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-1"
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-1", name: "Engineering", organizationId: "org-1"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertEqual(subject.state.collectionIds, [])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` preserves contextual collection IDs without
+    /// overriding them with the saved default collection.
+    @MainActor
+    func test_perform_fetchCipherOptions_contextualCollectionTakesPrecedence() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        subject.state = CipherItemState(collectionIds: ["col-context"], hasPremium: false, organizationId: "org-1")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-default"
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-context", name: "Context", organizationId: "org-1"),
+            .fixture(id: "col-default", name: "Default", organizationId: "org-1"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org1)
+        XCTAssertEqual(subject.state.collectionIds, ["col-context"])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` does not assign a default owner when contextual
+    /// collection IDs are preset and `organizationId` is `nil`, preventing `owner.didSet` from
+    /// clearing the contextual collections.
+    @MainActor
+    func test_perform_fetchCipherOptions_contextualCollectionsWithNilOrgDoesNotClearCollections() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        subject.state = CipherItemState(collectionIds: ["col-context"], hasPremium: false, organizationId: nil)
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-context", name: "Context", organizationId: "org-1"),
+            .fixture(id: "col-other", name: "Other", organizationId: "org-1"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertEqual(subject.state.collectionIds, ["col-context"])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` keeps an explicit contextual organization instead
+    /// of overriding it with the saved default organization.
+    @MainActor
+    func test_perform_fetchCipherOptions_contextualOrgTakesPrecedence() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Org 2")
+        subject.state = CipherItemState(hasPremium: false, organizationId: "org-2")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-1"
+        stateService.hasPerformedSyncAfterLogin["1"] = true
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1, org2]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-1", name: "Org 1 Col", organizationId: "org-1"),
+            .fixture(id: "col-2a", name: "Org 2 A", organizationId: "org-2"),
+            .fixture(id: "col-2b", name: "Org 2 B", organizationId: "org-2"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org2)
+        XCTAssertEqual(subject.state.collectionIds, [])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemCollectionIdCalled)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` applies the saved default owner and collection in
+    /// add mode, prioritizing the saved default collection over the policy's default user
+    /// collection even after `owner.didSet` runs.
+    @MainActor
+    func test_perform_fetchCipherOptions_defaultOrgAndCollection() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Org 2")
+        let collections: [CollectionView] = [
+            .fixture(id: "col-default", name: "Default", organizationId: "org-1", type: .defaultUserCollection),
+            .fixture(id: "col-shared", name: "Shared", organizationId: "org-1", type: .sharedCollection),
+        ]
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-shared"
+        policyService.organizationsApplyingPolicyToUserResult[.personalOwnership] = ["org-1"]
+        vaultRepository.fetchCipherOwnershipOptions = [org1, org2]
+        vaultRepository.fetchCollectionsResult = .success(collections)
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org1)
+        XCTAssertEqual(subject.state.organizationId, "org-1")
+        XCTAssertEqual(subject.state.collectionIds, ["col-shared"])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` does not apply a saved collection when adding in a
+    /// different contextual organization, even if a collection with the same ID exists there.
+    @MainActor
+    func test_perform_fetchCipherOptions_differentContextualOrgIgnoresSavedCollection() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Org 2")
+        subject.state = CipherItemState(hasPremium: false, organizationId: "org-2")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-shared"
+        stateService.hasPerformedSyncAfterLogin["1"] = true
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1, org2]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-shared", name: "Org 2 Shared", organizationId: "org-2"),
+            .fixture(id: "col-other", name: "Org 2 Other", organizationId: "org-2"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org2)
+        XCTAssertEqual(subject.state.collectionIds, [])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemCollectionIdCalled)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` applies default ownership only once per add
+    /// session so re-running it after the user manually switches back to personal preserves the
+    /// user's selection while still refreshing ownership options and collections.
+    @MainActor
+    func test_perform_fetchCipherOptions_doesNotReapplyDefaultsAfterManualOwnerChange() async {
+        let personal = CipherOwner.personal(displayName: "My vault")
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Org 2")
+        let initialCollections: [CollectionView] = [
+            .fixture(id: "col-1", name: "Org 1 Col", organizationId: "org-1"),
+        ]
+        let refreshedCollections: [CollectionView] = [
+            .fixture(id: "col-1", name: "Org 1 Col", organizationId: "org-1"),
+            .fixture(id: "col-2", name: "Org 2 Col", organizationId: "org-2"),
+        ]
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-1"
+        vaultRepository.fetchCipherOwnershipOptions = [personal, org1]
+        vaultRepository.fetchCollectionsResult = .success(initialCollections)
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org1)
+        XCTAssertEqual(subject.state.organizationId, "org-1")
+        XCTAssertEqual(subject.state.collectionIds, ["col-1"])
+
+        subject.receive(.ownerChanged(personal))
+        XCTAssertEqual(subject.state.owner, personal)
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertEqual(subject.state.collectionIds, [])
+
+        vaultRepository.fetchCipherOwnershipOptions = [personal, org1, org2]
+        vaultRepository.fetchCollectionsResult = .success(refreshedCollections)
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, personal)
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertEqual(subject.state.collectionIds, [])
+        XCTAssertEqual(subject.state.ownershipOptions, [personal, org1, org2])
+        XCTAssertEqual(subject.state.allUserCollections, refreshedCollections)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` ignores saved defaults when editing an existing
+    /// item and preserves the cipher's existing owner and collections.
+    @MainActor
+    func test_perform_fetchCipherOptions_editingIgnoresDefaults() async throws {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Org 2")
+        subject.state = try XCTUnwrap(CipherItemState(
+            existing: .fixture(collectionIds: ["col-2"], id: "cipher-1", organizationId: "org-2"),
+            hasPremium: false,
+        ))
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-1"
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1, org2]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-1", name: "Org 1 Col", organizationId: "org-1"),
+            .fixture(id: "col-2", name: "Org 2 Col", organizationId: "org-2"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org2)
+        XCTAssertEqual(subject.state.collectionIds, ["col-2"])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemCollectionIdCalled)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` prefers a policy organization over a non-policy
+    /// organization when personal ownership is disabled.
+    @MainActor
+    func test_perform_fetchCipherOptions_personalOwnershipDisabled_prefersPolicyOrg() async {
+        let orgOther = CipherOwner.organization(id: "org-other", name: "Other Org")
+        let orgPolicy = CipherOwner.organization(id: "org-policy", name: "Policy Org")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-other"
+        policyService.organizationsApplyingPolicyToUserResult[.personalOwnership] = ["org-policy"]
+        vaultRepository.fetchCipherOwnershipOptions = [orgOther, orgPolicy]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-policy", name: "Policy Col", organizationId: "org-policy"),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, orgPolicy)
+        XCTAssertEqual(subject.state.collectionIds, ["col-policy"])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` selects the single writable collection for the
+    /// default organization when other collections are read-only.
+    @MainActor
+    func test_perform_fetchCipherOptions_singleWritableCollectionSelected() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1]
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(id: "col-readonly", name: "Read Only", organizationId: "org-1", readOnly: true),
+            .fixture(id: "col-writable", name: "Writable", organizationId: "org-1", readOnly: false),
+        ])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.owner, org1)
+        XCTAssertEqual(subject.state.collectionIds, ["col-writable"])
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` resets a stale default collection only after sync
+    /// has occurred and falls back to the policy's default user collection when applicable.
+    @MainActor
+    func test_perform_fetchCipherOptions_staleDefaultCollection_resetGuard() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let collections: [CollectionView] = [
+            .fixture(id: "col-default", name: "Default", organizationId: "org-1", type: .defaultUserCollection),
+            .fixture(id: "col-other", name: "Other", organizationId: "org-1", type: .sharedCollection),
+        ]
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-1"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-stale"
+        stateService.hasPerformedSyncAfterLogin["1"] = false
+        policyService.organizationsApplyingPolicyToUserResult[.personalOwnership] = ["org-1"]
+        vaultRepository.fetchCipherOwnershipOptions = [org1]
+        vaultRepository.fetchCollectionsResult = .success(collections)
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.collectionIds, ["col-default"])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemCollectionIdCalled)
+
+        stateService.hasPerformedSyncAfterLogin["1"] = true
+        setUpSubjectForAddLogin()
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertEqual(subject.state.collectionIds, ["col-default"])
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+        XCTAssertTrue(defaultItemOwnershipStateService.setDefaultItemCollectionIdCalled)
+        XCTAssertNil(defaultItemOwnershipStateService.setDefaultItemCollectionIdReceivedArguments?.collectionId)
+    }
+
+    /// `perform(_:)` with `.fetchCipherOptions` resets a stale default organization only after sync
+    /// has occurred.
+    @MainActor
+    func test_perform_fetchCipherOptions_staleDefaultOrg_resetGuard() async {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Org 1")
+        stateService.activeAccount = .fixture()
+        defaultItemOwnershipStateService.getDefaultItemOrganizationIdReturnValue = "org-stale"
+        defaultItemOwnershipStateService.getDefaultItemCollectionIdReturnValue = "col-stale"
+        stateService.hasPerformedSyncAfterLogin["1"] = false
+        vaultRepository.fetchCipherOwnershipOptions = [.personal(displayName: "My vault"), org1]
+        vaultRepository.fetchCollectionsResult = .success([])
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertFalse(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+
+        stateService.hasPerformedSyncAfterLogin["1"] = true
+        setUpSubjectForAddLogin()
+
+        await subject.perform(.fetchCipherOptions)
+
+        XCTAssertNil(subject.state.organizationId)
+        XCTAssertTrue(defaultItemOwnershipStateService.setDefaultItemOrganizationIdCalled)
+        XCTAssertNil(defaultItemOwnershipStateService.setDefaultItemOrganizationIdReceivedArguments?.organizationId)
     }
 
     /// `perform(_:)` with `.savePressed` displays an alert if name field is invalid.

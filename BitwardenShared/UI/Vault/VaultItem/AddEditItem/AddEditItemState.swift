@@ -77,6 +77,9 @@ protocol AddEditItemState: Sendable {
     /// Whether the additional options section is expanded.
     var isAdditionalOptionsExpanded: Bool { get set }
 
+    /// Whether this item is being created by cloning an existing cipher.
+    var isCloning: Bool { get set }
+
     /// A flag indicating if this item is favorited.
     var isFavoriteOn: Bool { get set }
 

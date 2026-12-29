@@ -89,6 +89,9 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
     /// Whether the additional options section is expanded.
     var isAdditionalOptionsExpanded = false
 
+    /// Whether this item is being created by cloning an existing cipher.
+    var isCloning = false
+
     /// A flag indicating if this item is favorited.
     var isFavoriteOn = false
 
@@ -394,6 +397,7 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
             showWebIcons: false,
             type: .init(type: cipherView.type),
         )
+        isCloning = true
         apply(
             cipherView: cipherView,
             overrideName: "\(cipherView.name) - \(Localizations.clone)",

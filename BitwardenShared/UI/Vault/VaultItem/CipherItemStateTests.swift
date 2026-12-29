@@ -10,6 +10,12 @@ import XCTest
 class CipherItemStateTests: BitwardenTestCase { // swiftlint:disable:this type_body_length
     // MARK: Tests
 
+    /// `init(addItem:hasPremium:)` sets `isCloning` to `false`.
+    func test_init_add_isCloningFalse() {
+        let state = CipherItemState(addItem: .login, hasPremium: false)
+        XCTAssertFalse(state.isCloning)
+    }
+
     /// `init(cloneItem: hasPremium)` returns a cloned CipherItemState.
     func test_init_clone() {
         let cipher = CipherView.loginFixture(login: .fixture(fido2Credentials: [.fixture()]))
@@ -19,6 +25,7 @@ class CipherItemStateTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(state.accountHasPremium, true)
         XCTAssertEqual(state.cardItemState, cipher.cardItemState())
         XCTAssertEqual(state.configuration, .add)
+        XCTAssertTrue(state.isCloning)
         XCTAssertEqual(state.customFieldsState, .init(cipherType: .login, customFields: cipher.customFields))
         XCTAssertEqual(state.folderId, cipher.folderId)
         XCTAssertEqual(state.identityState, cipher.identityItemState())
@@ -36,6 +43,7 @@ class CipherItemStateTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_init_existing_isReadOnly() throws {
         let cipher = CipherView.loginFixture(edit: true)
         let state = try XCTUnwrap(CipherItemState(existing: cipher, hasPremium: true))
+        XCTAssertFalse(state.isCloning)
         XCTAssertFalse(state.isReadOnly)
     }
 
