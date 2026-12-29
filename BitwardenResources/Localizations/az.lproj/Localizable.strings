@@ -85,7 +85,7 @@
 "Account" = "Hesab";
 "StepOfStep" = "%1$d/%2$d";
 "AppExtension" = "Tətbiq uzantısı";
-"AvoidAmbiguousCharacters" = "Anlaşılmaz simvollardan çəkinin";
+"AvoidAmbiguousCharacters" = "Anlaşılmaz simvollardan çəkin";
 "ChangeEmailAddress" = "E-poçt ünvanını dəyişdir";
 "Close" = "Bağla";
 "Continue" = "Davam";
@@ -532,9 +532,9 @@
 "ApproveLoginRequests" = "Giriş tələblərini təsdiqlə";
 "ConfirmLogInAttemptForX" = "%1$@ üçün giriş cəhdini təsdiqlə";
 "UsernameType" = "İstifadəçi adı növü";
-"PlusAddressedEmail" = "Plyus ünvanlı e-poçt";
-"CatchAllEmail" = "Catch-all E-poçt";
-"ForwardedEmailAlias" = "Yönləndirilən e-poçt ləqəbi";
+"PlusAddressedEmail" = "Üstəgəl ünvanlı e-poçt";
+"CatchAllEmail" = "Catch-all e-poçt";
+"ForwardedEmailAlias" = "Yönləndirilən e-poçt təxəllüsü";
 "RandomWord" = "Təsadüfi söz";
 "EmailRequiredParenthesis" = "E-poçt (tələb olunur)";
 "DomainNameRequiredParenthesis" = "Domen adı (tələb olunur)";
@@ -554,7 +554,7 @@
 "EmailType" = "E-poçt növü";
 "PlusAddressedEmailDescription" = "E-poçt provayderinizin alt ünvan özəlliklərini istifadə edin";
 "CatchAllEmailDescription" = "Domeninizin konfiqurasiyalı catch-all gələn qutusunu istifadə edin.";
-"ForwardedEmailDescription" = "Xarici yönləndirmə xidməti ilə e-poçt ləqəbi yaradın.";
+"ForwardedEmailDescription" = "Xarici yönləndirmə xidməti ilə e-poçt təxəllüsü yaradın.";
 "Random" = "Təsadüfi";
 "ConnectToWatch" = "\"Watch\"a bağlan";
 "LoginRequestHasAlreadyExpired" = "Giriş tələbinin müddəti artıq bitib.";
@@ -818,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "Hesabınızı asanlıqla idarə etmək və ayarları güncəlləmək üçün bitwarden.com saytında giriş edin.";
 "AutofillPasswords" = "Parolları avto-doldur";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Bütün cihazlarınızda avto-doldurmanı quraraq tək toxunuşla istənilən yerdən giriş edin.";
-"GoBack" = "Geri qayıt";
 "GotIt" = "Anladım";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "Təmizlə: masterPasswordUnlock";
@@ -902,7 +901,7 @@
 "FlightRecorder" = "Uçuş yazıcısı";
 "EnableFlightRecorder" = "Uçuş yazıcısını fəallaşdır";
 "ExperiencingAnIssue" = "Problemlə üzləşmisiniz?";
-"EnableTemporaryLoggingDescriptionLong" = "Qeydləri daxili anbarda yığmaq və yoxlamaq üçün müvəqqəti jurnala yazma prosesini fəallaşdırın. Fəal olduqda, tətbiq statusları və şəbəkə zəngləri jurnala yazıla bilər, ancaq həssas seyf məlumatları heç vaxt yazılmır.";
+"EnableTemporaryLoggingDescriptionLong" = "Qeydləri lokal olaraq yığmaq və yoxlamaq üçün müvəqqəti jurnala yazma prosesini fəallaşdırın. Fəal olduqda, tətbiq statusları və şəbəkə zəngləri jurnala yazıla bilər, ancaq həssas seyf məlumatları heç vaxt yazılmır.";
 "ToGetStartedSetALoggingDurationDescriptionLong" = "Başlamaq üçün, jurnala yazma müddətini təyin edin. Jurnala yazma, bu müddətdən sonra avtomatik söndürüləcək, hər hansısa problemi yenidən yaradarkən fəaliyyəti yaxalamaq üçün sizə vaxt verəcək.";
 "LoggingDuration" = "Jurnala yazma müddəti";
 "LogsWillBeAutomaticallyDeletedAfter30DaysDescriptionLong" = "Qeydlər 30 gün sonra avtomatik silinəcək. Bitwarden, jurnal verilərinizə yalnız siz paylaşdığınız zaman erişə bilər.";
@@ -1103,8 +1102,8 @@
 "SpecificPeople" = "Xüsusi insanlar";
 "WhoCanView" = "Kimlər baxa bilər";
 "SharingWithSpecificPeopleIsPremiumFeatureDescriptionLong" = "Xüsusi insanlarla paylaşım, Premium bir özəllikdir. Hazırkı planınızda bu özəlliyə erişim yoxdur.";
-"Alias" = "Alias";
-"CertificateAlias" = "Sertifikat alias-ı";
+"Alias" = "Təxəllüs";
+"CertificateAlias" = "Sertifikat təxəllüsü";
 "TheCertificateCouldNotBeInstalled" = "Sertifikat quraşdırıla bilmədi.";
 "TheCertificateHasExpired" = "Sertifikatın müddəti bitib.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Sertifikat faylı yararsızdır və ya zədəlidir.";
@@ -1182,9 +1181,9 @@
 /* Premium benefit list item. */
 "FlagAccountsWithInactive2fa" = "2FA aktiv olmayan hesabları işarələ";
 /* Premium benefit list item; "Send" is the Bitwarden Send feature name and shouldn't be translated. */
-"ShareFilesSecurelyWithAnyoneUsingSend" = "Send istifadəsi ilə faylları istədiyiniz şəxslə təhlükəsiz formatda paylaşın";
+"ShareFilesSecurelyWithAnyoneUsingSend" = "Send ilə faylları istədiyin şəxslə təhlükəsiz şəkildə paylaş";
 /* Premium benefit list item. */
-"Receive247PrioritySupport" = "24/7 prioritet dəstək alın";
+"Receive247PrioritySupport" = "24/7 prioritet dəstək al";
 "BuiltInAuthenticator" = "Daxili kimlik doğrulayıcı";
 "EmergencyAccess" = "Fövqəladə hal erişimi";
 "PaymentNotReceivedYet" = "Ödəniş hələ alınmayıb";
@@ -1317,3 +1316,73 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Seyfinizə cəld şəkildə erişmək və giriş məlumatlarınızı avto-doldurmaq üçün biometrik doğrulamanı qurun. Əlavə kilid açma seçənəkləri üçün Ayarlara gedin.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Send adı";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Ödənişsiz Premium Sınağı";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Ödənişsiz Bitwarden seyfinizə xoş gəlmisiniz";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Ehtiyacınız olmayan elementləri silmədən arxivləyin";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Premium özəllikləri istifadə etməyə başlamaq üçün giriş məlumatlarını, kimliklərinizi, kartlarınızı və digər elementlərinizi əlavə edin.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Sınaq müddətinizə daxildir";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Premium sınaq";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Ödənişsiz sınaq müddəti %1$@ tarixində bitir. Bitdikdən sonra Ödənişsiz plana keçəcəksiniz.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Ödənişsiz sınaq müddəti %1$@ tarixində bitir. Bitdikdən sonra Ödənişsiz plana keçəcəksiniz və elementləriniz seyfinizdə qalacaq.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "Sınaq müddətindən sonra Premium-u qorumaq üçün Bitwarden veb-tətbiqində hesabınızı yüksəldin.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Sınaq başladılıb";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Premium qiyməti";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "Sınaqdan sonra";
+/* The name of the Free plan. */
+"FreePlan" = "Ödənişsiz plan";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "Nələrin daxil olduğunu görün";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Premium-u qoru";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Premium sınaq müddəti tezliklə bitir";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Premium sınaq müddəti bitdi";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Bəyəndiyiniz Premium özəlliklərini istifadə etməyə davam etmək üçün hesabınızı indi yüksəldin. Əgər yüksəltməsəniz, Ödənişsiz plana qayıdacaqsınız.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / ay, istənilən vaxt ləğv edin.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "Sınaq müddətiniz bitdiyi zaman, Ödənişsiz plana keçəcəksiniz. Premium-u qorumaq üçün Bitwarden veb tətbiqində planınızı yüksəldin.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Sınaq müddəti bitdi";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Sınaq müddəti bitdi · Ödənişsiz plan";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "Sevdiyiniz Premium özəlliklərindən istifadəyə davam etmək üçün hələ də planınızı yüksəldə və ya Bitwarden Ödənişsiz planına keçə bilərsiniz.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Sevdiyiniz Premium özəlliklərindən istifadəyə davam etmək üçün Bitwarden veb tətbiqində planınızı yüksəldə və ya Ödənişsiz planla davam edə bilərsiniz.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Ödənişsiz plana keç";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Ödənişsiz planla davam et";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "İndi Ödənişsiz plandasınız";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Heç nə silinməyib. Premium veriləriniz sadəcə dayandırılıb. Qaldığınız yerdən davam etmək üçün istənilən vaxt planınızı yüksəldə bilərsiniz.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "Planınızı yüksəltmək üçün Ayarlara gedin və Plan seçin.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Heç nə silinməyib. Premium veriləriniz sadəcə dayandırılıb. Qaldığınız yerdən davam etmək üçün istənilən vaxt Bitwarden veb tətbiqində planınızı yüksəldə bilərsiniz.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Masaüstü tətbiqi";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Keçərsiz tətbiq cütləşdirməsi";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Masaüstü tətbiqinin avto-doldurması, yalnız Bitwarden masaüstü tətbiqində istifadə edilə bilər. [Ətraflı məlumat](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Masaüstü tətbiqini çıxart %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Bu cütləşdirmə oxuna bilmir. Onu çıxardın, sonra tətbiqi Bitwarden masaüstü tətbiqində yenidən cütləşdirin.";

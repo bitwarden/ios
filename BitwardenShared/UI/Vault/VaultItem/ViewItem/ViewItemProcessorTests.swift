@@ -37,6 +37,7 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         authRepository = MockAuthRepository()
         billingRepository = MockBillingRepository()
         billingService = MockBillingService()
+        billingService.premiumTrialStateReturnValue = .noTrial
         client = MockHTTPClient()
         configService = MockConfigService()
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
@@ -266,6 +267,25 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.licenseSaved))
     }
 
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialActive` while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_perform_appeared_premiumTrial() {
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+        vaultRepository.cipherDetailsSubject.send(.fixture(id: "id", type: .login))
+
+        let task = Task {
+            await subject.perform(.appeared)
+        }
+        waitFor(subject.state.loadingState != .loading(nil))
+        task.cancel()
+
+        XCTAssertEqual(subject.state.loadingState.data?.isPremiumTrialActive, true)
+    }
+
     /// `perform(_:)` with `.appeared` starts listening for updates with the vault repository.
     @MainActor
     func test_perform_appeared() { // swiftlint:disable:this function_body_length
@@ -343,23 +363,6 @@ class ViewItemProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         task.cancel()
 
         XCTAssertEqual(errorReporter.errors.last as? BitwardenTestError, .example)
-    }
-
-    /// `perform(_:)` with `.appeared` loads the vfo1-foundation feature flag.
-    @MainActor
-    func test_perform_appeared_featureFlags_vfo1Foundation() {
-        configService.featureFlagsBool[.vfo1Foundation] = true
-        let cipherItem = CipherView.fixture(id: "id")
-        vaultRepository.cipherDetailsSubject.send(cipherItem)
-
-        let task = Task {
-            await subject.perform(.appeared)
-        }
-
-        waitFor(subject.state.loadingState != .loading(nil))
-        task.cancel()
-
-        XCTAssertEqual(subject.state.loadingState.data?.isVfo1FoundationFeatureFlagEnabled, true)
     }
 
     /// `perform(_:)` with `.appeared` loads the windows-desktop-autotype-ga feature flag.

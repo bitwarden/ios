@@ -1,4 +1,5 @@
 import BitwardenKit
+import Foundation
 
 /// Protocol for the service that controls the general state of the app.
 protocol StateService {}
@@ -9,6 +10,10 @@ protocol StateService {}
 ///
 actor DefaultStateService: StateService, ActiveAccountStateProvider {
     // MARK: Methods
+
+    func getActiveAccountCreationDate() async -> Date? {
+        nil
+    }
 
     func getActiveAccountId() async throws -> String {
         "Test-Harness-Account-ID"

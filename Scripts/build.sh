@@ -2,6 +2,7 @@
 #
 # Builds the Bitwarden iOS app.
 # If run in Simulator mode, produces an APP file for the iOS Simulator for ease of automated testing.
+# The Simulator build is arm64 only, so it doesn't run on Intel Macs.
 # If run in Device mode, produces an IPA file that can be uploaded to TestFlight.
 #
 # Usage:
@@ -60,6 +61,7 @@ mkdir -p "${BUILD_DIR}"
 case "$MODE" in
   "Simulator")
     echo "🔨 Performing Xcode build"
+    # The BitwardenSdk simulator library only supports arm64, so x86_64 can't be linked.
     xcrun xcodebuild \
       -workspace Bitwarden.xcworkspace \
       -scheme "${BUILD_SCHEME}" \
@@ -67,7 +69,8 @@ case "$MODE" in
       -destination "generic/platform=iOS Simulator" \
       -derivedDataPath "${DERIVED_DATA_PATH}" \
       -resultBundlePath "${RESULT_BUNDLE_PATH}" \
-      -quiet
+      -quiet \
+      ARCHS=arm64
     ;;
   "Device")
     echo "📦 Performing Xcode archive"

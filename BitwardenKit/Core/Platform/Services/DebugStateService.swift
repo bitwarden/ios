@@ -35,4 +35,7 @@ public protocol DebugStateService: AnyObject { // sourcery: AutoMockable
     /// Marks account setup onboarding as pending for the active account on this device, so it's
     /// evaluated again the next time the user unlocks or logs in.
     func markAccountSetupOnboardingPendingForActiveAccount() async throws
+
+    /// Resets the reverse Premium trial notices the active account has seen on this device.
+    func resetPremiumTrialNoticesForActiveAccount() async throws
 }
