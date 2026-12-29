@@ -29,6 +29,7 @@ typealias Services = HasAPIService
     & HasClientSettingsValidator
     & HasConfigService
     & HasDebugStateService
+    & HasDefaultItemOwnershipStateService
     & HasDeviceAPIService
     & HasDeviceAuthKeyService
     & HasEnvironmentService
@@ -238,6 +239,13 @@ protocol HasClientService {
 protocol HasClientSettingsValidator {
     /// The object used to check environment settings with the SDK before they're saved.
     var clientSettingsValidator: ClientSettingsValidator { get }
+}
+
+/// Protocol for an object that provides a `DefaultItemOwnershipStateService`.
+///
+protocol HasDefaultItemOwnershipStateService {
+    /// The service used to manage client-local default item organization and collection preferences.
+    var defaultItemOwnershipStateService: DefaultItemOwnershipStateService { get }
 }
 
 /// Protocol for an object that provides a `DeviceAPIService`.

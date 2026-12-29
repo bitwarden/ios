@@ -96,6 +96,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The service to get server-specified configuration
     public let configService: ConfigService
 
+    /// The service used to manage client-local default item organization and collection preferences.
+    let defaultItemOwnershipStateService: DefaultItemOwnershipStateService
+
     /// The service used by the application to make device API requests.
     let deviceAPIService: DeviceAPIService
 
@@ -286,6 +289,8 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - clientSettingsValidator: The object used to check environment settings with the SDK before
     ///     they're saved.
     ///   - configService: The service to get server-specified configuration.
+    ///   - defaultItemOwnershipStateService: The service used to manage client-local default item
+    ///     organization and collection preferences.
     ///   - deviceAPIService: The service used by the application to make device API requests.
     ///   - deviceAuthKeyService: The service to make and use the device auth key.
     ///   - environmentService: The service used by the application to manage the environment settings.
@@ -366,6 +371,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         clientService: ClientService,
         clientSettingsValidator: ClientSettingsValidator,
         configService: ConfigService,
+        defaultItemOwnershipStateService: DefaultItemOwnershipStateService,
         deviceAPIService: DeviceAPIService,
         deviceAuthKeyService: DeviceAuthKeyService,
         environmentService: EnvironmentService,
@@ -441,6 +447,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.clientService = clientService
         self.clientSettingsValidator = clientSettingsValidator
         self.configService = configService
+        self.defaultItemOwnershipStateService = defaultItemOwnershipStateService
         self.deviceAPIService = deviceAPIService
         self.deviceAuthKeyService = deviceAuthKeyService
         self.environmentService = environmentService
@@ -1288,6 +1295,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             clientService: clientService,
             clientSettingsValidator: clientBuilder,
             configService: configService,
+            defaultItemOwnershipStateService: stateService,
             deviceAPIService: apiService,
             deviceAuthKeyService: deviceAuthKeyService,
             environmentService: environmentService,

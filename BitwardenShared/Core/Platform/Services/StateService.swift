@@ -1942,6 +1942,10 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setV2UpgradeToken(nil, userId: knownUserId)
 
         if userInitiated {
+            // Clear client-local default item collection and organization IDs on hard
+            // (user-initiated) logout and account deletion; preserve them on soft timeout logout.
+            appSettingsStore.setDefaultItemCollectionId(nil, userId: knownUserId)
+            appSettingsStore.setDefaultItemOrganizationId(nil, userId: knownUserId)
             appSettingsStore.setPlanBadgeDismissed(false, userId: knownUserId)
             appSettingsStore.setPreviousPersonalPremium(nil, userId: knownUserId)
         }
@@ -2463,6 +2467,39 @@ struct AccountVolatileData {
 
     /// Whether the account has been unlocked with user interaction.
     var hasBeenUnlockedInteractively = false
+}
+
+// MARK: DefaultItemOwnershipStateService
+
+extension DefaultStateService: DefaultItemOwnershipStateService {
+    func getDefaultItemCollectionId(userId: String?) async throws -> String? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.defaultItemCollectionId(userId: userId)
+    }
+
+    func getDefaultItemOrganizationId(userId: String?) async throws -> String? {
+        let userId = try userId ?? getActiveAccountUserId()
+        return appSettingsStore.defaultItemOrganizationId(userId: userId)
+    }
+
+    func setDefaultItemCollectionId(_ collectionId: String?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        if collectionId != nil, appSettingsStore.defaultItemOrganizationId(userId: userId) == nil {
+            appSettingsStore.setDefaultItemCollectionId(nil, userId: userId)
+            return
+        }
+        appSettingsStore.setDefaultItemCollectionId(collectionId, userId: userId)
+    }
+
+    func setDefaultItemOrganizationId(_ organizationId: String?, userId: String?) async throws {
+        let userId = try userId ?? getActiveAccountUserId()
+        let currentOrgId = appSettingsStore.defaultItemOrganizationId(userId: userId)
+        // Clear collection before changing org so a mismatched pair is never written.
+        if organizationId == nil || organizationId != currentOrgId {
+            appSettingsStore.setDefaultItemCollectionId(nil, userId: userId)
+        }
+        appSettingsStore.setDefaultItemOrganizationId(organizationId, userId: userId)
+    }
 }
 
 // MARK: PremiumStatusStateService
