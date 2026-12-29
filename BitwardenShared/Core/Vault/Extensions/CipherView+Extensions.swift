@@ -28,6 +28,8 @@ extension CipherView {
     ///   - password: The password for the login credential.
     ///   - uri: The URI associated with the credential.
     ///   - name: An optional display name; falls back to the URI's hostname, then the raw URI.
+    ///   - organizationId: The organization ID owning the cipher, or `nil` for personal ownership.
+    ///   - collectionIds: The collection IDs assigned to the cipher.
     ///   - creationDate: The creation date for the cipher; defaults to now.
     ///
     init(
@@ -35,13 +37,15 @@ extension CipherView {
         password: String,
         uri: String,
         name: String?,
+        organizationId: String? = nil,
+        collectionIds: [String] = [],
         creationDate: Date = .now,
     ) {
         self.init(
             id: nil,
-            organizationId: nil,
+            organizationId: organizationId,
             folderId: nil,
-            collectionIds: [],
+            collectionIds: collectionIds,
             key: nil,
             name: name ?? URL(string: uri)?.host ?? uri,
             notes: nil,

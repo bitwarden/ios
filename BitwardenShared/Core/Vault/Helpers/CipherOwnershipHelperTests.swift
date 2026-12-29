@@ -11,7 +11,10 @@ import XCTest
 class CipherOwnershipHelperTests: BitwardenTestCase {
     // MARK: Properties
 
+    var defaultItemOwnershipStateService: MockDefaultItemOwnershipStateService!
+    var errorReporter: MockErrorReporter!
     var policyService: MockPolicyService!
+    var stateService: MockStateService!
     var timeProvider: MockTimeProvider!
     var vaultRepository: MockVaultRepository!
     var subject: DefaultCipherOwnershipHelper!
@@ -21,11 +24,18 @@ class CipherOwnershipHelperTests: BitwardenTestCase {
     override func setUp() {
         super.setUp()
 
+        defaultItemOwnershipStateService = MockDefaultItemOwnershipStateService()
+        errorReporter = MockErrorReporter()
         policyService = MockPolicyService()
+        stateService = MockStateService()
+        stateService.activeAccount = .fixture()
         timeProvider = MockTimeProvider(.mockTime(Date(year: 2024, month: 2, day: 14)))
         vaultRepository = MockVaultRepository()
         subject = DefaultCipherOwnershipHelper(
+            defaultItemOwnershipStateService: defaultItemOwnershipStateService,
+            errorReporter: errorReporter,
             policyService: policyService,
+            stateService: stateService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
@@ -34,7 +44,10 @@ class CipherOwnershipHelperTests: BitwardenTestCase {
     override func tearDown() {
         super.tearDown()
 
+        defaultItemOwnershipStateService = nil
+        errorReporter = nil
         policyService = nil
+        stateService = nil
         timeProvider = nil
         vaultRepository = nil
         subject = nil
@@ -110,7 +123,8 @@ class CipherOwnershipHelperTests: BitwardenTestCase {
     }
 
     /// `createCipherView(from:)` throws `noDefaultCollection` when personal ownership is disabled
-    /// and an eligible organization is available but has no default collection.
+    /// and an eligible organization has multiple writable shared collections with no default user
+    /// collection or saved default collection.
     func test_createCipherView_noDefaultCollection() async throws {
         let fido2CredentialNewView = Fido2CredentialNewView.fixture(
             rpId: "example.com",
@@ -123,7 +137,42 @@ class CipherOwnershipHelperTests: BitwardenTestCase {
         vaultRepository.fetchCipherOwnershipOptions = [
             .organization(id: organizationId, name: "Test Organization"),
         ]
-        // Return only shared collections, no default user collection
+        // Return only multiple shared collections, no default user collection
+        vaultRepository.fetchCollectionsResult = .success([
+            .fixture(
+                id: "collection-shared-1",
+                name: "Shared Collection 1",
+                organizationId: organizationId,
+                type: .sharedCollection,
+            ),
+            .fixture(
+                id: "collection-shared-2",
+                name: "Shared Collection 2",
+                organizationId: organizationId,
+                type: .sharedCollection,
+            ),
+        ])
+
+        await assertAsyncThrows(error: CipherOwnershipHelperError.noDefaultCollection) {
+            _ = try await subject.createCipherView(from: fido2CredentialNewView)
+        }
+    }
+
+    /// `createCipherView(from:)` throws `noDefaultCollection` when personal ownership is disabled
+    /// and the organization has only a single writable shared collection with no default user
+    /// collection or saved default collection.
+    func test_createCipherView_singleWritableSharedCollection() async throws {
+        let fido2CredentialNewView = Fido2CredentialNewView.fixture(
+            rpId: "example.com",
+            userName: "testuser",
+            rpName: "Example App",
+        )
+        let organizationId = "org-123"
+
+        policyService.organizationsApplyingPolicyToUserResult[.personalOwnership] = [organizationId]
+        vaultRepository.fetchCipherOwnershipOptions = [
+            .organization(id: organizationId, name: "Test Organization"),
+        ]
         vaultRepository.fetchCollectionsResult = .success([
             .fixture(
                 id: "collection-shared",

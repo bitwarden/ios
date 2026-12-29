@@ -1109,7 +1109,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         )
 
         let cipherOwnershipHelper = DefaultCipherOwnershipHelper(
+            defaultItemOwnershipStateService: stateService,
+            errorReporter: errorReporter,
             policyService: policyService,
+            stateService: stateService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
