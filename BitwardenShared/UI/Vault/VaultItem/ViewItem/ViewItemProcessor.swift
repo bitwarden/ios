@@ -66,9 +66,6 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
     /// Whether the `windows-desktop-autotype-ga` feature flag is enabled.
     private var isAutotypeGAFeatureFlagEnabled = false
 
-    /// Whether the `vfo1-foundation` feature flag is enabled.
-    private var isVfo1FoundationFeatureFlagEnabled = false
-
     /// The ID of the item being viewed.
     private let itemId: String
 
@@ -388,7 +385,6 @@ private extension ViewItemProcessor {
 
     /// Loads the feature flags required for this processor.
     private func loadFeatureFlags() async {
-        isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
         isAutotypeGAFeatureFlagEnabled = await services.configService.getFeatureFlag(.windowsDesktopAutotypeGA)
     }
 
@@ -707,7 +703,6 @@ private extension ViewItemProcessor {
                     itemState.allUserCollections = collections
                     itemState.folderName = folder?.name
                     itemState.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
-                    itemState.isVfo1FoundationFeatureFlagEnabled = isVfo1FoundationFeatureFlagEnabled
                     itemState.organizationName = organization?.name
                     itemState.ownershipOptions = ownershipOptions
                     itemState.showWebIcons = showWebIcons

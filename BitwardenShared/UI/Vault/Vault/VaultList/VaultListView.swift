@@ -267,7 +267,6 @@ private struct SearchableVaultListView: View {
                         hasPremium: state.hasPremium,
                         isFromExtension: false,
                         isPremiumTrialActive: state.isPremiumTrialActive,
-                        isVfo1FoundationFeatureFlagEnabled: state.isVfo1FoundationFeatureFlagEnabled,
                         item: item,
                         hasDivider: !isLastInSection,
                         showWebIcons: state.showWebIcons,

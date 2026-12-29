@@ -41,9 +41,6 @@ struct VaultListState: Equatable {
     /// Whether the user's reverse Premium trial is running.
     var isPremiumTrialActive: Bool = false
 
-    /// Whether the `vfo1-foundation` feature flag is enabled.
-    var isVfo1FoundationFeatureFlagEnabled = false
-
     /// List of available item type for creation.
     var itemTypesUserCanCreate: [CipherType] = []
 
