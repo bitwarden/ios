@@ -9,10 +9,13 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
     // MARK: Properties
 
     var coordinator: MockCoordinator<SettingsRoute, SettingsEvent>!
+    var defaultItemOwnershipStateService: MockDefaultItemOwnershipStateService!
     var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
+    var policyService: MockPolicyService!
     var stateService: MockStateService!
     var subject: VaultSettingsProcessor!
+    var vaultRepository: MockVaultRepository!
 
     // MARK: Setup and Teardown
 
@@ -20,16 +23,22 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
         super.setUp()
 
         coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
+        defaultItemOwnershipStateService = MockDefaultItemOwnershipStateService()
         environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
+        policyService = MockPolicyService()
         stateService = MockStateService()
+        vaultRepository = MockVaultRepository()
 
         subject = VaultSettingsProcessor(
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                defaultItemOwnershipStateService: defaultItemOwnershipStateService,
                 environmentService: environmentService,
                 errorReporter: errorReporter,
+                policyService: policyService,
                 stateService: stateService,
+                vaultRepository: vaultRepository,
             ),
             state: VaultSettingsState(),
         )
@@ -39,10 +48,13 @@ class VaultSettingsProcessorTests: BitwardenTestCase {
         super.tearDown()
 
         coordinator = nil
+        defaultItemOwnershipStateService = nil
         environmentService = nil
         errorReporter = nil
+        policyService = nil
         stateService = nil
         subject = nil
+        vaultRepository = nil
     }
 
     // MARK: Tests

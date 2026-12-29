@@ -2,9 +2,15 @@
 
 /// Actions handled by the `VaultSettingsProcessor`.
 ///
-enum VaultSettingsAction {
+enum VaultSettingsAction: Equatable {
     /// Clears the URL.
     case clearUrl
+
+    /// The default collection selection changed.
+    case defaultCollectionChanged(DefaultCollectionOption)
+
+    /// The default owner selection changed.
+    case defaultOwnerChanged(CipherOwner)
 
     /// The export vault button was tapped.
     case exportVaultTapped
