@@ -1,4 +1,5 @@
 import AuthenticationServices
+import BitwardenKit
 import BitwardenSdk
 
 @available(iOSApplicationExtension 17.0, *)
@@ -19,33 +20,18 @@ extension ASPasskeyCredentialRequest {
 
     /// Gets an array of the `PublicKeyCredentialParameters` based on this request.
     ///
-    /// The request's supported algorithms are mapped to their corresponding parameters, preserving
-    /// the order of preference from the request. Algorithms that aren't supported are omitted. If the
-    /// request doesn't specify any algorithms, ES256 is used as the default.
+    /// Every algorithm in the request is passed through, preserving the order of preference from the
+    /// request. The SDK selects from the algorithms that it supports, so they aren't filtered here. If
+    /// the request doesn't specify any algorithms, ES256 is used as the default.
     ///
     /// - Returns: An array of `PublicKeyCredentialParameters`.
     func getPublicKeyCredentialParams() -> [PublicKeyCredentialParameters] {
-        guard !supportedAlgorithms.isEmpty else {
-            return [PublicKeyCredentialParameters.es256()]
-        }
-
-        return supportedAlgorithms.compactMap { algorithm in
-            switch Int64(algorithm.rawValue) {
-            case PublicKeyCredentialParameters.es256Algorithm:
-                PublicKeyCredentialParameters.es256()
-            case PublicKeyCredentialParameters.es384Algorithm:
-                PublicKeyCredentialParameters.es384()
-            case PublicKeyCredentialParameters.es512Algorithm:
-                PublicKeyCredentialParameters.es512()
-            case PublicKeyCredentialParameters.mlDsa44Algorithm:
-                PublicKeyCredentialParameters.mlDsa44()
-            case PublicKeyCredentialParameters.mlDsa65Algorithm:
-                PublicKeyCredentialParameters.mlDsa65()
-            case PublicKeyCredentialParameters.mlDsa87Algorithm:
-                PublicKeyCredentialParameters.mlDsa87()
-            default:
-                nil
-            }
+        let algorithms = supportedAlgorithms.isEmpty ? [.ES256] : supportedAlgorithms
+        return algorithms.map { algorithm in
+            PublicKeyCredentialParameters(
+                ty: Constants.defaultFido2PublicKeyCredentialType,
+                alg: Int64(algorithm.rawValue),
+            )
         }
     }
 }
