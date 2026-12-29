@@ -13,8 +13,6 @@ class MockCredentialProviderExtensionDelegate: MockAppExtensionDelegate, Credent
     /// Cast to `ASGeneratedPassword.Kind` inside `@available(iOS 26.2, *)` test code.
     var completeGeneratePasswordRequestKind: Any?
     var completeGeneratePasswordRequestPassword: String?
-    var completeIfLoginExistsCalled = false
-    var completeIfLoginExistsResult = false
     var completeOTPRequestCodeCalled: String?
     var completeRegistrationRequestMocker = InvocationMocker<ASPasskeyRegistrationCredential>()
     var completeSavePasswordRequestCalled = false
@@ -22,6 +20,8 @@ class MockCredentialProviderExtensionDelegate: MockAppExtensionDelegate, Credent
     var releaseKeyboardAnchorCalled = false
     var extensionMode: CredentialProviderMode = .configureAutofill
     var didAppearPublisher = CurrentValueSubject<Bool, Never>(false)
+    var handleSavePasswordRequestCalled = false
+    var handleSavePasswordRequestResult = SavePasswordCredentialResult.needsAddConfirmation
     var setMatchedExcludedCredentialFoundCalled = false
     var setUserInteractionRequiredCalled = false
 
@@ -45,11 +45,6 @@ class MockCredentialProviderExtensionDelegate: MockAppExtensionDelegate, Credent
         completeSavePasswordRequestCalled = true
     }
 
-    func completeSavePasswordRequestIfLoginExists() async -> Bool {
-        completeIfLoginExistsCalled = true
-        return completeIfLoginExistsResult
-    }
-
     func completeRegistrationRequest(asPasskeyRegistrationCredential: ASPasskeyRegistrationCredential) {
         completeRegistrationRequestMocker.invoke(param: asPasskeyRegistrationCredential)
     }
@@ -63,6 +58,11 @@ class MockCredentialProviderExtensionDelegate: MockAppExtensionDelegate, Credent
         didAppearPublisher
             .eraseToAnyPublisher()
             .values
+    }
+
+    func handleSavePasswordRequestAfterUnlock() async -> SavePasswordCredentialResult {
+        handleSavePasswordRequestCalled = true
+        return handleSavePasswordRequestResult
     }
 
     func releaseKeyboardAnchor() {

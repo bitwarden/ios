@@ -63,6 +63,7 @@ extension ServiceContainer {
         notificationCenterService: NotificationCenterService = MockNotificationCenterService(),
         rehydrationHelper: RehydrationHelper = MockRehydrationHelper(),
         reviewPromptService: ReviewPromptService = MockReviewPromptService(),
+        savePasswordRepository: SavePasswordRepository = MockSavePasswordRepository(),
         searchProcessorMediatorFactory: SearchProcessorMediatorFactory? = nil,
         sendRepository: BitwardenShared.SendRepository = MockSendRepository(),
         // swiftlint:disable:next line_length
@@ -154,6 +155,7 @@ extension ServiceContainer {
             policyService: policyService,
             rehydrationHelper: rehydrationHelper,
             reviewPromptService: reviewPromptService,
+            savePasswordRepository: savePasswordRepository,
             searchProcessorMediatorFactory: actualSearchProcessorMediatorFactory,
             sendRepository: sendRepository,
             serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,

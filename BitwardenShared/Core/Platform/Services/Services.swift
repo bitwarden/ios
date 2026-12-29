@@ -55,6 +55,7 @@ typealias Services = HasAPIService
     & HasPolicyService
     & HasRehydrationHelper
     & HasReviewPromptService
+    & HasSavePasswordRepository
     & HasSearchProcessorMediatorFactory
     & HasSendRepository
     & HasServerCommunicationConfigAPIService
@@ -382,6 +383,12 @@ protocol HasRehydrationHelper {
 protocol HasReviewPromptService {
     /// The service used by the application to determine if a user is eligible for a review prompt.
     var reviewPromptService: ReviewPromptService { get }
+}
+
+/// Protocol for an object that provides a `SavePasswordRepository`.
+protocol HasSavePasswordRepository {
+    /// The repository used to save password credentials from the system's save-password requests.
+    var savePasswordRepository: SavePasswordRepository { get }
 }
 
 /// Protocol for an object that provides a `SearchProcessorMediatorFactory`.
