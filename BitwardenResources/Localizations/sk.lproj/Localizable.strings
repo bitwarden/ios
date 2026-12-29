@@ -818,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "Pre jednoduchú správu vášho účtu a aktualizáciu nastavení sa prihláste na bitwarden.com";
 "AutofillPasswords" = "Automatické vypĺňanie hesiel";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Nastavte si automatické vypĺňanie na všetkých svojich zariadeniach a prihláste sa jediným ťuknutím kdekoľvek.";
-"GoBack" = "Prejsť späť";
 "GotIt" = "Chápem";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "Vymazať masterPasswordUnlock";
@@ -1317,3 +1316,73 @@
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Nastavte si biometrické údaje, aby ste mali rýchly prístup k trezoru a automatické vypĺňanie prihlasovacích údajov. Ďalšie možnosti odomknutia nájdete v Nastavenia > Zabezpečenie účtu.";
 /* Field name used in the validation alert shown when saving a Send without a name. */
 "SendName" = "Názov Sendu";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Bezplatná skúšobná verzia Prémium";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Vitajte vo svojom bezplatnom trezore Bitwarden";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archivujte položky, ktoré nepotrebujete, bez toho, aby ste ich odstránili";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Pridajte prihlasovacie údaje, identifikačné čísla, karty a ďalšie položky, aby ste mohli začať využívať prémiové funkcie.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Súčasť skúšobnej verzie";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Prémium na skúšku";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Vaša bezplatná skúšobná verzia končí %1$@. Potom prejdete na bezplatný plán.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Vaša bezplatná skúšobná verzia končí %1$@. Potom prejdete na bezplatný plán a vaše položky zostanú v trezore.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "Ak si chcete ponechať Prémium aj po skúšobnej dobe, upgradujte vo webovej aplikácii Bitwarden.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Skúšobné obdobie začalo";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Cena za Prémium";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "Po skúšobnej dobe";
+/* The name of the Free plan. */
+"FreePlan" = "Bezplatný plán";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "Pozrite si, čo je v cene";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Zachovať Prémium";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Skúšobná verzia Prémium čoskoro skončí";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Skúšobná verzia Prémium skončila";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgradujte hneď teraz, aby ste mohli naďalej využívať Prémium a jeho obľúbené funkcie. Ak sa tak nerozhodnete, prejdete na bezplatný plán.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@/mesiac, môžete kedykoľvek zrušiť.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "Po uplynutí skúšobnej doby prejdete na bezplatný plán. Ak si chcete zachovať plán Prémium, upgradujte vo webovej aplikácii Bitwarden.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Skúšobná doba sa skončila";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Skúšobná doba sa skončila · Bezplatný plán";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "Stále môžete prejsť na Prémium a využívať prémiové funkcie, ktoré máte radi, alebo prejsť na bezplatný plán.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "Upgradnúť na Prémium môžete vo webovej aplikácii Bitwarden a využívať prémiové funkcie, ktoré máte radi, alebo prejsť na bezplatný plán.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Prejsť na bezplatnú verziu";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Pokračovať s bezplatným plánom";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "Teraz máte bezplatný plán";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nič nebolo odstránené. Vaše prémiové dáta sú práve pozastavené. Upgdradujte kedykoľvek a pokračujte tam, kde ste prestali.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "Upgrade vykonáte v nastaveniach a vyberiete plán.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nič nebolo odstránené. Vaše prémiové dáta sú práve pozastavené. Upgradujte kedykoľvek vo webovej aplikácii Bitwarden a pokračujte tam, kde ste prestali.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktopová aplikácia";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Neplatné spárovanie aplikácie";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Funkcia automatického vypĺňania v desktopovej aplikácii je k dispozícii iba v desktopovej aplikácii Bitwarden. [Viac informácií](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Odstrániť desktopovú aplikáciu %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Toto párovanie sa nedá prečítať. Odstráňte ho, a potom aplikáciu znova spárujte s desktopovou aplikáciou Bitwarden.";

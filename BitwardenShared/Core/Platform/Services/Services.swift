@@ -26,6 +26,7 @@ typealias Services = HasAPIService
     & HasCipherOwnershipHelper
     & HasClientCertificateService
     & HasClientService
+    & HasClientSettingsValidator
     & HasConfigService
     & HasDebugStateService
     & HasDeviceAPIService
@@ -53,6 +54,7 @@ typealias Services = HasAPIService
     & HasPasteboardService
     & HasPendingAppIntentActionMediator
     & HasPolicyService
+    & HasPremiumStatusService
     & HasRehydrationHelper
     & HasReviewPromptService
     & HasSearchProcessorMediatorFactory
@@ -231,6 +233,13 @@ protocol HasClientService {
     var clientService: ClientService { get }
 }
 
+/// Protocol for an object that provides a `ClientSettingsValidator`.
+///
+protocol HasClientSettingsValidator {
+    /// The object used to check environment settings with the SDK before they're saved.
+    var clientSettingsValidator: ClientSettingsValidator { get }
+}
+
 /// Protocol for an object that provides a `DeviceAPIService`.
 ///
 protocol HasDeviceAPIService {
@@ -370,6 +379,13 @@ protocol HasPendingAppIntentActionMediator {
 protocol HasPolicyService {
     /// The service for managing the polices for the user.
     var policyService: PolicyService { get }
+}
+
+/// Protocol for an object that provides a `PremiumStatusService`.
+///
+protocol HasPremiumStatusService {
+    /// The service used to determine whether an account has access to Premium features.
+    var premiumStatusService: PremiumStatusService { get }
 }
 
 /// Protocol for an object that provides a `RehydrationHelper`.

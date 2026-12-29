@@ -25,6 +25,10 @@ class MockStateService: StateService {
 
     lazy var appThemeSubject = CurrentValueSubject<AppTheme, Never>(self.appTheme ?? .default)
 
+    func getActiveAccountCreationDate() async -> Date? {
+        nil
+    }
+
     func getActiveAccountId() async -> String {
         activeAccountId
     }

@@ -398,6 +398,9 @@ class DefaultVaultRepository {
     /// The service for managing the polices for the user.
     private let policyService: PolicyService
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// The service used by the application to manage user settings.
     let settingsService: SettingsService
 
@@ -437,6 +440,7 @@ class DefaultVaultRepository {
     ///   - folderService: The service used to manage syncing and updates to the user's folders.
     ///   - organizationService: The service used to manage syncing and updates to the user's organizations.
     ///   - policyService: The service for managing the polices for the user.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - settingsService: The service used by the application to manage user settings.
     ///   - stateService: The service used by the application to manage account state.
     ///   - syncService: The service used to handle syncing vault data with the API.
@@ -459,6 +463,7 @@ class DefaultVaultRepository {
         folderService: FolderService,
         organizationService: OrganizationService,
         policyService: PolicyService,
+        premiumStatusService: PremiumStatusService,
         settingsService: SettingsService,
         stateService: StateService,
         syncService: SyncService,
@@ -480,6 +485,7 @@ class DefaultVaultRepository {
         self.folderService = folderService
         self.organizationService = organizationService
         self.policyService = policyService
+        self.premiumStatusService = premiumStatusService
         self.settingsService = settingsService
         self.stateService = stateService
         self.syncService = syncService
@@ -799,10 +805,7 @@ extension DefaultVaultRepository: VaultRepository {
             }
 
         if includePersonal {
-            let email = try await stateService.getActiveAccount().profile.email
-            let isVfo1FoundationEnabled: Bool = await configService.getFeatureFlag(.vfo1Foundation)
-            let personalDisplayName = isVfo1FoundationEnabled ? Localizations.myVault : email
-            let personalOwner = CipherOwner.personal(displayName: personalDisplayName)
+            let personalOwner = CipherOwner.personal(displayName: Localizations.myVault)
             return [personalOwner] + organizationOwners
         } else {
             return organizationOwners
@@ -860,7 +863,7 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func doesActiveAccountHavePremium() async -> Bool {
-        await stateService.doesActiveAccountHavePremium()
+        await premiumStatusService.doesActiveAccountHavePremium()
     }
 
     func downloadAttachment(_ attachmentView: AttachmentView, cipher: CipherView) async throws -> URL? {
@@ -1329,7 +1332,7 @@ extension DefaultVaultRepository: VaultRepository {
             return false
         }
 
-        let hasPremium = await stateService.doesActiveAccountHavePremium()
+        let hasPremium = await premiumStatusService.doesActiveAccountHavePremium()
 
         return !hasPremium
     }

@@ -14,6 +14,7 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
     // MARK: Properties
 
     var billingRepository: MockBillingRepository!
+    var billingService: MockBillingService!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<SendItemRoute, AuthAction>!
     var errorReporter: MockErrorReporter!
@@ -33,6 +34,8 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         super.setUp()
         billingRepository = MockBillingRepository()
         billingRepository.isInAppUpgradeAvailableReturnValue = false
+        billingService = MockBillingService()
+        billingService.premiumTrialStateReturnValue = .noTrial
         configService = MockConfigService()
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
@@ -45,6 +48,7 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 billingRepository: billingRepository,
+                billingService: billingService,
                 configService: configService,
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
@@ -211,6 +215,28 @@ class AddEditSendItemProcessorTests: BitwardenTestCase { // swiftlint:disable:th
         await subject.perform(.loadData)
         XCTAssertEqual(subject.state.policyEnforcedAccessType, .specificPeople)
         XCTAssertEqual(subject.state.accessType, .specificPeople)
+    }
+
+    /// `perform(_:)` with `loadData` sets `isPremiumTrialActive` while the user's reverse Premium
+    /// trial is running.
+    @MainActor
+    func test_perform_loadData_premiumTrial_active() async {
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+
+        await subject.perform(.loadData)
+
+        XCTAssertTrue(subject.state.isPremiumTrialActive)
+    }
+
+    /// `perform(_:)` with `loadData` leaves `isPremiumTrialActive` off without a running trial.
+    @MainActor
+    func test_perform_loadData_premiumTrial_notActive() async {
+        await subject.perform(.loadData)
+
+        XCTAssertFalse(subject.state.isPremiumTrialActive)
     }
 
     /// `perform(_:)` with `loadData` shows an alert and exits the flow when the current Send type

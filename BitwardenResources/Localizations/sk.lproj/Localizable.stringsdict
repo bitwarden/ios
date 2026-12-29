@@ -44,6 +44,27 @@
         <string>Hlavné heslo musí obsahovať aspoň %d znakov.</string>
       </dict>
     </dict>
+    <!-- Subtitle of the Plan row in Settings during a Premium trial. The number is the days left in the trial. -->
+    <key>PremiumTrialXDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@PremiumTrialDaysLeft@</string>
+      <key>PremiumTrialDaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Prémium na skúšku · zostáva %d deň</string>
+        <key>few</key>
+        <string>Prémium na skúšku · zostávajú %d dni</string>
+        <key>many</key>
+        <string>Prémium na skúšku · zostáva %d dní</string>
+        <key>other</key>
+        <string>Prémium na skúšku · zostáva %d dní</string>
+      </dict>
+    </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
     <key>ThisPasswordHasBeenExposedXTimesDescriptionLong</key>
     <dict>
@@ -63,6 +84,27 @@
         <string>Toto heslo uniklo %d-krát v dátových únikoch.</string>
         <key>other</key>
         <string>Toto heslo uniklo %d-krát v dátových únikoch.</string>
+      </dict>
+    </dict>
+    <!-- Message on the Premium trial welcome sheet. The number is the length of the trial in days. -->
+    <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ Kartu nepotrebujete. Po skúšobnej dobe prejdete na bezplatný plán a kedykoľvek ho môžete upgradovať a využívať prémiové funkcie.</string>
+      <key>WeveUnlockedPremiumForYourFirstDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Odomkli sme vám Prémium na %d deň.</string>
+        <key>few</key>
+        <string>Odomkli sme vám Prémium na %d dni.</string>
+        <key>many</key>
+        <string>Odomkli sme vám Prémium na %d dní.</string>
+        <key>other</key>
+        <string>Odomkli sme vám Prémium na %d dní.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -105,6 +147,27 @@
         <string>%d dní</string>
         <key>other</key>
         <string>%d dní</string>
+      </dict>
+    </dict>
+    <!-- The number of days left in a Premium trial. -->
+    <key>XDaysLeft</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@DaysLeft@</string>
+      <key>DaysLeft</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Zostáva %d deň</string>
+        <key>few</key>
+        <string>Zostávajú %d dni</string>
+        <key>many</key>
+        <string>Zostáva %d dní</string>
+        <key>other</key>
+        <string>Zostáva %d dní</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -254,25 +317,46 @@
         <string>Máte ochrannú lehotu %1$d dní od exspirácie predplatného.</string>
       </dict>
     </dict>
-    <!-- A message indicating the minimum length of a PIN in characters. -->
-    <key>YourPINMustBeAtLeastXCharactersDescriptionLong</key>
+    <!-- A message indicating the minimum length of a PIN in digits. -->
+    <key>YourPINMustBeAtLeastXDigitsDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@YourPINMustBeAtLeastCharacters@ Nastavenie PIN kódu sa resetuje, ak sa úplne odhlásite z aplikácie.</string>
-      <key>YourPINMustBeAtLeastCharacters</key>
+      <string>%#@YourPINMustBeAtLeastDigits@ Vaše nastavenia PIN-u sa resetujú, ak sa niekedy úplne odhlásite z aplikácie.</string>
+      <key>YourPINMustBeAtLeastDigits</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
         <string>NSStringPluralRuleType</string>
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Váš PIN kód musí mať aspoň %d znak.</string>
+        <string>Váš PIN kód musí mať aspoň %d číslicu.</string>
         <key>few</key>
-        <string>Váš PIN kód musí mať aspoň %d znaky.</string>
+        <string>Váš PIN kód musí mať aspoň %d číslice.</string>
         <key>many</key>
-        <string>Váš PIN kód musí mať aspoň %d znakov.</string>
+        <string>Váš PIN kód musí mať aspoň %d číslic.</string>
         <key>other</key>
-        <string>Váš PIN kód musí mať aspoň %d znakov.</string>
+        <string>Váš PIN kód musí mať aspoň %d číslic.</string>
+      </dict>
+    </dict>
+    <!-- Title of the Premium trial last-day alert. The number is the days left in the trial. -->
+    <key>YourPremiumTrialEndsInXDays</key>
+    <dict>
+      <key>NSStringLocalizedFormatKey</key>
+      <string>%#@YourPremiumTrialEndsInDays@</string>
+      <key>YourPremiumTrialEndsInDays</key>
+      <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>NSStringFormatValueTypeKey</key>
+        <string>d</string>
+        <key>one</key>
+        <string>Skúšobná verzia Prémium končí o %d deň</string>
+        <key>few</key>
+        <string>Skúšobná verzia Prémium končí o %d dni</string>
+        <key>many</key>
+        <string>Skúšobná verzia Prémium končí o %d dní</string>
+        <key>other</key>
+        <string>Skúšobná verzia Prémium končí o %d dní</string>
       </dict>
     </dict>
   </dict>
