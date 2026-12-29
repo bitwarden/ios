@@ -307,10 +307,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - pasteboardService: The service used by the application for sharing data with other apps.
     ///   - rehydrationHelper: The helper used for app rehydration.
     ///   - reviewPromptService: The service used by the application to manage app review prompts related data.
-    ///   - pendingAppIntentActionMediator: The mediator to execute pending `AppIntent` actions.
-    ///   - policyService: The service for managing the polices for the user.
     ///   - savePasswordRepository: The repository used to save password credentials from the system's
     ///     save-password requests.
+    ///   - pendingAppIntentActionMediator: The mediator to execute pending `AppIntent` actions.
+    ///   - policyService: The service for managing the polices for the user.
     ///   - searchProcessorMediatorFactory: The factory to make `SearchProcessorMediator`s.
     ///   - sendRepository: The repository used by the application to manage send data for the UI layer.
     ///   - serverCommunicationConfigAPIService: The service used to handle server communication configuration.
