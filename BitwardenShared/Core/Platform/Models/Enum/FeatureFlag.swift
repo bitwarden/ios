@@ -102,9 +102,6 @@ extension FeatureFlag: @retroactive CaseIterable {
     /// `sendOptions` policies when active.
     static let sendControls = FeatureFlag(rawValue: "pm-31885-send-controls")
 
-    /// Flag for the VFO1 terminology-alignment foundation work (vault/organization renames).
-    static let vfo1Foundation = FeatureFlag(rawValue: "vfo1-foundation")
-
     /// Flag for the Windows desktop Autotype GA release. On mobile, it enables support for the
     /// desktop app URIs that pair logins with apps on the Bitwarden desktop app: they're shown as
     /// desktop apps and never used to autofill. When disabled, desktop app URIs are handled like
@@ -137,7 +134,6 @@ extension FeatureFlag: @retroactive CaseIterable {
             .sdkCipherOperations,
             .sdkManagedPinUnlock,
             .sendControls,
-            .vfo1Foundation,
             .windowsDesktopAutotypeGA,
         ]
     }
