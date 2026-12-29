@@ -18,6 +18,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         & HasPasteboardService
         & HasPolicyService
         & HasSendRepository
+        & HasSyncService
         & HasVaultRepository
 
     // MARK: Private properties
@@ -200,10 +201,14 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         }
     }
 
-    /// Load any initial data for the view.
+    /// Loads any initial data for the view and reloads it whenever a sync completes, so that policy
+    /// changes picked up by a sync are reflected while the view is visible.
     ///
     private func loadData() async {
-        state.sendPolicyOptions = await services.policyService.getSendPolicyOptions()
+        // The publisher emits immediately when subscribed to, which performs the initial load.
+        for await _ in services.syncService.syncCompletePublisher() {
+            state.sendPolicyOptions = await services.policyService.getSendPolicyOptions()
+        }
     }
 
     /// Removes the password from the provided send.

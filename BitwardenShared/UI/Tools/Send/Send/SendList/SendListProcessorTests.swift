@@ -24,6 +24,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var sendRepository: MockSendRepository!
     var subject: SendListProcessor!
+    var syncService: MockSyncService!
     var vaultRepository: MockVaultRepository!
 
     override func setUp() {
@@ -40,6 +41,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         policyService = MockPolicyService()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         sendRepository = MockSendRepository()
+        syncService = MockSyncService()
         vaultRepository = MockVaultRepository()
 
         subject = SendListProcessor(
@@ -51,6 +53,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
                 pasteboardService: pasteboardService,
                 policyService: policyService,
                 sendRepository: sendRepository,
+                syncService: syncService,
                 vaultRepository: vaultRepository,
             ),
             state: SendListState(),
@@ -68,6 +71,7 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
         premiumUpgradeHelper = nil
         sendRepository = nil
         subject = nil
+        syncService = nil
         vaultRepository = nil
     }
 
@@ -132,41 +136,47 @@ class SendListProcessorTests: BitwardenTestCase { // swiftlint:disable:this type
 
     /// `perform(_:)` with `loadData` sets whether the Send access type is enforced by policy.
     @MainActor
-    func test_perform_loadData_accessTypeEnforcedByPolicy() async {
-        await subject.perform(.loadData)
-        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
-
+    func test_perform_loadData_accessTypeEnforcedByPolicy() {
         policyService.getSendPolicyOptionsResult.enforcedAccessType = .anyoneWithPassword
-        await subject.perform(.loadData)
-        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
-
-        policyService.getSendPolicyOptionsResult.enforcedAccessType = .specificPeople
-        await subject.perform(.loadData)
-        XCTAssertTrue(subject.state.isAccessTypeEnforcedByPolicy)
+        let task = Task { await subject.perform(.loadData) }
+        defer { task.cancel() }
+        waitFor(subject.state.isAccessTypeEnforcedByPolicy)
 
         policyService.getSendPolicyOptionsResult.enforcedAccessType = nil
-        await subject.perform(.loadData)
-        XCTAssertFalse(subject.state.isAccessTypeEnforcedByPolicy)
+        syncService.syncCompleteSubject.send(())
+        waitFor(!subject.state.isAccessTypeEnforcedByPolicy)
+
+        policyService.getSendPolicyOptionsResult.enforcedAccessType = .specificPeople
+        syncService.syncCompleteSubject.send(())
+        waitFor(subject.state.isAccessTypeEnforcedByPolicy)
     }
 
     /// `perform(_:)` with `loadData` loads the policy data for the view.
     @MainActor
-    func test_perform_loadData_policies() async {
-        await subject.perform(.loadData)
+    func test_perform_loadData_policies() {
         XCTAssertFalse(subject.state.isSendDisabled)
         XCTAssertNil(subject.state.restrictedSendType)
 
         policyService.getSendPolicyOptionsResult.isSendDisabled = true
-        await subject.perform(.loadData)
-        XCTAssertTrue(subject.state.isSendDisabled)
+        let task = Task { await subject.perform(.loadData) }
+        defer { task.cancel() }
+
+        waitFor(subject.state.isSendDisabled)
+        XCTAssertNil(subject.state.restrictedSendType)
     }
 
-    /// `perform(_:)` with `loadData` sets the restricted Send type from the enforced policy type.
+    /// `perform(_:)` with `loadData` sets the restricted Send type from the enforced policy type and
+    /// updates it whenever a sync completes, without needing the view to reappear.
     @MainActor
-    func test_perform_loadData_restrictedSendType() async {
+    func test_perform_loadData_restrictedSendType() {
         policyService.getSendPolicyOptionsResult.enforcedSendType = .file
-        await subject.perform(.loadData)
-        XCTAssertEqual(subject.state.restrictedSendType, .file)
+        let task = Task { await subject.perform(.loadData) }
+        defer { task.cancel() }
+        waitFor(subject.state.restrictedSendType == .file)
+
+        policyService.getSendPolicyOptionsResult.enforcedSendType = .text
+        syncService.syncCompleteSubject.send(())
+        waitFor(subject.state.restrictedSendType == .text)
     }
 
     /// `perform(_:)` with `refresh` requests a fetch sync update, but does not force a sync.

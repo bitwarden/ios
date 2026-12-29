@@ -11,7 +11,7 @@ enum SendListEffect: Equatable {
     /// The user tapped the dismiss button on the Upgraded to Premium action card.
     case dismissUpgradedToPremiumActionCard
 
-    /// Any initial data for the view should be loaded.
+    /// Any initial data for the view should be loaded, and reloaded whenever a sync completes.
     case loadData
 
     /// The send list is being refreshed.

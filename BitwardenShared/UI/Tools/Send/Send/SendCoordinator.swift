@@ -26,6 +26,7 @@ final class SendCoordinator: Coordinator, HasStackNavigator {
         & HasPasteboardService
         & HasPolicyService
         & HasSendRepository
+        & HasSyncService
         & HasVaultRepository
 
     // MARK: - Private Properties
