@@ -204,6 +204,7 @@ final class PasswordAutoFillProcessor: StateProcessor<
     /// Password Options settings. Onboarding is completed when the app returns to the foreground.
     ///
     private func openSettingsDuringOnboarding() async {
+        await updateAccountSetupAutofillProgress()
         isAwaitingReturnFromSettings = true
         if #available(iOS 17, *) {
             do {
@@ -217,9 +218,9 @@ final class PasswordAutoFillProcessor: StateProcessor<
         }
     }
 
-    /// Updates the autofill setup progress when the onboarding step is completed, based on whether
-    /// autofill is turned on. The stored progress drives the Settings badges and the autofill action
-    /// card, and, if account setup onboarding on sign-in is disabled, which onboarding steps are shown.
+    /// Updates the autofill setup progress based on whether autofill is turned on. The stored progress
+    /// drives the Settings badges and the autofill action card, and, if account setup onboarding on
+    /// sign-in is disabled, which onboarding steps are shown.
     ///
     private func updateAccountSetupAutofillProgress() async {
         let isAutofillEnabled = await services.autofillCredentialService.isAutofillCredentialsEnabled()
