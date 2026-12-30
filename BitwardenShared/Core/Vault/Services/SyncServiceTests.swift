@@ -35,6 +35,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
 
     // MARK: Setup & Teardown
 
+    // swiftlint:disable:next function_body_length
     override func setUp() {
         super.setUp()
 
@@ -169,7 +170,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         appContextHelper.appContext = .appExtension
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
         try await subject.fetchSync(forceSync: false)
@@ -184,7 +185,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_noOrganizationAppliesPolicy() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = nil
+        policyService.getEarliestOrganizationRequiringItemTransferResult = nil
         cipherService.hasPersonalCiphersResult = .success(true)
 
         try await subject.fetchSync(forceSync: false)
@@ -199,7 +200,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_noPersonalVaultItems() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .success(false)
 
         try await subject.fetchSync(forceSync: false)
@@ -214,7 +215,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     func test_checkUserNeedsVaultMigration_hasPersonalVaultItems() async throws {
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
         try await subject.fetchSync(forceSync: false)
@@ -230,7 +231,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
         client.result = .httpSuccess(testData: .syncWithCiphers)
         stateService.activeAccount = .fixture()
         // The earliest organization to activate the policy
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "earliest-org"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "earliest-org"
         cipherService.hasPersonalCiphersResult = .success(true)
 
         try await subject.fetchSync(forceSync: false)
@@ -1394,7 +1395,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` returns the organization ID when all conditions are met.
     @MainActor
     func test_organizationIdRequiringVaultMigration_hasPersonalVaultItems() async throws {
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .success(true)
 
         let result = try await subject.organizationIdRequiringVaultMigration()
@@ -1406,7 +1407,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` throws when `hasPersonalCiphers()` throws.
     @MainActor
     func test_organizationIdRequiringVaultMigration_hasPersonalCiphersThrows() async throws {
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .failure(BitwardenTestError.example)
 
         await assertAsyncThrows(error: BitwardenTestError.example) {
@@ -1417,7 +1418,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` returns `nil` when no organization applies the policy.
     @MainActor
     func test_organizationIdRequiringVaultMigration_noOrganizationAppliesPolicy() async throws {
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = nil
+        policyService.getEarliestOrganizationRequiringItemTransferResult = nil
         cipherService.hasPersonalCiphersResult = .success(true)
 
         let result = try await subject.organizationIdRequiringVaultMigration()
@@ -1429,7 +1430,7 @@ class SyncServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body_
     /// `organizationIdRequiringVaultMigration()` returns `nil` when user has no personal vault items.
     @MainActor
     func test_organizationIdRequiringVaultMigration_noPersonalVaultItems() async throws {
-        policyService.getEarliestOrganizationApplyingPolicyResult[.personalOwnership] = "org-123"
+        policyService.getEarliestOrganizationRequiringItemTransferResult = "org-123"
         cipherService.hasPersonalCiphersResult = .success(false)
 
         let result = try await subject.organizationIdRequiringVaultMigration()
