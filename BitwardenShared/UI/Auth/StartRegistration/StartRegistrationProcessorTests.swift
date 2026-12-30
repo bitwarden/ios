@@ -653,6 +653,23 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
         XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultEU)
     }
 
+    /// `perform(.appeared)` with FedRAMP pre-auth URLs defaults the region and URLs to the US
+    /// environment, including when the FedRAMP environment was entered as a self-hosted URL.
+    @MainActor
+    func test_perform_appeared_loadsRegion_withPreAuthUrls_fedRamp() async {
+        for urls in [
+            EnvironmentURLData.defaultGov,
+            EnvironmentURLData(base: URL(string: "https://vault.gw.dev.bitwarden.pw")),
+        ] {
+            environmentService.getPreAuthURLsReturnValue = urls
+            subject.state.region = .europe
+            await subject.perform(.appeared)
+            XCTAssertEqual(subject.state.region, .unitedStates)
+            XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultUS)
+            XCTAssertTrue(subject.state.isReceiveMarketingToggleOn)
+        }
+    }
+
     /// `perform(.appeared)` with self-hosted pre-auth URLs sets the state to the self-hosted region
     /// and sets the URLs to the environment.
     @MainActor

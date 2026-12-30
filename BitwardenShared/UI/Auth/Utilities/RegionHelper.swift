@@ -71,10 +71,14 @@ class RegionHelper {
         await coordinator.showAlert(alert)
     }
 
-    /// Sets the region to the last used region.
+    /// Sets the region to the last used region or default (US).
     ///
-    func loadRegion() async {
-        guard let urls = await environmentService.getPreAuthURLs() else {
+    /// - Parameter excludeFedRamp: Whether to use the default region if the last used environment is
+    ///   FedRAMP. Defaults to `false`.
+    ///
+    func loadRegion(excludeFedRamp: Bool = false) async {
+        guard let urls = await environmentService.getPreAuthURLs(),
+              !(excludeFedRamp && urls.isFedRamp) else {
             await delegate?.setRegion(.unitedStates, .defaultUS)
             return
         }
