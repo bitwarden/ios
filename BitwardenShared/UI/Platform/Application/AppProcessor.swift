@@ -355,8 +355,16 @@ public class AppProcessor {
             return
         }
 
+        let ownership = try await services.cipherOwnershipHelper.resolveOwnership()
         let addedCipher = try await services.vaultRepository.addCipher(
-            CipherView(username: username, password: password, uri: uri, name: name),
+            CipherView(
+                username: username,
+                password: password,
+                uri: uri,
+                name: name,
+                organizationId: ownership.organizationId,
+                collectionIds: ownership.collectionIds,
+            ),
         )
         if let cipherId = addedCipher.id {
             await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)

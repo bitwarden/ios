@@ -351,6 +351,14 @@
 "Light" = "Light";
 "ClearClipboard" = "Clear clipboard";
 "ClearClipboardDescription" = "Automatically clear copied values from your clipboard.";
+/* Title for the setting that chooses the default collection for new items in the default organization. */
+"DefaultCollection" = "Default collection";
+/* Description for the default collection setting in vault settings. */
+"DefaultCollectionDescriptionLong" = "Choose the default collection when creating items in your default organization.";
+/* Title for the setting that chooses the default vault or organization for newly created items. */
+"DefaultOwner" = "Default owner";
+/* Description for the default owner setting in vault settings. */
+"DefaultOwnerDescription" = "Choose the default vault or organization for newly created items.";
 "DefaultUriMatchDetection" = "Default URI match detection";
 "Theme" = "Theme";
 "ThemeDescription" = "Change the application’s color theme.";

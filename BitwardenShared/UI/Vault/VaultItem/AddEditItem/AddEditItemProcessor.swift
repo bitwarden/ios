@@ -98,6 +98,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         & HasCameraService
         & HasCardTextParser
         & HasConfigService
+        & HasDefaultItemOwnershipStateService
         & HasEnvironmentService
         & HasErrorReporter
         & HasEventService
@@ -132,6 +133,10 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
 
     /// The delegate that is notified when delete cipher item have occurred.
     private weak var delegate: CipherItemOperationDelegate?
+
+    /// Whether client-local default owner and collection selections have already been applied for
+    /// this add session.
+    private var hasAppliedDefaultOwnership = false
 
     /// Whether saving a new item should replace this view with the new item's view screen in the
     /// same navigation stack, rather than dismissing.
@@ -437,6 +442,71 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         }
     }
 
+    /// Applies client-local default owner and collection selections when adding a new non-cloned
+    /// cipher, falling back to the personal ownership policy defaults when applicable.
+    ///
+    /// - Parameters:
+    ///   - hadContextualCollections: Whether the item was opened with preset collection IDs.
+    ///   - ownershipOptions: The available cipher ownership options.
+    ///   - policyOrgIds: Organization IDs applying the `.personalOwnership` policy to the user.
+    ///
+    private func applyDefaultOwnerAndCollection(
+        hadContextualCollections: Bool,
+        ownershipOptions: [CipherOwner],
+        policyOrgIds: [String],
+    ) async {
+        guard !hasAppliedDefaultOwnership else { return }
+        hasAppliedDefaultOwnership = true
+
+        let ownershipDefaults = DefaultItemOwnershipDefaults(
+            defaultItemOwnershipStateService: services.defaultItemOwnershipStateService,
+            errorReporter: services.errorReporter,
+            stateService: services.stateService,
+        )
+        let preferences = await ownershipDefaults.loadPreferences()
+        let savedOrgId = await ownershipDefaults.resolveSavedOrganizationId(
+            preferences.savedOrgId,
+            hasSynced: preferences.hasSynced,
+            in: ownershipOptions,
+        )
+
+        // Set the owner before applying collection IDs because `CipherItemState.owner.didSet`
+        // clears `collectionIds` and invokes `selectDefaultCollectionIfNeeded()`. Skip when
+        // contextual collection IDs were supplied so `owner.didSet` cannot clear them.
+        if state.organizationId == nil,
+           !hadContextualCollections,
+           let defaultOwner = DefaultItemOwnershipDefaults.eligibleOrganizationOwner(
+               allowFirstOrgFallback: true,
+               in: ownershipOptions,
+               policyOrgIds: policyOrgIds,
+               savedOrgId: savedOrgId,
+           ) {
+            state.owner = defaultOwner
+        }
+
+        guard !hadContextualCollections,
+              let ownerOrgId = state.owner?.organizationId else {
+            return
+        }
+
+        let collectionsForOwner = state.collectionsForOwner
+        let validSavedCollectionId = await ownershipDefaults.resolveSavedCollectionId(
+            ownerOrgId: ownerOrgId,
+            preferences: preferences,
+            savedOrgId: savedOrgId,
+            writableCollections: collectionsForOwner,
+        )
+
+        if collectionsForOwner.count == 1,
+           let singleCollectionId = collectionsForOwner.first?.id {
+            state.collectionIds = [singleCollectionId]
+        } else if let validSavedCollectionId {
+            state.collectionIds = [validSavedCollectionId]
+        } else {
+            state.selectDefaultCollectionIfNeeded()
+        }
+    }
+
     /// Fetches any additional data (e.g. organizations and folders) needed for adding or editing a cipher.
     private func fetchCipherOptions() async {
         do {
@@ -453,14 +523,26 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
             state.collectionIds = state.collectionIds.filter { collectionId in
                 state.allUserCollections.contains(where: { $0.id == collectionId && !$0.readOnly })
             }
+            let hadContextualCollections = !state.collectionIds.isEmpty
 
             state.isPersonalOwnershipDisabled = isPersonalOwnershipDisabled
             state.ownershipOptions = ownershipOptions
-            if isPersonalOwnershipDisabled, state.organizationId == nil {
+            if state.configuration.isAdding, !state.isCloning {
+                await applyDefaultOwnerAndCollection(
+                    hadContextualCollections: hadContextualCollections,
+                    ownershipOptions: ownershipOptions,
+                    policyOrgIds: state.organizationsWithPersonalOwnershipPolicy,
+                )
+            } else if isPersonalOwnershipDisabled, state.organizationId == nil, !hadContextualCollections {
                 // Only set the owner if personal ownership is disabled and there isn't already an
-                // organization owner set. This prevents overwriting a preset owner when adding a
-                // new item from a collection group view.
-                state.owner = ownershipOptions.first
+                // organization owner or preset collection set. This prevents overwriting a preset
+                // owner or clearing contextual collections.
+                state.owner = DefaultItemOwnershipDefaults.eligibleOrganizationOwner(
+                    allowFirstOrgFallback: true,
+                    in: ownershipOptions,
+                    policyOrgIds: state.organizationsWithPersonalOwnershipPolicy,
+                    savedOrgId: nil,
+                )
             }
 
             state.selectDefaultCollectionIfNeeded()

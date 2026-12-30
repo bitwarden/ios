@@ -29,6 +29,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
         & HasBillingService
         & HasCardTextParser
         & HasConfigService
+        & HasDefaultItemOwnershipStateService
         & HasEnvironmentService
         & HasErrorAlertServices.ErrorAlertServices
         & HasEventService

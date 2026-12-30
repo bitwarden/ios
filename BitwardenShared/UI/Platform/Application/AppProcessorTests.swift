@@ -23,6 +23,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var authenticatorSyncService: MockAuthenticatorSyncService!
     var autofillCredentialService: MockAutofillCredentialService!
     var billingService: MockBillingService!
+    var cipherOwnershipHelper: MockCipherOwnershipHelper!
     var clientService: MockClientService!
     var configService: MockConfigService!
     var coordinator: MockCoordinator<AppRoute, AppEvent>!
@@ -64,6 +65,11 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         authenticatorSyncService = MockAuthenticatorSyncService()
         autofillCredentialService = MockAutofillCredentialService()
         billingService = MockBillingService()
+        cipherOwnershipHelper = MockCipherOwnershipHelper()
+        cipherOwnershipHelper.resolveOwnershipReturnValue = ResolvedCipherOwnership(
+            collectionIds: [],
+            organizationId: nil,
+        )
         clientService = MockClientService()
         configService = MockConfigService()
         coordinator = MockCoordinator()
@@ -99,6 +105,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
                 authenticatorSyncService: authenticatorSyncService,
                 autofillCredentialService: autofillCredentialService,
                 billingService: billingService,
+                cipherOwnershipHelper: cipherOwnershipHelper,
                 clientService: clientService,
                 configService: configService,
                 environmentService: environmentService,
@@ -140,6 +147,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         authRepository = nil
         autofillCredentialService = nil
         billingService = nil
+        cipherOwnershipHelper = nil
         clientService = nil
         configService = nil
         coordinator = nil
@@ -1039,6 +1047,30 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
     }
 
+    /// `savePasswordCredential(username:password:uri:name:)` applies resolved organization and
+    /// collection ownership when saving a new login cipher.
+    @available(iOS 26.2, *)
+    func test_savePasswordCredential_appliesResolvedOwnership() async throws {
+        cipherOwnershipHelper.resolveOwnershipReturnValue = ResolvedCipherOwnership(
+            collectionIds: ["col-1"],
+            organizationId: "org-1",
+        )
+        vaultRepository.addCipherResult = .success(.fixture(id: "new-cipher-id"))
+
+        try await subject.savePasswordCredential(
+            username: "user@example.com",
+            password: "password1234",
+            uri: "https://example.com",
+            name: "example.com",
+        )
+
+        XCTAssertTrue(cipherOwnershipHelper.resolveOwnershipCalled)
+        let cipher = try XCTUnwrap(vaultRepository.addCipherCiphers.first)
+        XCTAssertEqual(cipher.organizationId, "org-1")
+        XCTAssertEqual(cipher.collectionIds, ["col-1"])
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["new-cipher-id"])
+    }
+
     /// `savePasswordCredential(username:password:uri:name:)` reuses an identical existing login
     /// instead of adding a duplicate, and adds its identities to the identity store.
     @available(iOS 26.2, *)
@@ -1053,7 +1085,26 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         )
 
         XCTAssertTrue(vaultRepository.addCipherCiphers.isEmpty)
+        XCTAssertFalse(cipherOwnershipHelper.resolveOwnershipCalled)
         XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
+    }
+
+    /// `savePasswordCredential(username:password:uri:name:)` propagates ownership resolution errors
+    /// without adding a cipher or updating the identity store.
+    @available(iOS 26.2, *)
+    func test_savePasswordCredential_ownershipError() async throws {
+        cipherOwnershipHelper.resolveOwnershipThrowableError = CipherOwnershipHelperError.noDefaultCollection
+
+        await assertAsyncThrows(error: CipherOwnershipHelperError.noDefaultCollection) {
+            try await subject.savePasswordCredential(
+                username: "user",
+                password: "pass",
+                uri: "https://example.com",
+                name: nil,
+            )
+        }
+        XCTAssertTrue(vaultRepository.addCipherCiphers.isEmpty)
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
     }
 
     /// `savePasswordCredential(username:password:uri:name:)` doesn't return until the added login's

@@ -2,6 +2,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import ViewInspector
 import XCTest
 
 @testable import BitwardenShared
@@ -31,6 +32,87 @@ class VaultSettingsViewTests: BitwardenTestCase {
     }
 
     // MARK: Tests
+
+    /// Updating the default collection picker dispatches `.defaultCollectionChanged` when an
+    /// organization owner is selected.
+    @MainActor
+    func test_defaultCollectionChanged_updateValue() throws {
+        let org = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let collection = DefaultCollectionOption.collection(id: "col-1", name: "Engineering")
+        processor.state.hasOrganizations = true
+        processor.state.defaultOwnerOptions = [org]
+        processor.state.selectedDefaultOwner = org
+        processor.state.defaultCollectionOptions = [.none, collection]
+        processor.state.selectedDefaultCollection = .none
+
+        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.defaultCollection)
+        XCTAssertEqual(try menuField.find(ViewType.Menu.self).accessibilityIdentifier(), "DefaultCollectionChooser")
+        try menuField.select(newValue: collection)
+        XCTAssertEqual(processor.dispatchedActions.last, .defaultCollectionChanged(collection))
+    }
+
+    /// Selecting between collections with duplicate display names and resetting to `.none`
+    /// dispatches `.defaultCollectionChanged` with the exact selected option.
+    @MainActor
+    func test_defaultCollectionChanged_duplicateNamesAndResetToNone() throws {
+        let org = CipherOwner.organization(id: "org-1", name: "Org 1")
+        let collection1 = DefaultCollectionOption.collection(id: "col-1", name: "Shared")
+        let collection2 = DefaultCollectionOption.collection(id: "col-2", name: "Shared")
+        processor.state.hasOrganizations = true
+        processor.state.defaultOwnerOptions = [org]
+        processor.state.selectedDefaultOwner = org
+        processor.state.defaultCollectionOptions = [.none, collection1, collection2]
+        processor.state.selectedDefaultCollection = collection1
+
+        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.defaultCollection)
+        XCTAssertEqual(try menuField.find(ViewType.Menu.self).accessibilityIdentifier(), "DefaultCollectionChooser")
+        try menuField.select(newValue: collection2)
+        XCTAssertEqual(processor.dispatchedActions.last, .defaultCollectionChanged(collection2))
+
+        try menuField.select(newValue: DefaultCollectionOption.none)
+        XCTAssertEqual(processor.dispatchedActions.last, .defaultCollectionChanged(.none))
+    }
+
+    /// The default owner and collection pickers are hidden when the user has no organizations.
+    @MainActor
+    func test_defaultItemOwnershipSettings_hidden() {
+        XCTAssertThrowsError(try subject.inspect().find(bitwardenMenuField: Localizations.defaultOwner))
+        XCTAssertThrowsError(try subject.inspect().find(bitwardenMenuField: Localizations.defaultCollection))
+    }
+
+    /// Selecting a distinct organization when two organizations share the same display name
+    /// dispatches `.defaultOwnerChanged` with the chosen organization ID.
+    @MainActor
+    func test_defaultOwnerChanged_duplicateNames() throws {
+        let org1 = CipherOwner.organization(id: "org-1", name: "Team")
+        let org2 = CipherOwner.organization(id: "org-2", name: "Team")
+        processor.state.hasOrganizations = true
+        processor.state.defaultOwnerOptions = [org1, org2]
+        processor.state.selectedDefaultOwner = org1
+
+        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.defaultOwner)
+        XCTAssertEqual(try menuField.find(ViewType.Menu.self).accessibilityIdentifier(), "DefaultOwnerChooser")
+        try menuField.select(newValue: org2)
+        XCTAssertEqual(processor.dispatchedActions.last, .defaultOwnerChanged(org2))
+    }
+
+    /// Updating the default owner picker dispatches `.defaultOwnerChanged`, and the collection
+    /// picker is hidden while personal ownership is selected.
+    @MainActor
+    func test_defaultOwnerChanged_updateValue() throws {
+        let personal = CipherOwner.personal(displayName: Localizations.myVault)
+        let org = CipherOwner.organization(id: "org-1", name: "Org 1")
+        processor.state.hasOrganizations = true
+        processor.state.defaultOwnerOptions = [personal, org]
+        processor.state.selectedDefaultOwner = personal
+
+        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.defaultOwner)
+        XCTAssertEqual(try menuField.find(ViewType.Menu.self).accessibilityIdentifier(), "DefaultOwnerChooser")
+        XCTAssertThrowsError(try subject.inspect().find(bitwardenMenuField: Localizations.defaultCollection))
+
+        try menuField.select(newValue: org)
+        XCTAssertEqual(processor.dispatchedActions.last, .defaultOwnerChanged(org))
+    }
 
     /// Tapping the export vault button dispatches the `.exportVaultTapped` action.
     @MainActor

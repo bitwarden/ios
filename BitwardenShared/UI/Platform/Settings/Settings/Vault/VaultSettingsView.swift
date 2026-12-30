@@ -22,6 +22,8 @@ struct VaultSettingsView: View {
             importLoginsActionCard
 
             vaultSettings
+
+            defaultItemOwnershipSettings
         }
         .animation(.easeInOut, value: store.state.badgeState?.importLoginsSetupProgress == .complete)
         .scrollView()
@@ -34,9 +36,43 @@ struct VaultSettingsView: View {
         .task {
             await store.perform(.streamSettingsBadge)
         }
+        .task {
+            await store.perform(.loadData)
+        }
     }
 
     // MARK: Private views
+
+    /// The default owner and collection settings section.
+    @ViewBuilder private var defaultItemOwnershipSettings: some View {
+        if store.state.shouldShowDefaultItemOwnerSettings {
+            VStack(alignment: .leading, spacing: 8) {
+                BitwardenMenuField(
+                    title: Localizations.defaultOwner,
+                    footer: Localizations.defaultOwnerDescription,
+                    accessibilityIdentifier: "DefaultOwnerChooser",
+                    options: store.state.defaultOwnerOptions,
+                    selection: store.binding(
+                        get: \.selectedDefaultOwner,
+                        send: VaultSettingsAction.defaultOwnerChanged,
+                    ),
+                )
+
+                if store.state.shouldShowDefaultItemCollectionSettings {
+                    BitwardenMenuField(
+                        title: Localizations.defaultCollection,
+                        footer: Localizations.defaultCollectionDescriptionLong,
+                        accessibilityIdentifier: "DefaultCollectionChooser",
+                        options: store.state.defaultCollectionOptions,
+                        selection: store.binding(
+                            get: \.selectedDefaultCollection,
+                            send: VaultSettingsAction.defaultCollectionChanged,
+                        ),
+                    )
+                }
+            }
+        }
+    }
 
     /// The action card for setting up vault unlock methods.
     @ViewBuilder private var importLoginsActionCard: some View {

@@ -367,6 +367,64 @@ class AppSettingsStoreTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertFalse(userDefaults.bool(forKey: "bwPreferencesStorage:shouldConnectToWatch_2"))
     }
 
+    /// `defaultItemCollectionId(userId:)` returns `nil` if there isn't a previously stored value.
+    func test_defaultItemCollectionId_isInitiallyNil() {
+        XCTAssertNil(subject.defaultItemCollectionId(userId: "-1"))
+    }
+
+    /// `defaultItemCollectionId(userId:)` stores values per user under the expected key and clears
+    /// when set to `nil`.
+    func test_defaultItemCollectionId_withValue() {
+        subject.setDefaultItemCollectionId("collection-1", userId: "1")
+        subject.setDefaultItemCollectionId("collection-2", userId: "2")
+
+        XCTAssertEqual(subject.defaultItemCollectionId(userId: "1"), "collection-1")
+        XCTAssertEqual(subject.defaultItemCollectionId(userId: "2"), "collection-2")
+        XCTAssertEqual(
+            userDefaults.string(forKey: "bwPreferencesStorage:defaultItemCollectionId_1"),
+            "collection-1",
+        )
+        XCTAssertEqual(
+            userDefaults.string(forKey: "bwPreferencesStorage:defaultItemCollectionId_2"),
+            "collection-2",
+        )
+
+        subject.setDefaultItemCollectionId(nil, userId: "1")
+
+        XCTAssertNil(subject.defaultItemCollectionId(userId: "1"))
+        XCTAssertNil(userDefaults.string(forKey: "bwPreferencesStorage:defaultItemCollectionId_1"))
+        XCTAssertEqual(subject.defaultItemCollectionId(userId: "2"), "collection-2")
+    }
+
+    /// `defaultItemOrganizationId(userId:)` returns `nil` if there isn't a previously stored value.
+    func test_defaultItemOrganizationId_isInitiallyNil() {
+        XCTAssertNil(subject.defaultItemOrganizationId(userId: "-1"))
+    }
+
+    /// `defaultItemOrganizationId(userId:)` stores values per user under the expected key and clears
+    /// when set to `nil`.
+    func test_defaultItemOrganizationId_withValue() {
+        subject.setDefaultItemOrganizationId("org-1", userId: "1")
+        subject.setDefaultItemOrganizationId("org-2", userId: "2")
+
+        XCTAssertEqual(subject.defaultItemOrganizationId(userId: "1"), "org-1")
+        XCTAssertEqual(subject.defaultItemOrganizationId(userId: "2"), "org-2")
+        XCTAssertEqual(
+            userDefaults.string(forKey: "bwPreferencesStorage:defaultItemOrganizationId_1"),
+            "org-1",
+        )
+        XCTAssertEqual(
+            userDefaults.string(forKey: "bwPreferencesStorage:defaultItemOrganizationId_2"),
+            "org-2",
+        )
+
+        subject.setDefaultItemOrganizationId(nil, userId: "1")
+
+        XCTAssertNil(subject.defaultItemOrganizationId(userId: "1"))
+        XCTAssertNil(userDefaults.string(forKey: "bwPreferencesStorage:defaultItemOrganizationId_1"))
+        XCTAssertEqual(subject.defaultItemOrganizationId(userId: "2"), "org-2")
+    }
+
     /// `defaultUriMatchType(userId:)` returns `nil` if there isn't a previously stored value.
     func test_defaultUriMatchType_isInitiallyNil() {
         XCTAssertNil(subject.defaultUriMatchType(userId: "-1"))

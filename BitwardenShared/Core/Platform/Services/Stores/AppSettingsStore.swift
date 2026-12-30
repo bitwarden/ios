@@ -166,6 +166,20 @@ protocol AppSettingsStore: AnyObject {
     ///
     func connectToWatch(userId: String) -> Bool
 
+    /// Gets the default item collection ID for the user ID.
+    ///
+    /// - Parameter userId: The user ID associated with the default item collection ID.
+    /// - Returns: The default item collection ID, or `nil` if none is set.
+    ///
+    func defaultItemCollectionId(userId: String) -> String?
+
+    /// Gets the default item organization ID for the user ID.
+    ///
+    /// - Parameter userId: The user ID associated with the default item organization ID.
+    /// - Returns: The default item organization ID, or `nil` if none is set.
+    ///
+    func defaultItemOrganizationId(userId: String) -> String?
+
     /// Gets the default URI match type.
     ///
     /// - Parameter userId: The user ID associated with the default URI match type.
@@ -517,6 +531,22 @@ protocol AppSettingsStore: AnyObject {
     ///   - userId: The user ID associated with the connect to watch value.
     ///
     func setConnectToWatch(_ connectToWatch: Bool, userId: String)
+
+    /// Sets the default item collection ID for a user ID.
+    ///
+    /// - Parameters:
+    ///   - collectionId: The default item collection ID, or `nil` to clear it.
+    ///   - userId: The user ID associated with the default item collection ID.
+    ///
+    func setDefaultItemCollectionId(_ collectionId: String?, userId: String)
+
+    /// Sets the default item organization ID for a user ID.
+    ///
+    /// - Parameters:
+    ///   - organizationId: The default item organization ID, or `nil` to clear it.
+    ///   - userId: The user ID associated with the default item organization ID.
+    ///
+    func setDefaultItemOrganizationId(_ organizationId: String?, userId: String)
 
     /// Sets the default URI match type.
     ///
@@ -1067,6 +1097,8 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         case collapsedVaultListSectionIds(userId: String)
         case connectToWatch(userId: String)
         case debugFeatureFlag(name: String)
+        case defaultItemCollectionId(userId: String)
+        case defaultItemOrganizationId(userId: String)
         case defaultUriMatch(userId: String)
         case disableAutoTotpCopy(userId: String)
         case disableWebIcons
@@ -1168,6 +1200,10 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
                 "shouldConnectToWatch_\(userId)"
             case let .debugFeatureFlag(name):
                 "debugFeatureFlag_\(name)"
+            case let .defaultItemCollectionId(userId):
+                "defaultItemCollectionId_\(userId)"
+            case let .defaultItemOrganizationId(userId):
+                "defaultItemOrganizationId_\(userId)"
             case let .defaultUriMatch(userId):
                 "defaultUriMatch_\(userId)"
             case let .disableAutoTotpCopy(userId):
@@ -1447,6 +1483,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
         fetch(for: .debugFeatureFlag(name: name))
     }
 
+    func defaultItemCollectionId(userId: String) -> String? {
+        fetch(for: .defaultItemCollectionId(userId: userId))
+    }
+
+    func defaultItemOrganizationId(userId: String) -> String? {
+        fetch(for: .defaultItemOrganizationId(userId: userId))
+    }
+
     func defaultUriMatchType(userId: String) -> UriMatchType? {
         fetch(for: .defaultUriMatch(userId: userId))
     }
@@ -1637,6 +1681,14 @@ extension DefaultAppSettingsStore: AppSettingsStore, ConfigSettingsStore {
 
     func setConnectToWatch(_ connectToWatch: Bool, userId: String) {
         store(connectToWatch, for: .connectToWatch(userId: userId))
+    }
+
+    func setDefaultItemCollectionId(_ collectionId: String?, userId: String) {
+        store(collectionId, for: .defaultItemCollectionId(userId: userId))
+    }
+
+    func setDefaultItemOrganizationId(_ organizationId: String?, userId: String) {
+        store(organizationId, for: .defaultItemOrganizationId(userId: userId))
     }
 
     func setDefaultUriMatchType(_ uriMatchType: UriMatchType?, userId: String) {

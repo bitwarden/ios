@@ -44,6 +44,8 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
     var clearClipboardValues = [String: ClearClipboardValue]()
     var collapsedVaultListSectionIdsByUserId = [String: [String]]()
     var connectToWatchByUserId = [String: Bool]()
+    var defaultItemCollectionIdByUserId = [String: String]()
+    var defaultItemOrganizationIdByUserId = [String: String]()
     var defaultUriMatchTypeByUserId = [String: BitwardenShared.UriMatchType]()
     var disableAutoTotpCopyByUserId = [String: Bool]()
     var encryptedPinByUserId = [String: String]()
@@ -153,6 +155,14 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func debugFeatureFlag(name: String) -> Bool? {
         featureFlags[name]
+    }
+
+    func defaultItemCollectionId(userId: String) -> String? {
+        defaultItemCollectionIdByUserId[userId]
+    }
+
+    func defaultItemOrganizationId(userId: String) -> String? {
+        defaultItemOrganizationIdByUserId[userId]
     }
 
     func defaultUriMatchType(userId: String) -> BitwardenShared.UriMatchType? {
@@ -352,6 +362,14 @@ class MockAppSettingsStore: AppSettingsStore { // swiftlint:disable:this type_bo
 
     func setConnectToWatch(_ connectToWatch: Bool, userId: String) {
         connectToWatchByUserId[userId] = connectToWatch
+    }
+
+    func setDefaultItemCollectionId(_ collectionId: String?, userId: String) {
+        defaultItemCollectionIdByUserId[userId] = collectionId
+    }
+
+    func setDefaultItemOrganizationId(_ organizationId: String?, userId: String) {
+        defaultItemOrganizationIdByUserId[userId] = organizationId
     }
 
     func setDefaultUriMatchType(_ uriMatchType: BitwardenShared.UriMatchType?, userId: String) {
