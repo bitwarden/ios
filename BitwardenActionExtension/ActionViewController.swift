@@ -1,4 +1,5 @@
 import BitwardenKit
+import BitwardenResources
 import BitwardenShared
 import MobileCoreServices
 import UIKit
@@ -24,6 +25,11 @@ class ActionViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        // Apply the persisted theme and background up front so that a mismatched background isn't
+        // visible while the app initializes.
+        appTheme = .persisted()
+        view.backgroundColor = SharedAsset.Colors.backgroundPrimary.color
 
         guard let inputItems = extensionContext?.inputItems as? [NSExtensionItem] else { return }
         actionExtensionHelper.processInputItems(inputItems)
