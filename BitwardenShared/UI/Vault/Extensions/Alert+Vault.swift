@@ -390,7 +390,7 @@ extension Alert {
     /// - Returns: The alert shown when a Send of the disallowed type would otherwise be created.
     static func sendTypeRestrictedByPolicy(
         _ allowedType: SendType,
-        action: @escaping () -> Void,
+        action: @escaping @MainActor () -> Void,
     ) -> Alert {
         let message = switch allowedType {
         case .file: Localizations.dueToAnEnterprisePolicyYouCanOnlyCreateFileSends
@@ -401,7 +401,7 @@ extension Alert {
             title: nil,
             message: message,
             alertActions: [
-                AlertAction(title: Localizations.ok, style: .default) { _, _ in action() },
+                AlertAction(title: Localizations.ok, style: .default) { _, _ in await action() },
             ],
         )
     }

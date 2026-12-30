@@ -776,6 +776,17 @@ class AlertVaultTests: BitwardenTestCase { // swiftlint:disable:this type_body_l
         XCTAssertTrue(called)
     }
 
+    /// `sendTypeRestrictedByPolicy(_:action:)` performs the action on the main thread, since it's
+    /// used to navigate.
+    @MainActor
+    func test_sendTypeRestrictedByPolicy_actionOnMainThread() async throws {
+        var isMainThread: Bool?
+        let subject = Alert.sendTypeRestrictedByPolicy(.text) { isMainThread = Thread.isMainThread }
+
+        try await subject.tapAction(title: Localizations.ok)
+        XCTAssertEqual(isMainThread, true)
+    }
+
     /// `sendTypeRestrictedByPolicy(_:action:)` returns the File Sends message when File is the allowed type.
     func test_sendTypeRestrictedByPolicy_file() {
         let subject = Alert.sendTypeRestrictedByPolicy(.file) {}
