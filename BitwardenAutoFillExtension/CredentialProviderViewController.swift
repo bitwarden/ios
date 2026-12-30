@@ -419,6 +419,7 @@ extension CredentialProviderViewController {
                 password: savePasswordRequest.credential.password,
                 uri: savePasswordRequest.serviceIdentifier.normalizedURI,
                 name: savePasswordRequest.title,
+                event: savePasswordRequest.event,
             )
             extensionContext.completeSavePasswordRequest(completionHandler: nil)
         } catch {
@@ -577,10 +578,11 @@ extension CredentialProviderViewController: CredentialProviderExtensionDelegate 
               case let .savePasswordCredential(request, _) = context?.extensionMode,
               let savePasswordRequest = request as? ASSavePasswordRequest,
               let appProcessor,
-              await appProcessor.registerExistingPasswordCredential(
+              await appProcessor.saveToExistingLogin(
                   username: savePasswordRequest.credential.user,
                   password: savePasswordRequest.credential.password,
                   uri: savePasswordRequest.serviceIdentifier.normalizedURI,
+                  event: savePasswordRequest.event,
               ) else {
             return false
         }

@@ -299,70 +299,6 @@ public class AppProcessor {
         }
     }
 
-    /// Checks whether the vault already has a login with a URI that matches the request's URI
-    /// (see `VaultRepository.existingLogin(matchingUri:username:password:)`) and the same username and
-    /// password as a save-password request. If it does, the login's credential identities are added to
-    /// the identity store so the system doesn't prompt to save the same credential again.
-    ///
-    /// The vault must be unlocked before calling this.
-    ///
-    /// - Parameters:
-    ///   - username: The username of the credential being saved.
-    ///   - password: The password of the credential being saved.
-    ///   - uri: The URI of the credential being saved.
-    /// - Returns: `true` if an identical login already exists, `false` otherwise.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    public func registerExistingPasswordCredential(username: String, password: String, uri: String) async -> Bool {
-        guard let existingLogin = await services.vaultRepository.existingLogin(
-            matchingUri: uri,
-            username: username,
-            password: password,
-        ) else {
-            return false
-        }
-
-        if let cipherId = existingLogin.id {
-            await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)
-        }
-        return true
-    }
-
-    /// Saves a password credential to the vault without showing UI.
-    ///
-    /// If the vault already has a login with a URI that matches `uri` (see
-    /// `VaultRepository.existingLogin(matchingUri:username:password:)`) and the same username and
-    /// password, no new login is added.
-    /// In both cases the login's credential identities are added to the identity store before
-    /// returning, so the system doesn't prompt to save the same credential again.
-    ///
-    /// - Parameters:
-    ///   - username: The username to save.
-    ///   - password: The password to save.
-    ///   - uri: The URI associated with the credential.
-    ///   - name: An optional display name; falls back to the URI's hostname.
-    ///
-    @available(iOSApplicationExtension 26.2, *)
-    public func savePasswordCredential(
-        username: String,
-        password: String,
-        uri: String,
-        name: String?,
-    ) async throws {
-        try await unlockVaultWithNeverlockKey()
-
-        guard await !registerExistingPasswordCredential(username: username, password: password, uri: uri) else {
-            return
-        }
-
-        let addedCipher = try await services.vaultRepository.addCipher(
-            CipherView(username: username, password: password, uri: uri, name: name),
-        )
-        if let cipherId = addedCipher.id {
-            await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)
-        }
-    }
-
     /// Reprompts the user for their master password if the cipher for the user-requested credential
     /// requires reprompt. Once reprompt has been completed (or when it's not required), the
     /// `completion` closure is called notifying the caller if the master password was validated
@@ -728,6 +664,138 @@ extension AppProcessor {
             services.application?.endBackgroundTask(taskId)
             backgroundTaskId = nil
         }
+    }
+}
+
+// MARK: - Save Password Credential
+
+public extension AppProcessor {
+    // MARK: Methods
+
+    /// Saves a save-password request's credential to an existing login, if the vault has one for
+    /// the request, so that a new login doesn't need to be added. Logins match when they have a URI
+    /// that matches `uri` (see `VaultRepository.existingLogins(matchingUri:)`).
+    ///
+    /// - If a matching login has the same username and password, nothing is changed.
+    /// - For a `.generatedPasswordFilled` request, the form hasn't been submitted yet, so nothing is
+    ///   saved if the request might change an existing login's password. The request sent when the
+    ///   form is submitted saves the password instead.
+    /// - For a submitted form, if exactly one login with the same username also matches `uri` by its
+    ///   own URI match detection setting (see `VaultRepository.existingLogins(matchingUriByMatchType:)`),
+    ///   and the user can edit it and view its password without a master password reprompt, its
+    ///   password is updated and the previous password is added to its password history.
+    ///
+    /// When a login matches, its credential identities are added to the identity store so the system
+    /// doesn't prompt to save the same credential again. Errors updating a login are logged and
+    /// `false` is returned, so the caller still saves the credential as a new login.
+    ///
+    /// The vault must be unlocked before calling this.
+    ///
+    /// - Parameters:
+    ///   - username: The username of the credential being saved.
+    ///   - password: The password of the credential being saved.
+    ///   - uri: The URI of the credential being saved.
+    ///   - event: The event that triggered the save-password request.
+    /// - Returns: `true` if the request was handled by an existing login, `false` if the credential
+    ///   still needs to be saved as a new login.
+    ///
+    @available(iOSApplicationExtension 26.2, *)
+    func saveToExistingLogin(
+        username: String,
+        password: String,
+        uri: String,
+        event: ASSavePasswordRequest.Event,
+    ) async -> Bool {
+        let logins = await services.vaultRepository.existingLogins(matchingUri: uri)
+        // Usernames and passwords are compared byte for byte, since `String` equality treats
+        // canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.
+        let loginsWithUsername = logins.filter { login in
+            (login.login?.username ?? "").utf8.elementsEqual(username.utf8)
+        }
+
+        if let identicalLogin = loginsWithUsername.first(where: { login in
+            (login.login?.password ?? "").utf8.elementsEqual(password.utf8)
+        }) {
+            await upsertCredentialsInStore(for: identicalLogin)
+            return true
+        }
+
+        if event == .generatedPasswordFilled {
+            // Change-password forms often don't include the username, so without one any login for
+            // the site might be the one being changed.
+            return username.isEmpty ? !logins.isEmpty : !loginsWithUsername.isEmpty
+        }
+
+        guard !username.isEmpty else { return false }
+
+        // Only update a login that matches the request's URI by its own URI match detection setting,
+        // so e.g. a login matched by host isn't changed from one of its subdomains.
+        let updatableLogins = await services.vaultRepository.existingLogins(matchingUriByMatchType: uri)
+            .filter { login in (login.login?.username ?? "").utf8.elementsEqual(username.utf8) }
+        guard updatableLogins.count == 1,
+              let existingLogin = updatableLogins.first,
+              existingLogin.edit,
+              existingLogin.viewPassword,
+              existingLogin.reprompt == .none else {
+            return false
+        }
+
+        do {
+            try await services.vaultRepository.updateCipher(
+                existingLogin.update(password: password, date: services.timeProvider.presentTime),
+            )
+        } catch {
+            services.errorReporter.log(error: error)
+            return false
+        }
+        await upsertCredentialsInStore(for: existingLogin)
+        return true
+    }
+
+    /// Saves a password credential to the vault without showing UI.
+    ///
+    /// If the credential can be saved to an existing login (see
+    /// `saveToExistingLogin(username:password:uri:event:)`), no new login is added. Otherwise a new
+    /// login is added and its credential identities are added to the identity store before
+    /// returning, so the system doesn't prompt to save the same credential again.
+    ///
+    /// - Parameters:
+    ///   - username: The username to save.
+    ///   - password: The password to save.
+    ///   - uri: The URI associated with the credential.
+    ///   - name: An optional display name; falls back to the URI's hostname.
+    ///   - event: The event that triggered the save-password request.
+    ///
+    @available(iOSApplicationExtension 26.2, *)
+    func savePasswordCredential(
+        username: String,
+        password: String,
+        uri: String,
+        name: String?,
+        event: ASSavePasswordRequest.Event,
+    ) async throws {
+        try await unlockVaultWithNeverlockKey()
+
+        guard await !saveToExistingLogin(username: username, password: password, uri: uri, event: event) else {
+            return
+        }
+
+        let addedCipher = try await services.vaultRepository.addCipher(
+            CipherView(username: username, password: password, uri: uri, name: name),
+        )
+        await upsertCredentialsInStore(for: addedCipher)
+    }
+
+    // MARK: Private Methods
+
+    /// Adds a login's credential identities to the identity store, so the system doesn't prompt to
+    /// save the same credential again.
+    ///
+    /// - Parameter login: The login whose credential identities are added.
+    ///
+    private func upsertCredentialsInStore(for login: CipherView) async {
+        guard let cipherId = login.id else { return }
+        await services.autofillCredentialService.upsertCredentialsInStore(forCipherId: cipherId)
     }
 }
 

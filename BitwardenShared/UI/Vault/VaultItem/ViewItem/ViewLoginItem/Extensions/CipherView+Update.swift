@@ -244,18 +244,7 @@ extension CipherView {
             lastUsedDate: lastUsedDate,
         )
 
-        // Password history is stored newest-first. When new entries are added, sort the existing
-        // history by date so that history in either order is normalized, prepend the new entries,
-        // then cap the list so the oldest entries are dropped. The new entries are prepended rather
-        // than sorted with the existing history so they're always kept, even if an existing entry
-        // has a later date (e.g. clock skew between devices).
-        var passwordHistory = passwordHistory
-        if !newPasswordHistory.isEmpty {
-            let existingPasswordHistory = (passwordHistory ?? []).sorted { $0.lastUsedDate > $1.lastUsedDate }
-            passwordHistory = Array(
-                (newPasswordHistory + existingPasswordHistory).prefix(Constants.maxCipherPasswordHistoryCount),
-            )
-        }
+        let passwordHistory = passwordHistory(adding: newPasswordHistory)
 
         // Return the updated cipher.
         return CipherView(
@@ -348,6 +337,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -364,6 +354,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -380,6 +371,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -396,6 +388,7 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
         )
     }
 
@@ -412,10 +405,56 @@ extension CipherView {
             folderId: folderId,
             login: login,
             organizationId: organizationId,
+            passwordHistory: passwordHistory,
+        )
+    }
+
+    /// Returns a copy of the existing login with an updated password.
+    ///
+    /// The previous password is added to the start of the password history, which is capped at
+    /// `Constants.maxCipherPasswordHistoryCount` entries, and the password revision date is set to
+    /// `date`.
+    ///
+    /// - Parameters:
+    ///   - password: The login's new password.
+    ///   - date: The date the password was changed.
+    /// - Returns: A copy of the existing login, with the password updated.
+    ///
+    func update(password: String, date: Date) -> CipherView {
+        var newPasswordHistory = [PasswordHistoryView]()
+        if let previousPassword = login?.password, !previousPassword.isEmpty {
+            newPasswordHistory.append(PasswordHistoryView(password: previousPassword, lastUsedDate: date))
+        }
+
+        return update(
+            archivedDate: archivedDate,
+            collectionIds: collectionIds,
+            deletedDate: deletedDate,
+            folderId: folderId,
+            login: login?.update(password: password, passwordRevisionDate: date),
+            organizationId: organizationId,
+            passwordHistory: passwordHistory(adding: newPasswordHistory),
         )
     }
 
     // MARK: Private
+
+    /// Returns the cipher's password history with new entries added.
+    ///
+    /// Password history is stored newest-first. The existing history is sorted by date so that
+    /// history in either order is normalized, the new entries are prepended, and the list is capped
+    /// at `Constants.maxCipherPasswordHistoryCount` so the oldest entries are dropped. The new
+    /// entries are prepended rather than sorted with the existing history so they're always kept,
+    /// even if an existing entry has a later date (e.g. clock skew between devices).
+    ///
+    /// - Parameter newEntries: The entries to add, newest first.
+    /// - Returns: The updated password history, or the existing history if there are no new entries.
+    ///
+    private func passwordHistory(adding newEntries: [PasswordHistoryView]) -> [PasswordHistoryView]? {
+        guard !newEntries.isEmpty else { return passwordHistory }
+        let existingPasswordHistory = (passwordHistory ?? []).sorted { $0.lastUsedDate > $1.lastUsedDate }
+        return Array((newEntries + existingPasswordHistory).prefix(Constants.maxCipherPasswordHistoryCount))
+    }
 
     /// Returns a copy of the existing cipher, updating any of the specified properties.
     ///
@@ -426,6 +465,7 @@ extension CipherView {
     ///   - folderId: The identifier of the cipher's folder
     ///   - login: Login data if the cipher is a login.
     ///   - organizationId: The identifier of the cipher's organization.
+    ///   - passwordHistory: The cipher's password history.
     /// - Returns: A copy of the existing cipher, with the specified properties updated.
     ///
     private func update( // swiftlint:disable:this function_parameter_count
@@ -435,6 +475,7 @@ extension CipherView {
         folderId: String?,
         login: BitwardenSdk.LoginView?,
         organizationId: String?,
+        passwordHistory: [PasswordHistoryView]?,
     ) -> CipherView {
         CipherView(
             id: id,
@@ -474,6 +515,25 @@ extension CipherView {
 }
 
 extension BitwardenSdk.LoginView {
+    /// Returns a copy of the existing login with an updated password.
+    ///
+    /// - Parameters:
+    ///   - password: The login's new password.
+    ///   - passwordRevisionDate: The date the password was changed.
+    /// - Returns: A copy of the existing login, with the specified properties updated.
+    ///
+    func update(password: String?, passwordRevisionDate: DateTime?) -> BitwardenSdk.LoginView {
+        BitwardenSdk.LoginView(
+            username: username,
+            password: password,
+            passwordRevisionDate: passwordRevisionDate,
+            uris: uris,
+            totp: totp,
+            autofillOnPageLoad: autofillOnPageLoad,
+            fido2Credentials: fido2Credentials,
+        )
+    }
+
     /// Returns a copy of the existing login with an updated TOTP key.
     ///
     /// - Parameter totp: The TOTP key to update.
