@@ -181,6 +181,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The service used by the application to manage app review prompts related data.
     let reviewPromptService: ReviewPromptService
 
+    /// The repository used to save password credentials from the system's save-password requests.
+    let savePasswordRepository: SavePasswordRepository
+
     /// The factory to make `SearchProcessorMediator`s.
     let searchProcessorMediatorFactory: SearchProcessorMediatorFactory
 
@@ -313,6 +316,8 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - pasteboardService: The service used by the application for sharing data with other apps.
     ///   - rehydrationHelper: The helper used for app rehydration.
     ///   - reviewPromptService: The service used by the application to manage app review prompts related data.
+    ///   - savePasswordRepository: The repository used to save password credentials from the system's
+    ///     save-password requests.
     ///   - pendingAppIntentActionMediator: The mediator to execute pending `AppIntent` actions.
     ///   - policyService: The service for managing the polices for the user.
     ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
@@ -394,6 +399,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         premiumStatusService: PremiumStatusService,
         rehydrationHelper: RehydrationHelper,
         reviewPromptService: ReviewPromptService,
+        savePasswordRepository: SavePasswordRepository,
         searchProcessorMediatorFactory: SearchProcessorMediatorFactory,
         sendRepository: SendRepository,
         serverCommunicationConfigAPIService: ServerCommunicationConfigAPIService,
@@ -469,6 +475,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.premiumStatusService = premiumStatusService
         self.rehydrationHelper = rehydrationHelper
         self.reviewPromptService = reviewPromptService
+        self.savePasswordRepository = savePasswordRepository
         self.searchProcessorMediatorFactory = searchProcessorMediatorFactory
         self.sendRepository = sendRepository
         self.serverCommunicationConfigAPIService = serverCommunicationConfigAPIService
@@ -1159,6 +1166,13 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultTimeoutService: vaultTimeoutService,
         )
 
+        let savePasswordRepository = DefaultSavePasswordRepository(
+            autofillCredentialService: autofillCredentialService,
+            errorReporter: errorReporter,
+            timeProvider: timeProvider,
+            vaultRepository: vaultRepository,
+        )
+
         let autofillPromptService = DefaultAutofillPromptService(
             activeAccountStateProvider: stateService,
             appContextHelper: appContextHelper,
@@ -1319,6 +1333,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             premiumStatusService: premiumStatusService,
             rehydrationHelper: rehydrationHelper,
             reviewPromptService: reviewPromptService,
+            savePasswordRepository: savePasswordRepository,
             searchProcessorMediatorFactory: searchProcessorMediatorFactory,
             sendRepository: sendRepository,
             serverCommunicationConfigAPIService: serverCommunicationConfigAPIService,
