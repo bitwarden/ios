@@ -109,6 +109,12 @@ struct VaultUnlockSetupState: Equatable {
         isBiometricUnlockOn || isPinUnlockOn
     }
 
+    /// Whether the set up later button is enabled. This is disabled once an unlock method is
+    /// turned on.
+    var isSetUpLaterButtonEnabled: Bool {
+        !isBiometricUnlockOn && !isPinUnlockOn
+    }
+
     /// The message to display below the title.
     var message: String {
         if shouldShowPinUnlock {
