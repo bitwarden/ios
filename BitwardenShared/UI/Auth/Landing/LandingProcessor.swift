@@ -73,7 +73,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
                       await metaConfig?.serverConfig?.isCurrentConfig(
                           for: environmentService.getPreAuthURLs(),
                       ) == true else { continue }
-                let isFedRamp = await stateService.getPreAuthEnvironmentURLs()?.isFedRamp == true
+                let isFedRamp = await environmentService.getPreAuthURLs()?.isFedRamp == true
                 self.state.isCreateAccountButtonHidden = isFedRamp
                     || metaConfig?.serverConfig?.settings?.disableUserRegistration == true
             }
@@ -90,7 +90,7 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         switch effect {
         case .appeared:
             state.isCreateAccountButtonHidden = await isCreateAccountButtonHidden(
-                for: services.stateService.getPreAuthEnvironmentURLs(),
+                for: services.environmentService.getPreAuthURLs(),
             )
             await regionHelper.loadRegion()
             await refreshProfileState()

@@ -167,7 +167,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// `perform(.appeared)` hides the create account button for a FedRAMP environment without a cached config.
     @MainActor
     func test_perform_appeared_fedRamp_noConfig() async {
-        stateService.preAuthEnvironmentURLs = .defaultGov
+        environmentService.getPreAuthURLsReturnValue = .defaultGov
 
         await subject.perform(.appeared)
 
@@ -196,7 +196,7 @@ class LandingProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_
     /// the config has `disableUserRegistration` set to `false`.
     @MainActor
     func test_configPublisher_fedRamp_disableUserRegistration_false() async throws {
-        stateService.preAuthEnvironmentURLs = .defaultGov
+        environmentService.getPreAuthURLsReturnValue = .defaultGov
         let config = ServerConfig(
             date: Date(),
             responseModel: ConfigResponseModel(
