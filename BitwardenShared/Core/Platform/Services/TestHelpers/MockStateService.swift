@@ -198,6 +198,14 @@ class MockStateService: StateService, ActiveAccountStateProvider, AutofillStateS
         pinProtectedUserKeyEnvelopeValue[userId] = nil
     }
 
+    func completeAccountSetupAutofillForAllAccounts() async throws {
+        for account in try await getAccounts() {
+            let userId = account.profile.userId
+            guard let progress = accountSetupAutofill[userId], progress != .complete else { continue }
+            try await setAccountSetupAutofill(.complete, userId: userId)
+        }
+    }
+
     func updateProfile(from response: ProfileResponseModel, userId: String) async {
         updateProfileResponse = response
         updateProfileUserId = userId
