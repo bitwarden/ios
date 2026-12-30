@@ -275,6 +275,17 @@ class AppSettingsStoreTests: BitwardenTestCase { // swiftlint:disable:this type_
         XCTAssertNil(userDefaults.string(forKey: "bwPreferencesStorage:theme"))
     }
 
+    /// `AppTheme.persisted(in:)` returns the stored theme, or the default theme if there isn't one.
+    func test_appTheme_persisted() {
+        XCTAssertEqual(AppTheme.persisted(in: userDefaults), .default)
+
+        subject.appTheme = "dark"
+        XCTAssertEqual(AppTheme.persisted(in: userDefaults), .dark)
+
+        subject.appTheme = "light"
+        XCTAssertEqual(AppTheme.persisted(in: userDefaults), .light)
+    }
+
     /// `archiveOnboardingShown` returns `false` if there isn't a previously stored value.
     func test_archiveOnboardingShown_isInitiallyFalse() {
         XCTAssertFalse(subject.archiveOnboardingShown)
