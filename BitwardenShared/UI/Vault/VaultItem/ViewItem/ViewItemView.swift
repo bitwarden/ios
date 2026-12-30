@@ -142,6 +142,7 @@ struct ViewItemView: View {
                     mapEffect: { $0 },
                 ),
                 timeProvider: timeProvider,
+                attachmentImages: store.state.attachmentImages,
             )
         }
         .padding(.bottom, FloatingActionButton.bottomOffsetPadding)
