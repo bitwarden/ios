@@ -323,6 +323,7 @@ class EnvironmentURLDataTests: XCTestCase { // swiftlint:disable:this type_body_
     /// `isFedRamp` is `true` for the production Gov URLs and the FedRAMP dev and staging hosts.
     func test_isFedRamp_true() {
         for url in [
+            "https://bitwarden-gov.com",
             "https://vault.bitwarden-gov.com",
             "https://VAULT.Bitwarden-Gov.com",
             "https://fedramp.usdev.bitwarden.pw",
@@ -340,6 +341,7 @@ class EnvironmentURLDataTests: XCTestCase { // swiftlint:disable:this type_body_
             "https://vault.bitwarden.eu",
             "https://vault.usdev.bitwarden.pw",
             "https://vault.example.com",
+            "https://notbitwarden-gov.com",
         ] {
             XCTAssertFalse(EnvironmentURLData(base: URL(string: url)).isFedRamp, url)
         }

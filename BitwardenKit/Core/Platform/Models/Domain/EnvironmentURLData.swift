@@ -110,7 +110,7 @@ public extension EnvironmentURLData {
             "fedramp.usdev.bitwarden.pw",
             "gw.dev.bitwarden.pw",
             "gw.stg.bitwarden.pw",
-        ].contains { host.hasSuffix($0) }
+        ].contains { host == $0 || host.hasSuffix(".\($0)") }
     }
 
     /// The URL for managing the subscription plan.
