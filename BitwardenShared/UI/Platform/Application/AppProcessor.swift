@@ -523,14 +523,7 @@ extension AppProcessor {
               await services.autofillCredentialService.isAutofillCredentialsEnabled()
         else { return }
         do {
-            let accounts = try await services.stateService.getAccounts()
-            for account in accounts {
-                let userId = account.profile.userId
-                guard let progress = await services.stateService.getAccountSetupAutofill(userId: userId),
-                      progress != .complete
-                else { continue }
-                try await services.stateService.setAccountSetupAutofill(.complete, userId: userId)
-            }
+            try await services.stateService.completeAccountSetupAutofillForAllAccounts()
         } catch StateServiceError.noAccounts {
             // No-op: nothing to do if there's no accounts.
         } catch {

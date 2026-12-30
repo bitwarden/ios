@@ -921,6 +921,19 @@ extension StateService {
         try await clearPins(userId: nil)
     }
 
+    /// Marks the autofill setup progress complete for every account that has incomplete autofill
+    /// setup progress. Accounts without any autofill setup progress are unchanged.
+    ///
+    func completeAccountSetupAutofillForAllAccounts() async throws {
+        for account in try await getAccounts() {
+            let userId = account.profile.userId
+            guard let progress = await getAccountSetupAutofill(userId: userId),
+                  progress != .complete
+            else { continue }
+            try await setAccountSetupAutofill(.complete, userId: userId)
+        }
+    }
+
     /// Gets the access token's expiration date for the active account.
     ///
     /// - Returns: The user's access token expiration date.
