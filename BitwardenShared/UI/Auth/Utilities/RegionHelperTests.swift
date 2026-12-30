@@ -51,6 +51,22 @@ class RegionHelperTests: BitwardenTestCase {
         XCTAssertEqual(regionDelegate.setRegionUrls, RegionType.europe.defaultURLs)
     }
 
+    /// `loadRegion(excludeFedRamp:)` defaults to US when the pre-auth environment is FedRAMP.
+    func test_loadRegion_excludeFedRamp_fedRamp() async throws {
+        environmentService.getPreAuthURLsReturnValue = .defaultGov
+        await subject.loadRegion(excludeFedRamp: true)
+        XCTAssertEqual(regionDelegate.setRegionType, .unitedStates)
+        XCTAssertEqual(regionDelegate.setRegionUrls, .defaultUS)
+    }
+
+    /// `loadRegion(excludeFedRamp:)` keeps the pre-auth environment when it isn't FedRAMP.
+    func test_loadRegion_excludeFedRamp_notFedRamp() async throws {
+        environmentService.getPreAuthURLsReturnValue = .defaultEU
+        await subject.loadRegion(excludeFedRamp: true)
+        XCTAssertEqual(regionDelegate.setRegionType, .europe)
+        XCTAssertEqual(regionDelegate.setRegionUrls, .defaultEU)
+    }
+
     /// `loadRegion()` with pre auth region
     func test_loadRegion_gov() async throws {
         environmentService.getPreAuthURLsReturnValue = .defaultGov

@@ -97,7 +97,8 @@ class StartRegistrationProcessor: StateProcessor<
     override func perform(_ effect: StartRegistrationEffect) async {
         switch effect {
         case .appeared:
-            await regionHelper.loadRegion()
+            // Accounts can't be created in FedRAMP environments.
+            await regionHelper.loadRegion(excludeFedRamp: true)
             state.isReceiveMarketingToggleOn = state.region == .unitedStates
         case .regionTapped:
             await regionHelper.presentRegionSelectorAlert(
