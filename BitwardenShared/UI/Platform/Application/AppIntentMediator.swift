@@ -27,6 +27,8 @@ class DefaultAppIntentMediator: AppIntentMediator {
     let authRepository: AuthRepository
     /// The service to get server-specified configuration.
     let configService: ConfigService
+    /// The service used to manage the environment URLs.
+    let environmentService: EnvironmentService
     /// The service used by the application to report non-fatal errors.
     let errorReporter: ErrorReporter
     /// The repository used by the application to manage generator data for the UI layer.
@@ -38,17 +40,20 @@ class DefaultAppIntentMediator: AppIntentMediator {
     /// - Parameters:
     ///   - authRepository: The repository used by the application to manage auth data for the UI layer.
     ///   - configService: The service to get server-specified configuration.
+    ///   - environmentService: The service used to manage the environment URLs.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - stateService: The service used by the application to manage account state.
     init(
         authRepository: AuthRepository,
         configService: ConfigService,
+        environmentService: EnvironmentService,
         errorReporter: ErrorReporter,
         generatorRepository: GeneratorRepository,
         stateService: StateService,
     ) {
         self.authRepository = authRepository
         self.configService = configService
+        self.environmentService = environmentService
         self.errorReporter = errorReporter
         self.generatorRepository = generatorRepository
         self.stateService = stateService
@@ -83,6 +88,10 @@ class DefaultAppIntentMediator: AppIntentMediator {
             return
         }
 
+        // Logging out an active account loads the next account's URLs, which overwrites the
+        // pre-auth URLs, so save them to restore once all accounts are logged out.
+        let preAuthURLs = await environmentService.getPreAuthURLs()
+
         var allAccountsLoggedOut = true
         for account in accounts {
             do {
@@ -94,6 +103,9 @@ class DefaultAppIntentMediator: AppIntentMediator {
         }
 
         if allAccountsLoggedOut {
+            if let preAuthURLs {
+                await environmentService.setPreAuthURLs(urls: preAuthURLs)
+            }
             await stateService.addPendingAppIntentAction(.logOutAll)
         }
     }

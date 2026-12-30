@@ -666,12 +666,22 @@ extension AppProcessor {
     /// - Parameter userId: The ID of the user to logout, current if `nil`.
     private func logOutAutomatically(userId: String? = nil) async {
         coordinator?.hideLoadingOverlay()
+        // Resolve the active account's ID before logging out, since logging out the active account
+        // can make another account active.
+        let loggedOutUserId: String? = if let userId {
+            userId
+        } else {
+            try? await services.stateService.getActiveAccountId()
+        }
         do {
-            try await services.authRepository.logout(userId: userId, userInitiated: true)
+            try await services.authRepository.logout(userId: loggedOutUserId, userInitiated: true)
         } catch {
             services.errorReporter.log(error: error)
+            // The account may still be active and unlocked, so go to landing.
+            await coordinator?.handleEvent(.didLogout(userId: nil, userInitiated: true))
+            return
         }
-        await coordinator?.handleEvent(.didLogout(userId: userId, userInitiated: true))
+        await coordinator?.handleEvent(.didLogout(userId: loggedOutUserId, userInitiated: true))
     }
 
     /// Starts timer to send organization events regularly
@@ -734,10 +744,13 @@ extension AppProcessor {
 // MARK: - NotificationServiceDelegate
 
 extension AppProcessor: NotificationServiceDelegate {
-    /// Users are logged out, route to landing page.
+    /// A user was logged out remotely, route using the standard logout routing so the next
+    /// active account, if any, is shown instead of landing.
     ///
-    func routeToLanding() async {
-        coordinator?.navigate(to: .auth(.landing))
+    /// - Parameter userId: The ID of the user that was logged out.
+    ///
+    func routeAfterLogout(userId: String) async {
+        await coordinator?.handleEvent(.didLogout(userId: userId, userInitiated: true))
     }
 
     /// Show the login request.

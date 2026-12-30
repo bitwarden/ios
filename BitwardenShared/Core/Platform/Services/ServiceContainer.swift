@@ -1410,6 +1410,7 @@ extension ServiceContainer {
         DefaultAppIntentMediator(
             authRepository: authRepository,
             configService: configService,
+            environmentService: environmentService,
             errorReporter: errorReporter,
             generatorRepository: generatorRepository,
             stateService: stateService,
