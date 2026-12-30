@@ -55,9 +55,11 @@ protocol NotificationService {
 ///
 @MainActor
 protocol NotificationServiceDelegate: AnyObject {
-    /// Users are logged out, route to landing page.
+    /// A user was logged out remotely, route using the standard logout routing.
     ///
-    func routeToLanding() async
+    /// - Parameter userId: The ID of the user that was logged out.
+    ///
+    func routeAfterLogout(userId: String) async
 
     /// Show the login request.
     ///
@@ -259,9 +261,9 @@ class DefaultNotificationService: NotificationService { // swiftlint:disable:thi
                 }
 
                 try await authRepository.logout(userId: data.userId, userInitiated: true)
-                // Only route to landing page if the current active user was logged out.
+                // Only route if the current active user was logged out.
                 if data.userId == userId {
-                    await delegate?.routeToLanding()
+                    await delegate?.routeAfterLogout(userId: data.userId)
                 }
             case .syncSendCreate,
                  .syncSendUpdate:

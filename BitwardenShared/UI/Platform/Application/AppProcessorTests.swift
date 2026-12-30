@@ -1250,11 +1250,11 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(masterPasswordValidated, false)
     }
 
-    /// `routeToLanding(_:)` navigates to show the landing view.
+    /// `routeAfterLogout(userId:)` sends the `.didLogout` event to the coordinator.
     @MainActor
-    func test_routeToLanding() async {
-        await subject.routeToLanding()
-        XCTAssertEqual(coordinator.routes.last, .auth(.landing))
+    func test_routeAfterLogout() async {
+        await subject.routeAfterLogout(userId: "1")
+        XCTAssertEqual(coordinator.events.last, .didLogout(userId: "1", userInitiated: true))
     }
 
     /// `showLoginRequest(_:)` navigates to show the login request view.

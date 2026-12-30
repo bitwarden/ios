@@ -741,10 +741,13 @@ extension AppProcessor {
 // MARK: - NotificationServiceDelegate
 
 extension AppProcessor: NotificationServiceDelegate {
-    /// Users are logged out, route to landing page.
+    /// A user was logged out remotely, route using the standard logout routing so the next
+    /// active account, if any, is shown instead of landing.
     ///
-    func routeToLanding() async {
-        coordinator?.navigate(to: .auth(.landing))
+    /// - Parameter userId: The ID of the user that was logged out.
+    ///
+    func routeAfterLogout(userId: String) async {
+        await coordinator?.handleEvent(.didLogout(userId: userId, userInitiated: true))
     }
 
     /// Show the login request.

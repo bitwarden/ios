@@ -622,11 +622,11 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         // Test.
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
         XCTAssertEqual(authRepository.logoutUserId, nonActiveAccount.profile.userId)
-        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertNil(delegate.routeAfterLogoutUserId)
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and will route
-    /// to the landing screen if the logged-out account was the currently active account.
+    /// using the logout routing if the logged-out account was the currently active account.
     @MainActor
     func test_messageReceived_logout_activeUser() async throws {
         // Set up the mock data.
@@ -645,7 +645,7 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         // Test.
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
         XCTAssertEqual(authRepository.logoutUserId, activeAccount.profile.userId)
-        XCTAssertTrue(delegate.routeToLandingCalled)
+        XCTAssertEqual(delegate.routeAfterLogoutUserId, activeAccount.profile.userId)
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and
@@ -672,11 +672,11 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
 
         XCTAssertNil(authRepository.logoutUserId)
-        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertNil(delegate.routeAfterLogoutUserId)
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and will route
-    /// to the landing screen if the logged-out account was the currently active account.
+    /// using the logout routing if the logged-out account was the currently active account.
     @MainActor
     func test_messageReceived_logout_activeUser_kdfChange_noLogoutOnKdfChangeOff() async throws {
         let activeAccount = Account.fixture()
@@ -699,7 +699,7 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
 
         XCTAssertEqual(authRepository.logoutUserId, activeAccount.profile.userId)
-        XCTAssertTrue(delegate.routeToLandingCalled)
+        XCTAssertEqual(delegate.routeAfterLogoutUserId, activeAccount.profile.userId)
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and
@@ -726,7 +726,7 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
 
         XCTAssertNil(authRepository.logoutUserId)
-        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertNil(delegate.routeAfterLogoutUserId)
         XCTAssertTrue(syncService.didFetchSync)
         XCTAssertEqual(syncService.fetchSyncForceSync, true)
         XCTAssertEqual(
@@ -763,7 +763,7 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
 
         XCTAssertEqual(authRepository.logoutUserId, nonActiveAccount.profile.userId)
-        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertNil(delegate.routeAfterLogoutUserId)
         XCTAssertFalse(syncService.didFetchSync)
         XCTAssertEqual(
             flightRecorder.logMessages,
@@ -1075,15 +1075,15 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
 // MARK: - MockNotificationServiceDelegate
 
 class MockNotificationServiceDelegate: NotificationServiceDelegate {
-    var routeToLandingCalled: Bool = false
+    var routeAfterLogoutUserId: String?
 
     var showLoginRequestRequest: LoginRequest?
 
     var switchAccountsAccount: Account?
     var switchAccountsShowAlert: Bool?
 
-    func routeToLanding() async {
-        routeToLandingCalled = true
+    func routeAfterLogout(userId: String) async {
+        routeAfterLogoutUserId = userId
     }
 
     func showLoginRequest(_ loginRequest: LoginRequest) {

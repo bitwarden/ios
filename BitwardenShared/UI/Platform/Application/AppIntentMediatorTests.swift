@@ -14,6 +14,7 @@ class AppIntentMediatorTests: BitwardenTestCase {
 
     var authRepository: MockAuthRepository!
     var configService: MockConfigService!
+    var environmentService: MockEnvironmentService!
     var errorReporter: MockErrorReporter!
     var generatorRepository: MockGeneratorRepository!
     var stateService: MockStateService!
@@ -26,12 +27,14 @@ class AppIntentMediatorTests: BitwardenTestCase {
 
         authRepository = MockAuthRepository()
         configService = MockConfigService()
+        environmentService = MockEnvironmentService()
         errorReporter = MockErrorReporter()
         generatorRepository = MockGeneratorRepository()
         stateService = MockStateService()
         subject = DefaultAppIntentMediator(
             authRepository: authRepository,
             configService: configService,
+            environmentService: environmentService,
             errorReporter: errorReporter,
             generatorRepository: generatorRepository,
             stateService: stateService,
@@ -43,6 +46,7 @@ class AppIntentMediatorTests: BitwardenTestCase {
 
         authRepository = nil
         configService = nil
+        environmentService = nil
         errorReporter = nil
         generatorRepository = nil
         stateService = nil
@@ -94,7 +98,7 @@ class AppIntentMediatorTests: BitwardenTestCase {
     }
 
     /// `generatePassphrase(settings:)` throws when the repository throws
-    /// trying to generate a passhprase with the request.
+    /// trying to generate a passphrase with the request.
     func test_generatePassphrase_throws() async throws {
         let request = PassphraseGeneratorRequest(
             numWords: 6,
@@ -139,6 +143,18 @@ class AppIntentMediatorTests: BitwardenTestCase {
         XCTAssertTrue(stateService.pendingAppIntentActions?.contains(.logOutAll) == true)
     }
 
+    /// `logoutAllUsers()` restores the pre-auth URLs once all accounts are logged out.
+    func test_logoutAllUsers_restoresPreAuthURLs() async throws {
+        let preAuthURLs = EnvironmentURLData(base: .example)
+        environmentService.getPreAuthURLsReturnValue = preAuthURLs
+        stateService.accounts = [
+            .fixture(profile: .fixture(userId: "1")),
+            .fixture(profile: .fixture(userId: "2")),
+        ]
+        try await subject.logoutAllUsers()
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, preAuthURLs)
+    }
+
     /// `logoutAllUsers()` logs out some accounts because one of them throws.
     func test_logoutAllUsers_someThrows() async throws {
         stateService.accounts = [
@@ -150,6 +166,7 @@ class AppIntentMediatorTests: BitwardenTestCase {
         try await subject.logoutAllUsers()
         XCTAssertEqual(authRepository.logoutUserIds, ["1", "3"])
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertFalse(environmentService.setPreAuthURLsCalled)
         XCTAssertTrue(stateService.pendingAppIntentActions.isEmptyOrNil)
     }
 
