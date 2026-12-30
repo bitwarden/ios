@@ -523,15 +523,7 @@ extension BitwardenSdk.LoginView {
     /// - Returns: A copy of the existing login, with the specified properties updated.
     ///
     func update(password: String?, passwordRevisionDate: DateTime?) -> BitwardenSdk.LoginView {
-        BitwardenSdk.LoginView(
-            username: username,
-            password: password,
-            passwordRevisionDate: passwordRevisionDate,
-            uris: uris,
-            totp: totp,
-            autofillOnPageLoad: autofillOnPageLoad,
-            fido2Credentials: fido2Credentials,
-        )
+        update(password: password, passwordRevisionDate: passwordRevisionDate, totp: totp, username: username)
     }
 
     /// Returns a copy of the existing login with an updated TOTP key.
@@ -540,6 +532,35 @@ extension BitwardenSdk.LoginView {
     /// - Returns: A copy of the existing login, with the specified properties updated.
     ///
     func update(totp: String?) -> BitwardenSdk.LoginView {
+        update(password: password, passwordRevisionDate: passwordRevisionDate, totp: totp, username: username)
+    }
+
+    /// Returns a copy of the existing login with an updated username.
+    ///
+    /// - Parameter username: The username to update.
+    /// - Returns: A copy of the existing login, with the specified properties updated.
+    ///
+    func update(username: String?) -> BitwardenSdk.LoginView {
+        update(password: password, passwordRevisionDate: passwordRevisionDate, totp: totp, username: username)
+    }
+
+    // MARK: Private
+
+    /// Returns a copy of the existing login, updating any of the specified properties.
+    ///
+    /// - Parameters:
+    ///   - password: The login's password.
+    ///   - passwordRevisionDate: The date the password was last changed.
+    ///   - totp: The login's TOTP key.
+    ///   - username: The login's username.
+    /// - Returns: A copy of the existing login, with the specified properties updated.
+    ///
+    private func update(
+        password: String?,
+        passwordRevisionDate: DateTime?,
+        totp: String?,
+        username: String?,
+    ) -> BitwardenSdk.LoginView {
         BitwardenSdk.LoginView(
             username: username,
             password: password,

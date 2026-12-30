@@ -1169,6 +1169,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let savePasswordRepository = DefaultSavePasswordRepository(
             autofillCredentialService: autofillCredentialService,
             errorReporter: errorReporter,
+            stateService: stateService,
             timeProvider: timeProvider,
             vaultRepository: vaultRepository,
         )
