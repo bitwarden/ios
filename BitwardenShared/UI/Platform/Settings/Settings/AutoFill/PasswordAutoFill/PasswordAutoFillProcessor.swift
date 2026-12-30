@@ -202,8 +202,11 @@ final class PasswordAutoFillProcessor: StateProcessor<
     /// Opens the device's Settings app during onboarding so the user can turn on autofill. On
     /// iOS 17+, this opens the AutoFill & Passwords settings; on earlier versions, this opens the
     /// Password Options settings. Onboarding is completed when the app returns to the foreground.
+    /// The autofill setup progress is updated before leaving the app, so the Settings badges are
+    /// shown even if the app is closed before the user returns.
     ///
     private func openSettingsDuringOnboarding() async {
+        await updateAccountSetupAutofillProgress()
         isAwaitingReturnFromSettings = true
         if #available(iOS 17, *) {
             do {

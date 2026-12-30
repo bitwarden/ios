@@ -134,6 +134,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
         #expect(asSettingsMediator.openCredentialProviderAppSettingsCalled)
         #expect(errorReporter.errors.isEmpty)
         #expect(coordinator.events.isEmpty)
+        #expect(stateService.accountSetupAutofill["1"] == .setUpLater)
 
         let task = Task {
             await subject.perform(.checkAutofillOnForeground)
@@ -186,6 +187,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
 
         #expect(asSettingsMediator.openCredentialProviderAppSettingsCalled)
         #expect(coordinator.events.isEmpty)
+        #expect(stateService.accountSetupAutofill["1"] == .setUpLater)
 
         let task = Task {
             await subject.perform(.checkAutofillOnForeground)
@@ -222,6 +224,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
 
         #expect(subject.state.url == ExternalLinksConstants.passwordOptions)
         #expect(coordinator.events.isEmpty)
+        #expect(stateService.accountSetupAutofill["1"] == .setUpLater)
 
         let task = Task {
             await subject.perform(.checkAutofillOnForeground)
