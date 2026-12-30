@@ -222,18 +222,19 @@ extension AuthRouter {
             }
         } catch {
             services.errorReporter.log(error: error)
-            if let previouslyActiveAccount {
-                return await handleAndRoute(
-                    .accountBecameActive(
-                        previouslyActiveAccount,
-                        animated: false,
-                        attemptAutomaticBiometricUnlock: true,
-                        didSwitchAccountAutomatically: false,
-                    ),
-                )
-            } else {
+            // The active account may have changed before the logout failed, so re-read it.
+            guard let activeAccount = try? await services.authRepository.getAccount(for: nil) else {
                 return .landing
             }
+            return await handleAndRoute(
+                .accountBecameActive(
+                    activeAccount,
+                    animated: false,
+                    attemptAutomaticBiometricUnlock: true,
+                    didSwitchAccountAutomatically:
+                    activeAccount.profile.userId != previouslyActiveAccount?.profile.userId,
+                ),
+            )
         }
     }
 

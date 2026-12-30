@@ -1666,7 +1666,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertTrue(authRepository.logoutCalled)
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
-        XCTAssertEqual(coordinator.events, [.didLogout(userId: "1", userInitiated: true)])
+        XCTAssertEqual(coordinator.events, [.didLogout(userId: nil, userInitiated: true)])
     }
 
     /// `onRefreshTokenError(error:)` logs the user out and notifies the coordinator when a 401 is
@@ -1696,6 +1696,19 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(authRepository.logoutUserId, nil)
         XCTAssertTrue(authRepository.logoutUserInitiated)
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
+        XCTAssertEqual(coordinator.events, [.didLogout(userId: nil, userInitiated: true)])
+    }
+
+    /// `onRefreshTokenError(error:)` notifies the coordinator without a user ID when logging out
+    /// the active account fails, so the user is routed to landing.
+    @MainActor
+    func test_onRefreshTokenError_logOutFailsWithActiveAccount() async throws {
+        stateService.activeAccount = .fixture()
+        authRepository.logoutResult = .failure(BitwardenTestError.example)
+
+        try await subject.onRefreshTokenError(error: IdentityTokenRefreshRequestError.invalidGrant)
+
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
         XCTAssertEqual(coordinator.events, [.didLogout(userId: nil, userInitiated: true)])
     }
 

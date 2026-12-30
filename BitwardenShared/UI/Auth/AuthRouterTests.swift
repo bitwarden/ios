@@ -899,6 +899,35 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
+    /// `handleAndRoute(_ :)` routes to the account that is active after the logout failed when the
+    ///     active account changed before the failure.
+    func test_handleAndRoute_logout_userInitiated_errorAfterActiveAccountChanged() async {
+        let original = Account.fixture(profile: .fixture(userId: "1"))
+        let next = Account.fixture(profile: .fixture(userId: "2"))
+        authRepository.activeAccount = original
+        stateService.accounts = [original, next]
+        stateService.isAuthenticated[next.profile.userId] = true
+        authRepository.logoutResult = .failure(BitwardenTestError.example)
+        authRepository.logoutSideEffect = { [authRepository] in
+            authRepository?.activeAccount = next
+        }
+
+        let route = await subject.handleAndRoute(
+            .action(.logout(userId: original.profile.userId, userInitiated: true)),
+        )
+
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+        XCTAssertEqual(
+            route,
+            .vaultUnlock(
+                next,
+                animated: false,
+                attemptAutomaticBiometricUnlock: true,
+                didSwitchAccountAutomatically: true,
+            ),
+        )
+    }
+
     /// `handleAndRoute(_ :)` redirects `.didLogout()` to `.vaultUnlock`
     ///     for an alternate account when the logout is user initiated and the alt is locked.
     func test_handleAndRoute_logout_userInitiated_lockedAlt() async {
@@ -1269,6 +1298,31 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
         )
     }
 
+    /// `handleAndRoute(_ :)` keeps the active account without switching when the logged out
+    ///     account ID matches the account that is still active.
+    func test_handleAndRoute_didLogout_userInitiated_activeAccountUnchanged() async {
+        let active = Account.fixture()
+        authRepository.activeAccount = active
+        stateService.activeAccount = active
+        stateService.accounts = [active]
+        stateService.isAuthenticated[active.profile.userId] = true
+
+        let route = await subject.handleAndRoute(
+            .didLogout(userId: active.profile.userId, userInitiated: true),
+        )
+
+        XCTAssertNil(authRepository.setActiveAccountId)
+        XCTAssertEqual(
+            route,
+            .vaultUnlock(
+                active,
+                animated: false,
+                attemptAutomaticBiometricUnlock: true,
+                didSwitchAccountAutomatically: false,
+            ),
+        )
+    }
+
     /// `handleAndRoute(_ :)` redirects `.didLogout()` to `.vaultUnlock`
     ///     by way of an account switch when the logout is user initiated
     ///     and a locked alternate is available.
@@ -1299,31 +1353,6 @@ final class AuthRouterTests: BitwardenTestCase { // swiftlint:disable:this type_
                 animated: false,
                 attemptAutomaticBiometricUnlock: true,
                 didSwitchAccountAutomatically: true,
-            ),
-        )
-    }
-
-    /// `handleAndRoute(_ :)` keeps the active account without switching when the logged out
-    ///     account ID matches the account that is still active.
-    func test_handleAndRoute_didLogout_userInitiated_activeAccountUnchanged() async {
-        let active = Account.fixture()
-        authRepository.activeAccount = active
-        stateService.activeAccount = active
-        stateService.accounts = [active]
-        stateService.isAuthenticated[active.profile.userId] = true
-
-        let route = await subject.handleAndRoute(
-            .didLogout(userId: active.profile.userId, userInitiated: true),
-        )
-
-        XCTAssertNil(authRepository.setActiveAccountId)
-        XCTAssertEqual(
-            route,
-            .vaultUnlock(
-                active,
-                animated: false,
-                attemptAutomaticBiometricUnlock: true,
-                didSwitchAccountAutomatically: false,
             ),
         )
     }

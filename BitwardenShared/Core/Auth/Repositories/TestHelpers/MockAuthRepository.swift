@@ -51,6 +51,7 @@ class MockAuthRepository: AuthRepository { // swiftlint:disable:this type_body_l
     var logoutUserIds: [String?] = []
     var logoutUserInitiated = false
     var logoutResult: Result<Void, Error> = .success(())
+    var logoutSideEffect: (() -> Void)?
     var migrateUserToKeyConnectorCalled = false
     var migrateUserToKeyConnectorPassword: String?
     var migrateUserToKeyConnectorResult: Result<Void, Error> = .success(())
@@ -297,6 +298,7 @@ class MockAuthRepository: AuthRepository { // swiftlint:disable:this type_body_l
 
     func logout() async throws {
         logoutCalled = true
+        logoutSideEffect?()
         try logoutResult.get()
     }
 

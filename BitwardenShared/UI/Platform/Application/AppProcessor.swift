@@ -677,6 +677,9 @@ extension AppProcessor {
             try await services.authRepository.logout(userId: loggedOutUserId, userInitiated: true)
         } catch {
             services.errorReporter.log(error: error)
+            // The account may still be active and unlocked, so go to landing.
+            await coordinator?.handleEvent(.didLogout(userId: nil, userInitiated: true))
+            return
         }
         await coordinator?.handleEvent(.didLogout(userId: loggedOutUserId, userInitiated: true))
     }

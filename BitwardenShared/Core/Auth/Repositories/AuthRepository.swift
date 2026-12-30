@@ -928,8 +928,7 @@ extension DefaultAuthRepository: AuthRepository {
 
     func setActiveAccount(userId: String) async throws -> Account {
         try await stateService.setActiveAccount(userId: userId)
-        await environmentService.loadURLsForActiveAccount()
-        _ = await configService.getConfig()
+        await loadEnvironmentForActiveAccount()
         return try await stateService.getActiveAccount()
     }
 
@@ -1324,11 +1323,17 @@ extension DefaultAuthRepository: AuthRepository {
 
         if let activeUserId = try? await stateService.getActiveAccountId(),
            activeUserId != previousActiveUserId {
-            await environmentService.loadURLsForActiveAccount()
-            _ = await configService.getConfig()
+            await loadEnvironmentForActiveAccount()
         }
 
         try result.get()
+    }
+
+    /// Loads the environment URLs and server config for the active account.
+    ///
+    private func loadEnvironmentForActiveAccount() async {
+        await environmentService.loadURLsForActiveAccount()
+        _ = await configService.getConfig()
     }
 
     /// A function to convert an `Account` to a `ProfileSwitcherItem`
