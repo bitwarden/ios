@@ -1,5 +1,6 @@
 import AuthenticationServices
 import BitwardenKit
+import BitwardenResources
 import BitwardenSdk
 import BitwardenShared
 import Combine
@@ -30,6 +31,15 @@ class CredentialProviderViewController: ASCredentialProviderViewController {
     /// InputUI's keyboard session alive across view-controller transitions and search dismissals.
     /// Released when an item is tapped on iOS 27+ (see `TextToInsertKeyboardSession.releasesFocusOnItemTap`).
     private var keyboardAnchor: KeyboardAnchorTextField?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        // Apply the persisted theme and background up front so that a mismatched background isn't
+        // visible while the app initializes.
+        appTheme = .persisted()
+        view.backgroundColor = SharedAsset.Colors.backgroundPrimary.color
+    }
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)

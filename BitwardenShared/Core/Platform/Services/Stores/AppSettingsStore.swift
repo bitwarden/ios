@@ -1859,3 +1859,22 @@ extension DefaultAppSettingsStore: AppIDSettingsStore {
         set { store(newValue, for: .appID) }
     }
 }
+
+// MARK: - AppTheme+Persisted
+
+public extension AppTheme {
+    /// Returns the persisted theme, or `.default` if there isn't one.
+    ///
+    /// This is synchronous and doesn't need a `ServiceContainer`, so that app extensions can apply
+    /// the theme before their first frame is displayed.
+    ///
+    /// - Parameter userDefaults: The `UserDefaults` containing the theme. Defaults to the app group's.
+    /// - Returns: The persisted theme.
+    ///
+    static func persisted(
+        in userDefaults: UserDefaults? = UserDefaults(suiteName: Bundle.main.groupIdentifier),
+    ) -> AppTheme {
+        guard let userDefaults else { return .default }
+        return AppTheme(DefaultAppSettingsStore(userDefaults: userDefaults).appTheme)
+    }
+}
