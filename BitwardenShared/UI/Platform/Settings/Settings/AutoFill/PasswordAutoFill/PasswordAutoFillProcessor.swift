@@ -121,14 +121,16 @@ final class PasswordAutoFillProcessor: StateProcessor<
     }
 
     /// Checks if autofill credentials are enabled, and if so,
-    /// completes the account setup process by updating the state and triggering the necessary event.
-    /// If an error occurs while updating the state, it logs the error using the error reporter.
+    /// completes the account setup process for all accounts by updating the state and triggering the
+    /// necessary event. If an error occurs while updating the state, it logs the error using the
+    /// error reporter.
     ///
     private func checkAutofillCompletion() async {
         guard await services.autofillCredentialService.isAutofillCredentialsEnabled() else { return }
 
         do {
             try await services.stateService.setAccountSetupAutofill(.complete)
+            try await services.stateService.completeAccountSetupAutofillForAllAccounts()
             delegate?.didEnableAutofill()
         } catch {
             services.errorReporter.log(error: error)
@@ -218,13 +220,17 @@ final class PasswordAutoFillProcessor: StateProcessor<
     }
 
     /// Updates the autofill setup progress when the onboarding step is completed, based on whether
-    /// autofill is turned on. The stored progress drives the Settings badges and the autofill action
-    /// card, and, if account setup onboarding on sign-in is disabled, which onboarding steps are shown.
+    /// autofill is turned on. If autofill is turned on, the progress is also completed for all other
+    /// accounts. The stored progress drives the Settings badges and the autofill action card, and, if
+    /// account setup onboarding on sign-in is disabled, which onboarding steps are shown.
     ///
     private func updateAccountSetupAutofillProgress() async {
         let isAutofillEnabled = await services.autofillCredentialService.isAutofillCredentialsEnabled()
         do {
             try await services.stateService.setAccountSetupAutofill(isAutofillEnabled ? .complete : .setUpLater)
+            if isAutofillEnabled {
+                try await services.stateService.completeAccountSetupAutofillForAllAccounts()
+            }
         } catch {
             services.errorReporter.log(error: error)
         }

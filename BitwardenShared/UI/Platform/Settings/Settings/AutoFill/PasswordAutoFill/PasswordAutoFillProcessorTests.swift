@@ -43,6 +43,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
         errorReporter = MockErrorReporter()
         notificationCenterService = MockNotificationCenterService()
         stateService = MockStateService()
+        stateService.accounts = [.fixture()]
         stateService.activeAccount = .fixture()
         subject = PasswordAutoFillProcessor(
             coordinator: coordinator.asAnyCoordinator(),
@@ -61,10 +62,13 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
     // MARK: Tests - Onboarding
 
     /// `perform(_:)` with `.checkAutofillOnForeground` completes onboarding if autofill is enabled
-    /// when the app is foregrounded in the onboarding flow, without notifying the delegate.
+    /// when the app is foregrounded in the onboarding flow, completing the autofill setup progress
+    /// for all accounts without notifying the delegate.
     @Test
     func perform_checkAutofillOnForeground_onboarding_autofillEnabled() async throws {
         autofillCredentialService.isAutofillCredentialsEnabled = true
+        stateService.accounts = [.fixture(), .fixture(profile: .fixture(userId: "2"))]
+        stateService.accountSetupAutofill["2"] = .setUpLater
 
         let task = Task {
             await subject.perform(.checkAutofillOnForeground)
@@ -75,7 +79,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
 
         #expect(coordinator.events == [.didCompleteAuth])
         #expect(coordinator.routes.isEmpty)
-        #expect(stateService.accountSetupAutofill["1"] == .complete)
+        #expect(stateService.accountSetupAutofill == ["1": .complete, "2": .complete])
         #expect(!delegate.didEnableAutofillCalled)
     }
 
@@ -103,18 +107,21 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
     /// `perform(_:)` with `.continueTapped` on iOS 18+ in the onboarding flow requests to turn on
     /// the credential provider and completes onboarding whatever the request returns, without
     /// notifying the delegate or showing a toast. The autofill setup progress is updated based on
-    /// whether autofill is on.
+    /// whether autofill is on, and is completed for all accounts if it is.
     @available(iOS 18, *)
     @Test(arguments: [true, false])
     func perform_continueTapped_onboarding_iOS18(isCredentialProviderOn: Bool) async {
         autofillCredentialService.isAutofillCredentialsEnabled = isCredentialProviderOn
+        stateService.accounts = [.fixture(), .fixture(profile: .fixture(userId: "2"))]
+        stateService.accountSetupAutofill["2"] = .setUpLater
         asSettingsMediator.requestToTurnOnCredentialProviderExtensionReturnValue = isCredentialProviderOn
 
         await subject.perform(.continueTapped)
 
         #expect(asSettingsMediator.requestToTurnOnCredentialProviderExtensionCalled)
         #expect(!delegate.didEnableAutofillCalled)
-        #expect(stateService.accountSetupAutofill["1"] == (isCredentialProviderOn ? .complete : .setUpLater))
+        let expectedProgress: AccountSetupProgress = isCredentialProviderOn ? .complete : .setUpLater
+        #expect(stateService.accountSetupAutofill == ["1": expectedProgress, "2": expectedProgress])
         #expect(coordinator.events == [.didCompleteAuth])
         #expect(coordinator.routes.isEmpty)
         #expect(coordinator.toastsShown.isEmpty)
@@ -283,12 +290,15 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
 
     // MARK: Tests - Settings
 
-    /// `perform(_:)` with `.checkAutofillOnForeground` will dismiss the view if autofill is
-    /// enabled when the app is foregrounded in the settings flow.
+    /// `perform(_:)` with `.checkAutofillOnForeground` completes the autofill setup progress for all
+    /// accounts and dismisses the view if autofill is enabled when the app is foregrounded in the
+    /// settings flow.
     @Test
     func perform_checkAutofillOnForeground_settings_autofillEnabled() async throws {
         autofillCredentialService.isAutofillCredentialsEnabled = true
         subject.state.mode = .settings
+        stateService.accounts = [.fixture(), .fixture(profile: .fixture(userId: "2"))]
+        stateService.accountSetupAutofill["2"] = .setUpLater
         stateService.activeAccount = .fixture(profile: .fixture(userId: "1"))
 
         let task = Task {
@@ -300,7 +310,7 @@ struct PasswordAutoFillProcessorTests { // swiftlint:disable:this type_body_leng
 
         #expect(coordinator.events.isEmpty)
         #expect(coordinator.routes == [.dismiss])
-        #expect(stateService.accountSetupAutofill["1"] == .complete)
+        #expect(stateService.accountSetupAutofill == ["1": .complete, "2": .complete])
         #expect(delegate.didEnableAutofillCalled)
     }
 

@@ -30,6 +30,11 @@ protocol StateService: AnyObject, DebugStateService {
     ///
     func clearPins(userId: String?) async throws
 
+    /// Marks the autofill setup progress complete for every account that has incomplete autofill
+    /// setup progress. Accounts without any autofill setup progress are unchanged.
+    ///
+    func completeAccountSetupAutofillForAllAccounts() async throws
+
     /// Deletes the current active account.
     ///
     func deleteAccount() async throws
@@ -1605,6 +1610,16 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
         appSettingsStore.setEncryptedPin(nil, userId: userId)
         appSettingsStore.setPinProtectedUserKey(key: nil, userId: userId)
         appSettingsStore.setPinProtectedUserKeyEnvelope(key: nil, userId: userId)
+    }
+
+    func completeAccountSetupAutofillForAllAccounts() async throws {
+        for account in try await getAccounts() {
+            let userId = account.profile.userId
+            guard let progress = await getAccountSetupAutofill(userId: userId),
+                  progress != .complete
+            else { continue }
+            try await setAccountSetupAutofill(.complete, userId: userId)
+        }
     }
 
     func deleteAccount() async throws {

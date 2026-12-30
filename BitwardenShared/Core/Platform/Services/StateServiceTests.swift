@@ -213,6 +213,38 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(appSettingsStore.pinProtectedUserKeyEnvelope["2"], "pinProtectedUserKeyEnvelope2")
     }
 
+    /// `completeAccountSetupAutofillForAllAccounts()` completes the autofill setup progress for
+    /// every account that has incomplete autofill setup progress.
+    func test_completeAccountSetupAutofillForAllAccounts() async throws {
+        await subject.addAccount(.fixture(profile: .fixture(userId: "1")))
+        await subject.addAccount(.fixture(profile: .fixture(userId: "2")))
+        await subject.addAccount(.fixture(profile: .fixture(userId: "3")))
+        await subject.addAccount(.fixture(profile: .fixture(userId: "4")))
+        appSettingsStore.accountSetupAutofill = [
+            "1": .setUpLater,
+            "2": .incomplete,
+            "3": .complete,
+        ]
+
+        try await subject.completeAccountSetupAutofillForAllAccounts()
+
+        XCTAssertEqual(
+            appSettingsStore.accountSetupAutofill,
+            [
+                "1": .complete,
+                "2": .complete,
+                "3": .complete,
+            ],
+        )
+    }
+
+    /// `completeAccountSetupAutofillForAllAccounts()` throws an error if there aren't any accounts.
+    func test_completeAccountSetupAutofillForAllAccounts_noAccounts() async throws {
+        await assertAsyncThrows(error: StateServiceError.noAccounts) {
+            try await subject.completeAccountSetupAutofillForAllAccounts()
+        }
+    }
+
     /// `deleteAccount()` deletes the active user's account, removing it from the state.
     func test_deleteAccount() async throws {
         let newAccount = Account.fixture(profile: Account.AccountProfile.fixture(userId: "1"))
