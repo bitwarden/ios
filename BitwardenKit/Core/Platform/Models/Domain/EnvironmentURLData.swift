@@ -108,8 +108,6 @@ public extension EnvironmentURLData {
         return [
             "bitwarden-gov.com",
             "fedramp.usdev.bitwarden.pw",
-            "gw.dev.bitwarden.pw",
-            "gw.stg.bitwarden.pw",
         ].contains { host == $0 || host.hasSuffix(".\($0)") }
     }
 
