@@ -61,6 +61,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         case let .addItemPressed(sendType):
             await addNewSend(sendType: sendType)
         case .appeared:
+            state.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
             state.shouldShowUpgradedToPremiumActionCard = await services.billingService
                 .shouldShowUpgradedToPremiumActionCard()
         case .dismissUpgradedToPremiumActionCard:
@@ -84,6 +85,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
                 }
                 coordinator.showAlert(alert)
             case let .removePassword(sendView):
+                guard !state.isAccessTypeEnforcedByPolicy else { return }
                 let alert = Alert.confirmationDestructive(
                     title: Localizations.areYouSureRemoveSendPassword,
                     destructiveTitle: Localizations.remove,
@@ -152,10 +154,16 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
             let hasPremium = await services.sendRepository.doesActiveAccountHavePremium()
 
             guard hasPremium else {
-                coordinator.showAlert(.fileSendPremiumRequired { [weak self] in
-                    guard let self else { return }
-                    Task { await self.premiumUpgradeHelper.navigateToPremiumUpgrade() }
-                })
+                let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+                coordinator.showAlert(
+                    .fileSendPremiumRequired(
+                        isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                        action: { [weak self] in
+                            guard let self else { return }
+                            Task { await self.premiumUpgradeHelper.navigateToPremiumUpgrade() }
+                        },
+                    ),
+                )
                 return
             }
         }
@@ -195,9 +203,7 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     /// Load any initial data for the view.
     ///
     private func loadData() async {
-        let policyOptions = await services.policyService.getSendPolicyOptions()
-        state.isSendDisabled = policyOptions.isSendDisabled
-        state.restrictedSendType = policyOptions.enforcedSendType
+        state.sendPolicyOptions = await services.policyService.getSendPolicyOptions()
     }
 
     /// Removes the password from the provided send.

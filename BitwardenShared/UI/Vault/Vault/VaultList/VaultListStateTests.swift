@@ -43,7 +43,9 @@ struct VaultListStateTests {
         state.loadingState = .data([])
         for card in activeCards {
             switch card {
-            case .importItems:
+            case .autofill:
+                state.shouldShowAutofillActionCard = true
+            case .importItems, .importItemsPremiumTrial:
                 state.importLoginsSetupProgress = .incomplete
             case .introducingArchive:
                 state.shouldShowArchiveOnboardingActionCard = true
@@ -94,6 +96,60 @@ struct VaultListStateTests {
         #expect(state.activeActionCard == nil)
     }
 
+    /// `activeActionCard` returns the reverse Premium trial's import logins card in place of the
+    /// import logins card while a trial is running, whether or not the autofill off action card
+    /// is enabled.
+    @Test(arguments: [true, false])
+    func activeActionCard_importItemsPremiumTrial(isAutofillOffActionCardEnabled: Bool) {
+        var state = VaultListState()
+        state.importLoginsSetupProgress = .incomplete
+        state.isAutofillOffActionCardEnabled = isAutofillOffActionCardEnabled
+        state.loadingState = .data([])
+        #expect(state.activeActionCard == .importItems)
+
+        state.isPremiumTrialActive = true
+        #expect(state.activeActionCard == .importItemsPremiumTrial)
+    }
+
+    /// `activeActionCard` doesn't return the autofill card when the autofill off action card
+    /// feature flag is disabled.
+    @Test
+    func activeActionCard_autofill_hiddenWhenFlagDisabled() {
+        var state = VaultListState()
+        state.shouldShowAutofillActionCard = true
+        #expect(state.activeActionCard == nil)
+    }
+
+    /// `activeActionCard` returns the import logins card ahead of the autofill card in an empty
+    /// vault, and the organization banner ahead of both.
+    @Test
+    func activeActionCard_autofill_belowImportItemsAndOrganizationBanner() {
+        var state = VaultListState()
+        state.isAutofillOffActionCardEnabled = true
+        state.shouldShowAutofillActionCard = true
+        state.importLoginsSetupProgress = .incomplete
+        state.loadingState = .data([])
+        #expect(state.activeActionCard == .importItems)
+
+        state.organizationUserNotificationBannerData = .fixture()
+        #expect(state.activeActionCard == .organizationBanner(.fixture()))
+    }
+
+    /// `activeActionCard` returns the autofill card ahead of the Premium, subscription, and archive
+    /// cards when the autofill off action card is enabled.
+    @Test
+    func activeActionCard_autofill_abovePremiumSubscriptionAndArchive() {
+        var state = VaultListState()
+        state.isAutofillOffActionCardEnabled = true
+        state.shouldShowAutofillActionCard = true
+        state.shouldShowArchiveOnboardingActionCard = true
+        state.shouldShowPremiumUpgradeActionCard = true
+        state.shouldShowSubscriptionAttentionCard = true
+        state.shouldShowUpgradedToPremiumActionCard = true
+        state.loadingState = .data([VaultListSection(id: "1", items: [VaultListItem.fixture()], name: "")])
+        #expect(state.activeActionCard == .autofill)
+    }
+
     /// `navigationTitle` returns "My Vault" when no organizations are present, and "Vaults"
     /// when the user belongs to at least one organization.
     @Test
@@ -111,5 +167,49 @@ struct VaultListStateTests {
     @Test
     func userInitials() {
         #expect(subject.userInitials == "..")
+    }
+
+    /// `premiumTrialRowTitle` and `premiumTrialRowSubtitle` are `nil` when there's no trial to show.
+    @Test
+    func premiumTrialRow_notShown() {
+        let subject = VaultListState()
+
+        #expect(subject.premiumTrialRowTitle == nil)
+        #expect(subject.premiumTrialRowSubtitle == nil)
+    }
+
+    /// `premiumTrialRowTitle` says the trial ends soon at five days left or fewer.
+    @Test(arguments: [
+        (30, "Premium trial"),
+        (6, "Premium trial"),
+        (5, "Premium trial ends soon"),
+        (1, "Premium trial ends soon"),
+    ])
+    func premiumTrialRowTitle_daysLeft(daysLeft: Int, title: String) {
+        var subject = VaultListState()
+        subject.premiumTrialDaysLeft = daysLeft
+
+        #expect(subject.premiumTrialRowTitle == title)
+    }
+
+    /// `premiumTrialRowSubtitle` shows the days left in the trial.
+    @Test
+    func premiumTrialRowSubtitle_daysLeft() {
+        var subject = VaultListState()
+        subject.premiumTrialDaysLeft = 5
+        #expect(subject.premiumTrialRowSubtitle == "5 days left")
+
+        subject.premiumTrialDaysLeft = 1
+        #expect(subject.premiumTrialRowSubtitle == "1 day left")
+    }
+
+    /// `premiumTrialRowTitle` says the trial has ended, without a subtitle, once it has.
+    @Test
+    func premiumTrialRow_ended() {
+        var subject = VaultListState()
+        subject.isPremiumTrialEndedRowVisible = true
+
+        #expect(subject.premiumTrialRowTitle == "Premium trial has ended")
+        #expect(subject.premiumTrialRowSubtitle == nil)
     }
 }

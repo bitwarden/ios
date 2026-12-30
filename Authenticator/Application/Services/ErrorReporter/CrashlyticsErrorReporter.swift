@@ -42,7 +42,7 @@ final class CrashlyticsErrorReporter: ErrorReporter {
 
         guard !error.isNonLoggableError else { return }
 
-        Crashlytics.crashlytics().record(error: error)
+        Crashlytics.crashlytics().record(error: error.reportableNSError)
     }
 
     func setAppContext(_ appContext: String) {

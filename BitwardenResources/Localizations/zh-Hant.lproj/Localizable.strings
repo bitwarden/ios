@@ -451,9 +451,10 @@
 "HideEmail" = "對收件人隱藏我的電子郵件地址";
 "SendOptionsPolicyInEffect" = "一個或多個組織原則正影響您的 Send 選項。";
 "SendFilePremiumRequired" = "免費帳戶僅限於共用文字。若想使用檔案傳送，需要進階會員資格。";
-"SendFileEmailVerificationRequired" = "您必須驗證電子郵件才能夠使用檔案 Send。您可以在網頁版密碼庫中驗證您的電子郵件。";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "由於企業政策限制，您只能建立 %1$@ Send。";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "由於企業政策限制，您只能建立檔案 Send。";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "由於企業政策限制，您只能建立文字 Send。";
 "OrganizationPolicyRestriction" = "組織政策限制";
 "TextSendsAreNotAllowedDescriptionLong" = "您的組織不允許使用文字 Send，此 Send 將在設定的刪除日期自動到期。";
 "ThisSendIsNotCompliantDescriptionLong" = "此 Send 不符合您組織的 Send 政策，並會在設定的刪除日期自動到期。";
@@ -500,8 +501,8 @@
 "SpecialCharacters" = "特殊字元 (!@#$%^&*)";
 "PasswordIsVisibleTapToHide" = "密碼可見，點選以隱藏。";
 "PasswordIsNotVisibleTapToShow" = "密碼不可見，點選以顯示。";
-"FieldValueIsVisibleTapToHide" = "%1$@ is visible, tap to hide.";
-"FieldValueIsNotVisibleTapToShow" = "%1$@ is not visible, tap to show.";
+"FieldValueIsVisibleTapToHide" = "%1$@ 可見，點選以隱藏。";
+"FieldValueIsNotVisibleTapToShow" = "%1$@ 不可見，點選以顯示。";
 "FilterByVault" = "依密碼庫篩選項目";
 "AllVaults" = "所有密碼庫";
 "Vaults" = "密碼庫";
@@ -538,6 +539,8 @@
 "EmailRequiredParenthesis" = "Email（必填）";
 "DomainNameRequiredParenthesis" = "網域名稱（必填）";
 "APIKeyRequiredParenthesis" = "API 金鑰（必填）";
+"DomainName" = "Domain name";
+"APIKey" = "API 金鑰";
 "Service" = "服務";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -815,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "登入到 bitwarden.com 來輕易管理您的帳號及更新偏好設定。";
 "AutofillPasswords" = "自動填入密碼";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "在您所有裝置上設定一鍵自動填入登入";
-"GoBack" = "返回";
 "GotIt" = "知道了";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "清除 masterPasswordUnlock";
@@ -981,8 +983,6 @@
 "DefaultSaveOption" = "預設儲存選項";
 "DownloadTheBitwardenApp" = "下載 Bitwarden 應用程式";
 "EnsureItsValidJsonAndTryAgain" = "請確保檔案為有效的 JSON 格式，然後再試一次。";
-"ExportItemsConfirmationTitle" = "確認匯出項目";
-"ExportItemsWarning" = "此匯出包含未加密的項目資料。您不應在不安全的管道（例如電子郵件）上儲存或傳送匯出檔案。使用完後請立即刪除。";
 "FileCouldNotBeProcessed" = "無法處理檔案";
 "GetVerificationCodesForAllYourAccounts" = "為所有使用兩步驟驗證的帳戶取得驗證碼。";
 "Help" = "說明";
@@ -1087,6 +1087,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "封存項目為進階版功能。您目前的方案不包含此功能。";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "新增附件為 Premium 功能。您目前的方案不包含此功能。";
 "UpgradeToPremium" = "升級到 Premium";
+"ExplorePremium" = "Explore Premium";
 "ThisItemIsArchived" = "此項目已被封存。";
 "YourPremiumSubscriptionEnded" = "您的進階版訂閱已到期";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "若要重新存取您的封存項目，請重新啟用進階版訂閱。若您在重新啟用前編輯封存項目的詳細資料，它將會被移回您的密碼庫。";
@@ -1277,9 +1278,9 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "清除 %1$@";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "點兩下以開啟日期選擇器";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "點兩下以關閉日期選擇器";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "無法選擇未來日期";
 "PremiumRequiredTOTPDescriptionLong" = "驗證器金鑰（TOTP）為 Premium 功能。您目前的方案未包含此功能。";
@@ -1302,4 +1303,87 @@
 "NotNow" = "以後再說";
 "SyncUnsuccessful" = "同步失敗";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "無法將您的保管庫與伺服器同步。您的保管庫可能未反映最新變更。您可以立即重試，或稍後等待系統自動同步。";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "要分享的文字（必填）";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "此報告包含的內容";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "只有儲存在此裝置本機的代碼會被匯出。同步的代碼不會包含在內。";
+"ConfirmExport" = "確認匯出";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "此次匯出的密碼庫檔案為未加密格式。您不應將它存放或經由不安全的方式（例如電子郵件）傳送。用完後請立即將它刪除。";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "建立登入項目";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Don’t remind me again";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send name";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Free Premium Trial";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Included in your trial";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Premium trial";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Trial started";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Premium price";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "After the trial";
+/* The name of the Free plan. */
+"FreePlan" = "Free plan";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "See what’s included";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Keep Premium";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Premium trial ends soon";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Premium trial has ended";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Trial ended";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Trial ended · Free plan";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Downgrade to Free";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Continue with Free plan";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop app";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Invalid app pairing";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Desktop app autofill can only be used on the Bitwarden desktop app. [Learn more](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Remove desktop app %1$@";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "This pairing can’t be read. Remove it, then pair the app again on the Bitwarden desktop app.";

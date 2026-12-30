@@ -129,9 +129,9 @@ struct AddEditItemView: View {
                             isCollectionsEnabled: store.state.canAssignToCollection,
                             isDeleteEnabled: store.state.canBeDeleted,
                             isMoveToOrganizationEnabled: store.state.canMoveToOrganization,
+                            isPremiumTrialActive: store.state.isPremiumTrialActive,
                             isRestoreEnabled: false,
                             isUnarchiveEnabled: store.state.canBeUnarchived,
-                            isVfo1FoundationFeatureFlagEnabled: store.state.isVfo1FoundationFeatureFlagEnabled,
                             store: store.child(
                                 state: { _ in },
                                 mapAction: { .morePressed($0) },
@@ -252,18 +252,10 @@ private extension AddEditItemView {
                     ),
                     accessibilityIdentifier: "MasterPasswordRepromptToggle",
                     accessibilityLabel: Localizations.passwordPrompt,
+                    helpURL: ExternalLinksConstants.protectIndividualItems,
+                    helpAccessibilityLabel: Localizations.masterPasswordRePromptHelp,
                     title: {
                         Text(Localizations.passwordPrompt)
-                    },
-                    accessory: {
-                        Button {
-                            openURL(ExternalLinksConstants.protectIndividualItems)
-                        } label: {
-                            SharedAsset.Icons.questionCircle16.swiftUIImage
-                        }
-                        .buttonStyle(.fieldLabelIcon)
-                        .accessibilityLabel(Localizations.masterPasswordRePromptHelp)
-                        .accessibilityHint(Localizations.externalLink)
                     },
                 )
                 .toggleStyle(.bitwarden)

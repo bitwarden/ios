@@ -31,11 +31,15 @@ struct VaultListProcessorBillingTests {
     init() {
         billingRepository = MockBillingRepository()
         billingRepository.isInAppUpgradeAvailableReturnValue = false
+        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = false
         billingService = MockBillingService()
         billingService.isSelfHostedReturnValue = false
         billingService.shouldShowSubscriptionAttentionCardReturnValue = false
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
+        billingService.premiumTrialStateReturnValue = .noTrial
         billingService.premiumUpgradeLifecycleStateReturnValue = .notPremium
+        billingService.shouldShowPremiumTrialLastDayAlertReturnValue = false
+        billingService.shouldShowPremiumTrialWelcomeReturnValue = false
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
         coordinator = MockCoordinator()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
@@ -145,7 +149,7 @@ struct VaultListProcessorBillingTests {
     ])
     func perform_appeared_premiumActionCards(_ testCase: PremiumActionCardTestCase) async {
         billingService.shouldShowSubscriptionAttentionCardReturnValue = testCase.attentionCardVisible
-        billingRepository.isInAppUpgradeAvailableReturnValue = testCase.upgradeAvailable
+        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = testCase.upgradeAvailable
         billingService.isPremiumUpgradeBannerDismissedReturnValue = testCase.bannerDismissed
 
         await subject.perform(.appeared)
@@ -159,7 +163,7 @@ struct VaultListProcessorBillingTests {
     @Test
     func perform_appeared_premiumUpgradeActionCard_hidden_selfHosted() async {
         billingService.isSelfHostedReturnValue = true
-        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = true
         billingService.isPremiumUpgradeBannerDismissedReturnValue = false
 
         await subject.perform(.appeared)
@@ -178,7 +182,7 @@ struct VaultListProcessorBillingTests {
         lifecycleState: PremiumUpgradeLifecycleState,
         expectedVisible: Bool,
     ) async {
-        billingRepository.isInAppUpgradeAvailableReturnValue = true
+        billingRepository.isPremiumUpgradeBannerAvailableReturnValue = true
         billingService.premiumUpgradeLifecycleStateReturnValue = lifecycleState
 
         await subject.perform(.appeared)
@@ -250,34 +254,20 @@ struct VaultListProcessorBillingTests {
         #expect(billingService.setUpgradedToPremiumActionCardDismissedCallsCount == 1)
     }
 
-    // MARK: Tests - receive(*)
+    // MARK: Tests - perform(.upgradeToPremium)
 
-    /// `receive(_:)` with `.learnMoreAboutPremium` opens the learn more about Premium URL,
-    /// hides the card, and persists the dismissal.
+    /// `perform(_:)` with `.upgradeToPremium` delegates to the Premium upgrade helper.
     @Test
-    func receive_learnMoreAboutPremium() async throws {
-        subject.state.shouldShowUpgradedToPremiumActionCard = true
-
-        subject.receive(.learnMoreAboutPremium)
-
-        #expect(subject.state.url == ExternalLinksConstants.learnMoreAboutPremium)
-        #expect(!subject.state.shouldShowUpgradedToPremiumActionCard)
-        try await waitForAsync { billingService.setUpgradedToPremiumActionCardDismissedCallsCount == 1 }
-        #expect(billingService.setUpgradedToPremiumActionCardDismissedCallsCount == 1)
-    }
-
-    /// `receive(_:)` with `.upgradeToPremium` delegates to the Premium upgrade helper.
-    @Test
-    func receive_upgradeToPremium() {
-        subject.receive(.upgradeToPremium)
+    func perform_upgradeToPremium() async {
+        await subject.perform(.upgradeToPremium)
 
         #expect(premiumUpgradeHelper.startInAppPremiumUpgradeCalled)
     }
 
-    /// `receive(_:)` with `.upgradeToPremium` hides the Premium upgrade action card without
+    /// `perform(_:)` with `.upgradeToPremium` hides the Premium upgrade action card without
     /// persisting the dismissal when the upgrade is pending.
     @Test
-    func receive_upgradeToPremium_pendingUpgrade_hidesActionCardWithoutPersistingDismissal() async throws {
+    func perform_upgradeToPremium_pendingUpgrade_hidesActionCardWithoutPersistingDismissal() async throws {
         let statusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
         billingService.premiumCheckoutStatusPublisherReturnValue = statusSubject.eraseToAnyPublisher()
         var state = VaultListState()
@@ -287,7 +277,7 @@ struct VaultListProcessorBillingTests {
             services: services,
             state: state,
         )
-        subjectWithDefaultHelper.receive(.upgradeToPremium)
+        await subjectWithDefaultHelper.perform(.upgradeToPremium)
 
         statusSubject.send(.pending)
         try await waitForAsync {
@@ -303,6 +293,22 @@ struct VaultListProcessorBillingTests {
         #expect(coordinator.alertShown.last?.title == Localizations.upgradePending)
         #expect(!subjectWithDefaultHelper.state.shouldShowPremiumUpgradeActionCard)
         #expect(!billingService.setPremiumUpgradeBannerDismissedCalled)
+    }
+
+    // MARK: Tests - receive(*)
+
+    /// `receive(_:)` with `.learnMoreAboutPremium` opens the learn more about Premium URL,
+    /// hides the card, and persists the dismissal.
+    @Test
+    func receive_learnMoreAboutPremium() async throws {
+        subject.state.shouldShowUpgradedToPremiumActionCard = true
+
+        subject.receive(.learnMoreAboutPremium)
+
+        #expect(subject.state.url == ExternalLinksConstants.learnMoreAboutPremium)
+        #expect(!subject.state.shouldShowUpgradedToPremiumActionCard)
+        try await waitForAsync { billingService.setUpgradedToPremiumActionCardDismissedCallsCount == 1 }
+        #expect(billingService.setUpgradedToPremiumActionCardDismissedCallsCount == 1)
     }
 
     /// `receive(_:)` with `.viewPlan` navigates to the Premium plan screen.

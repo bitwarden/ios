@@ -1,3 +1,4 @@
+import BitwardenResources
 import Foundation
 
 /// An object that defines the current state of a `SettingsView`.
@@ -11,12 +12,28 @@ struct SettingsState: Equatable {
     /// Whether the active account has a Premium subscription.
     var hasPremium = false
 
+    /// Whether the autofill off action card feature flag is enabled, which removes the autofill
+    /// setup progress from the badges.
+    var isAutofillOffActionCardEnabled = false
+
+    /// Whether Premium can be purchased in the app.
+    var isInAppUpgradeAvailable = false
+
+    /// Whether the user is being told that their reverse Premium trial has ended.
+    var isPremiumTrialEnded = false
+
+    /// The number of days left in the user's reverse Premium trial, or `nil` if no trial is running.
+    var premiumTrialDaysLeft: Int?
+
     /// The presentation mode based on where the settings view is displayed from. This determines
     /// if the UI should show specific elements.
     var presentationMode = SettingsPresentationMode.tab
 
     /// Whether the "Upgraded to Premium" action card should be shown.
     var shouldShowUpgradedToPremiumActionCard: Bool = false
+
+    /// Whether the badge on the Premium plan row should be shown.
+    var showPlanBadge = false
 
     /// Whether the Premium plan row should be shown.
     var showPlanRow = false
@@ -34,8 +51,30 @@ struct SettingsState: Equatable {
 
     /// The badge value for the autofill row.
     var autofillBadgeValue: String? {
+        guard !isAutofillOffActionCardEnabled else { return nil }
         let isComplete = badgeState?.autofillSetupProgress?.isComplete ?? true
         return isComplete ? nil : "1"
+    }
+
+    /// The badge value for the plan row.
+    var planBadgeValue: String? {
+        showPlanBadge ? "1" : nil
+    }
+
+    /// The subtitle of the plan row.
+    var planRowSubtitle: String? {
+        guard let premiumTrialDaysLeft else {
+            return isPremiumTrialEnded ? Localizations.trialEndedFreePlan : nil
+        }
+        return isInAppUpgradeAvailable
+            ? Localizations.premiumTrialXDaysLeft(premiumTrialDaysLeft)
+            : Localizations.xDaysLeft(premiumTrialDaysLeft)
+    }
+
+    /// The title of the plan row.
+    var planRowTitle: String {
+        let isPremiumTrialRow = premiumTrialDaysLeft != nil || isPremiumTrialEnded
+        return isPremiumTrialRow && !isInAppUpgradeAvailable ? Localizations.premiumTrial : Localizations.plan
     }
 
     /// The badge value for the vault row.

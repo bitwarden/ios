@@ -1,0 +1,27 @@
+{
+  "profile": null,
+  "folders": [],
+  "collections": [],
+  "ciphers": [],
+  "domains": null,
+  "policies": [
+    {
+      "id": "policy-0",
+      "organizationId": "org-1",
+      "type": 0,
+      "data": null,
+      "enabled": true,
+      "object": "policy"
+    },
+    {
+      "id": "policy-unknown",
+      "organizationId": "org-1",
+      "type": 99,
+      "data": null,
+      "enabled": true,
+      "object": "policy"
+    }
+  ],
+  "sends": [],
+  "object": "sync"
+}

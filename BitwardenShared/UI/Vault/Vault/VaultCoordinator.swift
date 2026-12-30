@@ -78,6 +78,7 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         & HasAuthRepository
         & HasAuthService
         & HasAutofillCredentialService
+        & HasAutofillPromptService
         & HasBillingRepository
         & HasBillingService
         & HasCameraService
@@ -94,6 +95,7 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         & HasFillAssistRepository
         & HasLocalAuthService
         & HasNotificationService
+        & HasPremiumStatusService
         & HasReviewPromptService
         & HasSearchProcessorMediatorFactory
         & HasSettingsRepository
@@ -267,17 +269,22 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
             delegate?.presentLoginRequest(loginRequest)
         case .premiumPlan:
             delegate?.switchToSettingsTab(route: .premiumPlan(nil))
+        case .premiumTrialPlan:
+            delegate?.switchToSettingsTab(route: .premiumTrialPlan)
+        case let .premiumTrialWelcome(trialLengthDays):
+            showPremiumTrialWelcome(trialLengthDays: trialLengthDays)
         case .premiumUpgrade:
             showPremiumUpgrade()
         case .premiumUpgradeComplete:
             showPremiumUpgradeCompleteScreen()
         case let .vaultItemSelection(totpKeyModel):
             showVaultItemSelection(totpKeyModel: totpKeyModel)
-        case let .viewItem(id, masterPasswordRepromptCheckCompleted):
+        case let .viewItem(id, masterPasswordRepromptCheckCompleted, toastTitle):
             showViewItem(
                 cipherId: id,
                 delegate: context as? CipherItemOperationDelegate,
                 masterPasswordRepromptCheckCompleted: masterPasswordRepromptCheckCompleted,
+                toastTitle: toastTitle,
             )
         case let .switchAccount(userId: userId):
             delegate?.didTapAccount(userId: userId)
@@ -436,6 +443,17 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
         stackNavigator?.present(navigationController)
     }
 
+    /// Shows the reverse Premium trial welcome screen in a new modal.
+    ///
+    /// - Parameter trialLengthDays: The length of the trial in days.
+    ///
+    private func showPremiumTrialWelcome(trialLengthDays: Int) {
+        let navigationController = module.makeNavigationController()
+        let coordinator = module.makeBillingCoordinator(stackNavigator: navigationController)
+        coordinator.navigate(to: .premiumTrialWelcome(trialLengthDays: trialLengthDays))
+        stackNavigator?.present(navigationController)
+    }
+
     /// Shows a standalone Premium upgrade complete screen in a new modal.
     ///
     private func showPremiumUpgradeCompleteScreen() {
@@ -524,13 +542,17 @@ final class VaultCoordinator: Coordinator, HasStackNavigator { // swiftlint:disa
     ///     within the view.
     ///   - masterPasswordRepromptCheckCompleted: Whether the master password reprompt check has
     ///     already been completed.
+    ///   - toastTitle: A toast title to show once the view item screen is displayed, if any.
     ///
     private func showViewItem(
         cipherId: String,
         delegate: CipherItemOperationDelegate?,
         masterPasswordRepromptCheckCompleted: Bool,
+        toastTitle: String? = nil,
     ) {
-        let navigate = { self.showVaultItem(route: .viewItem(id: cipherId), delegate: delegate) }
+        let navigate = {
+            self.showVaultItem(route: .viewItem(id: cipherId, toastTitle: toastTitle), delegate: delegate)
+        }
 
         // If the master password reprompt check has already completed, skip reprompting again which
         // avoids an extra database fetch, otherwise check if reprompting is necessary.

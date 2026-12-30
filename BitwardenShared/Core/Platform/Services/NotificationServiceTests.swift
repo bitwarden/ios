@@ -702,6 +702,75 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertTrue(delegate.routeToLandingCalled)
     }
 
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and
+    /// doesn't route to the landing screen if the logout reason was because of a no-logout key
+    /// rotation, and instead performs a full sync.
+    @MainActor
+    func test_messageReceived_logout_activeUser_keyRotation() async throws {
+        let activeAccount = Account.fixture()
+        stateService.setIsAuthenticated()
+        stateService.accounts = [activeAccount]
+
+        let message: [AnyHashable: Any] = [
+            "data": [
+                "type": NotificationType.logOut.rawValue,
+                "payload": """
+                {
+                    "UserId": "\(activeAccount.profile.userId)",
+                    "Reason": 1
+                }
+                """,
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertNil(authRepository.logoutUserId)
+        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertTrue(syncService.didFetchSync)
+        XCTAssertEqual(syncService.fetchSyncForceSync, true)
+        XCTAssertEqual(
+            flightRecorder.logMessages,
+            [
+                "[Notification] Received push notification, type: logOut",
+                "[Notification] Received no-logout key rotation notification",
+            ],
+        )
+    }
+
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles logout requests and
+    /// still logs out (without syncing) if the logout reason was a no-logout key rotation for a
+    /// user other than the active account.
+    @MainActor
+    func test_messageReceived_logout_nonActiveUser_keyRotation() async throws {
+        stateService.setIsAuthenticated()
+        let activeAccount: Account = .fixture()
+        let nonActiveAccount: Account = .fixture(profile: .fixture(userId: "b245a33f"))
+        stateService.accounts = [activeAccount, nonActiveAccount]
+
+        let message: [AnyHashable: Any] = [
+            "data": [
+                "type": NotificationType.logOut.rawValue,
+                "payload": """
+                {
+                    "UserId": "\(nonActiveAccount.profile.userId)",
+                    "Reason": 1
+                }
+                """,
+            ],
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertEqual(authRepository.logoutUserId, nonActiveAccount.profile.userId)
+        XCTAssertFalse(delegate.routeToLandingCalled)
+        XCTAssertFalse(syncService.didFetchSync)
+        XCTAssertEqual(
+            flightRecorder.logMessages,
+            ["[Notification] Received push notification, type: logOut"],
+        )
+    }
+
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` logs the notification type
     /// to the flight recorder when a notification is received.
     @MainActor
@@ -790,6 +859,52 @@ class NotificationServiceTests: BitwardenTestCase { // swiftlint:disable:this ty
 
         // Confirm the results.
         XCTAssertNil(stateService.loginRequest)
+    }
+
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` clears the login request when
+    /// a non-default action (e.g. "Clear") is selected on a local login request banner.
+    @MainActor
+    func test_messageReceived_notificationDismissed_clearAction() async throws {
+        stateService.setIsAuthenticated()
+        stateService.loginRequest = LoginRequestNotification(id: "1", userId: "2")
+        let loginRequest = LoginRequestPushNotification(
+            id: "1",
+            timeoutInMinutes: 15,
+            userId: "2",
+        )
+        let testData = try JSONEncoder().encode(loginRequest)
+        nonisolated(unsafe) let message: [AnyHashable: Any] = [
+            "notificationData": String(data: testData, encoding: .utf8) ?? "",
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: false, notificationTapped: false)
+
+        XCTAssertNil(stateService.loginRequest)
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+    }
+
+    /// `messageReceived(_:notificationDismissed:notificationTapped:)` treats a local login request
+    /// banner presented in the foreground as handled, without reporting an error or changing state.
+    @MainActor
+    func test_messageReceived_notificationPresented() async throws {
+        stateService.setIsAuthenticated()
+        stateService.loginRequest = LoginRequestNotification(id: "1", userId: "2")
+        let loginRequest = LoginRequestPushNotification(
+            id: "1",
+            timeoutInMinutes: 15,
+            userId: "2",
+        )
+        let testData = try JSONEncoder().encode(loginRequest)
+        nonisolated(unsafe) let message: [AnyHashable: Any] = [
+            "notificationData": String(data: testData, encoding: .utf8) ?? "",
+        ]
+
+        await subject.messageReceived(message, notificationDismissed: nil, notificationTapped: nil)
+
+        XCTAssertEqual(stateService.loginRequest, LoginRequestNotification(id: "1", userId: "2"))
+        XCTAssertTrue(errorReporter.errors.isEmpty)
+        XCTAssertNil(delegate.switchAccountsAccount)
+        XCTAssertFalse(syncService.didFetchSync)
     }
 
     /// `messageReceived(_:notificationDismissed:notificationTapped:)` handles notifications being tapped.

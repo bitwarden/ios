@@ -2,6 +2,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import ViewInspector
 import XCTest
 
 @testable import BitwardenShared
@@ -73,13 +74,14 @@ class AutoFillViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.dispatchedActions.last, .toggleFillAssist(true))
     }
 
-    /// The Fill Assist info button is independently reachable by VoiceOver and is announced as
-    /// an external link.
+    /// The Fill Assist info button's image has an accessibility label, which names the custom
+    /// accessibility action exposed on the toggle.
     @MainActor
     func test_fillAssistToggle_learnMoreButton_accessibility() throws {
         processor.state.isFillAssistFeatureFlagEnabled = true
-        let button = try subject.inspect().find(buttonWithAccessibilityLabel: Localizations.learnMore)
-        try XCTAssertEqual(button.accessibilityHint().string(), Localizations.externalLink)
+        XCTAssertNoThrow(try subject.inspect().find(ViewType.Image.self) { image in
+            try image.accessibilityLabel().string() == Localizations.learnMore
+        })
     }
 
     /// The action card is hidden if the autofill setup progress is complete.
@@ -186,5 +188,32 @@ class AutoFillViewTests: BitwardenTestCase {
         let button = try actionCard.find(asyncButton: Localizations.turnOnNow)
         try await button.tap()
         XCTAssertEqual(processor.effects, [.setUpAutofill])
+    }
+
+    /// The autofill off action card is hidden when autofill is on or the feature flag is disabled.
+    @MainActor
+    func test_autofillOffActionCard_hidden() {
+        processor.state.isAutofillEnabled = false
+        XCTAssertThrowsError(try subject.inspect().find(actionCard: Localizations.setUpAutofill))
+
+        processor.state.isAutofillOffActionCardEnabled = true
+        processor.state.isAutofillEnabled = true
+        XCTAssertThrowsError(try subject.inspect().find(actionCard: Localizations.setUpAutofill))
+    }
+
+    /// The autofill off action card has no dismiss or secondary button, and tapping the turn on
+    /// autofill button sends the `.turnOnAutofill` effect.
+    @MainActor
+    func test_autofillOffActionCard_tapTurnOnAutofill() async throws {
+        processor.state.isAutofillOffActionCardEnabled = true
+        processor.state.isAutofillEnabled = false
+        let actionCard = try subject.inspect().find(actionCard: Localizations.setUpAutofill)
+
+        XCTAssertThrowsError(try actionCard.find(asyncButton: Localizations.dismiss))
+        XCTAssertThrowsError(try actionCard.find(asyncButton: Localizations.learnMoreAboutAutofill))
+
+        let button = try actionCard.find(asyncButton: Localizations.turnOnAutoFill)
+        try await button.tap()
+        XCTAssertEqual(processor.effects, [.turnOnAutofill])
     }
 }

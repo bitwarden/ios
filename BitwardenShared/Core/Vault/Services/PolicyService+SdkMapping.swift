@@ -9,11 +9,7 @@ import Foundation
 extension BitwardenSdk.Policy {
     /// Converts an iOS `Policy` to a `BitwardenSdk.Policy`.
     ///
-    /// Returns `nil` when the iOS policy type has no SDK equivalent (e.g., `.unknown`).
-    ///
-    init?(_ policy: BitwardenShared.Policy) {
-        guard let sdkType = BitwardenSdk.PolicyType(policy.type) else { return nil }
-
+    init(_ policy: BitwardenShared.Policy) {
         let dataJson: String? = policy.data.flatMap { dict in
             (try? JSONEncoder().encode(dict)).flatMap { String(data: $0, encoding: .utf8) }
         }
@@ -21,7 +17,7 @@ extension BitwardenSdk.Policy {
         self.init(
             id: policy.id,
             organizationId: policy.organizationId,
-            type: sdkType,
+            type: BitwardenSdk.PolicyType(policy.type),
             data: dataJson,
             enabled: policy.enabled,
             revisionDate: policy.revisionDate,
@@ -70,13 +66,18 @@ extension BitwardenSdk.OrganizationUserPolicyContext {
 extension BitwardenSdk.PolicyType {
     /// Converts an iOS `PolicyType` to the SDK's `BitwardenSdk.PolicyType`.
     ///
-    /// Returns `nil` for iOS-only cases (e.g., `.unknown`) with no SDK equivalent.
-    ///
-    init?(_ type: PolicyType) {
+    init(_ type: PolicyType) {
         switch type {
         case .activateAutofill: self = .activateAutofill
+        case .automaticAppLogIn: self = .automaticAppLogIn
+        case .automaticUserConfirmation: self = .automaticUserConfirmation
+        case .autotypeDefaultSetting: self = .autotypeDefaultSetting
+        case .autotypeGaPolicy: self = .autotypeGaPolicy
+        case .blockClaimedDomainAccountCreation: self = .blockClaimedDomainAccountCreation
         case .disablePersonalVaultExport: self = .disablePersonalVaultExport
         case .disableSend: self = .disableSend
+        case .fillAssist: self = .fillAssist
+        case .freeFamiliesSponsorship: self = .freeFamiliesSponsorship
         case .masterPassword: self = .masterPassword
         case .maximumVaultTimeout: self = .maximumVaultTimeout
         case .onlyOrg: self = .singleOrg
@@ -90,7 +91,7 @@ extension BitwardenSdk.PolicyType {
         case .sendControls: self = .sendControls
         case .sendOptions: self = .sendOptions
         case .twoFactorAuthentication: self = .twoFactorAuthentication
-        case .unknown: return nil
+        case .uriMatchDefaults: self = .uriMatchDefaults
         }
     }
 }
@@ -98,16 +99,22 @@ extension BitwardenSdk.PolicyType {
 extension PolicyType {
     /// Converts an SDK `BitwardenSdk.PolicyType` to the iOS `PolicyType`.
     ///
-    /// SDK-only cases with no iOS equivalent map to `.unknown`.
-    ///
     init(_ sdkType: BitwardenSdk.PolicyType) {
         switch sdkType {
         case .activateAutofill: self = .activateAutofill
+        case .automaticAppLogIn: self = .automaticAppLogIn
+        case .automaticUserConfirmation: self = .automaticUserConfirmation
+        case .autotypeDefaultSetting: self = .autotypeDefaultSetting
+        case .autotypeGaPolicy: self = .autotypeGaPolicy
+        case .blockClaimedDomainAccountCreation: self = .blockClaimedDomainAccountCreation
         case .disablePersonalVaultExport: self = .disablePersonalVaultExport
         case .disableSend: self = .disableSend
+        case .fillAssist: self = .fillAssist
+        case .freeFamiliesSponsorship: self = .freeFamiliesSponsorship
         case .masterPassword: self = .masterPassword
         case .maximumVaultTimeout: self = .maximumVaultTimeout
         case .organizationDataOwnership: self = .personalOwnership
+        case .organizationUserNotification: self = .organizationUserNotification
         case .passwordGenerator: self = .passwordGenerator
         case .removeUnlockWithPin: self = .removeUnlockWithPin
         case .requireSso: self = .requireSSO
@@ -117,14 +124,7 @@ extension PolicyType {
         case .sendOptions: self = .sendOptions
         case .singleOrg: self = .onlyOrg
         case .twoFactorAuthentication: self = .twoFactorAuthentication
-        case .automaticAppLogIn,
-             .automaticUserConfirmation,
-             .autotypeDefaultSetting,
-             .blockClaimedDomainAccountCreation,
-             .fillAssist,
-             .freeFamiliesSponsorship,
-             .organizationUserNotification,
-             .uriMatchDefaults: self = .unknown
+        case .uriMatchDefaults: self = .uriMatchDefaults
         }
     }
 }

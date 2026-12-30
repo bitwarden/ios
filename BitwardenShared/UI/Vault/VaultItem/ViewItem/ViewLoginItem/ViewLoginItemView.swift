@@ -13,6 +13,9 @@ struct ViewLoginItemView: View {
 
     // MARK: Properties
 
+    /// Whether the user's reverse Premium trial is running.
+    var isPremiumTrialActive = false
+
     /// The `Store` for this view.
     @ObservedObject var store: Store<ViewLoginItemState, ViewItemAction, ViewItemEffect>
 
@@ -196,6 +199,12 @@ struct ViewLoginItemView: View {
                 }
                 .accessibilityLabel(Localizations.copy)
                 .accessibilityIdentifier("CopyTotpValueButton")
+            },
+            footerContent: {
+                if isPremiumTrialActive {
+                    PremiumTrialLabel()
+                        .padding(.vertical, 14)
+                }
             },
         )
         .accessibilityElement(children: .contain)

@@ -26,6 +26,9 @@ struct SendListItemRowState: Equatable {
         }
     }
 
+    /// Whether the Send access type is enforced by policy, which hides the remove password option.
+    var isAccessTypeEnforcedByPolicy = false
+
     /// Whether sends are disabled via a policy.
     var isSendDisabled = false
 
@@ -175,7 +178,7 @@ struct SendListItemRowView: View {
                         Button(Localizations.edit) {
                             store.send(.editPressed(sendView))
                         }
-                        if sendView.hasPassword {
+                        if sendView.hasPassword, !store.state.isAccessTypeEnforcedByPolicy {
                             AsyncButton(Localizations.removePassword) {
                                 await store.perform(.removePassword(sendView))
                             }

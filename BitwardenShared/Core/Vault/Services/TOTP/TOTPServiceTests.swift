@@ -13,6 +13,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
     var clientService: MockClientService!
     var pasteboardService: MockPasteboardService!
+    var premiumStatusService: MockPremiumStatusService!
     var stateService: MockStateService!
     var subject: DefaultTOTPService!
 
@@ -23,11 +24,13 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         clientService = MockClientService()
         pasteboardService = MockPasteboardService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
         stateService = MockStateService()
 
         subject = DefaultTOTPService(
             clientService: clientService,
             pasteboardService: pasteboardService,
+            premiumStatusService: premiumStatusService,
             stateService: stateService,
         )
     }
@@ -37,6 +40,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         clientService = nil
         pasteboardService = nil
+        premiumStatusService = nil
         stateService = nil
         subject = nil
     }
@@ -55,7 +59,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertEqual(pasteboardService.copiedString, "123456")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123456")
     }
 
     /// `copyTotpIfPossible(cipher:)` succeeds copying the code when account is not Premium
@@ -68,11 +72,11 @@ final class TOTPServiceTests: BitwardenTestCase {
             organizationUseTotp: true,
         )
         stateService.activeAccount = .fixture()
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertEqual(pasteboardService.copiedString, "123456")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123456")
     }
 
     /// `copyTotpIfPossible(cipher:)` doesn't copy the code when the cipher doesn't have a login.
@@ -84,7 +88,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `copyTotpIfPossible(cipher:)` doesn't copy the code because cipher doesn't have totp.
@@ -98,7 +102,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `copyTotpIfPossible(cipher:)` doesn't copy the code because auto copying totp is disabled.
@@ -113,7 +117,7 @@ final class TOTPServiceTests: BitwardenTestCase {
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `copyTotpIfPossible(cipher:)` doesn't copy the code because user not Premium and
@@ -125,11 +129,11 @@ final class TOTPServiceTests: BitwardenTestCase {
             ),
         )
         stateService.activeAccount = .fixture()
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         try await subject.copyTotpIfPossible(cipher: cipher)
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `copyTotpIfPossible(cipher:)` throws when getting disable auto totp copy.
@@ -144,7 +148,7 @@ final class TOTPServiceTests: BitwardenTestCase {
             try await subject.copyTotpIfPossible(cipher: cipher)
         }
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     /// `copyTotpIfPossible(cipher:)` throws when generating code.
@@ -161,7 +165,7 @@ final class TOTPServiceTests: BitwardenTestCase {
             try await subject.copyTotpIfPossible(cipher: cipher)
         }
 
-        XCTAssertNil(pasteboardService.copiedString)
+        XCTAssertNil(pasteboardService.copyReceivedString)
     }
 
     func test_getTOTPConfiguration_base32() throws {
@@ -196,7 +200,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_noPremiumNorOrgUseTotp() async {
         let cipher = CipherView.fixture(organizationUseTotp: false)
         stateService.activeAccount = .fixture()
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let result = await subject.isTotpAuthorized(for: cipher)
 
@@ -208,7 +212,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_organizationUseTotp() async {
         let cipher = CipherView.fixture(organizationUseTotp: true)
         stateService.activeAccount = .fixture()
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let result = await subject.isTotpAuthorized(for: cipher)
 
@@ -219,7 +223,7 @@ final class TOTPServiceTests: BitwardenTestCase {
     func test_isTotpAuthorized_premium() async {
         let cipher = CipherView.fixture()
         stateService.activeAccount = .fixture()
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         let result = await subject.isTotpAuthorized(for: cipher)
 

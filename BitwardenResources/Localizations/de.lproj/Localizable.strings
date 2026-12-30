@@ -25,7 +25,7 @@
 "EnterPIN" = "PIN-Code eingeben.";
 "Favorites" = "Favoriten";
 "Folder" = "Ordner";
-"FolderCreated" = "Neuer Ordner erstellt.";
+"FolderCreated" = "Neuer Ordner erstellt";
 "FolderDeleted" = "Ordner wurde gelöscht.";
 "FolderNone" = "Kein Ordner";
 "Folders" = "Ordner";
@@ -451,9 +451,10 @@
 "HideEmail" = "Meine E-Mail-Adresse vor den Empfängern verstecken";
 "SendOptionsPolicyInEffect" = "Eine oder mehrere Organisationsrichtlinien beeinflussen deine Send Einstellungen.";
 "SendFilePremiumRequired" = "Kostenlose Konten sind auf das Teilen von Texten beschränkt. Eine Premium-Mitgliedschaft ist erforderlich, um Dateien mit Send zu verwenden.";
-"SendFileEmailVerificationRequired" = "Du musst deine E-Mail-Adresse verifizieren, um Dateien mit Send zu verwenden. Du kannst deine E-Mail-Adresse im Web-Tresor verifizieren.";
-/* Alert message shown when Send Controls policy restricts creation to one Send type. %1$@ is the allowed Send type, either "File" or "Text". */
-"DueToAnEnterprisePolicyYouCanOnlyCreateXSends" = "Aufgrund einer Unternehmensrichtlinie kannst du nur %1$@-Sends erstellen.";
+/* Alert message shown when Send Controls policy restricts creation to File Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateFileSends" = "Aufgrund einer Unternehmensrichtlinie kannst du nur Datei-Sends erstellen.";
+/* Alert message shown when Send Controls policy restricts creation to Text Sends only. */
+"DueToAnEnterprisePolicyYouCanOnlyCreateTextSends" = "Aufgrund einer Unternehmensrichtlinie kannst du nur Text-Sends erstellen.";
 "OrganizationPolicyRestriction" = "Einschränkung aufgrund von Organisationsrichtlinien";
 "TextSendsAreNotAllowedDescriptionLong" = "Text-Sends sind für deine Organisation nicht erlaubt und dieses Senden läuft automatisch zum festgelegten Löschdatum ab.";
 "ThisSendIsNotCompliantDescriptionLong" = "Dieses Send entspricht nicht den Send-Richtlinien deiner Organisation und läuft automatisch zum festgelegten Löschdatum ab.";
@@ -519,7 +520,7 @@
 "NeverLockWarning" = "Wenn du deine Sperroptionen auf „Nie“ einstellst, bleibt dein Tresor für jeden zugänglich, der Zugriff auf dein Gerät hat. Wenn du diese Option verwendest, solltest du sicherstellen, dass du dein Gerät angemessen schützt.";
 "EnvironmentPageUrlsError" = "Eine oder mehrere der eingegebenen URLs sind ungültig. Bitte überarbeite diese und versuche erneut zu speichern.";
 "GenericErrorMessage" = "Wir konnten deine Anfrage nicht bearbeiten. Bitte versuche es erneut oder kontaktiere uns.";
-"LogInRequested" = "Anmeldung angefordert";
+"LogInRequested" = "Anmeldung angefragt";
 "AreYouTryingToLogIn" = "Versuchst du dich anzumelden?";
 "LogInAttemptByXOnY" = "Anmeldeversuch von %1$@ auf %2$@";
 "DeviceType" = "Gerätetyp";
@@ -538,6 +539,8 @@
 "EmailRequiredParenthesis" = "E-Mail-Adresse (erforderlich)";
 "DomainNameRequiredParenthesis" = "Domainname (erforderlich)";
 "APIKeyRequiredParenthesis" = "API-Schlüssel (erforderlich)";
+"DomainName" = "Domainname";
+"APIKey" = "API-Schlüssel";
 "Service" = "Dienst";
 "AddyIo" = "addy.io";
 "FirefoxRelay" = "Firefox Relay";
@@ -815,7 +818,6 @@
 "LogInAtBitwardenToEasilyManageYourAccountAndUpdateSettings" = "Melde dich bei bitwarden.com an, um dein Konto einfach zu verwalten und Einstellungen zu aktualisieren";
 "AutofillPasswords" = "Passwörter automatisch ausfüllen";
 "SetUpAutofillOnAllYourDevicesToLoginWithASingleTapAnywhere" = "Richte Auto-Ausfüllen auf all deinen Geräten ein, um dich mit einem einzigen Fingertipp überall anzumelden.";
-"GoBack" = "Geh zurück";
 "GotIt" = "Verstanden";
 /* masterPasswordUnlock is the name of some data we want to delete, so there's no need to localize it. */
 "ClearMasterPasswordUnlock" = "masterPasswordUnlock löschen";
@@ -981,8 +983,6 @@
 "DefaultSaveOption" = "Standard-Speicheroption";
 "DownloadTheBitwardenApp" = "Bitwarden-App herunterladen";
 "EnsureItsValidJsonAndTryAgain" = "Stelle sicher, dass es sich um ein gültiges JSON handelt und versuche es erneut.";
-"ExportItemsConfirmationTitle" = "Export der Einträge bestätigen";
-"ExportItemsWarning" = "Dieser Export enthält deine Eintrags-Daten in einem unverschlüsselten Format. Du solltest die exportierte Datei daher nicht über unsichere Kanäle (z. B. E-Mail) speichern oder versenden. Lösche die Datei sofort nach Ihrer Verwendung.";
 "FileCouldNotBeProcessed" = "Datei konnte nicht verarbeitet werden";
 "GetVerificationCodesForAllYourAccounts" = "Erhalte Verifizierungscodes für alle deine Konten, die eine 2-Faktor-Authentifizierung verwenden.";
 "Help" = "Hilfe";
@@ -1086,6 +1086,7 @@
 "ArchivingItemsIsAPremiumFeatureDescriptionLong" = "Das Archivieren von Einträgen ist eine Premium-Funktion. Dein aktueller Tarif umfasst keinen Zugriff auf diese Funktion.";
 "AddingAttachmentsIsAPremiumFeatureDescriptionLong" = "Das Hinzufügen von Anhängen ist eine Premium-Funktion. Dein aktueller Tarif umfasst keinen Zugriff auf diese Funktion.";
 "UpgradeToPremium" = "Auf Premium upgraden";
+"ExplorePremium" = "Premium entdecken";
 "ThisItemIsArchived" = "Dieser Eintrag ist archiviert.";
 "YourPremiumSubscriptionEnded" = "Dein Premium-Abonnement ist abgelaufen";
 "YourPremiumSubscriptionEndedArchiveDescriptionLong" = "Starte dein Premium-Abonnement neu, um den Zugriff auf dein Archiv wiederherzustellen. Wenn du die Details für einen archivierten Eintrag vor dem Neustart bearbeitest, wird er wieder zurück in deinen Tresor verschoben.";
@@ -1276,9 +1277,9 @@
 /* Accessibility label for the button that clears a field's value. %1$@ is the field's title (e.g. "Date of birth"), so the spoken label reads "Clear Date of birth". */
 "ClearFieldName" = "%1$@ leeren";
 /* Accessibility hint on a collapsed date field announcing that activating it activates the calendar picker. */
-"DoubleTapToActivateThePicker" = "Double tap to activate the picker";
+"DoubleTapToActivateThePicker" = "Zweimal antippen, um die Auswahl zu öffnen";
 /* Accessibility hint on an expanded date field announcing that activating it closes the calendar picker. */
-"DoubleTapToCloseThePicker" = "Double tap to close the picker";
+"DoubleTapToCloseThePicker" = "Zweimal antippen, um die Auswahl zu schließen";
 /* VoiceOver announcement posted when a date picker whose range excludes future dates, e.g. date of birth or an issue date, reports landing on today (the latest available day) while scrolling the wheel. */
 "FutureDatesUnavailable" = "Ein Datum in der Zukunft ist nicht möglich";
 "PremiumRequiredTOTPDescriptionLong" = "Authentifizierungsschlüssel (TOTP) sind eine Premium-Funktion. Dein aktueller Tarif enthält keinen Zugriff auf diese Funktion.";
@@ -1301,4 +1302,87 @@
 "NotNow" = "Nicht jetzt";
 "SyncUnsuccessful" = "Synchronisation fehlgeschlagen";
 "WeCouldntSyncYourVaultWithTheServerDescriptionLong" = "Wir konnten deinen Tresor nicht mit dem Server synchronisieren. Möglicherweise sind deine letzten Änderungen noch nicht im Tresor enthalten. Du kannst es jetzt erneut versuchen oder die Synchronisierung erfolgt später automatisch.";
-"TextToShareRequired" = "Text to share (required)";
+"TextToShareRequired" = "Text zum Teilen (erforderlich)";
+/* Header on the Authenticator export screen, shown above a description of which codes are exported. */
+"IncludedInThisReport" = "In diesem Bericht enthalten";
+"OnlyCodesStoredLocallyOnThisDeviceDescriptionLong" = "Es werden nur lokal auf diesem Gerät gespeicherte Codes exportiert. Synchronisierte Codes sind nicht enthalten.";
+"ConfirmExport" = "Export bestätigen";
+"ForYourSecurityDontShareOrSendDescriptionLong" = "Dieser Export enthält deine Tresordaten in einem unverschlüsseltem Format. Du solltest sie nicht speichern oder über unsichere Kanäle (z. B. E-Mail) senden. Lösche sie sofort nach ihrer Verwendung.";
+/* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
+"CreateLogin" = "Zugangsdaten erstellen";
+/* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
+"DontRemindMeAgain" = "Mich nicht erneut erinnern";
+/* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
+"SetUpBiometricsToQuicklyAccessDescriptionLong" = "Richte Biometrie ein, um schnell auf deinen Tresor zuzugreifen und deine Zugangsdaten auszufüllen. Gehe in die Einstellungen für zusätzliche Entsperr-Optionen.";
+/* Field name used in the validation alert shown when saving a Send without a name. */
+"SendName" = "Send-Name";
+/* Navigation title of the Premium trial welcome sheet. */
+"FreePremiumTrial" = "Free Premium Trial";
+/* Headline on the Premium trial welcome sheet. */
+"WelcomeToYourFreeBitwardenVault" = "Welcome to your free Bitwarden vault";
+/* Benefit listed on the Premium trial welcome sheet: archiving items instead of deleting them. */
+"ArchiveItemsYouDontNeedWithoutDeletingThem" = "Archive items you don’t need without deleting them";
+/* Message on the import card shown in an empty vault during a Premium trial, prompting the user to add items. */
+"AddLoginsIDsCardsAndOtherItemsToGetStartedDescriptionLong" = "Add logins, IDs, cards, and other items to get started using Premium features.";
+/* Label on a Premium feature during a Premium trial. */
+"IncludedInYourTrial" = "Included in your trial";
+/* Title of the Premium trial row and screen. */
+"PremiumTrial" = "Premium trial";
+/* Message on the Premium trial screen. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. %1$@ is the date the trial ends, e.g. "January 2, 2027". */
+"YourFreeTrialEndsOnXAndYourItemsStayDescriptionLong" = "Your free trial ends on %1$@. Then you’ll switch to the Free plan, and your items stay in your vault.";
+/* Message on the Premium trial screen where Premium can't be purchased in the app. */
+"ToKeepPremiumAfterYourTrialDescriptionLong" = "To keep Premium after your trial, upgrade in the Bitwarden web app.";
+/* Label for the date a Premium trial started. */
+"TrialStarted" = "Trial started";
+/* Label for the yearly price of Premium. */
+"PremiumPrice" = "Premium price";
+/* Label next to the plan the user is on once the trial ends, e.g. "After the trial    Free plan". */
+"AfterTheTrial" = "After the trial";
+/* The name of the Free plan. */
+"FreePlan" = "Free plan";
+/* Button on the Premium trial screen that shows the Premium benefits. */
+"SeeWhatsIncluded" = "See what’s included";
+/* Button on the Premium trial screen that starts the Premium purchase. "Keep" is a verb: the user continues to have Premium after the trial. */
+"KeepPremium" = "Keep Premium";
+/* Title of the Premium trial row on the vault when the trial is about to end. */
+"PremiumTrialEndsSoon" = "Premium trial ends soon";
+/* Title of the Premium trial row and screen after the trial has ended. */
+"PremiumTrialHasEnded" = "Premium trial has ended";
+/* Message of the Premium trial last-day alert. The second sentence says what happens if the user does not upgrade. */
+"UpgradeNowToKeepUsingThePremiumFeaturesDescriptionLong" = "Upgrade now to keep using the Premium features you love. If you choose not to, you’ll be downgraded to the Free plan.";
+/* Monthly price of Premium in the Premium trial last-day alert. %1$@ is the price, e.g. "$1.65". */
+"XPerMonthCancelAnytime" = "%1$@ / month, cancel anytime.";
+/* Message of the Premium trial last-day alert where Premium can't be purchased in the app. */
+"WhenYourTrialEndsYoullSwitchToTheFreePlanDescriptionLong" = "When your trial ends, you’ll switch to the Free plan. To keep Premium, upgrade in the Bitwarden web app.";
+/* Label next to the date a Premium trial ended, e.g. "Trial ended    January 2, 2027". */
+"TrialEnded" = "Trial ended";
+/* Subtitle of the Plan row in Settings after a Premium trial has ended. The two parts are separated by a middle dot, e.g. "Trial ended · Free plan". */
+"TrialEndedFreePlan" = "Trial ended · Free plan";
+/* Message on the Premium trial screen after the trial has ended. */
+"YouCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong" = "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan.";
+/* Message on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"YouCanUpgradeInTheBitwardenWebAppDescriptionLong" = "You can upgrade in the Bitwarden web app to keep using the Premium features you love, or continue on the Free plan.";
+/* Button on the Premium trial screen after the trial has ended. Tapping it moves the user to the Free plan. */
+"DowngradeToFree" = "Downgrade to Free";
+/* Button on the Premium trial screen after the trial has ended, where Premium can't be purchased in the app. */
+"ContinueWithFreePlan" = "Continue with Free plan";
+/* Title of the alert shown after the user chooses to stay on the Free plan once their Premium trial has ended. */
+"YoureOnAFreePlanNow" = "You’re on a Free plan now";
+/* Message of the alert shown after the user stays on the Free plan. */
+"NothingWasDeletedYourPremiumDataIsJustPausedDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.";
+/* Second paragraph of the alert shown after the user stays on the Free plan. "Settings" is the Settings tab and "Plan" is a row in it, both as named elsewhere in the app. */
+"ToUpgradeGoToSettingsAndSelectPlan" = "To upgrade, go to Settings and select Plan.";
+/* Message of the alert shown after the user stays on the Free plan, where Premium can't be purchased in the app. */
+"NothingWasDeletedUpgradeInTheBitwardenWebAppDescriptionLong" = "Nothing was deleted. Your Premium data is just paused. Upgrade anytime in the Bitwarden web app to pick up where you left off.";
+/* Label for a login URI row that pairs the login with an app on the Bitwarden desktop app, shown above the app's name. */
+"DesktopApp" = "Desktop-App";
+/* Shown in place of the app name for a login URI that looks like a desktop app pairing but can't be read. */
+"InvalidAppPairing" = "Ungültige App-Kopplung";
+/* Footer below a login's autofill options when the login is paired with a desktop app. The argument is a URL for the "Learn more" link. Keep the markdown link syntax. */
+"DesktopAppAutofillCanOnlyBeUsedDescriptionLong" = "Auto-Ausfüllen am Desktop kann nur in der Bitwarden-Desktop-App genutzt werden. [Mehr erfahren](%1$@)";
+/* Accessibility label for the button that removes a desktop app pairing from a login. The argument is the app's name. */
+"RemoveDesktopAppX" = "Desktop-App %1$@ entfernen";
+/* Shown below "Invalid app pairing" for a login URI that looks like a desktop app pairing but can't be read. */
+"ThisPairingCantBeReadDescriptionLong" = "Diese Kopplung kann nicht gelesen werden. Lösche sie und koppel die App anschließend erneut über die Bitwarden-Desktop-App.";

@@ -1,4 +1,5 @@
 import BitwardenKit
+import Foundation
 import TestHelpers
 
 public class MockFlightRecorderStateService: FlightRecorderStateService {
@@ -6,6 +7,10 @@ public class MockFlightRecorderStateService: FlightRecorderStateService {
     public var flightRecorderData: FlightRecorderData?
 
     public init() {}
+
+    public func getActiveAccountCreationDate() async -> Date? {
+        nil
+    }
 
     public func getActiveAccountId() async throws -> String {
         try activeAccountIdResult.get()

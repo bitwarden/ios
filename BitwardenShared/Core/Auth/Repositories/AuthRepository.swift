@@ -472,6 +472,9 @@ class DefaultAuthRepository {
     /// The service used by the application to manage the environment settings.
     private let environmentService: EnvironmentService
 
+    /// The service used by the application to manage environment URL state.
+    private let environmentStateService: EnvironmentStateService
+
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
@@ -508,6 +511,9 @@ class DefaultAuthRepository {
     /// The service used by the application to manage trust device information.
     private let trustDeviceService: TrustDeviceService
 
+    /// The service used to keep biometric and never-lock unlock keys in sync after unlock.
+    private let unlockKeyMaintenanceService: UnlockKeyMaintenanceService
+
     /// The service used by the application to manage user session state.
     private let userSessionStateService: UserSessionStateService
 
@@ -529,6 +535,7 @@ class DefaultAuthRepository {
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - configService: The service to get server-specified configuration.
     ///   - environmentService: The service used by the application to manage the environment settings.
+    ///   - environmentStateService: The service used by the application to manage environment URL state.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - fillAssistRepository: The repository used to manage cached Fill Assist targeting rules.
     ///   - flightRecorder: The service used by the application for recording temporary debug logs.
@@ -542,6 +549,8 @@ class DefaultAuthRepository {
     ///   - stateService: The service used by the application to manage account state.
     ///   - syncService: The service used by the application to handle syncing vault data with the API.
     ///   - trustDeviceService: The service used by the application to manage trust device information.
+    ///   - unlockKeyMaintenanceService: The service used to keep biometric and never-lock unlock keys in
+    ///     sync after unlock.
     ///   - userSessionStateService: The service used by the application to manage user session state.
     ///   - vaultTimeoutService: The service used by the application to manage vault access.
     ///
@@ -556,6 +565,7 @@ class DefaultAuthRepository {
         clientService: ClientService,
         configService: ConfigService,
         environmentService: EnvironmentService,
+        environmentStateService: EnvironmentStateService,
         errorReporter: ErrorReporter,
         fillAssistRepository: FillAssistRepository,
         flightRecorder: FlightRecorder,
@@ -568,6 +578,7 @@ class DefaultAuthRepository {
         stateService: StateService,
         syncService: SyncService,
         trustDeviceService: TrustDeviceService,
+        unlockKeyMaintenanceService: UnlockKeyMaintenanceService,
         userSessionStateService: UserSessionStateService,
         vaultTimeoutService: VaultTimeoutService,
     ) {
@@ -581,6 +592,7 @@ class DefaultAuthRepository {
         self.clientService = clientService
         self.configService = configService
         self.environmentService = environmentService
+        self.environmentStateService = environmentStateService
         self.errorReporter = errorReporter
         self.fillAssistRepository = fillAssistRepository
         self.flightRecorder = flightRecorder
@@ -593,6 +605,7 @@ class DefaultAuthRepository {
         self.stateService = stateService
         self.syncService = syncService
         self.trustDeviceService = trustDeviceService
+        self.unlockKeyMaintenanceService = unlockKeyMaintenanceService
         self.userSessionStateService = userSessionStateService
         self.vaultTimeoutService = vaultTimeoutService
     }
@@ -737,12 +750,7 @@ extension DefaultAuthRepository: AuthRepository {
     }
 
     func clearPins() async throws {
-        guard await configService.getFeatureFlag(.sdkManagedPinUnlock) else {
-            try await stateService.clearPins()
-            return
-        }
-
-        try await clientService.userCryptoManagement().pinSettings().unsetPin()
+        try await clearPins(userId: nil)
     }
 
     func deleteAccount(otp: String?, passwordText: String?) async throws {
@@ -777,7 +785,7 @@ extension DefaultAuthRepository: AuthRepository {
                 errorReporter.log(error: error)
             }
 
-            if let baseURL = try? await stateService.getEnvironmentURLs(userId: userId)?.base,
+            if let baseURL = try? await environmentStateService.getEnvironmentURLs(userId: userId)?.base,
                baseURL == environmentService.baseURL {
                 return userId
             }
@@ -880,8 +888,8 @@ extension DefaultAuthRepository: AuthRepository {
         try await clientCertificateService.removeCertificate(userId: userId)
         try await fillAssistRepository.clearRules(userId: userId)
 
-        if await policyService.policyAppliesToUser(.removeUnlockWithPin) {
-            try await clearPins()
+        if await policyService.policyAppliesToUser(.removeUnlockWithPin, userId: userId) {
+            try await clearPins(userId: userId)
         }
 
         // Remove the user's SDK client after anything that may use it, so it isn't recreated.
@@ -988,11 +996,18 @@ extension DefaultAuthRepository: AuthRepository {
         }
 
         let requestModel = SetPasswordRequestModel(
-            kdfConfig: kdf,
-            key: requestUserKey,
             keys: requestKeys,
-            masterPasswordHash: requestPasswordHash,
+            masterPasswordAuthentication: MasterPasswordAuthenticationDataRequestModel(
+                kdf: kdf,
+                masterPasswordAuthenticationHash: requestPasswordHash,
+                salt: email,
+            ),
             masterPasswordHint: masterPasswordHint,
+            masterPasswordUnlock: MasterPasswordUnlockDataRequestModel(
+                kdf: kdf,
+                masterKeyWrappedUserKey: requestUserKey,
+                salt: email,
+            ),
             orgIdentifier: organizationIdentifier,
         )
 
@@ -1077,7 +1092,7 @@ extension DefaultAuthRepository: AuthRepository {
         try await unlockVault(
             method: .authRequest(
                 requestPrivateKey: privateKey,
-                method: .userKey(protectedUserKey: key),
+                protectedUserKey: key,
             ),
         )
 
@@ -1086,8 +1101,16 @@ extension DefaultAuthRepository: AuthRepository {
     }
 
     func unlockVaultWithBiometrics() async throws {
-        let decryptedUserKey = try await biometricsRepository.getUserAuthKey()
+        let context = LAContext()
+        let decryptedUserKey = try await biometricsRepository.getUserAuthKey(context: context)
         try await unlockVault(method: .decryptedKey(decryptedUserKey: decryptedUserKey))
+
+        // Reuse the key and context already used to unlock, so refreshing a stale biometric key
+        // (e.g. after a no-logout key rotation) costs no additional Face/Touch ID prompt.
+        await unlockKeyMaintenanceService.refreshBiometricUnlockKeyIfStale(
+            storedKey: decryptedUserKey,
+            context: context,
+        )
     }
 
     func unlockVaultWithDeviceKey() async throws {
@@ -1154,6 +1177,16 @@ extension DefaultAuthRepository: AuthRepository {
         )
         try await stateService.setMasterPasswordHash(hashedPassword)
         await updateKdfToMinimumsIfNeeded(password: password)
+
+        do {
+            try await authService.checkMasterPasswordPolicyAfterUnlock(
+                email: account.profile.email,
+                masterPassword: password,
+            )
+        } catch {
+            // Don't let a policy-check failure block an unlock that already succeeded.
+            errorReporter.log(error: error)
+        }
     }
 
     func unlockVaultWithPIN(pin: String) async throws {
@@ -1226,6 +1259,20 @@ extension DefaultAuthRepository: AuthRepository {
     }
 
     // MARK: Private
+
+    /// Clears the pins stored on device and in memory for a user.
+    ///
+    /// - Parameter userId: The user ID of the user whose pins should be cleared. Defaults to the
+    ///     active user if `nil`.
+    ///
+    private func clearPins(userId: String?) async throws {
+        guard await configService.getFeatureFlag(.sdkManagedPinUnlock) else {
+            try await stateService.clearPins(userId: userId)
+            return
+        }
+
+        try await clientService.userCryptoManagement(for: userId).pinSettings().unsetPin()
+    }
 
     /// A helper function to convert state service `Account`s to `ProfileSwitcherItem`s.
     ///
@@ -1316,7 +1363,13 @@ extension DefaultAuthRepository: AuthRepository {
         } catch {
             errorReporter.log(error: error)
         }
-        await configureBiometricUnlockIfNeeded()
+        await unlockKeyMaintenanceService.configureBiometricUnlockIfNeeded()
+        // The biometric key is only refreshed contextually, in `unlockVaultWithBiometrics`,
+        // reusing the key/context from that read so there's no extra Face/Touch ID prompt. Other
+        // unlock methods skip it here to avoid a surprise biometrics prompt; the biometric key
+        // catches up the next time the user actually unlocks with biometrics. The never-lock key
+        // isn't biometric-protected, so it's always safe to refresh here regardless of method.
+        await unlockKeyMaintenanceService.refreshNeverLockKeyIfStale()
     }
 
     /// Updates the user's KDF settings to the minimums.
@@ -1352,22 +1405,33 @@ extension DefaultAuthRepository: AuthRepository {
             purpose: .serverAuthorization,
         )
 
+        let authenticationData = MasterPasswordAuthenticationDataRequestModel(
+            kdf: masterPasswordUnlock.kdf,
+            masterPasswordAuthenticationHash: updatePasswordResponse.passwordHash,
+            salt: masterPasswordUnlock.salt,
+        )
+        let unlockData = MasterPasswordUnlockDataRequestModel(
+            kdf: masterPasswordUnlock.kdf,
+            masterKeyWrappedUserKey: updatePasswordResponse.newKey,
+            salt: masterPasswordUnlock.salt,
+        )
+
         switch reason {
         case .adminForcePasswordReset:
             try await accountAPIService.updateTempPassword(
                 UpdateTempPasswordRequestModel(
-                    key: updatePasswordResponse.newKey,
+                    authenticationData: authenticationData,
                     masterPasswordHint: passwordHint,
-                    newMasterPasswordHash: updatePasswordResponse.passwordHash,
+                    unlockData: unlockData,
                 ),
             )
         case .weakMasterPasswordOnLogin:
             try await accountAPIService.updatePassword(
                 UpdatePasswordRequestModel(
-                    key: updatePasswordResponse.newKey,
+                    authenticationData: authenticationData,
                     masterPasswordHash: masterPasswordHash,
                     masterPasswordHint: passwordHint,
-                    newMasterPasswordHash: updatePasswordResponse.passwordHash,
+                    unlockData: unlockData,
                 ),
             )
         }
@@ -1392,23 +1456,6 @@ extension DefaultAuthRepository: AuthRepository {
     private func userIdOrActive(_ maybeId: String?) async throws -> String {
         if let maybeId { return maybeId }
         return try await stateService.getActiveAccountId()
-    }
-
-    /// Restores the biometric unlock keychain entry after a vault unlock when the
-    /// biometric preference is enabled. The preference survives logout but the keychain entry
-    /// is cleared; this rewrites the key so biometric unlock works without re-enabling in settings.
-    ///
-    private func configureBiometricUnlockIfNeeded() async {
-        do {
-            guard try await biometricsRepository.getBiometricUnlockStatus().isEnabled else { return }
-            guard await !biometricsRepository.hasBiometricUnlockKey() else { return }
-            let authKey = try await clientService.crypto().getUserEncryptionKey()
-            try await biometricsRepository.restoreBiometricUnlockKey(authKey: authKey)
-        } catch BiometricsServiceError.biometryLocked {
-            // Lockout is a transient state; do nothing and let the user retry later.
-        } catch {
-            errorReporter.log(error: error)
-        }
     }
 
     /// Configures PIN unlock if the user requires master password or biometrics after an app restart.

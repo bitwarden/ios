@@ -160,12 +160,7 @@ class AddEditSendItemViewTests: BitwardenTestCase {
     /// Tapping the save button performs the `.savePressed` effect.
     @MainActor
     func test_saveButton_tap() async throws {
-        guard #unavailable(iOS 26) else {
-            // TODO: PM-26079 Remove when toolbar AsyncButton is used.
-            throw XCTSkip("Remove this when the toolbar save button gets updated to use AsyncButton.")
-        }
-
-        let button = try subject.inspect().find(asyncButton: Localizations.save)
+        let button = try subject.inspect().findSaveToolbarButton()
         try await button.tap()
         XCTAssertEqual(processor.effects.last, .savePressed)
     }
@@ -236,6 +231,28 @@ class AddEditSendItemViewTests: BitwardenTestCase {
         XCTAssertEqual(processor.dispatchedActions.last, .passwordChanged("password123"))
     }
 
+    /// The password textfield is disabled and shows a masked placeholder when editing a Send that
+    /// already has a password.
+    @MainActor
+    func test_passwordTextField_disabled_existingPassword() throws {
+        processor.state.accessType = .anyoneWithPassword
+        var textField = try subject.inspect().find(bitwardenTextField: Localizations.password)
+        XCTAssertFalse(textField.isDisabled())
+        XCTAssertNoThrow(try subject.inspect().find(buttonWithAccessibilityLabel: Localizations.generatePassword))
+
+        processor.state.mode = .edit
+        processor.state.originalSendView = .fixture(hasPassword: true)
+        textField = try subject.inspect().find(bitwardenTextField: Localizations.password)
+        XCTAssertTrue(textField.isDisabled())
+        XCTAssertEqual(
+            try textField.inputBinding().wrappedValue,
+            String(repeating: "•", count: Constants.hiddenPasswordLength),
+        )
+        XCTAssertThrowsError(
+            try subject.inspect().find(buttonWithAccessibilityLabel: Localizations.generatePassword),
+        )
+    }
+
     /// Tapping the generate password button sends the `.generatePasswordPressed` action.
     @MainActor
     func test_generatePasswordButton_tap() throws {
@@ -267,6 +284,16 @@ class AddEditSendItemViewTests: BitwardenTestCase {
         XCTAssertThrowsError(
             try subject.inspect().find(asyncButtonWithAccessibilityLabel: Localizations.copyPassword),
         )
+    }
+
+    /// The Specific people option in the Who can view menu shows "Included in your trial" while the
+    /// user's reverse Premium trial is running, and not otherwise.
+    @MainActor
+    func test_whoCanView_specificPeopleOptionSubtitle() throws {
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        XCTAssertNoThrow(try subject.inspect().find(text: Localizations.includedInYourTrial))
     }
 
     /// Tapping the add email button sends the `.addRecipientEmail` action.

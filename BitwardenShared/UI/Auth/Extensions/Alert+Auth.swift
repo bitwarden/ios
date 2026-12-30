@@ -393,7 +393,7 @@ extension Alert {
         Alert(
             title: Localizations.enterPIN,
             message: settingUp
-                ? Localizations.yourPINMustBeAtLeastXCharactersDescriptionLong(Constants.minimumPinLength)
+                ? Localizations.yourPINMustBeAtLeastXDigitsDescriptionLong(Constants.minimumPinLength)
                 : Localizations.verifyPIN,
             alertActions: [
                 AlertAction(
@@ -405,7 +405,12 @@ extension Alert {
                     },
                     shouldEnableAction: { textFields in
                         guard let pin = textFields.first(where: { $0.id == "pin" })?.text else { return false }
-                        return pin.count >= Constants.minimumPinLength
+                        guard pin.count >= Constants.minimumPinLength else { return false }
+                        // Only new PINs must be numeric (ASCII 0-9); existing alphanumeric PINs can still be verified.
+                        guard settingUp else { return true }
+                        return pin.allSatisfy { character in
+                            character.isASCII && character.isNumber
+                        }
                     },
                 ),
                 AlertAction(title: Localizations.cancel, style: .cancel, handler: { _, _ in

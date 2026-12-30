@@ -3,6 +3,7 @@ import CoreData
 import XCTest
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 class PolicyDataStoreTests: BitwardenTestCase {
     // MARK: Properties
@@ -60,10 +61,42 @@ class PolicyDataStoreTests: BitwardenTestCase {
         try await insertPolicies(policies, userId: "1")
 
         let fetchedPolicies = try await subject.fetchAllPolicies(userId: "1")
-        XCTAssertEqual(fetchedPolicies, policies.map(Policy.init))
+        try XCTAssertEqual(fetchedPolicies, policies.map(Policy.init(responseModel:)))
 
         let emptyPolicies = try await subject.fetchAllPolicies(userId: "-1")
         XCTAssertEqual(emptyPolicies, [])
+    }
+
+    /// `fetchAllPolicies(userId:)` throws `DataMappingError.invalidData` for a persisted policy
+    /// whose model can't be decoded, rather than skipping it like a policy with an unknown type.
+    func test_fetchAllPolicies_invalidModelThrows() async throws {
+        try await insertPolicies(policies, userId: "1")
+        try await subject.backgroundContext.performAndSave {
+            let policyData = PolicyData(context: self.subject.backgroundContext)
+            policyData.id = "3"
+            policyData.userId = "1"
+            // A persisted policy that is missing its type fails decoding.
+            policyData.modelData = Data(#"{"enabled": true, "id": "3", "organizationId": "org-1"}"#.utf8)
+        }
+
+        await assertAsyncThrows(error: DataMappingError.invalidData) {
+            _ = try await subject.fetchAllPolicies(userId: "1")
+        }
+    }
+
+    /// `fetchAllPolicies(userId:)` resolves a policy that was persisted with a raw type the app
+    /// didn't recognize at the time, once the app recognizes that raw value.
+    func test_fetchAllPolicies_previouslyUnknownTypeResolves() async throws {
+        // Simulate a policy stored by an older app version that didn't recognize raw type 6.
+        var storedPolicy = PolicyResponseModel.fixture(id: "3", organizationId: "org-1")
+        storedPolicy.$type = .unknown(PolicyType.disableSend.rawValue)
+        try await insertPolicies([storedPolicy], userId: "1")
+
+        let fetchedPolicies = try await subject.fetchAllPolicies(userId: "1")
+        XCTAssertEqual(fetchedPolicies.map(\.type), [.disableSend])
+
+        let persistedData = try subject.backgroundContext.fetch(PolicyData.fetchByUserIdRequest(userId: "1"))
+        XCTAssertEqual(persistedData.first?.model?.type, .disableSend)
     }
 
     /// `replacePolicies(_:userId:)` replaces the list of policies for the user.
@@ -71,37 +104,39 @@ class PolicyDataStoreTests: BitwardenTestCase {
         try await subject.replacePolicies(policies, userId: "1")
 
         let fetchedPolicies = try await subject.fetchAllPolicies(userId: "1")
-        XCTAssertEqual(fetchedPolicies, policies.map(Policy.init))
+        try XCTAssertEqual(fetchedPolicies, policies.map(Policy.init(responseModel:)))
     }
 
-    /// `deleteAllPoliciesNew(userId:)` removes all accepted-state policies for the user.
-    func test_deleteAllPoliciesNew() async throws {
-        try await insertPoliciesNew(policies, userId: "1")
-        try await insertPoliciesNew(policies, userId: "2")
+    /// `replacePolicies(_:userId:)` persists the policies in the `PolicyNewData` entity, which was
+    /// retained when the legacy `PolicyData` entity was removed.
+    func test_replacePolicies_persistsInPolicyNewDataEntity() async throws {
+        try await subject.replacePolicies(policies, userId: "1")
 
-        try await subject.deleteAllPoliciesNew(userId: "1")
-
-        try XCTAssertTrue(fetchPoliciesNew(userId: "1").isEmpty)
-        try XCTAssertEqual(fetchPoliciesNew(userId: "2").count, 2)
+        let fetchRequest = NSFetchRequest<PolicyData>(entityName: "PolicyNewData")
+        let count = try subject.backgroundContext.count(for: fetchRequest)
+        XCTAssertEqual(count, 2)
     }
 
-    /// `fetchAllPoliciesNew(userId:)` fetches all accepted-state policies for a user.
-    func test_fetchAllPoliciesNew() async throws {
-        try await insertPoliciesNew(policies, userId: "1")
+    /// `replacePolicies(_:userId:)` persists a policy with an unrecognized type with its original
+    /// raw value, and `fetchAllPolicies(userId:)` silently excludes it without throwing.
+    func test_replacePolicies_unknownType() async throws {
+        var unknownPolicy = PolicyResponseModel.fixture(id: "3", organizationId: "org-1")
+        unknownPolicy.$type = .unknown(99)
+        try await subject.replacePolicies(policies + [unknownPolicy], userId: "1")
 
-        let fetchedPolicies = try await subject.fetchAllPoliciesNew(userId: "1")
-        XCTAssertEqual(fetchedPolicies, policies.map(Policy.init))
+        let fetchRequest = PolicyData.fetchByUserIdRequest(userId: "1")
+        fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \PolicyData.id, ascending: true)]
+        let persistedData = try subject.backgroundContext.fetch(fetchRequest)
+        XCTAssertEqual(persistedData.count, 3)
+        let unknownPolicyData = try XCTUnwrap(persistedData.last)
+        XCTAssertEqual(unknownPolicyData.model?.$type, .unknown(99))
+        let modelJSON = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: XCTUnwrap(unknownPolicyData.modelData)) as? [String: Any],
+        )
+        XCTAssertEqual(modelJSON["type"] as? Int, 99)
 
-        let emptyPolicies = try await subject.fetchAllPoliciesNew(userId: "-1")
-        XCTAssertEqual(emptyPolicies, [])
-    }
-
-    /// `replacePoliciesNew(_:userId:)` replaces the list of accepted-state policies for the user.
-    func test_replacePoliciesNew() async throws {
-        try await subject.replacePoliciesNew(policies, userId: "1")
-
-        let fetchedPolicies = try await subject.fetchAllPoliciesNew(userId: "1")
-        XCTAssertEqual(fetchedPolicies, policies.map(Policy.init))
+        let fetchedPolicies = try await subject.fetchAllPolicies(userId: "1")
+        XCTAssertEqual(fetchedPolicies.map(\.id), ["1", "2"])
     }
 
     // MARK: Test Helpers
@@ -110,7 +145,7 @@ class PolicyDataStoreTests: BitwardenTestCase {
     private func fetchPolicies(userId: String) throws -> [Policy] {
         let fetchRequest = PolicyData.fetchByUserIdRequest(userId: userId)
         fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \PolicyData.id, ascending: true)]
-        return try subject.backgroundContext.fetch(fetchRequest).compactMap(Policy.init)
+        return try subject.backgroundContext.fetch(fetchRequest).map(Policy.init(policyData:))
     }
 
     /// A test helper for inserting a list of policies for a user.
@@ -118,27 +153,6 @@ class PolicyDataStoreTests: BitwardenTestCase {
         try await subject.backgroundContext.performAndSave {
             for policy in policies {
                 _ = PolicyData(context: self.subject.backgroundContext, userId: userId, policy: policy)
-            }
-        }
-    }
-
-    /// A test helper to fetch all accepted-state policies for a user.
-    private func fetchPoliciesNew(userId: String) throws -> [Policy] {
-        let fetchRequest = PolicyData.fetchPoliciesNewByUserIdRequest(userId: userId)
-        fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \PolicyData.id, ascending: true)]
-        return try subject.backgroundContext.fetch(fetchRequest).compactMap(Policy.init)
-    }
-
-    /// A test helper for inserting a list of accepted-state policies for a user.
-    private func insertPoliciesNew(_ policies: [PolicyResponseModel], userId: String) async throws {
-        try await subject.backgroundContext.performAndSave {
-            for policy in policies {
-                let entityDesc = NSEntityDescription.entity(
-                    forEntityName: PolicyData.policiesNewEntityName,
-                    in: self.subject.backgroundContext,
-                )!
-                let policyData = PolicyData(entity: entityDesc, insertInto: self.subject.backgroundContext)
-                policyData.update(with: policy, userId: userId)
             }
         }
     }

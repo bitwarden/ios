@@ -24,6 +24,10 @@ struct LoginItemState: Equatable {
     /// Whether the auth key is visible.
     var isAuthKeyVisible: Bool = false
 
+    /// Whether the `windows-desktop-autotype-ga` feature flag is enabled, which adds support for the
+    /// login's desktop app URIs. When disabled, desktop app URIs are handled like any other URI.
+    var isAutotypeGAFeatureFlagEnabled: Bool = false
+
     /// A flag indicating if the password field is visible.
     var isPasswordVisible: Bool = false
 
@@ -107,9 +111,29 @@ struct LoginItemState: Equatable {
 }
 
 extension LoginItemState {
-    /// The website host that's passed to the generator to generate a website username.
+    /// The website host that's passed to the generator to generate a website username. Desktop app
+    /// URIs are skipped when the `windows-desktop-autotype-ga` feature flag is enabled.
     var generatorEmailWebsite: String? {
-        uris.first.flatMap { URL(string: $0.uri)?.sanitized.host }
+        uris.first { !(isAutotypeGAFeatureFlagEnabled && $0.isDesktopAppURI) }
+            .flatMap { URL(string: $0.uri)?.sanitized.host }
+    }
+
+    /// Whether any of the login's URIs are displayed as desktop apps.
+    var hasDisplayedDesktopAppURIs: Bool {
+        uris.contains { desktopAppPairing(for: $0) != nil }
+    }
+
+    /// Returns the desktop app pairing to display for one of the login's URIs, or `nil` if the URI
+    /// is displayed like any other URI. Desktop app URIs are only displayed as desktop apps when the
+    /// `windows-desktop-autotype-ga` feature flag is enabled.
+    ///
+    /// - Parameter uriState: One of the login's URIs.
+    /// - Returns: The desktop app pairing to display, or `nil` if the URI isn't displayed as a
+    ///   desktop app.
+    ///
+    func desktopAppPairing(for uriState: UriState) -> UriState.DesktopAppPairing? {
+        guard isAutotypeGAFeatureFlagEnabled else { return nil }
+        return uriState.desktopAppPairing
     }
 }
 

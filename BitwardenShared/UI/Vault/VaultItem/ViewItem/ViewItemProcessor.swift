@@ -63,8 +63,8 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
     /// The delegate that is notified when delete cipher item have occurred.
     private weak var delegate: CipherItemOperationDelegate?
 
-    /// Whether the `vfo1-foundation` feature flag is enabled.
-    private var isVfo1FoundationFeatureFlagEnabled = false
+    /// Whether the `windows-desktop-autotype-ga` feature flag is enabled.
+    private var isAutotypeGAFeatureFlagEnabled = false
 
     /// The ID of the item being viewed.
     private let itemId: String
@@ -228,9 +228,17 @@ final class ViewItemProcessor: StateProcessor<ViewItemState, ViewItemAction, Vie
             guard let passwordHistory = state.passwordHistory else { return }
             coordinator.navigate(to: .passwordHistory(passwordHistory))
         case .premiumSubscriptionRequiredTapped:
-            coordinator.showAlert(.totpPremiumRequired { [weak self] in
-                await self?.navigateToPremiumUpgrade()
-            })
+            Task {
+                let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
+                coordinator.showAlert(
+                    .totpPremiumRequired(
+                        isInAppUpgradeAvailable: isInAppUpgradeAvailable,
+                        action: { [weak self] in
+                            await self?.navigateToPremiumUpgrade()
+                        },
+                    ),
+                )
+            }
         case let .sshKeyItemAction(sshKeyAction):
             handleSSHKeyAction(sshKeyAction)
         case let .toastShown(newValue):
@@ -377,7 +385,7 @@ private extension ViewItemProcessor {
 
     /// Loads the feature flags required for this processor.
     private func loadFeatureFlags() async {
-        isVfo1FoundationFeatureFlagEnabled = await services.configService.getFeatureFlag(.vfo1Foundation)
+        isAutotypeGAFeatureFlagEnabled = await services.configService.getFeatureFlag(.windowsDesktopAutotypeGA)
     }
 
     /// Permanently deletes the item currently stored in `state`.
@@ -690,10 +698,11 @@ private extension ViewItemProcessor {
                 ) else { continue }
 
                 if case var .data(itemState) = newState.loadingState {
+                    itemState.loginState.isAutotypeGAFeatureFlagEnabled = isAutotypeGAFeatureFlagEnabled
                     itemState.loginState.totpState = totpState
                     itemState.allUserCollections = collections
                     itemState.folderName = folder?.name
-                    itemState.isVfo1FoundationFeatureFlagEnabled = isVfo1FoundationFeatureFlagEnabled
+                    itemState.isPremiumTrialActive = await services.billingService.premiumTrialState().isActive
                     itemState.organizationName = organization?.name
                     itemState.ownershipOptions = ownershipOptions
                     itemState.showWebIcons = showWebIcons
@@ -767,9 +776,8 @@ private extension ViewItemProcessor {
 // MARK: - CipherItemOperationDelegate
 
 extension ViewItemProcessor: CipherItemOperationDelegate {
-    func itemAdded(type: CipherType) -> Bool {
-        state.toast = Toast(title: type.savedToastTitle)
-        return true
+    func didFinishAddingItem(id: String, type: CipherType) {
+        coordinator.navigate(to: .viewItem(id: id, toastTitle: type.savedToastTitle), context: delegate)
     }
 
     func itemArchived() {

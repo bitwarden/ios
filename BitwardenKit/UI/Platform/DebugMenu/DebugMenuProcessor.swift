@@ -91,14 +91,24 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
 
     override func perform(_ effect: DebugMenuEffect) async {
         switch effect {
+        case .clearAutofillActionCardDismissal:
+            await services.debugStateService.clearAutofillActionCardDismissal()
+            state.toast = Toast(title: "Autofill banner dismissal reset")
+        case .clearAutofillActionCardOptOut:
+            await services.debugStateService.clearAutofillActionCardOptOut()
+            state.toast = Toast(title: "Autofill reminder reset")
         case .clearFillAssistCache:
             await clearFillAssistCache()
         case .clearMasterPasswordUnlock:
             await clearMasterPasswordUnlock()
         case .clearSsoCookies:
             await clearSsoCookies()
+        case .markAccountSetupOnboardingPending:
+            await markAccountSetupOnboardingPending()
         case .refreshFeatureFlags:
             await refreshFlags()
+        case .resetPremiumTrialNotices:
+            await resetPremiumTrialNotices()
         case let .toggleFeatureFlag(flag, newValue):
             await services.configService.toggleDebugFeatureFlag(
                 name: flag,
@@ -157,6 +167,18 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
         }
     }
 
+    /// Marks account setup onboarding as pending for the active account, so onboarding can be
+    /// re-tested by locking and unlocking (or logging in again) without a fresh install.
+    private func markAccountSetupOnboardingPending() async {
+        do {
+            try await services.debugStateService.markAccountSetupOnboardingPendingForActiveAccount()
+            state.toast = Toast(title: "Account setup onboarding will show again")
+        } catch {
+            services.errorReporter.log(error: error)
+            state.toast = Toast(title: Localizations.somethingWentWrong)
+        }
+    }
+
     /// Fetch the current debug feature flags.
     private func fetchFlags() async {
         state.featureFlags = await services.configService.getDebugFeatureFlags(currentFeatureFlags)
@@ -177,5 +199,16 @@ final class DebugMenuProcessor: StateProcessor<DebugMenuState, DebugMenuAction, 
         // TODO: PM-21029 - Inject & replace UIPasteboard with PasteboardService
         UIPasteboard.general.string = id
         state.toast = Toast(title: Localizations.userIDCopiedToTheClipboard)
+    }
+
+    /// Resets the reverse Premium trial notices the active account has seen on this device.
+    private func resetPremiumTrialNotices() async {
+        do {
+            try await services.debugStateService.resetPremiumTrialNoticesForActiveAccount()
+            state.toast = Toast(title: "Premium trial notices will show again")
+        } catch {
+            services.errorReporter.log(error: error)
+            state.toast = Toast(title: Localizations.somethingWentWrong)
+        }
     }
 }

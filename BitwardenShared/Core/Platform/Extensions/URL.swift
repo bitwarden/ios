@@ -44,4 +44,14 @@ extension URL {
     var isApp: Bool {
         absoluteString.starts(with: Constants.iOSAppProtocol)
     }
+
+    /// The URL to open when the user launches this login URI, or `nil` if it can't be launched.
+    ///
+    /// Only `http` and `https` URIs are launched. A URI without a scheme (e.g. `www.example.com`) is
+    /// launched with `https://` added. URIs with other schemes (e.g. `iosapp://`, `ssh://`, or
+    /// `mailto:`) aren't launched, so a saved URI can't open another app.
+    var launchURL: URL? {
+        let url = sanitized
+        return url.hasHTTPScheme ? url : nil
+    }
 }

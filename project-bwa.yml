@@ -16,7 +16,7 @@ settings:
 packages:
   SwiftProtobuf:
     url: https://github.com/apple/swift-protobuf
-    exactVersion: 1.38.1
+    exactVersion: 1.41.0
 projectReferences:
   BitwardenKit:
     path: BitwardenKit.xcodeproj
@@ -29,6 +29,11 @@ schemes:
     run:
       commandLineArguments:
         "-com.apple.CoreData.ConcurrencyDebug 1": true
+      environmentVariables:
+        # Enable to log the SDK's network requests (including request bodies).
+        - variable: RUST_LOG
+          value: debug,bitwarden_core::client::tracing_middleware=trace
+          isEnabled: false
     test:
       commandLineArguments:
         "-testing": true

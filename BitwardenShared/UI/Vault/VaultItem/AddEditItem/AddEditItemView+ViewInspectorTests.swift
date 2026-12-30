@@ -49,6 +49,20 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .newUriPressed)
     }
 
+    /// The item menu labels Attachments and Archive as included in the trial while the user's
+    /// reverse Premium trial is running.
+    @MainActor
+    func test_includedInYourTrial_itemMenu() throws {
+        processor.state = try XCTUnwrap(CipherItemState(existing: .fixture(id: "1"), hasPremium: true))
+        XCTAssertThrowsError(try subject.inspect().find(text: Localizations.includedInYourTrial))
+
+        processor.state.isPremiumTrialActive = true
+        let labels = try subject.inspect().findAll(ViewType.Text.self) { text in
+            try text.string() == Localizations.includedInYourTrial
+        }
+        XCTAssertEqual(labels.count, 2)
+    }
+
     /// Tapping the cancel button dispatches the `.dismissPressed` action.
     @MainActor
     func test_cancelButton_tap() throws {
@@ -121,6 +135,104 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.effects, [.showLearnNewLoginGuidedTour])
     }
 
+    /// With the windows-desktop-autotype-ga feature flag disabled, desktop app URIs are shown as
+    /// editable website URIs, without the desktop app autofill footer.
+    @MainActor
+    func test_desktopAppURI_flagDisabled() throws {
+        processor.state.loginState.uris = [
+            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
+        ]
+
+        XCTAssertThrowsError(try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow"))
+        XCTAssertThrowsError(try subject.inspect().find(DesktopAppAutofillFooter.self))
+
+        let textField = try subject.inspect().find(bitwardenTextField: Localizations.websiteURI)
+        XCTAssertEqual(try textField.inputBinding().wrappedValue, DesktopAutotypePairingURI.fixtureURI)
+        try textField.inputBinding().wrappedValue = "https://example.com"
+        XCTAssertEqual(processor.dispatchedActions.last, .uriChanged("https://example.com", index: 0))
+    }
+
+    /// A desktop app URI is shown disabled, without a remove button, when the user can only view
+    /// the item.
+    @MainActor
+    func test_desktopAppURI_readOnly() throws {
+        var state = CipherItemState(
+            existing: .loginFixture(
+                edit: false,
+                login: .fixture(uris: [.fixture(uri: DesktopAutotypePairingURI.fixtureURI)]),
+            ),
+            hasPremium: true,
+        )!
+        state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state = state
+        XCTAssertFalse(processor.state.loginState.editView)
+        XCTAssertTrue(processor.state.isReadOnly)
+
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertTrue(row.isDisabled())
+        XCTAssertThrowsError(
+            try subject.inspect().find(
+                buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
+            ),
+        )
+    }
+
+    /// A desktop app URI that isn't a valid pairing is shown as "Invalid app pairing" with a
+    /// message explaining how to fix it, and can be removed.
+    @MainActor
+    func test_desktopAppURI_invalidPairing() throws {
+        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loginState.uris = [
+            UriState(id: "desktop", uri: "desktopapp://autotype?version=2.0.0&data=abc"),
+        ]
+
+        let row = try subject.inspect().find(viewWithAccessibilityIdentifier: "DesktopAppRow")
+        XCTAssertNoThrow(try row.find(text: Localizations.invalidAppPairing))
+        XCTAssertNoThrow(try row.find(text: Localizations.thisPairingCantBeReadDescriptionLong))
+
+        let button = try row.find(
+            buttonWithAccessibilityLabel: Localizations.removeDesktopAppX(Localizations.invalidAppPairing),
+        )
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "desktop"))
+    }
+
+    /// A desktop app URI is shown as a desktop app with a remove button, rather than as an editable
+    /// website with a match detection menu. Tapping the remove button dispatches the
+    /// `.removeUriPressed` action with the URI's ID.
+    @MainActor
+    func test_desktopAppURIRemoveButton_tap() throws {
+        processor.state.loginState.isAutotypeGAFeatureFlagEnabled = true
+        processor.state.loginState.uris = [
+            UriState(id: "website", uri: "https://example.com"),
+            UriState(id: "desktop", uri: DesktopAutotypePairingURI.fixtureURI),
+        ]
+
+        XCTAssertNoThrow(try subject.inspect().find(DesktopAppAutofillFooter.self))
+        let desktopAppRows = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "DesktopAppRow"
+        }
+        XCTAssertEqual(desktopAppRows.count, 1)
+        XCTAssertThrowsError(try desktopAppRows[0].find(ViewType.TextField.self))
+        XCTAssertThrowsError(try desktopAppRows[0].find(viewWithAccessibilityIdentifier: "LoginUriOptionsButton"))
+
+        // Only the website URI is shown as an editable field with a match detection menu.
+        let uriFields = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "LoginUriEntry"
+        }
+        XCTAssertEqual(uriFields.count, 1)
+        let optionsButtons = try subject.inspect().findAll { view in
+            try view.accessibilityIdentifier() == "LoginUriOptionsButton"
+        }
+        XCTAssertEqual(optionsButtons.count, 1)
+
+        let button = try desktopAppRows[0].find(
+            buttonWithAccessibilityLabel: Localizations.removeDesktopAppX("Microsoft Teams"),
+        )
+        try button.tap()
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "desktop"))
+    }
+
     /// Tapping the dismiss button dispatches the `.dismissPressed` action.
     @MainActor
     func test_dismissButton_tap() throws {
@@ -150,17 +262,6 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Updating the folder text field dispatches the `.folderChanged()` action.
     @MainActor
     func test_folderTextField_updateValue() throws {
-        let folder = FolderView.fixture(name: "Folder")
-        let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.folder)
-        try menuField.select(newValue: DefaultableType<FolderView>.custom(folder))
-        XCTAssertEqual(processor.dispatchedActions.last, .folderChanged(.custom(folder)))
-    }
-
-    /// Updating the folder text field dispatches the `.folderChanged()` action when the
-    /// `vfo1-foundation` feature flag is enabled.
-    @MainActor
-    func test_folderTextField_updateValue_vfo1FoundationEnabled() throws {
-        processor.state.isVfo1FoundationFeatureFlagEnabled = true
         let folder = FolderView.fixture(name: "Folder")
         let menuField = try subject.inspect().find(bitwardenMenuField: Localizations.myFolder)
         try menuField.select(newValue: DefaultableType<FolderView>.custom(folder))
@@ -200,15 +301,14 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
         XCTAssertEqual(processor.dispatchedActions.last, .masterPasswordRePromptChanged(true))
     }
 
-    /// The master password re-prompt info button is independently reachable by VoiceOver and is
-    /// announced as an external link.
+    /// The master password re-prompt info button's image has an accessibility label, which names
+    /// the custom accessibility action exposed on the toggle.
     @MainActor
     func test_masterPasswordRePromptToggle_infoButton_accessibility() throws {
         processor.state.isAdditionalOptionsExpanded = true
-        let button = try subject.inspect().find(
-            buttonWithAccessibilityLabel: Localizations.masterPasswordRePromptHelp,
-        )
-        try XCTAssertEqual(button.accessibilityHint().string(), Localizations.externalLink)
+        XCTAssertNoThrow(try subject.inspect().find(ViewType.Image.self) { image in
+            try image.accessibilityLabel().string() == Localizations.masterPasswordRePromptHelp
+        })
     }
 
     /// Updating the name text field dispatches the `.nameChanged()` action.
@@ -294,12 +394,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Tapping the save button performs the `.savePressed` effect when adding a new cipher.
     @MainActor
     func test_saveButton_tapAdd() async throws {
-        guard #unavailable(iOS 26) else {
-            // TODO: PM-26079 Remove when toolbar AsyncButton is used.
-            throw XCTSkip("Remove this when the toolbar save button gets updated to use AsyncButton.")
-        }
-
-        let button = try subject.inspect().find(asyncButton: Localizations.save)
+        let button = try subject.inspect().findSaveToolbarButton()
         try await button.tap()
 
         XCTAssertEqual(processor.effects.last, .savePressed)
@@ -308,13 +403,8 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// Tapping the save button performs the `.savePressed` effect when editing an existing cipher.
     @MainActor
     func test_saveButton_tapEdit() async throws {
-        guard #unavailable(iOS 26) else {
-            // TODO: PM-26079 Remove when toolbar AsyncButton is used.
-            throw XCTSkip("Remove this when the toolbar save button gets updated to use AsyncButton.")
-        }
-
         processor.state = CipherItemState(existing: .fixture(), hasPremium: false)!
-        let button = try subject.inspect().find(asyncButton: Localizations.save)
+        let button = try subject.inspect().findSaveToolbarButton()
         try await button.tap()
 
         XCTAssertEqual(processor.effects.last, .savePressed)
@@ -369,7 +459,7 @@ class AddEditItemViewTests: BitwardenTestCase { // swiftlint:disable:this type_b
 
         let button = try subject.inspect().find(button: Localizations.remove)
         try button.tap()
-        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(index: 0))
+        XCTAssertEqual(processor.dispatchedActions.last, .removeUriPressed(id: "id"))
     }
 
     /// Updating the uri text field dispatches the `.uriChanged()` action.

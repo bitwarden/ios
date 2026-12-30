@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import Combine
 import Foundation
@@ -13,7 +14,10 @@ protocol CipherService {
     ///   - cipher: The cipher to add.
     ///   - encryptedByKeyId: The hex-encoded ID of the key used to encrypt the `cipher`.
     ///   - encryptedFor: The user ID who encrypted the `cipher`.
-    func addCipherWithServer(_ cipher: Cipher, encryptedByKeyId: String?, encryptedFor: String) async throws
+    /// - Returns: The cipher as persisted to local storage, including the id assigned by the backend.
+    ///
+    @discardableResult
+    func addCipherWithServer(_ cipher: Cipher, encryptedByKeyId: String?, encryptedFor: String) async throws -> Cipher
 
     /// Archives a cipher for the current user both in the backend and in local storage.
     ///
@@ -58,6 +62,14 @@ protocol CipherService {
     /// - Parameter id: The id of cipher item to be deleted.
     ///
     func deleteCipherWithLocalStorage(id: String) async throws
+
+    /// Deletes a cipher for a specific user in local storage.
+    ///
+    /// - Parameters:
+    ///   - id: The id of cipher item to be deleted.
+    ///   - userId: The id of the user whose cipher should be deleted.
+    ///
+    func deleteCipherWithLocalStorage(id: String, userId: String) async throws
 
     /// Download the data of an attachment.
     ///
@@ -193,6 +205,9 @@ class DefaultCipherService: CipherService {
     /// The data store for managing the persisted ciphers for the user.
     private let cipherDataStore: CipherDataStore
 
+    /// The service used by the application to report non-fatal errors.
+    private let errorReporter: ErrorReporter
+
     /// The service used to make file related API requests.
     private let fileAPIService: FileAPIService
 
@@ -206,24 +221,32 @@ class DefaultCipherService: CipherService {
     /// - Parameters:
     ///   - cipherAPIService: The service used to make cipher related API requests.
     ///   - cipherDataStore: The data store for managing the persisted ciphers for the user.
+    ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - fileAPIService: The service used to make file related API requests.
     ///   - stateService: The service used by the application to manage account state.
     ///
     init(
         cipherAPIService: CipherAPIService,
         cipherDataStore: CipherDataStore,
+        errorReporter: ErrorReporter,
         fileAPIService: FileAPIService,
         stateService: StateService,
     ) {
         self.cipherAPIService = cipherAPIService
         self.cipherDataStore = cipherDataStore
+        self.errorReporter = errorReporter
         self.fileAPIService = fileAPIService
         self.stateService = stateService
     }
 }
 
 extension DefaultCipherService {
-    func addCipherWithServer(_ cipher: Cipher, encryptedByKeyId: String?, encryptedFor: String) async throws {
+    @discardableResult
+    func addCipherWithServer(
+        _ cipher: Cipher,
+        encryptedByKeyId: String?,
+        encryptedFor: String,
+    ) async throws -> Cipher {
         let userId = try await stateService.getActiveAccountId()
 
         // Add the cipher in the backend.
@@ -241,7 +264,9 @@ extension DefaultCipherService {
         response.collectionIds = cipher.collectionIds
 
         // Add the cipher in local storage.
-        try await cipherDataStore.upsertCipher(Cipher(responseModel: response), userId: userId)
+        let addedCipher = try Cipher(responseModel: response)
+        try await cipherDataStore.upsertCipher(addedCipher, userId: userId)
+        return addedCipher
     }
 
     func archiveCipherWithServer(id: String, _ cipher: Cipher) async throws {
@@ -280,7 +305,7 @@ extension DefaultCipherService {
             let originalCipher = ciphersById[cipherResponse.id]
 
             // The API doesn't return all fields, so preserve them from the original cipher.
-            let updatedCipher = Cipher(
+            let updatedCipher = try Cipher(
                 cipherMiniResponseModel: cipherResponse,
                 collectionIds: collectionIds,
                 originalCipher: originalCipher,
@@ -330,6 +355,10 @@ extension DefaultCipherService {
 
     func deleteCipherWithLocalStorage(id: String) async throws {
         let userId = try await stateService.getActiveAccountId()
+        try await deleteCipherWithLocalStorage(id: id, userId: userId)
+    }
+
+    func deleteCipherWithLocalStorage(id: String, userId: String) async throws {
         try await cipherDataStore.deleteCipher(id: id, userId: userId)
     }
 
@@ -359,12 +388,16 @@ extension DefaultCipherService {
     func syncCipherWithServer(withId id: String) async throws {
         let userId = try await stateService.getActiveAccountId()
         let response = try await cipherAPIService.getCipher(withId: id)
-        let cipher = Cipher(responseModel: response)
-        try await cipherDataStore.upsertCipher(cipher, userId: userId)
+        try await cipherDataStore.upsertCipher(Cipher(responseModel: response), userId: userId)
     }
 
     func replaceCiphers(_ ciphers: [CipherDetailsResponseModel], userId: String) async throws {
-        try await cipherDataStore.replaceCiphers(ciphers.map(Cipher.init), userId: userId)
+        // Ciphers that this version of the app can't use are skipped and reported, rather than
+        // failing the sync.
+        try await cipherDataStore.replaceCiphers(
+            ciphers.compactMap(reportingErrorsTo: errorReporter, Cipher.init(responseModel:)),
+            userId: userId,
+        )
     }
 
     func restoreCipherWithServer(id: String, _ cipher: Cipher) async throws {
@@ -404,7 +437,7 @@ extension DefaultCipherService {
         response.cipherResponse.collectionIds = cipher.collectionIds
 
         // Update the cipher in local storage.
-        let updatedCipher = Cipher(responseModel: response.cipherResponse)
+        let updatedCipher = try Cipher(responseModel: response.cipherResponse)
         try await cipherDataStore.upsertCipher(updatedCipher, userId: userId)
 
         // Return the updated cipher.

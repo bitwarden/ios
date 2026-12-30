@@ -33,6 +33,9 @@ enum VaultListAction: Equatable {
     /// The user tapped the go to settings button in the flight recorder banner.
     case navigateToFlightRecorderSettings
 
+    /// The user tapped the Premium trial row.
+    case premiumTrialRowTapped
+
     /// A forwarded profile switcher action
     case profileSwitcher(ProfileSwitcherAction)
 
@@ -64,9 +67,6 @@ enum VaultListAction: Equatable {
     ///  - Parameter item: The VaultListItem with an expired code.
     ///
     case totpCodeExpired(_ item: VaultListItem)
-
-    /// The upgrade to Premium button was tapped.
-    case upgradeToPremium
 
     /// The selected vault filter changed.
     case vaultFilterChanged(VaultFilterType)

@@ -26,6 +26,11 @@ schemes:
     run:
       commandLineArguments:
         "-com.apple.CoreData.ConcurrencyDebug 1": true
+      environmentVariables:
+        # Enable to log the SDK's network requests (including request bodies).
+        - variable: RUST_LOG
+          value: debug,bitwarden_core::client::tracing_middleware=trace
+          isEnabled: false
     test:
       commandLineArguments:
         "-testing": true
@@ -500,6 +505,7 @@ targets:
   BitwardenWatchApp:
     type: application
     platform: watchOS
+    deploymentTarget: 9.0
     configFiles:
       Debug: Configs/BitwardenWatchApp-Debug.xcconfig
       Release: Configs/BitwardenWatchApp-Release.xcconfig

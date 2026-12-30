@@ -11,7 +11,7 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     // MARK: Properties
 
     var addCipherCiphers = [CipherView]()
-    var addCipherResult: Result<Void, Error> = .success(())
+    var addCipherResult: Result<CipherView, Error> = .success(.fixture())
 
     var archiveCipher = [CipherView]()
     var archiveCipherResult: Result<Void, Error> = .success(())
@@ -47,6 +47,11 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     var downloadAttachmentAttachment: AttachmentView?
     var downloadAttachmentResult: Result<URL?, Error> = .success(nil)
+
+    var existingLoginPassword: String?
+    var existingLoginResult: CipherView?
+    var existingLoginUri: String?
+    var existingLoginUsername: String?
 
     var fetchCipherId: String?
     var fetchCipherResult: Result<CipherView?, Error> = .success(nil)
@@ -148,9 +153,9 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     // MARK: Methods
 
-    func addCipher(_ cipher: BitwardenSdk.CipherView) async throws {
+    func addCipher(_ cipher: BitwardenSdk.CipherView) async throws -> BitwardenSdk.CipherView {
         addCipherCiphers.append(cipher)
-        try addCipherResult.get()
+        return try addCipherResult.get()
     }
 
     func bulkShareCiphers(
@@ -219,6 +224,13 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     func downloadAttachment(_ attachment: AttachmentView, cipher _: CipherView) async throws -> URL? {
         downloadAttachmentAttachment = attachment
         return try downloadAttachmentResult.get()
+    }
+
+    func existingLogin(matchingUri uri: String, username: String, password: String) async -> CipherView? {
+        existingLoginPassword = password
+        existingLoginUri = uri
+        existingLoginUsername = username
+        return existingLoginResult
     }
 
     func fetchCipher(withId id: String) async throws -> CipherView? {

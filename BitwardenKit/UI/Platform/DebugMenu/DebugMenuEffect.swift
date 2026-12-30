@@ -3,6 +3,12 @@
 /// Effects that can be processed by a `DebugMenuProcessor`.
 ///
 enum DebugMenuEffect: Equatable {
+    /// Clears the stored dismissal of the vault's autofill action card.
+    case clearAutofillActionCardDismissal
+
+    /// Clears the "Don't remind me again" opt-out of the vault's autofill action card.
+    case clearAutofillActionCardOptOut
+
     /// Clears the active account's cached Fill Assist rules and their integrity fingerprint,
     /// the same cleanup that runs automatically on logout.
     case clearFillAssistCache
@@ -14,8 +20,15 @@ enum DebugMenuEffect: Equatable {
     /// Clears the SSO server communication cookie value.
     case clearSsoCookies
 
+    /// Marks account setup onboarding as pending for the active account on this device, so it's
+    /// evaluated again the next time the user unlocks or logs in.
+    case markAccountSetupOnboardingPending
+
     /// Triggers a refresh of feature flags, clearing local settings and re-fetching from the remote source.
     case refreshFeatureFlags
+
+    /// Resets the reverse Premium trial notices the active account has seen on this device.
+    case resetPremiumTrialNotices
 
     /// Toggles a specific feature flag's state.
     ///

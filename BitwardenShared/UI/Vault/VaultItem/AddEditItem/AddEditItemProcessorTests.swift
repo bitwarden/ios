@@ -51,6 +51,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         appExtensionDelegate = MockAppExtensionDelegate()
         billingRepository = MockBillingRepository()
         billingService = MockBillingService()
+        billingService.premiumTrialStateReturnValue = .noTrial
         cameraService = MockCameraService()
         cardTextParser = MockCardTextParser()
         client = MockHTTPClient()
@@ -65,7 +66,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         reviewPromptService = MockReviewPromptService()
         settingsRepository = MockSettingsRepository()
         stateService = MockStateService()
-        totpService = MockTOTPService()
+        totpService = MockTOTPService.withDefaults()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultItemActionHelper = MockVaultItemActionHelper()
         vaultRepository = MockVaultRepository()
@@ -129,6 +130,31 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         totpService = nil
         vaultItemActionHelper = nil
         vaultRepository = nil
+    }
+
+    // MARK: Private
+
+    /// Recreates the subject in the add login configuration, set to navigate to the new item's
+    /// view screen in the same navigation stack when saved.
+    @MainActor
+    private func setUpSubjectNavigatingToViewItemOnSave() {
+        subject = AddEditItemProcessor(
+            appExtensionDelegate: appExtensionDelegate,
+            coordinator: coordinator.asAnyCoordinator(),
+            delegate: delegate,
+            services: ServiceContainer.withMocks(
+                billingService: billingService,
+                errorReporter: errorReporter,
+                eventService: eventService,
+                policyService: policyService,
+                reviewPromptService: reviewPromptService,
+                stateService: stateService,
+                vaultRepository: vaultRepository,
+            ),
+            state: CipherItemState(addItem: .login, hasPremium: true),
+            vaultItemActionHelper: vaultItemActionHelper,
+            navigatesToViewItemOnSave: true,
+        )
     }
 
     // MARK: Tests
@@ -553,7 +579,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     @MainActor
     func test_didCompleteCapture_failure() {
         subject.state.loginState.totpState = .none
-        totpService.getTOTPConfigResult = .failure(TOTPKeyError.invalidKeyFormat)
+        totpService.getTOTPConfigurationThrowableError = TOTPKeyError.invalidKeyFormat
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: "1234")
         var dismissAction: DismissAction?
@@ -583,7 +609,8 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         subject.state.loginState.totpState = .none
         let key = String.standardTotpKey
         let keyConfig = TOTPKeyModel(authenticatorKey: key)
-        totpService.getTOTPConfigResult = .success(keyConfig)
+        totpService.getTOTPConfigurationReturnValue = keyConfig
+        totpService.getTOTPConfigurationThrowableError = nil
         let captureCoordinator = MockCoordinator<AuthenticatorKeyCaptureRoute, AuthenticatorKeyCaptureEvent>()
         subject.didCompleteCapture(captureCoordinator.asAnyCoordinator(), with: key)
         var dismissAction: DismissAction?
@@ -647,6 +674,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -678,6 +706,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -709,12 +738,27 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertTrue(subject.state.cardItemState.cardScannerEnabled)
     }
 
-    /// `perform(_:)` with `.appeared` loads the vfo1-foundation feature flag.
+    /// `perform(_:)` with `.appeared` sets `isPremiumTrialActive` while the user's reverse Premium
+    /// trial is running.
     @MainActor
-    func test_perform_appeared_featureFlags_vfo1Foundation() async {
-        configService.featureFlagsBool[.vfo1Foundation] = true
+    func test_perform_appeared_premiumTrial() async {
         await subject.perform(.appeared)
-        XCTAssertTrue(subject.state.isVfo1FoundationFeatureFlagEnabled)
+        XCTAssertFalse(subject.state.isPremiumTrialActive)
+
+        billingService.premiumTrialStateReturnValue = .active(
+            daysLeft: 30,
+            endDate: Date(year: 2027, month: 1, day: 2),
+        )
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.isPremiumTrialActive)
+    }
+
+    /// `perform(_:)` with `.appeared` loads the windows-desktop-autotype-ga feature flag.
+    @MainActor
+    func test_perform_appeared_featureFlags_windowsDesktopAutotypeGA() async {
+        configService.featureFlagsBool[.windowsDesktopAutotypeGA] = true
+        await subject.perform(.appeared)
+        XCTAssertTrue(subject.state.loginState.isAutotypeGAFeatureFlagEnabled)
     }
 
     /// `perform(_:)` with `.appeared` doesn't show the password autofill alert if it has already been shown.
@@ -815,6 +859,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
                 errorReporter: errorReporter,
@@ -855,6 +900,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 configService: configService,
                 errorReporter: errorReporter,
@@ -946,7 +992,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         await subject.perform(.copyTotpPressed)
         XCTAssertEqual(
             subject.state.loginState.authenticatorKey,
-            pasteboardService.copiedString,
+            pasteboardService.copyReceivedString,
         )
     }
 
@@ -1065,6 +1111,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -1387,32 +1434,11 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         XCTAssertEqual(coordinator.errorAlertsShown as? [EncryptError], [EncryptError()])
     }
 
-    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected,
-    /// when the `vfo1-foundation` feature flag is disabled.
+    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected.
     @MainActor
-    func test_perform_savePressed_noCollection_vfo1FoundationDisabled() async throws {
+    func test_perform_savePressed_noCollection() async throws {
         subject.state.name = "Organization Item"
         subject.state.owner = CipherOwner.organization(id: "123", name: "Organization")
-
-        await subject.perform(.savePressed)
-
-        let alert = try XCTUnwrap(coordinator.alertShown.first)
-        XCTAssertEqual(
-            alert,
-            Alert.defaultAlert(
-                title: Localizations.anErrorHasOccurred,
-                message: Localizations.selectOneCollection,
-            ),
-        )
-    }
-
-    /// `perform(_:)` with `.savePressed` shows an error if an organization but no collections have been selected,
-    /// when the `vfo1-foundation` feature flag is enabled.
-    @MainActor
-    func test_perform_savePressed_noCollection_vfo1FoundationEnabled() async throws {
-        subject.state.name = "Organization Item"
-        subject.state.owner = CipherOwner.organization(id: "123", name: "Organization")
-        subject.state.isVfo1FoundationFeatureFlagEnabled = true
 
         await subject.perform(.savePressed)
 
@@ -1429,6 +1455,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// `perform(_:)` with `.savePressed` succeeds if an organization and collection have been selected.
     @MainActor
     func test_perform_savePressed_organizationAndCollection() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
         subject.state.name = "Organization Item"
         subject.state.owner = CipherOwner.organization(id: "123", name: "Organization")
         subject.state.collectionIds = ["1"]
@@ -1436,7 +1463,14 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         await subject.perform(.savePressed)
 
         XCTAssertNotNil(vaultRepository.addCipherCiphers.first)
-        XCTAssertEqual(coordinator.routes.last, .dismiss())
+        var dismissAction: DismissAction?
+        if case let .dismiss(onDismiss) = coordinator.routes.last {
+            dismissAction = onDismiss
+        }
+        XCTAssertNotNil(dismissAction)
+        dismissAction?.action()
+        XCTAssertEqual(delegate.didFinishAddingItemId, "1")
+        XCTAssertEqual(delegate.didFinishAddingItemType, .login)
     }
 
     /// `perform(_:)` with `.savePressed` displays an alert containing the message returned by the
@@ -1487,7 +1521,8 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
     /// `perform(_:)` with `.savePressed` saves the item.
     @MainActor
-    func test_perform_savePressed_secureNote() async {
+    func test_perform_savePressed_secureNote() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
         subject.state.type = .secureNote
         subject.state.name = "secureNote"
 
@@ -1502,13 +1537,21 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             XCTUnwrap(vaultRepository.addCipherCiphers.first).name,
             "secureNote",
         )
-        XCTAssertEqual(coordinator.routes.last, .dismiss())
+        var dismissAction: DismissAction?
+        if case let .dismiss(onDismiss) = coordinator.routes.last {
+            dismissAction = onDismiss
+        }
+        XCTAssertNotNil(dismissAction)
+        dismissAction?.action()
+        XCTAssertEqual(delegate.didFinishAddingItemId, "1")
+        XCTAssertEqual(delegate.didFinishAddingItemType, .secureNote)
         XCTAssertEqual(reviewPromptService.userActions, [.addedNewItem])
     }
 
     /// `perform(_:)` with `.savePressed` saves the item.
     @MainActor
     func test_perform_savePressed_card() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
         subject.state.name = "vault item"
         subject.state.type = .card
         let expectedCardState = CardItemState(
@@ -1548,13 +1591,21 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                     creationDate: vaultRepository.addCipherCiphers[0].creationDate,
                 ),
         )
-        XCTAssertEqual(coordinator.routes.last, .dismiss())
+        var dismissAction: DismissAction?
+        if case let .dismiss(onDismiss) = coordinator.routes.last {
+            dismissAction = onDismiss
+        }
+        XCTAssertNotNil(dismissAction)
+        dismissAction?.action()
+        XCTAssertEqual(delegate.didFinishAddingItemId, "1")
+        XCTAssertEqual(delegate.didFinishAddingItemType, .card)
         XCTAssertEqual(reviewPromptService.userActions, [.addedNewItem])
     }
 
     /// `perform(_:)` with `.savePressed` saves the item.
     @MainActor
-    func test_perform_savePressed_login() async {
+    func test_perform_savePressed_login() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
         subject.state.name = "vault item"
         await subject.perform(.savePressed)
 
@@ -1576,13 +1627,56 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                     .newCipherView(creationDate: vaultRepository.addCipherCiphers[0].creationDate),
             ],
         )
-        XCTAssertEqual(coordinator.routes.last, .dismiss())
+        var loginDismissAction: DismissAction?
+        if case let .dismiss(onDismiss) = coordinator.routes.last {
+            loginDismissAction = onDismiss
+        }
+        XCTAssertNotNil(loginDismissAction)
+        loginDismissAction?.action()
+        XCTAssertEqual(delegate.didFinishAddingItemId, "1")
+        XCTAssertEqual(delegate.didFinishAddingItemType, .login)
         XCTAssertEqual(reviewPromptService.userActions, [.addedNewItem])
+    }
+
+    /// `perform(_:)` with `.savePressed` when navigating to the view item screen on save replaces
+    /// the add item screen with the new item's view screen instead of dismissing.
+    @MainActor
+    func test_perform_savePressed_navigatesToViewItemOnSave() async {
+        setUpSubjectNavigatingToViewItemOnSave()
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
+        subject.state.name = "vault item"
+        subject.state.loginState.password = "password"
+
+        await subject.perform(.savePressed)
+
+        XCTAssertEqual(vaultRepository.addCipherCiphers.first?.login?.password, "password")
+        XCTAssertEqual(coordinator.routes, [.viewItem(id: "1", toastTitle: Localizations.loginSaved)])
+        XCTAssertFalse(delegate.itemAddedCalled)
+        XCTAssertNil(delegate.didFinishAddingItemId)
+        XCTAssertEqual(reviewPromptService.userActions, [.addedNewItem])
+    }
+
+    /// `perform(_:)` with `.savePressed` when navigating to the view item screen on save still
+    /// completes the autofill request in the app extension save login flow.
+    @MainActor
+    func test_perform_savePressed_navigatesToViewItemOnSave_appExtension() async {
+        setUpSubjectNavigatingToViewItemOnSave()
+        appExtensionDelegate.isInAppExtensionSaveLoginFlow = true
+        subject.state.loginState.password = "PASSWORD"
+        subject.state.loginState.username = "user@bitwarden.com"
+        subject.state.name = "Login from App Extension"
+
+        await subject.perform(.savePressed)
+
+        XCTAssertEqual(appExtensionDelegate.didCompleteAutofillRequestPassword, "PASSWORD")
+        XCTAssertEqual(appExtensionDelegate.didCompleteAutofillRequestUsername, "user@bitwarden.com")
+        XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
     /// `perform(_:)` with `.savePressed` saves the item for `.sshKey`.
     @MainActor
     func test_perform_savePressed_sshKey() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "1"))
         subject.state.name = "vault item"
         subject.state.type = .sshKey
         let expectedSSHKeyItemState = SSHKeyItemState(
@@ -1621,7 +1715,14 @@ class AddEditItemProcessorTests: BitwardenTestCase {
                     creationDate: vaultRepository.addCipherCiphers[0].creationDate,
                 ),
         )
-        XCTAssertEqual(coordinator.routes.last, .dismiss())
+        var sshKeyDismissAction: DismissAction?
+        if case let .dismiss(onDismiss) = coordinator.routes.last {
+            sshKeyDismissAction = onDismiss
+        }
+        XCTAssertNotNil(sshKeyDismissAction)
+        sshKeyDismissAction?.action()
+        XCTAssertEqual(delegate.didFinishAddingItemId, "1")
+        XCTAssertEqual(delegate.didFinishAddingItemType, .sshKey)
         XCTAssertEqual(reviewPromptService.userActions, [.addedNewItem])
     }
 
@@ -1683,7 +1784,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     }
 
     /// `perform(_:)` with `.savePressed` notifies the delegate of the type of the item that was
-    /// added, so that a confirmation toast can be shown.
+    /// added, so it can decide whether to dismiss.
     @MainActor
     func test_perform_savePressed_new_notifiesDelegateItemAdded() async throws {
         subject.state.type = .driversLicense
@@ -2344,11 +2445,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// dismisses the scanner and populates card state.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_sufficientData() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: "4111111111111111",
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture()
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "JANE DOE", "12/28"])))
@@ -2364,11 +2461,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// leaves the scanner open and does not update card state.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_insufficientData() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: nil,
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture(cardNumber: nil)
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["JANE DOE", "12/28"])))
@@ -2381,16 +2474,113 @@ class AddEditItemProcessorTests: BitwardenTestCase {
     /// inferred from the detected card number.
     @MainActor
     func test_receive_cardFieldChanged_cardScannerLinesUpdated_setsCardBrand() {
-        cardTextParser.parseCardReturnValue = ScannedCardData(
-            cardNumber: "4111111111111111",
-            expirationMonth: 12,
-            expirationYear: "2028",
-        )
+        cardTextParser.parseCardReturnValue = .fixture()
         subject.state.cardItemState.isCardScannerPresented = true
 
         subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "JANE DOE", "12/28"])))
 
         XCTAssertEqual(subject.state.cardItemState.brand, .custom(.visa))
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` for a card with no printed
+    /// expiration date waits out the grace period, then populates the card number and brand and
+    /// leaves the expiration fields empty.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(
+            cardNumber: "5333619503715702",
+            expirationMonth: nil,
+            expirationYear: nil,
+        )
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["5333 6195 0371 5702"])))
+
+        XCTAssertTrue(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "")
+
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertTrue(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "5333619503715702")
+        XCTAssertEqual(subject.state.cardItemState.brand, .custom(.mastercard))
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` for a card with no printed
+    /// expiration date clears an expiration date already in the form, rather than keeping one that
+    /// belongs to a different card.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration_clearsPreviousExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.expirationMonth = .custom(.may)
+        subject.state.cardItemState.expirationYear = "2030"
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "4111111111111111")
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` keeps the grace period
+    /// running across repeated number-only updates rather than restarting it.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_noExpiration_keepsGracePeriod() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+
+        XCTAssertEqual(subject.cardScanGracePeriodTask, task)
+        await task.value
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` applies an expiration date
+    /// recognized during the grace period that follows a number-only update, and the grace period
+    /// does not later overwrite it.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_numberFirstThenExpiration() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+
+        cardTextParser.parseCardReturnValue = .fixture()
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "12/28"])))
+
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "4111111111111111")
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .custom(.dec))
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "2028")
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerLinesUpdated)` applies an expiration year
+    /// that was detected without a month, leaving the month unset.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerLinesUpdated_expirationYearWithoutMonth() {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: "2028")
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111", "2028"])))
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertEqual(subject.state.cardItemState.expirationMonth, .default)
+        XCTAssertEqual(subject.state.cardItemState.expirationYear, "2028")
     }
 
     /// `receive(_:)` with `.cardFieldChanged(.cardScannerDismissed)` hides the card scanner and
@@ -2404,6 +2594,26 @@ class AddEditItemProcessorTests: BitwardenTestCase {
 
         XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
         XCTAssertFalse(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+    }
+
+    /// `receive(_:)` with `.cardFieldChanged(.cardScannerDismissed)` during the grace period that
+    /// follows a number-only update cancels it, so the number is not applied after dismissal.
+    @MainActor
+    func test_receive_cardFieldChanged_cardScannerDismissed_cancelsGracePeriod() async throws {
+        cardTextParser.parseCardReturnValue = .fixture(expirationMonth: nil, expirationYear: nil)
+        subject.state.cardItemState.isCardScannerPresented = true
+
+        subject.receive(.cardFieldChanged(.cardScannerLinesUpdated(["4111111111111111"])))
+        let task = try XCTUnwrap(subject.cardScanGracePeriodTask)
+        subject.receive(.cardFieldChanged(.cardScannerDismissed))
+
+        XCTAssertTrue(task.isCancelled)
+        XCTAssertNil(subject.cardScanGracePeriodTask)
+        await task.value
+
+        XCTAssertFalse(subject.state.cardItemState.isCardScannerPresented)
+        XCTAssertFalse(subject.state.cardItemState.shouldFocusCardholderNameAfterScan)
+        XCTAssertEqual(subject.state.cardItemState.cardNumber, "")
     }
 
     /// `receive(_:)` with `.clearTOTPKey` clears the authenticator key.
@@ -2424,6 +2634,32 @@ class AddEditItemProcessorTests: BitwardenTestCase {
         subject.receive(.removePasskeyPressed)
 
         XCTAssertEqual(subject.state.loginState.fido2Credentials, [])
+    }
+
+    /// `receive(_:)` with `.removeUriPressed` removes the URI with the matching ID.
+    @MainActor
+    func test_receive_removeUriPressed() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
+    }
+
+    /// `receive(_:)` with `.removeUriPressed` for a URI that was already removed doesn't remove
+    /// another URI, e.g. when a remove button is tapped twice quickly.
+    @MainActor
+    func test_receive_removeUriPressed_alreadyRemoved() {
+        subject.state.loginState.uris = [
+            UriState(id: "1", uri: "https://example.com"),
+            UriState(id: "2", uri: "https://bitwarden.com"),
+        ]
+        subject.receive(.removeUriPressed(id: "1"))
+        subject.receive(.removeUriPressed(id: "1"))
+
+        XCTAssertEqual(subject.state.loginState.uris.map(\.id), ["2"])
     }
 
     /// `receive(_:)` with `.collectionToggleChanged` updates the selected collection IDs for the cipher.
@@ -2875,6 +3111,7 @@ class AddEditItemProcessorTests: BitwardenTestCase {
             delegate: delegate,
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
+                billingService: billingService,
                 cameraService: cameraService,
                 errorReporter: errorReporter,
                 eventService: eventService,
@@ -3580,6 +3817,8 @@ class MockCipherItemOperationDelegate: CipherItemOperationDelegate {
     var itemUpdatedShouldDismiss = true
     var itemUpdatedType: BitwardenShared.CipherType?
     var itemUnarchivedCalled = false
+    var didFinishAddingItemId: String?
+    var didFinishAddingItemType: BitwardenShared.CipherType?
 
     func itemAdded(type: BitwardenShared.CipherType) -> Bool {
         itemAddedCalled = true
@@ -3616,5 +3855,10 @@ class MockCipherItemOperationDelegate: CipherItemOperationDelegate {
 
     func itemUnarchived() {
         itemUnarchivedCalled = true
+    }
+
+    func didFinishAddingItem(id: String, type: BitwardenShared.CipherType) {
+        didFinishAddingItemId = id
+        didFinishAddingItemType = type
     }
 }

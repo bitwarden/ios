@@ -27,6 +27,13 @@ public enum VaultFilterType: Equatable, Hashable, Sendable {
         }
     }
 
+    /// The ID of the organization selected in the filter, or `nil` if the filter isn't scoped to an
+    /// organization.
+    var organizationId: String? {
+        guard case let .organization(organization) = self else { return nil }
+        return organization.id
+    }
+
     /// The title of the filter, as shown in the menu to select a filter.
     var title: String {
         switch self {

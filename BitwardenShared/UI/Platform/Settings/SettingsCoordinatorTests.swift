@@ -315,19 +315,7 @@ class SettingsCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this ty
     /// `navigate(to:)` with `.folders` pushes the folders view onto the stack navigator.
     @MainActor
     func test_navigateTo_folders() throws {
-        subject.navigate(to: .folders(isVfo1FoundationFeatureFlagEnabled: false))
-
-        let action = try XCTUnwrap(stackNavigator.actions.last)
-        XCTAssertEqual(action.type, .pushed)
-        let viewController = try XCTUnwrap(action.view as? UIHostingController<FoldersView>)
-        XCTAssertEqual(viewController.navigationItem.title, Localizations.folders)
-    }
-
-    /// `navigate(to:)` with `.folders` pushes the folders view onto the stack navigator with the
-    /// "My folders" title when the `vfo1-foundation` feature flag is enabled.
-    @MainActor
-    func test_navigateTo_folders_vfo1FoundationEnabled() throws {
-        subject.navigate(to: .folders(isVfo1FoundationFeatureFlagEnabled: true))
+        subject.navigate(to: .folders)
 
         let action = try XCTUnwrap(stackNavigator.actions.last)
         XCTAssertEqual(action.type, .pushed)
@@ -390,6 +378,15 @@ class SettingsCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this ty
         subject.navigate(to: .premiumPlan(nil))
 
         XCTAssertEqual(module.billingCoordinator.routes, [.premiumPlan(nil)])
+    }
+
+    /// `navigate(to:)` with `.premiumTrialPlan` shows the reverse Premium trial details via the
+    /// billing coordinator.
+    @MainActor
+    func test_navigateTo_premiumTrialPlan() throws {
+        subject.navigate(to: .premiumTrialPlan)
+
+        XCTAssertEqual(module.billingCoordinator.routes, [.premiumTrialPlan])
     }
 
     /// `navigate(to:)` with `.premiumUpgrade` shows the Premium upgrade via the billing coordinator.

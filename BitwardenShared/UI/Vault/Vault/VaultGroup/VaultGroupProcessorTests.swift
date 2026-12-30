@@ -20,13 +20,13 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     var authRepository: MockAuthRepository!
     var billingRepository: MockBillingRepository!
     var billingService: MockBillingService!
-    var configService: MockConfigService!
     var coordinator: MockCoordinator<VaultRoute, AuthAction>!
     var errorReporter: MockErrorReporter!
     let fixedDate = Date(year: 2023, month: 12, day: 31, minute: 0, second: 31)
     var masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper!
     var pasteboardService: MockPasteboardService!
     var policyService: MockPolicyService!
+    var premiumStatusService: MockPremiumStatusService!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
     var searchProcessorMediator: MockSearchProcessorMediator!
     var searchProcessorMediatorFactory: MockSearchProcessorMediatorFactory!
@@ -46,12 +46,12 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         billingRepository = MockBillingRepository()
         billingRepository.isInAppUpgradeAvailableReturnValue = false
         billingService = MockBillingService()
-        configService = MockConfigService()
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
         masterPasswordRepromptHelper = MockMasterPasswordRepromptHelper()
         pasteboardService = MockPasteboardService()
         policyService = MockPolicyService()
+        premiumStatusService = MockPremiumStatusService.withDefaults()
 
         searchProcessorMediator = MockSearchProcessorMediator()
         searchProcessorMediatorFactory = MockSearchProcessorMediatorFactory()
@@ -72,10 +72,10 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
                 authRepository: authRepository,
                 billingRepository: billingRepository,
                 billingService: billingService,
-                configService: configService,
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
                 policyService: policyService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 stateService: stateService,
                 syncService: syncService,
@@ -97,13 +97,13 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         authRepository = nil
         billingRepository = nil
         billingService = nil
-        configService = nil
         coordinator = nil
         errorReporter = nil
         masterPasswordRepromptHelper = nil
         premiumUpgradeHelper = nil
         pasteboardService = nil
         policyService = nil
+        premiumStatusService = nil
         searchProcessorMediator = nil
         searchProcessorMediatorFactory = nil
         stateService = nil
@@ -136,15 +136,22 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         waitFor(vaultRepository.fetchSyncCalled)
     }
 
-    /// `itemAdded(type:)` delegate method shows the toast for the added item's type.
+    /// `didFinishAddingItem(id:type:)` delegate method navigates to the added item's detail view
+    /// with a confirmation toast, skipping the master password reprompt check since the user just
+    /// created the item.
     @MainActor
-    func test_delegate_itemAdded() {
-        XCTAssertNil(subject.state.toast)
+    func test_delegate_didFinishAddingItem() {
+        subject.didFinishAddingItem(id: "1", type: .driversLicense)
 
-        let shouldDismiss = subject.itemAdded(type: .driversLicense)
-        XCTAssertTrue(shouldDismiss)
-        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.licenseSaved))
-        waitFor(vaultRepository.fetchSyncCalled)
+        XCTAssertEqual(
+            coordinator.routes.last,
+            .viewItem(
+                id: "1",
+                masterPasswordRepromptCheckCompleted: true,
+                toastTitle: Localizations.licenseSaved,
+            ),
+        )
+        XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
     }
 
     /// `itemUpdated(type:)` delegate method shows the toast for the updated item's type, which
@@ -205,19 +212,6 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertTrue(searchProcessorMediatorFactory.makeCalled)
     }
 
-    /// `perform(_:)` with `.appeared` loads the vfo1-foundation feature flag.
-    @MainActor
-    func test_perform_appeared_featureFlags_vfo1Foundation() {
-        configService.featureFlagsBool[.vfo1Foundation] = true
-
-        let task = Task {
-            await subject.perform(.appeared)
-        }
-        defer { task.cancel() }
-
-        waitFor(subject.state.isVfo1FoundationFeatureFlagEnabled)
-    }
-
     /// `perform(_:)` with `.appeared` starts streaming vault items.
     @MainActor
     func test_perform_appeared() {
@@ -253,7 +247,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     /// `perform(_:)` with `.appeared` updates the state depending on if the user has Premium account.
     @MainActor
     func test_perform_appeared_hasPremiumAccount() {
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
 
         let task = Task {
             await subject.perform(.appeared)
@@ -563,7 +557,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
 
         try await alert.tapAction(title: Localizations.copyErrorReport)
         XCTAssertEqual(
-            pasteboardService.copiedString,
+            pasteboardService.copyReceivedString,
             """
             \(Localizations.decryptionError)
             \(Localizations.bitwardenCouldNotDecryptThisVaultItemDescriptionLong)
@@ -846,6 +840,38 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
         XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
     }
 
+    /// `receive(_:)` with `.addItemPressed` when an organization was selected in the vault filter
+    /// navigates to the `.addItem` route with the corresponding organization id.
+    @MainActor
+    func test_receive_addItemPressed_organizationFilter() {
+        subject = VaultGroupProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            masterPasswordRepromptHelper: masterPasswordRepromptHelper,
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
+                searchProcessorMediatorFactory: searchProcessorMediatorFactory,
+                timeProvider: timeProvider,
+                vaultRepository: vaultRepository,
+            ),
+            state: VaultGroupState(
+                group: .login,
+                searchVaultFilterType: .allVaults,
+                vaultFilterType: .organization(.fixture(id: "organization-1")),
+            ),
+            vaultItemMoreOptionsHelper: vaultItemMoreOptionsHelper,
+        )
+
+        subject.receive(.addItemPressed(.login))
+
+        XCTAssertEqual(
+            coordinator.routes.last,
+            .addItem(group: .login, organizationId: "organization-1", type: .login),
+        )
+        XCTAssertTrue(coordinator.contexts.last is VaultGroupProcessor)
+    }
+
     /// TOTP Code expiration updates the state's TOTP codes.
     @MainActor
     func test_receive_appeared_totpExpired_single() throws {
@@ -891,6 +917,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 timeProvider: timeProvider,
                 vaultRepository: vaultRepository,
@@ -1028,7 +1055,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
     @MainActor
     func test_receive_copyTOTPCode() {
         subject.receive(.copyTOTPCode("123456"))
-        XCTAssertEqual(pasteboardService.copiedString, "123456")
+        XCTAssertEqual(pasteboardService.copyReceivedString, "123456")
         XCTAssertEqual(
             subject.state.toast,
             Toast(title: Localizations.valueHasBeenCopied(Localizations.verificationCode)),
@@ -1106,6 +1133,7 @@ class VaultGroupProcessorTests: BitwardenTestCase { // swiftlint:disable:this ty
             services: ServiceContainer.withMocks(
                 errorReporter: errorReporter,
                 pasteboardService: pasteboardService,
+                premiumStatusService: premiumStatusService,
                 searchProcessorMediatorFactory: searchProcessorMediatorFactory,
                 vaultRepository: vaultRepository,
             ),

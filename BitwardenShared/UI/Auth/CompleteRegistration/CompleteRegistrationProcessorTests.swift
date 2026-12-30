@@ -39,7 +39,7 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
         authClient = MockAuthClientService()
         configService = MockConfigService()
         coordinator = MockCoordinator<AuthRoute, AuthEvent>()
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         mockRegistrationClient = MockRegistrationClientProtocol()
         stateService = MockStateService()
@@ -104,7 +104,7 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
         subject.state.fromEmail = true
         await stateService.setAccountCreationEnvironmentURLs(urls: .defaultEU, email: email)
         await subject.perform(.appeared)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, .defaultEU)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, .defaultEU)
     }
 
     /// `perform(.appeared)` fromEmail false  returns.
@@ -116,7 +116,7 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
         await stateService.setAccountCreationEnvironmentURLs(urls: .defaultEU, email: email)
         await subject.perform(.appeared)
         XCTAssertNil(coordinator.alertShown.last)
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, nil)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, nil)
     }
 
     /// `perform(.appeared)` fromEmail true and no saved region for given email shows alert.
@@ -134,7 +134,7 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
                 message: Localizations.theRegionForTheGivenEmailCouldNotBeLoaded,
             ),
         )
-        XCTAssertEqual(environmentService.setPreAuthEnvironmentURLsData, nil)
+        XCTAssertEqual(environmentService.setPreAuthURLsReceivedUrls, nil)
     }
 
     /// `perform(.appeared)` verify user email show toast on success.
@@ -413,6 +413,21 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
         XCTAssertFalse(coordinator.isLoadingOverlayShowing)
         XCTAssertEqual(coordinator.loadingOverlaysShown, [LoadingOverlayState(title: Localizations.creatingAccount)])
         XCTAssertEqual(coordinator.events, [.didCompleteAuth])
+        XCTAssertTrue(coordinator.routes.isEmpty)
+        XCTAssertTrue(subject.state.didCreateAccount)
+    }
+
+    /// `perform(_:)` with `.completeRegistration` and V2 flag enabled sends a trimmed, lowercased
+    /// salt when the email contains uppercase characters or whitespace.
+    @MainActor
+    func test_perform_completeRegistration_mixedCaseEmail_normalizesSalt() async throws {
+        configService.featureFlagsBoolPreAuth[.accountEncryptionV2PasswordRegistration] = true
+        subject.state = .fixture(userEmail: " Test.User@Example.com ")
+
+        await subject.perform(.completeRegistration)
+
+        let request = try XCTUnwrap(mockRegistrationClient.postKeysForUserPasswordRegistrationReceivedRequest)
+        XCTAssertEqual(request.salt, "test.user@example.com")
         XCTAssertTrue(subject.state.didCreateAccount)
     }
 
@@ -617,6 +632,25 @@ class CompleteRegistrationProcessorTests: BitwardenTestCase {
             client.requests[0].url,
             URL(string: "https://example.com/identity/accounts/register/finish"),
         )
+        XCTAssertTrue(subject.state.didCreateAccount)
+    }
+
+    /// `perform(_:)` with `.completeRegistration` and V2 flag disabled sends a trimmed, lowercased
+    /// salt when the email contains uppercase characters or whitespace.
+    @MainActor
+    func test_perform_completeRegistration_v1_mixedCaseEmail_normalizesSalt() async throws {
+        configService.featureFlagsBoolPreAuth[.accountEncryptionV2PasswordRegistration] = false
+        client.result = .httpSuccess(testData: .registerFinishRequest)
+        subject.state = .fixture(userEmail: " Test.User@Example.com ")
+
+        await subject.perform(.completeRegistration)
+
+        let requestBody = try XCTUnwrap(client.requests.first?.body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: requestBody) as? [String: Any])
+        let authentication = try XCTUnwrap(json["masterPasswordAuthentication"] as? [String: Any])
+        let unlock = try XCTUnwrap(json["masterPasswordUnlock"] as? [String: Any])
+        XCTAssertEqual(authentication["salt"] as? String, "test.user@example.com")
+        XCTAssertEqual(unlock["salt"] as? String, "test.user@example.com")
         XCTAssertTrue(subject.state.didCreateAccount)
     }
 

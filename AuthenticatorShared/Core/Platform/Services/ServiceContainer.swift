@@ -252,7 +252,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         )
         errorReporter.add(logger: flightRecorder)
 
-        let environmentService = DefaultEnvironmentService()
+        let environmentService = DefaultEnvironmentService(
+            environmentStateService: stateService,
+            errorReporter: errorReporter,
+        )
 
         let apiService = APIService(
             environmentService: environmentService,
@@ -287,7 +290,10 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         )
         configServiceHolder = configService
 
-        let clientBuilder = DefaultClientBuilder(errorReporter: errorReporter)
+        let clientBuilder = DefaultClientBuilder(
+            errorReporter: errorReporter,
+            flightRecorder: flightRecorder,
+        )
         let clientService = DefaultClientService(
             clientBuilder: clientBuilder,
             configService: configService,

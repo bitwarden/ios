@@ -66,6 +66,32 @@ struct CipherMoreOptionsTests {
         )
     }
 
+    /// `applicableMoreOptionsActionKinds(hasPremium:)` includes `.launch` when any of the login's URIs
+    /// can be launched, even if the first one can't.
+    @Test
+    func applicableMoreOptionsActionKinds_login_launchableUriNotFirst() {
+        let cipher = CipherListView.fixture(
+            type: .login(.fixture(uris: [
+                .fixture(uri: "walmart://checkin"),
+                .fixture(uri: "www.example.com"),
+            ])),
+        )
+        #expect(cipher.applicableMoreOptionsActionKinds(hasPremium: false) == [.view, .edit, .launch, .archive])
+    }
+
+    /// `applicableMoreOptionsActionKinds(hasPremium:)` excludes `.launch` when none of the login's
+    /// URIs can be launched.
+    @Test
+    func applicableMoreOptionsActionKinds_login_noLaunchableUri() {
+        let cipher = CipherListView.fixture(
+            type: .login(.fixture(uris: [
+                .fixture(uri: "walmart://checkin"),
+                .fixture(uri: "mailto:admin@example.com"),
+            ])),
+        )
+        #expect(cipher.applicableMoreOptionsActionKinds(hasPremium: false) == [.view, .edit, .archive])
+    }
+
     /// `applicableMoreOptionsActionKinds(hasPremium:)` excludes `.copyPassword` when `viewPassword`
     /// is `false`, even if `copyableFields` contains `.loginPassword`.
     @Test
@@ -179,5 +205,34 @@ struct CipherMoreOptionsTests {
 
         let trashed = CipherListView.fixture(type: .identity, deletedDate: .now)
         #expect(trashed.applicableMoreOptionsActionKinds(hasPremium: false) == [.view])
+    }
+
+    /// `moreOptionsAction(cipherView:itemId:)` launches the login's first URI that can be launched,
+    /// with `https://` added if it has no scheme.
+    @Test
+    func moreOptionsAction_launch() {
+        let cipherView = CipherView.fixture(
+            login: .fixture(uris: [
+                .fixture(uri: "walmart://checkin"),
+                .fixture(uri: "www.example.com/login"),
+                .fixture(uri: "https://other.com"),
+            ]),
+        )
+        let action = MoreOptionsActionKind.launch.moreOptionsAction(cipherView: cipherView, itemId: "1")
+        guard case let .launch(url) = action else {
+            Issue.record("Expected a launch action, got \(String(describing: action))")
+            return
+        }
+        #expect(url == URL(string: "https://www.example.com/login"))
+    }
+
+    /// `moreOptionsAction(cipherView:itemId:)` returns `nil` for `.launch` when none of the login's
+    /// URIs can be launched.
+    @Test
+    func moreOptionsAction_launch_noLaunchableUri() {
+        let cipherView = CipherView.fixture(
+            login: .fixture(uris: [.fixture(uri: "walmart://checkin")]),
+        )
+        #expect(MoreOptionsActionKind.launch.moreOptionsAction(cipherView: cipherView, itemId: "1") == nil)
     }
 }

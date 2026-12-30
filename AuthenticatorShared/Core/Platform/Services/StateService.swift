@@ -95,9 +95,17 @@ extension StateService {
         passwordFieldId: String,
     ) async throws {}
 
+    func clearAutofillActionCardDismissal() async {}
+
+    func clearAutofillActionCardOptOut() async {}
+
     func clearFillAssistCache() async throws {}
 
     func clearMasterPasswordUnlockForActiveAccount() async throws {}
+
+    func markAccountSetupOnboardingPendingForActiveAccount() async throws {}
+
+    func resetPremiumTrialNoticesForActiveAccount() async throws {}
 }
 
 // MARK: - StateServiceError
@@ -178,6 +186,10 @@ actor DefaultStateService:
 
     func clearServerCommunicationCookieValue(hostname: String) async throws {
         // no-op as there's no cookie to clear on the BWA app.
+    }
+
+    func getActiveAccountCreationDate() async -> Date? {
+        nil
     }
 
     func getActiveAccountId() async -> String {
@@ -299,5 +311,22 @@ extension DefaultStateService: BiometricsStateService {
     func setBiometricAuthenticationEnabled(_ isEnabled: Bool?, userId: String?) async throws {
         let userId = try userId ?? getActiveAccountUserId()
         appSettingsStore.setBiometricAuthenticationEnabled(isEnabled, for: userId)
+    }
+}
+
+// MARK: EnvironmentStateService
+
+extension DefaultStateService: EnvironmentStateService {
+    func getEnvironmentURLs(userId: String?) async throws -> EnvironmentURLData? {
+        // Authenticator has no account-scoped environment URLs.
+        nil
+    }
+
+    func getPreAuthEnvironmentURLs() async -> EnvironmentURLData? {
+        appSettingsStore.preAuthEnvironmentURLs
+    }
+
+    func setPreAuthEnvironmentURLs(_ urls: EnvironmentURLData) async {
+        appSettingsStore.preAuthEnvironmentURLs = urls
     }
 }

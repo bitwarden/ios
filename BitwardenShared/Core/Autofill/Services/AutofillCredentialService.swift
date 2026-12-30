@@ -81,6 +81,16 @@ protocol AutofillCredentialService: AnyObject {
     /// for the current user.
     ///
     func updateCredentialsInStore() async
+
+    /// Adds or updates the credential identities for a single cipher in the identity store.
+    ///
+    /// Errors are logged rather than thrown, since a failure to update the identity store
+    /// shouldn't fail the operation that changed the cipher.
+    ///
+    /// - Parameter cipherId: The identifier of the cipher whose credential identities should be
+    ///     added or updated.
+    ///
+    func upsertCredentialsInStore(forCipherId cipherId: String) async
 }
 
 /// A default implementation of an `AutofillCredentialService`.
@@ -142,6 +152,9 @@ class DefaultAutofillCredentialService {
     /// The service used to manage copy/pasting from the device's clipboard.
     private let pasteboardService: PasteboardService
 
+    /// The service used to determine whether an account has access to Premium features.
+    private let premiumStatusService: PremiumStatusService
+
     /// Provides the present time.
     private let timeProvider: TimeProvider
 
@@ -178,6 +191,7 @@ class DefaultAutofillCredentialService {
     ///   - identityStore: The service used to manage the credentials available for AutoFill suggestions.
     ///   - notificationCenterService: The service used to subscribe to notification center events.
     ///   - pasteboardService: The service used to manage copy/pasting from the device's clipboard.
+    ///   - premiumStatusService: The service used to determine whether an account has access to Premium features.
     ///   - stateService: The service used by the application to manage account state.
     ///   - timeProvider: Provides the present time.
     ///   - totpService: The service used by the application to validate TOTP keys and produce TOTP values.
@@ -198,6 +212,7 @@ class DefaultAutofillCredentialService {
         identityStore: CredentialIdentityStore = SafeCredentialIdentityStore(),
         notificationCenterService: NotificationCenterService,
         pasteboardService: PasteboardService,
+        premiumStatusService: PremiumStatusService,
         stateService: StateService,
         timeProvider: TimeProvider,
         totpService: TOTPService,
@@ -217,6 +232,7 @@ class DefaultAutofillCredentialService {
         self.identityStore = identityStore
         self.notificationCenterService = notificationCenterService
         self.pasteboardService = pasteboardService
+        self.premiumStatusService = premiumStatusService
         self.stateService = stateService
         self.timeProvider = timeProvider
         self.totpService = totpService
@@ -338,7 +354,7 @@ class DefaultAutofillCredentialService {
     ///
     /// - Parameter userId: The ID of the user whose ciphers and device auth key should be added to the identity store.
     ///
-    private func replaceAllIdentities(userId: String) async {
+    private func replaceAllIdentities(userId: String) async { // swiftlint:disable:this function_body_length
         guard await identityStore.state().isEnabled else { return }
 
         do {
@@ -349,14 +365,16 @@ class DefaultAutofillCredentialService {
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
+            let excludeDesktopAppURIs: Bool = await configService.getFeatureFlag(.windowsDesktopAutotypeGA)
 
             if #available(iOS 17, *) {
                 var identities = [ASCredentialIdentity]()
-                let accountHasPremium = await stateService.doesActiveAccountHavePremium()
+                let accountHasPremium = await premiumStatusService.doesActiveAccountHavePremium()
                 for cipher in decryptedCiphers {
                     let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
                         from: cipher,
                         accountHasPremium: accountHasPremium,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
                     )
                     identities.append(contentsOf: newIdentities)
                 }
@@ -384,8 +402,11 @@ class DefaultAutofillCredentialService {
                     "[AutofillCredentialService] Replaced \(identities.count) credential identities\(deviceAuthKeyFlightRecorderInfo)",
                 )
             } else {
-                let identities = decryptedCiphers.compactMap { cipher in
-                    credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: cipher)
+                let identities = decryptedCiphers.flatMap { cipher in
+                    credentialIdentityFactory.createPasswordCredentialIdentities(
+                        from: cipher,
+                        excludeDesktopAppURIs: excludeDesktopAppURIs,
+                    )
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
                 await flightRecorder.log(
@@ -609,6 +630,16 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
     }
 
+    func upsertCredentialsInStore(forCipherId cipherId: String) async {
+        guard #available(iOS 17.0, *) else { return }
+        do {
+            guard let cipher = try await cipherService.fetchCipher(withId: cipherId) else { return }
+            await upsertCredentialsInStore(for: cipher)
+        } catch {
+            errorReporter.log(error: error)
+        }
+    }
+
     // MARK: Private
 
     /// Checks if the vault is locked, unlocking if never session timeout and gets the decrypted cipher
@@ -641,10 +672,11 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         var identities = [ASCredentialIdentity]()
         let decryptedCipher = try await clientService.vault().ciphers().decrypt(cipher: cipher)
 
-        let accountHasPremium = await stateService.doesActiveAccountHavePremium()
+        let accountHasPremium = await premiumStatusService.doesActiveAccountHavePremium()
         let newIdentities = await credentialIdentityFactory.createCredentialIdentities(
             from: decryptedCipher,
             accountHasPremium: accountHasPremium,
+            excludeDesktopAppURIs: configService.getFeatureFlag(.windowsDesktopAutotypeGA),
         )
         identities.append(contentsOf: newIdentities)
 

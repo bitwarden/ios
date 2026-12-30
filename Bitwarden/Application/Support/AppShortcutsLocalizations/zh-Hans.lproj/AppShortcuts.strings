@@ -10,14 +10,14 @@
 "${applicationName}, secure all profiles" = "${applicationName}，保护所有配置文件";
 "Global lock for ${applicationName}" = "为 ${applicationName} 全局锁定";
 "Log out all ${applicationName} accounts" = "注销所有 ${applicationName} 账户";
-"Sign out of every ${applicationName} session" = "退出所有 ${applicationName} 会话";
+"Sign out of every ${applicationName} session" = "注销所有 ${applicationName} 会话";
 "${applicationName}, log out all users" = "${applicationName}，注销所有用户";
 "Terminate all ${applicationName} logins" = "终止所有 ${applicationName} 登录";
 "Disconnect all ${applicationName} accounts" = "断开所有 ${applicationName} 账户";
 "Remove every ${applicationName} session" = "移除所有 ${applicationName} 会话";
 "End all ${applicationName} connections" = "结束所有 ${applicationName} 连接";
 "Close all ${applicationName} profiles" = "关闭所有 ${applicationName} 配置文件";
-"Full sign-out from ${applicationName}" = "从 ${applicationName} 完全退出";
+"Full sign-out from ${applicationName}" = "从 ${applicationName} 完全注销";
 "Erase all ${applicationName} sessions" = "清除所有 ${applicationName} 会话";
 "Exit every ${applicationName} account" = "退出所有 ${applicationName} 账户";
 "Open password generator using ${applicationName}" = "使用 ${applicationName} 打开密码生成器";

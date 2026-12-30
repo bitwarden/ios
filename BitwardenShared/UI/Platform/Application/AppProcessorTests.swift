@@ -48,6 +48,9 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     var didEnterBackgroundCalled = 0
     var willEnterForegroundCalled = 0
 
+    /// The suite name of the `UserDefaults` that isolates the debug launch arguments from the host.
+    let debugUserDefaultsSuiteName = "AppProcessorTests"
+
     // MARK: Setup & Teardown
 
     override func setUp() { // swiftlint:disable:this function_body_length
@@ -66,7 +69,7 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         coordinator = MockCoordinator()
         appModule.authRouter = router
         appModule.appCoordinator = coordinator
-        environmentService = MockEnvironmentService()
+        environmentService = MockEnvironmentService.withDefaults()
         errorReporter = MockErrorReporter()
         fido2UserInterfaceHelper = MockFido2UserInterfaceHelper()
         eventService = MockEventService()
@@ -116,10 +119,21 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
             ),
         )
         subject.coordinator = coordinator.asAnyCoordinator()
+
+        #if DEBUG
+        // Isolate the debug environment override from the developer's machine, so tests don't read
+        // `~/.bitwarden/debug-environment.json` or launch arguments from the host.
+        subject.debugHostHomeDirectory = nil
+        if let userDefaults = UserDefaults(suiteName: debugUserDefaultsSuiteName) {
+            subject.debugUserDefaults = userDefaults
+        }
+        #endif
     }
 
     override func tearDown() {
         super.tearDown()
+
+        UserDefaults.standard.removePersistentDomain(forName: debugUserDefaultsSuiteName)
 
         acquireCookiesSubject = nil
         appModule = nil
@@ -948,9 +962,46 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         }
     }
 
+    /// `registerExistingPasswordCredential(username:password:uri:)` returns `true` and adds the
+    /// existing login's identities to the identity store when an identical login exists.
+    @available(iOS 26.2, *)
+    func test_registerExistingPasswordCredential_existingLogin() async {
+        vaultRepository.existingLoginResult = .fixture(id: "existing-cipher-id")
+
+        let result = await subject.registerExistingPasswordCredential(
+            username: "user",
+            password: "pass",
+            uri: "https://example.com",
+        )
+
+        XCTAssertTrue(result)
+        XCTAssertEqual(vaultRepository.existingLoginUri, "https://example.com")
+        XCTAssertEqual(vaultRepository.existingLoginUsername, "user")
+        XCTAssertEqual(vaultRepository.existingLoginPassword, "pass")
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
+    }
+
+    /// `registerExistingPasswordCredential(username:password:uri:)` returns `false` without updating
+    /// the identity store when no identical login exists.
+    @available(iOS 26.2, *)
+    func test_registerExistingPasswordCredential_noExistingLogin() async {
+        vaultRepository.existingLoginResult = nil
+
+        let result = await subject.registerExistingPasswordCredential(
+            username: "user",
+            password: "pass",
+            uri: "https://example.com",
+        )
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
+    }
+
     /// `savePasswordCredential(username:password:uri:name:)` saves a new login cipher.
     @available(iOS 26.2, *)
     func test_savePasswordCredential() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "new-cipher-id"))
+
         try await subject.savePasswordCredential(
             username: "user@example.com",
             password: "password1234",
@@ -965,6 +1016,76 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(cipher.login?.password, "password1234")
         XCTAssertEqual(cipher.login?.uris?.first?.uri, "https://example.com")
         XCTAssertEqual(cipher.name, "example.com")
+        XCTAssertEqual(vaultRepository.existingLoginUri, "https://example.com")
+        XCTAssertEqual(vaultRepository.existingLoginUsername, "user@example.com")
+        XCTAssertEqual(vaultRepository.existingLoginPassword, "password1234")
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["new-cipher-id"])
+    }
+
+    /// `savePasswordCredential(username:password:uri:name:)` doesn't add a login or update the
+    /// identity store when adding the cipher fails.
+    @available(iOS 26.2, *)
+    func test_savePasswordCredential_addCipherError() async throws {
+        vaultRepository.addCipherResult = .failure(BitwardenTestError.example)
+
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await subject.savePasswordCredential(
+                username: "user",
+                password: "pass",
+                uri: "https://example.com",
+                name: nil,
+            )
+        }
+        XCTAssertTrue(autofillCredentialService.upsertCredentialsInStoreCipherIds.isEmpty)
+    }
+
+    /// `savePasswordCredential(username:password:uri:name:)` reuses an identical existing login
+    /// instead of adding a duplicate, and adds its identities to the identity store.
+    @available(iOS 26.2, *)
+    func test_savePasswordCredential_existingLogin() async throws {
+        vaultRepository.existingLoginResult = .fixture(id: "existing-cipher-id")
+
+        try await subject.savePasswordCredential(
+            username: "user",
+            password: "pass",
+            uri: "https://example.com",
+            name: nil,
+        )
+
+        XCTAssertTrue(vaultRepository.addCipherCiphers.isEmpty)
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["existing-cipher-id"])
+    }
+
+    /// `savePasswordCredential(username:password:uri:name:)` doesn't return until the added login's
+    /// identities are in the identity store, since the extension completes the save request as soon
+    /// as it returns.
+    @available(iOS 26.2, *)
+    @MainActor
+    func test_savePasswordCredential_waitsForUpsert() async throws {
+        vaultRepository.addCipherResult = .success(.fixture(id: "new-cipher-id"))
+        autofillCredentialService.upsertCredentialsInStoreSuspends = true
+
+        var didReturn = false
+        let task = Task {
+            try await subject.savePasswordCredential(
+                username: "user",
+                password: "pass",
+                uri: "https://example.com",
+                name: nil,
+            )
+            didReturn = true
+        }
+
+        try await waitForAsync { [weak self] in
+            self?.autofillCredentialService.upsertCredentialsInStoreContinuation != nil
+        }
+        XCTAssertFalse(didReturn)
+
+        autofillCredentialService.resumeUpsertCredentialsInStore()
+        try await task.value
+
+        XCTAssertTrue(didReturn)
+        XCTAssertEqual(autofillCredentialService.upsertCredentialsInStoreCipherIds, ["new-cipher-id"])
     }
 
     /// `savePasswordCredential(username:password:uri:name:)` derives the cipher name from the URI host
@@ -1412,6 +1533,13 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
+    /// `onFetchSyncSucceeded(userId:)` triggers a subscription status refresh on every sync.
+    func test_onFetchSyncSucceeded_refreshesSubscriptionStatus() async {
+        await subject.onFetchSyncSucceeded(userId: "1")
+
+        XCTAssertTrue(billingService.refreshSubscriptionStatusCalled)
+    }
+
     /// `onFetchSyncSucceeded(userId:)` doesn't do anything when
     /// `setHasPerformedSyncAfterLogin(hasBeenPerformed:, userId:)` throws.
     func test_onFetchSyncSucceeded_setHasPerformedSyncAfterLoginThrows() async throws {
@@ -1436,13 +1564,6 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
     }
 
-    /// `onFetchSyncSucceeded(userId:)` triggers a subscription attention card refresh on every sync.
-    func test_onFetchSyncSucceeded_refreshesSubscriptionAttentionCard() async {
-        await subject.onFetchSyncSucceeded(userId: "1")
-
-        XCTAssertTrue(billingService.refreshSubscriptionAttentionCardCalled)
-    }
-
     /// `onFetchSyncSucceeded(userId:)` completes a pending Premium upgrade for the account that
     /// synced, on every sync — so an upgrade the checkout's own sync didn't confirm still clears
     /// once a later sync reports it.
@@ -1462,6 +1583,17 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
 
         XCTAssertTrue(billingService.completeUpgradeIfPendingCalled)
         XCTAssertEqual(billingService.completeUpgradeIfPendingReceivedUserId, "1")
+    }
+
+    /// `onFetchSyncSucceeded(userId:)` runs out-of-band upgrade detection for the account that synced, even on
+    /// a repeat sync.
+    func test_onFetchSyncSucceeded_detectsOutOfBandUpgradeOnRepeatSync() async {
+        stateService.hasPerformedSyncAfterLogin["1"] = true
+
+        await subject.onFetchSyncSucceeded(userId: "1")
+
+        XCTAssertTrue(billingService.detectOutOfBandUpgradeCalled)
+        XCTAssertEqual(billingService.detectOutOfBandUpgradeReceivedUserId, "1")
     }
 
     /// `removeMasterPassword(organizationName:)` notifies the coordinator to show the remove
@@ -1612,9 +1744,167 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
     @MainActor
     func test_prepareEnvironmentConfig() async throws {
         await subject.prepareEnvironmentConfig()
-        XCTAssertTrue(environmentService.didLoadURLsForActiveAccount)
+        XCTAssertTrue(environmentService.loadURLsForActiveAccountCalled)
         XCTAssertTrue(configService.configMocker.called)
     }
+
+    #if DEBUG
+    /// `prepareEnvironmentConfig()` applies the debug environment override using the injected debug
+    /// inputs instead of the host's.
+    @MainActor
+    func test_prepareEnvironmentConfig_debugEnvironmentOverride() async {
+        subject.debugUserDefaults.set(
+            "https://vault.example.com",
+            forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL,
+        )
+
+        await subject.prepareEnvironmentConfig()
+
+        XCTAssertEqual(
+            environmentService.setPreAuthURLsReceivedUrls,
+            EnvironmentURLData(base: URL(string: "https://vault.example.com")),
+        )
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` sets the pre-auth URLs from the
+    /// launch argument.
+    @MainActor
+    func test_applyDebugEnvironmentOverride() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+        userDefaults.set("https://vault.example.com", forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL)
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: nil)
+
+        XCTAssertEqual(
+            environmentService.setPreAuthURLsReceivedUrls,
+            EnvironmentURLData(base: URL(string: "https://vault.example.com")),
+        )
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` sets all the pre-auth URLs
+    /// from the JSON file, taking precedence over the base URL launch argument.
+    @MainActor
+    func test_applyDebugEnvironmentOverride_file() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+        userDefaults.set(
+            "https://ignored.example.com",
+            forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL,
+        )
+
+        let homeDirectory = try writeDebugEnvironmentFile(
+            """
+            {
+              "base": "https://vault.example.com",
+              "api": "https://api.example.com",
+              "identity": "https://identity.example.com",
+              "icons": "https://icons.example.com",
+              "notifications": "https://notifications.example.com",
+              "events": "https://events.example.com",
+              "webVault": "https://web.example.com"
+            }
+            """,
+        )
+        defer { try? FileManager.default.removeItem(at: homeDirectory) }
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: homeDirectory)
+
+        XCTAssertEqual(
+            environmentService.setPreAuthURLsReceivedUrls,
+            EnvironmentURLData(
+                api: URL(string: "https://api.example.com"),
+                base: URL(string: "https://vault.example.com"),
+                events: URL(string: "https://events.example.com"),
+                icons: URL(string: "https://icons.example.com"),
+                identity: URL(string: "https://identity.example.com"),
+                notifications: URL(string: "https://notifications.example.com"),
+                webVault: URL(string: "https://web.example.com"),
+            ),
+        )
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` falls back to the base URL
+    /// launch argument if the JSON file is invalid.
+    @MainActor
+    func test_applyDebugEnvironmentOverride_invalidFile() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+        userDefaults.set("https://vault.example.com", forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL)
+
+        let homeDirectory = try writeDebugEnvironmentFile("not json")
+        defer { try? FileManager.default.removeItem(at: homeDirectory) }
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: homeDirectory)
+
+        XCTAssertEqual(
+            environmentService.setPreAuthURLsReceivedUrls,
+            EnvironmentURLData(base: URL(string: "https://vault.example.com")),
+        )
+        XCTAssertEqual(errorReporter.errors.count, 1)
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` falls back to the base URL
+    /// launch argument if the JSON file doesn't exist.
+    @MainActor
+    func test_applyDebugEnvironmentOverride_missingFile() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+        userDefaults.set("https://vault.example.com", forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL)
+
+        let homeDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: homeDirectory)
+
+        XCTAssertEqual(
+            environmentService.setPreAuthURLsReceivedUrls,
+            EnvironmentURLData(base: URL(string: "https://vault.example.com")),
+        )
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` does nothing if the launch argument
+    /// isn't present.
+    @MainActor
+    func test_applyDebugEnvironmentOverride_noArgument() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: nil)
+
+        XCTAssertNil(environmentService.setPreAuthURLsReceivedUrls)
+    }
+
+    /// `applyDebugEnvironmentOverride(userDefaults:hostHomeDirectory:)` ignores a value that isn't a valid
+    /// URL.
+    @MainActor
+    func test_applyDebugEnvironmentOverride_invalidURL() async throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: #function))
+        defer { userDefaults.removePersistentDomain(forName: #function) }
+        userDefaults.set("not a url", forKey: Constants.DebugLaunchArguments.preAuthEnvironmentBaseURL)
+
+        await subject.applyDebugEnvironmentOverride(userDefaults: userDefaults, hostHomeDirectory: nil)
+
+        XCTAssertNil(environmentService.setPreAuthURLsReceivedUrls)
+    }
+
+    /// Writes the contents to the debug environment file inside a new temporary home directory.
+    ///
+    /// - Parameter contents: The contents of the file.
+    /// - Returns: The temporary home directory, which the caller is responsible for removing.
+    ///
+    private func writeDebugEnvironmentFile(_ contents: String) throws -> URL {
+        let homeDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let fileURL = homeDirectory.appendingPathComponent(
+            Constants.DebugLaunchArguments.preAuthEnvironmentFileRelativePath,
+        )
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true,
+        )
+        try Data(contents.utf8).write(to: fileURL)
+        return homeDirectory
+    }
+    #endif
 
     // MARK: - MigrateVaultToMyItems Tests
 
