@@ -80,10 +80,10 @@ struct AttachmentsView: View {
     /// The currently chosen file to add. The name can be edited, and the file's extension is shown in
     /// gray directly after it. The extension can't be changed.
     @ViewBuilder private var chosenFile: some View {
-        if store.state.fileName != nil {
+        if store.state.fileNameWithoutExtension != nil {
             BitwardenField(title: Localizations.fileName) {
                 HStack(spacing: 0) {
-                    fileNameStemField
+                    fileNameField
 
                     Text(store.state.fileNameExtension)
                         .styleGuide(.body)
@@ -123,8 +123,8 @@ struct AttachmentsView: View {
     /// invisible `Text` that the field is overlaid on, rather than `fixedSize` on the field, because the
     /// single-line `Text` shrinks when there isn't enough room. That keeps long names from pushing the
     /// extension off screen, and the field scrolls its text instead.
-    private var fileNameStemField: some View {
-        Text(store.state.fileNameStem)
+    private var fileNameField: some View {
+        Text(store.state.fileNameWithoutExtension ?? "")
             .styleGuide(.body)
             .lineLimit(1)
             // `opacity` rather than `hidden()`, since ViewInspector treats a control in the overlay
@@ -137,7 +137,7 @@ struct AttachmentsView: View {
                 TextField(
                     "",
                     text: store.binding(
-                        get: \.fileNameStem,
+                        get: { $0.fileNameWithoutExtension ?? "" },
                         send: AttachmentsAction.fileNameChanged,
                     ),
                 )
@@ -234,8 +234,8 @@ struct AttachmentsView: View {
     NavigationView {
         AttachmentsView(store: Store(processor: StateProcessor(
             state: AttachmentsState(
-                fileName: "photo.jpg",
                 fileNameExtension: ".jpg",
+                fileNameWithoutExtension: "photo",
             ),
         )))
     }
@@ -245,8 +245,8 @@ struct AttachmentsView: View {
     NavigationView {
         AttachmentsView(store: Store(processor: StateProcessor(
             state: AttachmentsState(
-                fileName: "IMG_20261012_123456_a_very_long_camera_file_name_that_keeps_going_and_going.jpeg",
                 fileNameExtension: ".jpeg",
+                fileNameWithoutExtension: "IMG_20261012_123456_a_very_long_camera_file_name_that_keeps_going_and_going",
             ),
         )))
     }

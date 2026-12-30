@@ -63,9 +63,9 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     func test_fileSelectionCompleted() {
         let data = Data("data".utf8)
         subject.fileSelectionCompleted(fileName: "exampleFile.txt", data: data)
-        XCTAssertEqual(subject.state.fileName, "exampleFile.txt")
+        XCTAssertEqual(subject.state.fileNameWithExtension, "exampleFile.txt")
         XCTAssertEqual(subject.state.fileNameExtension, ".txt")
-        XCTAssertEqual(subject.state.fileNameStem, "exampleFile")
+        XCTAssertEqual(subject.state.fileNameWithoutExtension, "exampleFile")
         XCTAssertEqual(subject.state.fileData, data)
     }
 
@@ -74,16 +74,16 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     func test_fileSelectionCompleted_noExtension() {
         subject.fileSelectionCompleted(fileName: "README", data: Data())
         XCTAssertEqual(subject.state.fileNameExtension, "")
-        XCTAssertEqual(subject.state.fileNameStem, "README")
+        XCTAssertEqual(subject.state.fileNameWithoutExtension, "README")
     }
 
     /// `fileSelectionCompleted()` lowercases the file's extension and keeps the rest of the name.
     @MainActor
     func test_fileSelectionCompleted_uppercaseExtension() {
         subject.fileSelectionCompleted(fileName: "REPORT.PDF", data: Data())
-        XCTAssertEqual(subject.state.fileName, "REPORT.pdf")
+        XCTAssertEqual(subject.state.fileNameWithExtension, "REPORT.pdf")
         XCTAssertEqual(subject.state.fileNameExtension, ".pdf")
-        XCTAssertEqual(subject.state.fileNameStem, "REPORT")
+        XCTAssertEqual(subject.state.fileNameWithoutExtension, "REPORT")
     }
 
     /// `init` sets whether previews are available from the attachment preview helper, so that the
@@ -107,15 +107,14 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     @MainActor
     func test_perform_save() async throws {
         subject.state.cipher = .fixture()
-        subject.state.fileName = "only cool people can see this file.txt"
-        subject.state.fileData = Data()
+        subject.fileSelectionCompleted(fileName: "only cool people can see this file.txt", data: Data())
         subject.state.hasPremium = true
 
         await subject.perform(.save)
 
         XCTAssertEqual(vaultRepository.saveAttachmentFileName, "only cool people can see this file.txt")
         XCTAssertEqual(subject.state.cipher, .fixture())
-        XCTAssertNil(subject.state.fileName)
+        XCTAssertNil(subject.state.fileNameWithoutExtension)
         XCTAssertNil(subject.state.fileData)
         XCTAssertEqual(subject.state.toast, Toast(title: Localizations.attachmentAdded))
     }
@@ -124,8 +123,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     @MainActor
     func test_perform_save_error() async throws {
         subject.state.cipher = .fixture()
-        subject.state.fileName = "only cool people can see this file.txt"
-        subject.state.fileData = Data()
+        subject.fileSelectionCompleted(fileName: "only cool people can see this file.txt", data: Data())
         subject.state.hasPremium = true
         vaultRepository.saveAttachmentResult = .failure(BitwardenTestError.example)
 
@@ -181,7 +179,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     /// `perform(_:)` with `.save` shows the Premium upgrade alert if the user doesn't have Premium.
     @MainActor
     func test_perform_save_noPremium() async throws {
-        subject.state.fileName = "only cool people can see this file.txt"
+        subject.fileSelectionCompleted(fileName: "only cool people can see this file.txt", data: Data())
         subject.state.hasPremium = false
         billingRepository.isInAppUpgradeAvailableReturnValue = false
         vaultRepository.doesActiveAccountHavePremiumResult = false
@@ -198,7 +196,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     /// doesn't have Premium and the in-app upgrade is available.
     @MainActor
     func test_perform_save_noPremium_inAppUpgradeAvailable() async throws {
-        subject.state.fileName = "only cool people can see this file.txt"
+        subject.fileSelectionCompleted(fileName: "only cool people can see this file.txt", data: Data())
         billingRepository.isInAppUpgradeAvailableReturnValue = true
         vaultRepository.doesActiveAccountHavePremiumResult = false
 
@@ -215,7 +213,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     /// alert shown to a user who doesn't have Premium.
     @MainActor
     func test_perform_save_noPremium_tapUpgrade() async throws {
-        subject.state.fileName = "only cool people can see this file.txt"
+        subject.fileSelectionCompleted(fileName: "only cool people can see this file.txt", data: Data())
         billingRepository.isInAppUpgradeAvailableReturnValue = false
         vaultRepository.doesActiveAccountHavePremiumResult = false
 
@@ -229,8 +227,10 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     /// `perform(_:)` with `.save` shows an alert if the file is too large.
     @MainActor
     func test_perform_save_tooLarge() async throws {
-        subject.state.fileName = "only cool people can see this file.txt"
-        subject.state.fileData = Data(count: 104_857_601)
+        subject.fileSelectionCompleted(
+            fileName: "only cool people can see this file.txt",
+            data: Data(count: 104_857_601),
+        )
         subject.state.hasPremium = true
 
         await subject.perform(.save)
@@ -378,19 +378,19 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         subject.fileSelectionCompleted(fileName: "report.pdf", data: Data())
 
         subject.receive(.fileNameChanged("summary"))
-        XCTAssertEqual(subject.state.fileName, "summary.pdf")
-        XCTAssertEqual(subject.state.fileNameStem, "summary")
+        XCTAssertEqual(subject.state.fileNameWithExtension, "summary.pdf")
+        XCTAssertEqual(subject.state.fileNameWithoutExtension, "summary")
 
         subject.receive(.fileNameChanged(""))
-        XCTAssertEqual(subject.state.fileName, ".pdf")
-        XCTAssertEqual(subject.state.fileNameStem, "")
+        XCTAssertEqual(subject.state.fileNameWithExtension, ".pdf")
+        XCTAssertEqual(subject.state.fileNameWithoutExtension, "")
     }
 
     /// `receive(_:)` with `.fileNameChanged` does nothing if no file has been chosen.
     @MainActor
     func test_receive_fileNameChanged_noFile() {
         subject.receive(.fileNameChanged("summary"))
-        XCTAssertNil(subject.state.fileName)
+        XCTAssertNil(subject.state.fileNameWithoutExtension)
     }
 
     /// `receive(_:)` with `.toastShown` updates the state's toast value.

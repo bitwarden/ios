@@ -89,9 +89,9 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
             confirmDeleteAttachment(attachment)
         case .dismissPressed:
             coordinator.navigate(to: .dismiss())
-        case let .fileNameChanged(stem):
-            guard state.fileName != nil else { return }
-            state.fileName = stem + state.fileNameExtension
+        case let .fileNameChanged(name):
+            guard state.fileNameWithoutExtension != nil else { return }
+            state.fileNameWithoutExtension = name
         case let .toastShown(toast):
             state.toast = toast
         }
@@ -167,12 +167,13 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
         defer { coordinator.hideLoadingOverlay() }
         do {
             // Ensure the user has selected a file to save.
-            try EmptyInputValidator(fieldName: Localizations.file)
-                .validate(input: state.fileName)
+            guard state.fileData != nil else {
+                throw InputValidationError(message: Localizations.validationFieldRequired(Localizations.file))
+            }
 
             // Ensure the user has entered a name before the file's extension.
             try EmptyInputValidator(fieldName: Localizations.fileName)
-                .validate(input: state.fileNameStem)
+                .validate(input: state.fileNameWithoutExtension)
 
             // Show the upgrade alert and stop if the user doesn't have Premium.
             await loadPremiumStatus()
@@ -187,8 +188,10 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
             }
 
             // Save the attachment.
-            guard let cipherView = state.cipher, let data = state.fileData, state.fileName != nil else { return }
-            let name = state.fileNameStem.trimmingCharacters(in: .whitespacesAndNewlines) + state.fileNameExtension
+            guard let cipherView = state.cipher,
+                  let data = state.fileData,
+                  let name = state.fileNameWithExtension
+            else { return }
             coordinator.showLoadingOverlay(title: Localizations.saving)
             let updatedCipherView = try await services.vaultRepository.saveAttachment(
                 cipherView: cipherView,
@@ -198,7 +201,7 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
 
             // Update the view, reset the inputs, and display the toast.
             state.cipher = updatedCipherView
-            state.fileName = nil
+            state.fileNameWithoutExtension = nil
             state.fileNameExtension = ""
             state.fileData = nil
             state.toast = Toast(title: Localizations.attachmentAdded)
@@ -216,11 +219,9 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
 extension AttachmentsProcessor: FileSelectionDelegate {
     func fileSelectionCompleted(fileName: String, data: Data) {
         // The extension is lowercased so the saved name matches the lowercased extension shown to the user.
-        let fileExtension = URL(fileURLWithPath: fileName).pathExtension
-        let stem = fileExtension.isEmpty ? fileName : String(fileName.dropLast(fileExtension.count + 1))
-        let extensionSuffix = fileExtension.isEmpty ? "" : ".\(fileExtension.lowercased())"
-        state.fileName = stem + extensionSuffix
-        state.fileNameExtension = extensionSuffix
+        let fileExtension = (fileName as NSString).pathExtension
+        state.fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
+        state.fileNameExtension = fileExtension.isEmpty ? "" : ".\(fileExtension.lowercased())"
         state.fileData = data
     }
 }

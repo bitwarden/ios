@@ -97,8 +97,8 @@ class AttachmentsViewTests: BitwardenTestCase {
     /// The extension of the chosen file is displayed after the editable name.
     @MainActor
     func test_fileNameExtension_displayed() throws {
-        processor.state.fileName = "photo.jpg"
         processor.state.fileNameExtension = ".jpg"
+        processor.state.fileNameWithoutExtension = "photo"
         XCTAssertNoThrow(try subject.inspect().find(text: ".jpg"))
     }
 
@@ -111,8 +111,8 @@ class AttachmentsViewTests: BitwardenTestCase {
     /// Updating the file name text field sends the `.fileNameChanged` action with only the edited name.
     @MainActor
     func test_fileNameTextField_updated() throws {
-        processor.state.fileName = "photo.jpg"
         processor.state.fileNameExtension = ".jpg"
+        processor.state.fileNameWithoutExtension = "photo"
         let textField = try subject.inspect()
             .find(viewWithAccessibilityIdentifier: "AttachmentFileNameEntry")
             .find(ViewType.TextField.self)
