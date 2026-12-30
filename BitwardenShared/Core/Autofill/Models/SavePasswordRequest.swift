@@ -55,7 +55,8 @@ extension SavePasswordRequest {
         case .formDidDisappear: .formDidDisappear
         case .generatedPasswordFilled: .generatedPasswordFilled
         case .userInitiated: .userInitiated
-        // An unknown event is treated as a form that disappeared.
+        // An unknown event is treated as a form that disappeared, so updated credentials aren't
+        // saved without asking the user.
         @unknown default: .formDidDisappear
         }
         self.init(

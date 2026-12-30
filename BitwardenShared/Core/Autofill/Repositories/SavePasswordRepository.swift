@@ -14,8 +14,9 @@ protocol SavePasswordRepository: AnyObject { // sourcery: AutoMockable
     /// - For a `.generatedPasswordFilled` request, the form hasn't been submitted yet, so nothing is
     ///   saved if the request might change an existing login's password. The request sent when the
     ///   form is submitted saves the password instead.
-    /// - For a submitted form, if it can be determined which existing login the request is for, its
-    ///   password is updated and the previous password is added to its password history.
+    /// - For a submitted form, if it can be determined which existing login the request is for, a
+    ///   `.userInitiated` request updates its password and adds the previous password to its password
+    ///   history. A `.formDidDisappear` request asks the user before overwriting it.
     /// - Otherwise a new login is added.
     ///
     /// The vault must be unlocked before calling this.
@@ -24,8 +25,8 @@ protocol SavePasswordRepository: AnyObject { // sourcery: AutoMockable
     ///   - request: The save-password request.
     ///   - userInteraction: Whether the request is handled in the extension's UI. If `true`, a new
     ///     login is only added after the user confirms it.
-    /// - Returns: `.completed` if the request was handled, or `.needsAddConfirmation` if the user needs
-    ///   to confirm adding a login.
+    /// - Returns: `.completed` if the request was handled, or the confirmation the user needs to give
+    ///   before a login is added or updated.
     ///
     func savePassword(
         _ request: SavePasswordRequest,
@@ -89,6 +90,34 @@ final class DefaultSavePasswordRepository {
         await upsertCredentialsInStore(for: addedCipher)
     }
 
+    /// Saves an updated login, or asks the user to confirm it first, following Apple's guidance for
+    /// the request's event: a `.userInitiated` request saves updated credentials, while for any
+    /// other event the user is asked whether to overwrite them.
+    ///
+    /// - Parameters:
+    ///   - updatedLogin: The existing login, with the request's password applied.
+    ///   - request: The save-password request.
+    /// - Returns: The result of handling the request, or `nil` if updating the login failed and the
+    ///   credential should be saved as a new login instead. The error is logged.
+    ///
+    private func confirmOrUpdateLogin(
+        _ updatedLogin: CipherView,
+        for request: SavePasswordRequest,
+    ) async -> SavePasswordCredentialResult? {
+        guard request.event == .userInitiated else {
+            return .needsUpdateConfirmation(updatedLogin)
+        }
+
+        do {
+            try await vaultRepository.updateCipher(updatedLogin)
+        } catch {
+            errorReporter.log(error: error)
+            return nil
+        }
+        await upsertCredentialsInStore(for: updatedLogin)
+        return .completed
+    }
+
     /// Returns whether a login has a username, compared byte for byte, since `String` equality
     /// treats canonically equivalent Unicode (e.g. "é" and "e" + combining accent) as equal.
     ///
@@ -123,27 +152,6 @@ final class DefaultSavePasswordRepository {
             return nil
         }
         return login
-    }
-
-    /// Updates an existing login's password, moving the previous password to its password history.
-    ///
-    /// - Parameters:
-    ///   - login: The existing login.
-    ///   - password: The password to save.
-    /// - Returns: `true` if the login was updated, or `false` if updating it failed and the credential
-    ///   should be saved as a new login instead. The error is logged.
-    ///
-    private func updateLogin(_ login: CipherView, password: String) async -> Bool {
-        do {
-            try await vaultRepository.updateCipher(
-                login.update(password: password, date: timeProvider.presentTime),
-            )
-        } catch {
-            errorReporter.log(error: error)
-            return false
-        }
-        await upsertCredentialsInStore(for: login)
-        return true
     }
 
     /// Adds a login's credential identities to the identity store, so the system doesn't prompt to
@@ -186,8 +194,11 @@ extension DefaultSavePasswordRepository: SavePasswordRepository {
             }
         } else if !request.username.isEmpty,
                   let existingLogin = await updatableLogin(username: request.username, uri: request.uri),
-                  await updateLogin(existingLogin, password: request.password) {
-            return .completed
+                  let result = await confirmOrUpdateLogin(
+                      existingLogin.update(password: request.password, date: timeProvider.presentTime),
+                      for: request,
+                  ) {
+            return result
         }
 
         guard !userInteraction else { return .needsAddConfirmation }

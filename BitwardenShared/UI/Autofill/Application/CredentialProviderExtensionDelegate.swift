@@ -43,10 +43,10 @@ public protocol CredentialProviderExtensionDelegate: AppExtensionDelegate {
     func getDidAppearPublisher() -> AsyncPublisher<AnyPublisher<Bool, Never>>
 
     /// Handles the save password request once the vault has been unlocked in the extension's UI,
-    /// completing the request if it doesn't need the user to confirm adding a login.
+    /// completing the request if it doesn't need the user to confirm adding or updating a login.
     ///
-    /// - Returns: `.completed` if the request was completed, or `.needsAddConfirmation` if the user
-    ///   needs to confirm adding a login.
+    /// - Returns: `.completed` if the request was completed, or the confirmation the user needs to
+    ///   give before a login is added or updated.
     ///
     func handleSavePasswordRequestAfterUnlock() async -> SavePasswordCredentialResult
 

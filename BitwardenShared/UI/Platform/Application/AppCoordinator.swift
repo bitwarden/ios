@@ -450,7 +450,7 @@ extension AppCoordinator: AuthCoordinatorDelegate {
         case .appExtension:
             if let credentialProviderExtensionDelegate = appExtensionDelegate as? CredentialProviderExtensionDelegate,
                credentialProviderExtensionDelegate.isSavingPasswordCredential {
-                // Only show the add item screen once it's known that the save request can't
+                // Only show the add or edit item screen once it's known that the save request can't
                 // be completed without the user's confirmation, so the user can't save a duplicate.
                 Task {
                     switch await credentialProviderExtensionDelegate.handleSavePasswordRequestAfterUnlock() {
@@ -458,6 +458,8 @@ extension AppCoordinator: AuthCoordinatorDelegate {
                         break
                     case .needsAddConfirmation:
                         navigateToAppExtensionAuthCompletionRoute()
+                    case let .needsUpdateConfirmation(cipher):
+                        navigate(to: .vault(.editItem(cipher)))
                     }
                 }
             } else {

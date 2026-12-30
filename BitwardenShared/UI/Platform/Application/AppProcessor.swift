@@ -675,8 +675,8 @@ public extension AppProcessor {
     /// asking the user.
     ///
     /// - Parameter request: The save-password request.
-    /// - Returns: `.completed` if the request was handled, or the confirmation the user needs to give,
-    ///   which requires user interaction.
+    /// - Returns: `.completed` if the request was handled, or `.needsUpdateConfirmation` if the user
+    ///   needs to confirm updating an existing login, which requires user interaction.
     ///
     @available(iOSApplicationExtension 26.2, *)
     func savePasswordCredential(request: ASSavePasswordRequest) async throws -> SavePasswordCredentialResult {
@@ -693,8 +693,8 @@ public extension AppProcessor {
     /// the add item screen.
     ///
     /// - Parameter request: The save-password request.
-    /// - Returns: `.completed` if the request was handled, or `.needsAddConfirmation` if the user needs
-    ///   to confirm adding a login.
+    /// - Returns: `.completed` if the request was handled, or the confirmation the user needs to give
+    ///   before a login is added or updated.
     ///
     @available(iOSApplicationExtension 26.2, *)
     func savePasswordCredentialWithUserInteraction(

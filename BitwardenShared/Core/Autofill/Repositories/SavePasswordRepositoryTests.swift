@@ -113,12 +113,12 @@ struct SavePasswordRepositoryTests {
     }
 
     /// `savePassword(_:userInteraction:)` updates the only login with the request's username for a
-    /// submitted form, moving the previous password to its password history.
-    @Test(arguments: [SavePasswordRequest.Event.formDidDisappear, .userInitiated])
-    func savePassword_submitted_existingLogin(event: SavePasswordRequest.Event) async throws {
+    /// `.userInitiated` request, moving the previous password to its password history.
+    @Test
+    func savePassword_userInitiated_existingLogin() async throws {
         setUpdatableLogins([.fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user"))])
 
-        let result = try await subject.savePassword(makeRequest(event: event), userInteraction: false)
+        let result = try await subject.savePassword(makeRequest(event: .userInitiated), userInteraction: false)
 
         #expect(result == .completed)
         let updatedLogin = try #require(vaultRepository.updateCipherCiphers.first)
@@ -129,6 +129,25 @@ struct SavePasswordRepositoryTests {
         #expect(vaultRepository.existingLoginsByMatchTypeUri == "https://example.com")
         #expect(vaultRepository.addCipherCiphers.isEmpty)
         #expect(autofillCredentialService.upsertCredentialsInStoreCipherIds == ["existing-cipher-id"])
+    }
+
+    /// `savePassword(_:userInteraction:)` doesn't update the login for a `.formDidDisappear`
+    /// request, and returns it with the request's password so the user can confirm the update.
+    @Test
+    func savePassword_formDidDisappear_existingLogin() async throws {
+        setUpdatableLogins([.fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user"))])
+
+        let result = try await subject.savePassword(makeRequest(event: .formDidDisappear), userInteraction: false)
+
+        guard case let .needsUpdateConfirmation(updatedLogin) = result else {
+            Issue.record("Expected the user to confirm the update, got \(result)")
+            return
+        }
+        #expect(updatedLogin.id == "existing-cipher-id")
+        #expect(updatedLogin.login?.password == "new")
+        #expect(updatedLogin.passwordHistory?.map(\.password) == ["old"])
+        #expect(vaultRepository.updateCipherCiphers.isEmpty)
+        #expect(vaultRepository.addCipherCiphers.isEmpty)
     }
 
     /// `savePassword(_:userInteraction:)` adds a new login instead of updating one that can't be

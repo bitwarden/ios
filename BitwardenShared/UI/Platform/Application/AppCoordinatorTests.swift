@@ -244,6 +244,34 @@ class AppCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this type_bo
         XCTAssertTrue(credentialProviderDelegate.handleSavePasswordRequestCalled)
     }
 
+    /// `didCompleteAuth()` in the save-password-credential flow navigates to the edit item screen
+    /// for the login when the user needs to confirm updating it.
+    @available(iOS 17.0, *)
+    @MainActor
+    func test_didCompleteAuth_appExtension_savePasswordCredential_needsUpdateConfirmation() async throws {
+        let credentialProviderDelegate = MockCredentialProviderExtensionDelegate()
+        credentialProviderDelegate.authCompletionRoute = .vault(.autofillList)
+        credentialProviderDelegate.handleSavePasswordRequestResult = .needsUpdateConfirmation(.fixture(id: "1"))
+        credentialProviderDelegate.extensionMode = .savePasswordCredential(
+            MockSavePasswordRequestProxy(),
+            userInteraction: true,
+        )
+        subject = AppCoordinator(
+            appContext: .appExtension,
+            appExtensionDelegate: credentialProviderDelegate,
+            module: module,
+            rootNavigator: rootNavigator,
+            services: services,
+        )
+
+        subject.didCompleteAuth(rehydratableTarget: nil)
+
+        try await waitForAsync { [weak self] in
+            guard let self else { return false }
+            return module.vaultCoordinator.routes == [.editItem(.fixture(id: "1"))]
+        }
+    }
+
     /// `didCompleteAuth()` starts the tab coordinator and navigates to the vault list and the auth completion route.
     @MainActor
     func test_didCompleteAuth_authCompletionRoute() async {

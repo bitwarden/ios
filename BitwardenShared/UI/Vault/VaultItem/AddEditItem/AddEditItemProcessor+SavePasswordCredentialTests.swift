@@ -108,6 +108,56 @@ struct AddEditItemProcessorSavePasswordCredentialTests {
         #expect(!appExtensionDelegate.completeSavePasswordRequestCalled)
     }
 
+    /// `perform(_:)` with `.savePressed` for an existing login in the save-password-credential
+    /// extension flow updates the login, adds its identities to the identity store, and completes the
+    /// save password request without navigating away.
+    @Test
+    @available(iOS 17.0, *)
+    func perform_savePressed_savePasswordCredential_existingLogin() async throws {
+        let login = CipherView.fixture(id: "existing-cipher-id", login: .fixture(password: "new", username: "user"))
+        let (appExtensionDelegate, subject) = try makeSubject(state: #require(CipherItemState(
+            existing: login,
+            hasPremium: true,
+        )))
+        appExtensionDelegate.extensionMode = .savePasswordCredential(
+            MockSavePasswordRequestProxy(),
+            userInteraction: true,
+        )
+
+        await subject.perform(.savePressed)
+
+        #expect(vaultRepository.updateCipherCiphers.map(\.id) == ["existing-cipher-id"])
+        #expect(vaultRepository.updateCipherCiphers.first?.login?.password == "new")
+        #expect(autofillCredentialService.upsertCredentialsInStoreCipherIds == ["existing-cipher-id"])
+        #expect(appExtensionDelegate.completeSavePasswordRequestCalled)
+        #expect(coordinator.routes.isEmpty)
+    }
+
+    /// `perform(_:)` with `.streamCipherDetails` in the save-password-credential extension flow
+    /// doesn't replace the login with the stored one, which doesn't have the password the user is
+    /// confirming yet.
+    @Test
+    @available(iOS 17.0, *)
+    func perform_streamCipherDetails_savePasswordCredential() async throws {
+        let login = CipherView.fixture(id: "existing-cipher-id", login: .fixture(password: "new", username: "user"))
+        let (appExtensionDelegate, subject) = try makeSubject(state: #require(CipherItemState(
+            existing: login,
+            hasPremium: true,
+        )))
+        appExtensionDelegate.extensionMode = .savePasswordCredential(
+            MockSavePasswordRequestProxy(),
+            userInteraction: true,
+        )
+        vaultRepository.cipherDetailsSubject.send(
+            .fixture(id: "existing-cipher-id", login: .fixture(password: "old", username: "user")),
+        )
+        vaultRepository.cipherDetailsSubject.send(completion: .finished)
+
+        await subject.perform(.streamCipherDetails)
+
+        #expect(subject.state.loginState.password == "new")
+    }
+
     /// `perform(_:)` with `.savePressed` in the save-password-credential flow shows an error alert
     /// and stays on screen when the vault save fails.
     @Test
@@ -155,10 +205,13 @@ struct AddEditItemProcessorSavePasswordCredentialTests {
     /// The delegate is returned so the test keeps a strong reference to it, since the processor
     /// only holds it weakly.
     ///
+    /// - Parameter state: The processor's initial state.
     /// - Returns: The extension delegate and the processor under test.
     ///
     @available(iOS 17.0, *)
-    private func makeSubject() -> (MockCredentialProviderExtensionDelegate, AddEditItemProcessor) {
+    private func makeSubject(
+        state: CipherItemState = CipherItemState(hasPremium: true),
+    ) -> (MockCredentialProviderExtensionDelegate, AddEditItemProcessor) {
         let appExtensionDelegate = MockCredentialProviderExtensionDelegate()
         let subject = AddEditItemProcessor(
             appExtensionDelegate: appExtensionDelegate,
@@ -169,7 +222,7 @@ struct AddEditItemProcessorSavePasswordCredentialTests {
                 reviewPromptService: reviewPromptService,
                 vaultRepository: vaultRepository,
             ),
-            state: CipherItemState(hasPremium: true),
+            state: state,
             vaultItemActionHelper: MockVaultItemActionHelper(),
         )
         return (appExtensionDelegate, subject)
