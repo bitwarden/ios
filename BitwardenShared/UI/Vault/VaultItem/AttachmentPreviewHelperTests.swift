@@ -12,10 +12,11 @@ import UIKit
 // MARK: - AttachmentPreviewHelperTests
 
 @MainActor
-struct AttachmentPreviewHelperTests {
+struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
     // MARK: Properties
 
     let appExtensionDelegate: MockAppExtensionDelegate
+    let application: MockApplication
     let coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>
     let errorReporter: MockErrorReporter
     let vaultRepository: MockVaultRepository
@@ -25,6 +26,7 @@ struct AttachmentPreviewHelperTests {
 
     init() {
         appExtensionDelegate = MockAppExtensionDelegate()
+        application = MockApplication()
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
         errorReporter = MockErrorReporter()
         vaultRepository = MockVaultRepository()
@@ -32,6 +34,7 @@ struct AttachmentPreviewHelperTests {
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                application: application,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),
@@ -311,6 +314,39 @@ struct AttachmentPreviewHelperTests {
         #expect(errorReporter.errors as? [BitwardenTestError] == [.example])
     }
 
+    /// `showPreview(for:cipher:)` deletes the file and doesn't navigate if the app is in the background when
+    /// the download finishes.
+    @Test
+    func showPreview_download_appInBackground() async throws {
+        let attachment = AttachmentView.fixture(fileName: "photo.png", size: "10", sizeName: "small")
+        let temporaryUrl = try writeTemporaryImage()
+        defer { try? FileManager.default.removeItem(at: temporaryUrl) }
+        application.applicationState = .background
+        vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
+
+        await subject.showPreview(for: attachment, cipher: .loginFixture())
+
+        #expect(vaultRepository.removeTemporaryDownloadUrls == [temporaryUrl])
+        #expect(coordinator.routes.isEmpty)
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!coordinator.isLoadingOverlayShowing)
+    }
+
+    /// `showPreview(for:cipher:)` doesn't show or log an error if the download is cancelled because the
+    /// active account changed.
+    @Test
+    func showPreview_download_cancelled() async {
+        let attachment = AttachmentView.fixture(fileName: "photo.png", size: "10", sizeName: "small")
+        vaultRepository.downloadAttachmentResult = .failure(CancellationError())
+
+        await subject.showPreview(for: attachment, cipher: .loginFixture())
+
+        #expect(coordinator.routes.isEmpty)
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!coordinator.isLoadingOverlayShowing)
+        #expect(errorReporter.errors.isEmpty)
+    }
+
     // MARK: Private Methods
 
     /// Creates a new helper with the current app extension delegate, since whether previews are
@@ -320,6 +356,7 @@ struct AttachmentPreviewHelperTests {
             appExtensionDelegate: appExtensionDelegate,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
+                application: application,
                 errorReporter: errorReporter,
                 vaultRepository: vaultRepository,
             ),

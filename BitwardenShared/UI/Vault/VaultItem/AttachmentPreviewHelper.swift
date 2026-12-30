@@ -27,7 +27,8 @@ protocol AttachmentPreviewHelper { // sourcery: AutoMockable
 class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
     // MARK: Types
 
-    typealias Services = HasErrorReporter
+    typealias Services = HasApplication
+        & HasErrorReporter
         & HasVaultRepository
 
     // MARK: Properties
@@ -141,6 +142,13 @@ class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
                 return coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             }
 
+            // If the app was backgrounded during the download, the cleanup of downloaded attachments has
+            // already run, so delete the file instead of leaving it on disk while in the background.
+            guard services.application?.applicationState != .background else {
+                services.vaultRepository.removeTemporaryDownload(at: temporaryUrl)
+                return
+            }
+
             let content = await classify(attachment, temporaryUrl: temporaryUrl)
             deleteTemporaryFileIfLoaded(content, at: temporaryUrl)
 
@@ -152,6 +160,8 @@ class DefaultAttachmentPreviewHelper: AttachmentPreviewHelper {
                 fileName: attachment.fileName ?? "",
                 temporaryUrl: temporaryUrl,
             )))
+        } catch is CancellationError {
+            // No-op: the active account changed during the download, so there's nothing to show the user.
         } catch {
             coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             services.errorReporter.log(error: error)
