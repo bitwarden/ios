@@ -59,6 +59,8 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         switch effect {
         case .appeared:
             await loadTrial()
+        case .continueWithFreePlanTapped:
+            await continueWithFreePlan()
         case .keepPremiumTapped:
             guard await services.billingService.premiumUpgradeLifecycleState() != .pending else {
                 showUpgradePendingAlert()
@@ -70,12 +72,25 @@ final class PremiumTrialPlanProcessor: StateProcessor<
 
     override func receive(_ action: PremiumTrialPlanAction) {
         switch action {
-        case .seeWhatsIncludedTapped:
+        case .seeWhatsIncludedTapped,
+             .upgradeToPremiumTapped:
             coordinator.navigate(to: .premiumUpgrade)
         }
     }
 
     // MARK: Private Methods
+
+    /// Records that the user has acknowledged the end of the trial and confirms that they are on
+    /// the Free plan.
+    ///
+    private func continueWithFreePlan() async {
+        await services.billingService.setPremiumTrialEndAcknowledged()
+        coordinator.showAlert(
+            .premiumTrialFreePlan(isInAppUpgradeAvailable: state.isInAppUpgradeAvailable) { [weak self] in
+                self?.coordinator.navigate(to: .dismiss)
+            },
+        )
+    }
 
     /// Fetches the yearly Premium price.
     ///
@@ -95,15 +110,25 @@ final class PremiumTrialPlanProcessor: StateProcessor<
         })
     }
 
-    /// Loads the trial's details, or dismisses the view if the trial is no longer running.
+    /// Loads the trial's details, or dismisses the view if there is no trial to show.
     ///
     private func loadTrial() async {
-        guard case let .active(daysLeft, endDate) = await services.billingService.premiumTrialState() else {
+        switch await services.billingService.premiumTrialState() {
+        case let .active(daysLeft, endDate):
+            state.daysLeft = daysLeft
+            state.endDate = endDate
+            state.isEnded = false
+        case let .ended(endDate):
+            if await services.billingService.isPremiumTrialEndAcknowledged() {
+                coordinator.navigate(to: .dismiss)
+                return
+            }
+            state.endDate = endDate
+            state.isEnded = true
+        case .noTrial:
             coordinator.navigate(to: .dismiss)
             return
         }
-        state.daysLeft = daysLeft
-        state.endDate = endDate
         state.startDate = try? await services.stateService.getActiveAccount().profile.creationDate
 
         state.isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailableOutsideSelfHosted()

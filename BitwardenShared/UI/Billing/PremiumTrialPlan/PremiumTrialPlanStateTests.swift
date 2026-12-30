@@ -41,6 +41,29 @@ struct PremiumTrialPlanStateTests {
         #expect(subject.message.hasSuffix("and your items stay in your vault."))
     }
 
+    /// `message` and `title` describe the ended trial where Premium can be purchased in the app.
+    @Test
+    func message_ended_inAppUpgradeAvailable() {
+        let subject = PremiumTrialPlanState(endDate: endDate, isEnded: true, isInAppUpgradeAvailable: true)
+
+        #expect(subject.message == Localizations.youCanStillUpgradeToKeepUsingThePremiumFeaturesDescriptionLong)
+        #expect(subject.title == "Premium trial has ended")
+    }
+
+    /// `message` describes the ended trial where Premium can't be purchased in the app.
+    @Test
+    func message_ended_inAppUpgradeNotAvailable() {
+        let subject = PremiumTrialPlanState(endDate: endDate, isEnded: true)
+
+        #expect(subject.message == Localizations.youCanUpgradeInTheBitwardenWebAppDescriptionLong)
+    }
+
+    /// `title` is the Premium title while the trial is running.
+    @Test
+    func title_active() {
+        #expect(PremiumTrialPlanState().title == Localizations.premium)
+    }
+
     /// `navigationTitle` is the plan title where Premium can be purchased in the app and the trial
     /// title otherwise.
     @Test

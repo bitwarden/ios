@@ -90,6 +90,9 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     /// The service used by the application to handle encryption and decryption tasks.
     let clientService: ClientService
 
+    /// The object used to check environment settings with the SDK before they're saved.
+    let clientSettingsValidator: ClientSettingsValidator
+
     /// The service to get server-specified configuration
     public let configService: ConfigService
 
@@ -263,6 +266,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - authRepository: The repository used by the application to manage auth data for the UI layer.
     ///   - authService: The service used by the application to handle authentication tasks.
     ///   - authenticatorSyncService: The service used by the application to sync TOTP codes with the Authenticator app.
+    ///     This is `nil` in app extensions, which don't sync with the Authenticator app.
     ///   - autofillCredentialService: The service which manages the ciphers exposed to the system
     ///     for AutoFill suggestions.
     ///   - autofillPromptService: The service that tracks whether autofill is on and whether to
@@ -279,6 +283,8 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
     ///   - clientCertificateService: The service used by the application to manage client certificates
     ///     for mTLS authentication.
     ///   - clientService: The service used by the application to handle encryption and decryption tasks.
+    ///   - clientSettingsValidator: The object used to check environment settings with the SDK before
+    ///     they're saved.
     ///   - configService: The service to get server-specified configuration.
     ///   - deviceAPIService: The service used by the application to make device API requests.
     ///   - deviceAuthKeyService: The service to make and use the device auth key.
@@ -345,7 +351,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         asSettingsMediator: ASSettingsMediator,
         authRepository: AuthRepository,
         authService: AuthService,
-        authenticatorSyncService: AuthenticatorSyncService,
+        authenticatorSyncService: AuthenticatorSyncService?,
         autofillCredentialService: AutofillCredentialService,
         autofillPromptService: AutofillPromptService,
         billingRepository: BillingRepository,
@@ -358,6 +364,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         cipherOwnershipHelper: CipherOwnershipHelper,
         clientCertificateService: ClientCertificateService,
         clientService: ClientService,
+        clientSettingsValidator: ClientSettingsValidator,
         configService: ConfigService,
         deviceAPIService: DeviceAPIService,
         deviceAuthKeyService: DeviceAuthKeyService,
@@ -432,6 +439,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         self.cipherOwnershipHelper = cipherOwnershipHelper
         self.clientCertificateService = clientCertificateService
         self.clientService = clientService
+        self.clientSettingsValidator = clientSettingsValidator
         self.configService = configService
         self.deviceAPIService = deviceAPIService
         self.deviceAuthKeyService = deviceAuthKeyService
@@ -645,13 +653,16 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         let cipherService = DefaultCipherService(
             cipherAPIService: apiService,
             cipherDataStore: dataStore,
+            errorReporter: errorReporter,
             fileAPIService: apiService,
             stateService: stateService,
         )
 
         let clientBuilder = DefaultClientBuilder(
             appIDService: appIDService,
+            clientCertificateService: clientCertificateService,
             environmentService: environmentService,
+            errorReporter: errorReporter,
             flightRecorder: flightRecorder,
             tokenProvider: apiService.accountTokenProvider,
             userAgentBuilder: userAgentBuilder,
@@ -1019,7 +1030,6 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultListBuilderFactory: DefaultVaultListSectionsBuilderFactory(
                 clientService: clientService,
                 collectionHelper: collectionHelper,
-                configService: configService,
                 errorReporter: errorReporter,
                 premiumStatusService: premiumStatusService,
             ),
@@ -1200,52 +1210,58 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultRepository: vaultRepository,
         )
 
-        let authenticatorDataStore = AuthenticatorBridgeDataStore(
-            errorReporter: errorReporter,
-            groupIdentifier: Bundle.main.sharedAppGroupIdentifier,
-            storeType: .persisted,
-        )
+        // Authenticator sync only runs in the main app. App extensions don't have access to the
+        // shared app group and keychain access group used to share data with the Authenticator app.
+        var authenticatorSyncService: AuthenticatorSyncService?
+        if appContext == .mainApp {
+            let authenticatorDataStore = AuthenticatorBridgeDataStore(
+                errorReporter: errorReporter,
+                groupIdentifier: Bundle.main.sharedAppGroupIdentifier,
+                storeType: .persisted,
+            )
 
-        let sharedCryptographyService = DefaultAuthenticatorCryptographyService(
-            sharedKeychainRepository: sharedKeychainRepository,
-        )
+            let sharedCryptographyService = DefaultAuthenticatorCryptographyService(
+                sharedKeychainRepository: sharedKeychainRepository,
+            )
 
-        let authBridgeItemService = DefaultAuthenticatorBridgeItemService(
-            cryptoService: sharedCryptographyService,
-            dataStore: authenticatorDataStore,
-            sharedKeychainRepository: sharedKeychainRepository,
-            sharedTimeoutService: sharedTimeoutService,
-        )
+            let authBridgeItemService = DefaultAuthenticatorBridgeItemService(
+                cryptoService: sharedCryptographyService,
+                dataStore: authenticatorDataStore,
+                sharedKeychainRepository: sharedKeychainRepository,
+                sharedTimeoutService: sharedTimeoutService,
+            )
 
-        // Note: `DefaultAuthenticatorSyncService` gets it's own `ClientService` that's separate
-        // from what the rest of the app uses. That ensures its vault unlock and syncing doesn't
-        // affect anything outside of authenticator syncing.
-        let authenticatorClientService = DefaultClientService(
-            clientBuilder: clientBuilder,
-            configService: configService,
-            errorReporter: errorReporter,
-            sdkRepositoryFactory: DefaultSdkRepositoryFactory(
-                cipherDataStore: dataStore,
-                serverCommunicationConfigStateService: stateService,
+            // Note: `DefaultAuthenticatorSyncService` gets its own `ClientService` that's separate
+            // from what the rest of the app uses. That ensures its vault unlock and syncing doesn't
+            // affect anything outside of authenticator syncing.
+            let authenticatorClientService = DefaultClientService(
+                clientBuilder: clientBuilder,
+                configService: configService,
+                errorReporter: errorReporter,
+                sdkRepositoryFactory: DefaultSdkRepositoryFactory(
+                    cipherDataStore: dataStore,
+                    serverCommunicationConfigStateService: stateService,
+                    stateService: stateService,
+                ),
+                sdkStateBridgeStateService: stateService,
                 stateService: stateService,
-            ),
-            sdkStateBridgeStateService: stateService,
-            stateService: stateService,
-        )
-        let authenticatorSyncService = DefaultAuthenticatorSyncService(
-            authBridgeItemService: authBridgeItemService,
-            authenticatorClientService: authenticatorClientService,
-            cipherDataStore: dataStore,
-            clientService: clientService,
-            errorReporter: errorReporter,
-            flightRecorder: flightRecorder,
-            keychainRepository: keychainRepository,
-            organizationService: organizationService,
-            sharedKeychainRepository: sharedKeychainRepository,
-            stateService: stateService,
-            vaultTimeoutService: vaultTimeoutService,
-        )
-        Task { await authenticatorSyncService.start() }
+            )
+            let syncService = DefaultAuthenticatorSyncService(
+                authBridgeItemService: authBridgeItemService,
+                authenticatorClientService: authenticatorClientService,
+                cipherDataStore: dataStore,
+                clientService: clientService,
+                errorReporter: errorReporter,
+                flightRecorder: flightRecorder,
+                keychainRepository: keychainRepository,
+                organizationService: organizationService,
+                sharedKeychainRepository: sharedKeychainRepository,
+                stateService: stateService,
+                vaultTimeoutService: vaultTimeoutService,
+            )
+            Task { await syncService.start() }
+            authenticatorSyncService = syncService
+        }
 
         self.init(
             apiService: apiService,
@@ -1270,6 +1286,7 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             cipherOwnershipHelper: cipherOwnershipHelper,
             clientCertificateService: clientCertificateService,
             clientService: clientService,
+            clientSettingsValidator: clientBuilder,
             configService: configService,
             deviceAPIService: apiService,
             deviceAuthKeyService: deviceAuthKeyService,
