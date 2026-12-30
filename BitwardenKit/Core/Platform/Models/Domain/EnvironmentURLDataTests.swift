@@ -324,6 +324,7 @@ class EnvironmentURLDataTests: XCTestCase { // swiftlint:disable:this type_body_
     func test_isFedRamp_true() {
         for url in [
             "https://vault.bitwarden-gov.com",
+            "https://VAULT.Bitwarden-Gov.com",
             "https://fedramp.usdev.bitwarden.pw",
             "https://vault.gw.dev.bitwarden.pw",
             "https://vault.gw.stg.bitwarden.pw",

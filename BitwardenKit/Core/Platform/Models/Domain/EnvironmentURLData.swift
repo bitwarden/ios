@@ -104,7 +104,7 @@ public extension EnvironmentURLData {
 
     /// Whether the base URL belongs to a FedRAMP environment, including subdomains.
     var isFedRamp: Bool {
-        guard let host = base?.host else { return false }
+        guard let host = base?.host?.lowercased() else { return false }
         return [
             "bitwarden-gov.com",
             "fedramp.usdev.bitwarden.pw",
