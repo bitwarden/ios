@@ -14,6 +14,7 @@ import Testing
 struct AttachmentPreviewProcessorTests {
     // MARK: Properties
 
+    let application: MockApplication
     let coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>
     let errorReporter: MockErrorReporter
     let temporaryUrl = URL(fileURLWithPath: "/tmp/photo.png")
@@ -23,12 +24,17 @@ struct AttachmentPreviewProcessorTests {
     // MARK: Initialization
 
     init() {
+        application = MockApplication()
         coordinator = MockCoordinator<VaultItemRoute, VaultItemEvent>()
         errorReporter = MockErrorReporter()
         vaultRepository = MockVaultRepository()
         subject = AttachmentPreviewProcessor(
             coordinator: coordinator.asAnyCoordinator(),
-            services: ServiceContainer.withMocks(errorReporter: errorReporter, vaultRepository: vaultRepository),
+            services: ServiceContainer.withMocks(
+                application: application,
+                errorReporter: errorReporter,
+                vaultRepository: vaultRepository,
+            ),
             state: AttachmentPreviewState(
                 attachment: .fixture(fileName: "photo.png"),
                 cipher: .loginFixture(),
@@ -157,6 +163,39 @@ struct AttachmentPreviewProcessorTests {
         #expect(coordinator.alertShown.last == .defaultAlert(title: Localizations.unableToDownloadFile))
         #expect(coordinator.routes.isEmpty)
         #expect(errorReporter.errors.count == 1)
+    }
+
+    /// `perform(_:)` with `.downloadPressed` deletes the file and doesn't show the save file picker if the
+    /// app is in the background when the download finishes.
+    @Test
+    func perform_downloadPressed_unsupportedFile_appInBackground() async {
+        let downloadUrl = URL(fileURLWithPath: "/tmp/statement.pdf")
+        application.applicationState = .background
+        vaultRepository.downloadAttachmentResult = .success(downloadUrl)
+        let subject = makeSubject(content: .unsupportedFileType(fileExtension: "pdf"), temporaryUrl: nil)
+
+        await subject.perform(.downloadPressed)
+
+        #expect(vaultRepository.removeTemporaryDownloadUrls == [downloadUrl])
+        #expect(subject.state.temporaryUrl == nil)
+        #expect(coordinator.routes.isEmpty)
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!coordinator.isLoadingOverlayShowing)
+    }
+
+    /// `perform(_:)` with `.downloadPressed` doesn't show or log an error if the download is cancelled
+    /// because the active account changed.
+    @Test
+    func perform_downloadPressed_unsupportedFile_cancelled() async {
+        vaultRepository.downloadAttachmentResult = .failure(CancellationError())
+        let subject = makeSubject(content: .unsupportedFileType(fileExtension: "pdf"), temporaryUrl: nil)
+
+        await subject.perform(.downloadPressed)
+
+        #expect(coordinator.routes.isEmpty)
+        #expect(coordinator.alertShown.isEmpty)
+        #expect(!coordinator.isLoadingOverlayShowing)
+        #expect(errorReporter.errors.isEmpty)
     }
 
     /// `perform(_:)` with `.downloadPressed` downloads a file that can't be previewed, stores its
@@ -290,7 +329,11 @@ struct AttachmentPreviewProcessorTests {
     ) -> AttachmentPreviewProcessor {
         AttachmentPreviewProcessor(
             coordinator: coordinator.asAnyCoordinator(),
-            services: ServiceContainer.withMocks(errorReporter: errorReporter, vaultRepository: vaultRepository),
+            services: ServiceContainer.withMocks(
+                application: application,
+                errorReporter: errorReporter,
+                vaultRepository: vaultRepository,
+            ),
             state: AttachmentPreviewState(
                 attachment: attachment,
                 cipher: cipher,

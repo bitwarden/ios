@@ -13,7 +13,8 @@ class AttachmentPreviewProcessor: StateProcessor<
 > {
     // MARK: Types
 
-    typealias Services = HasErrorReporter
+    typealias Services = HasApplication
+        & HasErrorReporter
         & HasVaultRepository
 
     // MARK: Private Properties
@@ -127,10 +128,19 @@ class AttachmentPreviewProcessor: StateProcessor<
                 return coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             }
 
+            // If the app was backgrounded during the download, the cleanup of downloaded attachments has
+            // already run, so delete the file instead of leaving it on disk while in the background.
+            guard services.application?.applicationState != .background else {
+                services.vaultRepository.removeTemporaryDownload(at: temporaryUrl)
+                return
+            }
+
             state.temporaryUrl = temporaryUrl
             downloadedFileUrl = temporaryUrl
             coordinator.hideLoadingOverlay()
             coordinator.navigate(to: .saveFile(temporaryUrl: temporaryUrl))
+        } catch is CancellationError {
+            // No-op: the active account changed during the download, so there's nothing to show the user.
         } catch {
             coordinator.showAlert(.defaultAlert(title: Localizations.unableToDownloadFile))
             services.errorReporter.log(error: error)
