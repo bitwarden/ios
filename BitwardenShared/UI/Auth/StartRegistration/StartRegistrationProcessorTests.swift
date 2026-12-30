@@ -659,7 +659,7 @@ class StartRegistrationProcessorTests: BitwardenTestCase { // swiftlint:disable:
     func test_perform_appeared_loadsRegion_withPreAuthUrls_fedRamp() async {
         for urls in [
             EnvironmentURLData.defaultGov,
-            EnvironmentURLData(base: URL(string: "https://vault.gw.dev.bitwarden.pw")),
+            EnvironmentURLData(base: URL(string: "https://vault.dev.bitwarden-gov.com")),
         ] {
             environmentService.getPreAuthURLsReturnValue = urls
             subject.state.region = .europe
