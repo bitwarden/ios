@@ -456,7 +456,7 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     /// `canAccessAttachments(for:)` returns `true` for an item owned by an organization, even if the
     /// active account doesn't have Premium.
     func test_canAccessAttachments_organizationItem() async {
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
 
         let canAccess = await subject.canAccessAttachments(for: .fixture(organizationId: "org-1"))
 
@@ -468,11 +468,11 @@ class VaultRepositoryTests: BitwardenTestCase { // swiftlint:disable:this type_b
     func test_canAccessAttachments_personalItem() async {
         let cipher = CipherView.fixture(organizationId: nil)
 
-        stateService.doesActiveAccountHavePremiumResult = true
+        premiumStatusService.doesAccountHavePremiumReturnValue = true
         var canAccess = await subject.canAccessAttachments(for: cipher)
         XCTAssertTrue(canAccess)
 
-        stateService.doesActiveAccountHavePremiumResult = false
+        premiumStatusService.doesAccountHavePremiumReturnValue = false
         canAccess = await subject.canAccessAttachments(for: cipher)
         XCTAssertFalse(canAccess)
     }

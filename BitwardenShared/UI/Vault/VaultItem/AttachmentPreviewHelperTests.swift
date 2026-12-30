@@ -397,7 +397,7 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
         application.applicationState = .background
         vaultRepository.downloadAttachmentResult = .success(temporaryUrl)
 
-        await subject.showPreview(for: attachment, cipher: .loginFixture())
+        await subject.showPreview(for: attachment, cipher: .loginFixture()) {}
 
         #expect(vaultRepository.removeTemporaryDownloadUrls == [temporaryUrl])
         #expect(coordinator.routes.isEmpty)
@@ -412,7 +412,7 @@ struct AttachmentPreviewHelperTests { // swiftlint:disable:this type_body_length
         let attachment = AttachmentView.fixture(fileName: "photo.png", size: "10", sizeName: "small")
         vaultRepository.downloadAttachmentResult = .failure(CancellationError())
 
-        await subject.showPreview(for: attachment, cipher: .loginFixture())
+        await subject.showPreview(for: attachment, cipher: .loginFixture()) {}
 
         #expect(coordinator.routes.isEmpty)
         #expect(coordinator.alertShown.isEmpty)
