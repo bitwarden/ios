@@ -69,12 +69,10 @@ class LandingProcessor: StateProcessor<LandingState, LandingAction, LandingEffec
         configSubscriptionTask = Task { [weak self] in
             for await metaConfig in await configService.configPublisher() {
                 guard let self else { return }
+                let preAuthURLs = await environmentService.getPreAuthURLs()
                 guard metaConfig?.isPreAuth == true,
-                      await metaConfig?.serverConfig?.isCurrentConfig(
-                          for: environmentService.getPreAuthURLs(),
-                      ) == true else { continue }
-                let isFedRamp = await environmentService.getPreAuthURLs()?.isFedRamp == true
-                self.state.isCreateAccountButtonHidden = isFedRamp
+                      metaConfig?.serverConfig?.isCurrentConfig(for: preAuthURLs) == true else { continue }
+                self.state.isCreateAccountButtonHidden = preAuthURLs?.isFedRamp == true
                     || metaConfig?.serverConfig?.settings?.disableUserRegistration == true
             }
         }
