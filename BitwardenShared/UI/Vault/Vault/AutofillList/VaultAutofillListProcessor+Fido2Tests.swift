@@ -1013,7 +1013,7 @@ class VaultAutofillListProcessorFido2Tests: BitwardenTestCase { // swiftlint:dis
         XCTAssertEqual(receivedRequest?.user.displayName, expectedCredentialIdentity.userName)
         XCTAssertTrue(
             receivedRequest?.pubKeyCredParams.contains(where: { credParams in
-                credParams.ty == "public-key" && credParams.alg == -7
+                credParams.ty == "public-key" && credParams.alg == -7 // ES256
             }) == true,
         )
         XCTAssertNil(receivedRequest?.excludeList)

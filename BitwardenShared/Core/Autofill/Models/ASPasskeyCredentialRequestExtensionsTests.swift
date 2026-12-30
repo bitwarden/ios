@@ -85,7 +85,7 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
         let result = subject.getPublicKeyCredentialParams()
         XCTAssertEqual(result.count, 1)
         XCTAssertEqual(result[0].ty, "public-key")
-        XCTAssertEqual(result[0].alg, -7)
+        XCTAssertEqual(result[0].alg, -7) // ES256
     }
 
     /// `getPublicKeyCredentialParams` returns every algorithm in the request in the same order,
@@ -94,6 +94,7 @@ class ASPasskeyCredentialRequestExtensionsTests: BitwardenTestCase {
         guard #available(iOS 17.0, *) else {
             throw XCTSkip("Skipped on iOS < 17.0")
         }
+        // A mix of registered (e.g. ES256, RS256, ML-DSA-87) and unregistered algorithm identifiers.
         let algorithms = [-65000, -50, -257, -7, 0, -36]
         let subject = ASPasskeyCredentialRequest(
             credentialIdentity: .fixture(),
