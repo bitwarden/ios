@@ -33,6 +33,15 @@ class PasswordAutoFillViewTests: BitwardenTestCase {
 
     // MARK: Tests
 
+    /// The autofill help text has an accessibility hint announcing it as an external link.
+    @MainActor
+    func test_autofillHelp_accessibilityHint() throws {
+        let text = try subject.inspect().find(text: Localizations.needHelpCheckOutAutofillHelp(
+            ExternalLinksConstants.autofillHelp,
+        ))
+        XCTAssertEqual(try text.accessibilityHint().string(), Localizations.externalLink)
+    }
+
     /// Tapping the turn on later button dispatches the `.turnAutoFillOnLaterTapped()` effect.
     @MainActor
     func test_turnOnAutoFillLaterButton_tap() async throws {

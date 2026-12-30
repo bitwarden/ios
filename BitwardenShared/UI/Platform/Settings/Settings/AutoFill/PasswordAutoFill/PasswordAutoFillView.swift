@@ -84,6 +84,7 @@ struct PasswordAutoFillView: View {
             )
             .styleGuide(.subheadline)
             .tint(SharedAsset.Colors.textInteraction.swiftUIColor)
+            .accessibilityHint(Localizations.externalLink)
 
             VStack(spacing: 12) {
                 AsyncButton(Localizations.continue) {
