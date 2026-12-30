@@ -73,6 +73,22 @@ class VaultUnlockSetupViewTests: BitwardenTestCase {
         XCTAssertFalse(button.isDisabled())
     }
 
+    /// The set up later button is enabled only when no unlock method is enabled.
+    @MainActor
+    func test_setUpLater_enabled() throws {
+        var button = try subject.inspect().find(button: Localizations.setUpLater)
+        XCTAssertFalse(button.isDisabled())
+
+        processor.state.biometricsStatus = .available(.faceID, enabled: true)
+        button = try subject.inspect().find(button: Localizations.setUpLater)
+        XCTAssertTrue(button.isDisabled())
+
+        processor.state.biometricsStatus = .available(.faceID, enabled: false)
+        processor.state.isPinUnlockOn = true
+        button = try subject.inspect().find(button: Localizations.setUpLater)
+        XCTAssertTrue(button.isDisabled())
+    }
+
     /// Tapping the set up later button dispatches the set up later action.
     @MainActor
     func test_setUpLater_tap() throws {

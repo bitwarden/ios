@@ -51,6 +51,7 @@ struct VaultUnlockSetupView: View {
                         store.send(.setUpLater)
                     }
                     .buttonStyle(.secondary())
+                    .disabled(!store.state.isSetUpLaterButtonEnabled)
                 }
             }
         }
