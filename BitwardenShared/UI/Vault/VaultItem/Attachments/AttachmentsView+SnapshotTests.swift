@@ -60,7 +60,8 @@ class AttachmentsViewTests: BitwardenTestCase {
     /// The view with a selected attachment renders correctly.
     @MainActor
     func disabletest_snapshot_attachments_selected() {
-        processor.state.fileName = "photo.jpg"
+        processor.state.fileNameExtension = ".jpg"
+        processor.state.fileNameWithoutExtension = "photo"
         assertSnapshots(
             of: subject.navStackWrapped,
             as: [
