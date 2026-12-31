@@ -19,6 +19,7 @@ protocol AttachmentPreviewHelper { // sourcery: AutoMockable
     ///   - attachment: The attachment to preview.
     ///   - cipher: The cipher that owns the attachment.
     ///   - handleNavigateToPremiumUpgrade: A closure called to navigate to the Premium upgrade flow.
+    @MainActor
     func showPreview(
         for attachment: AttachmentView,
         cipher: CipherView,
