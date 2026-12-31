@@ -65,6 +65,13 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
     /// The stack navigator that is managed by this coordinator.
     private(set) weak var stackNavigator: StackNavigator?
 
+    /// The helper used to download and preview an attachment.
+    private lazy var attachmentPreviewHelper = DefaultAttachmentPreviewHelper(
+        appExtensionDelegate: appExtensionDelegate,
+        coordinator: asAnyCoordinator(),
+        services: services,
+    )
+
     /// The helper to use to execute vault item actions centralized.
     private lazy var vaultItemActionHelper = DefaultVaultItemActionHelper(
         coordinator: asAnyCoordinator(),
@@ -268,6 +275,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
     ///
     private func showAttachments(for cipher: CipherView) {
         let processor = AttachmentsProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: asAnyCoordinator(),
             services: services,
             state: AttachmentsState(cipher: cipher),
@@ -532,6 +540,7 @@ class VaultItemCoordinator: NSObject, Coordinator, HasStackNavigator { // swiftl
     ///
     private func showViewItem(id: String, delegate: CipherItemOperationDelegate?, toastTitle: String? = nil) {
         let processor = ViewItemProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: asAnyCoordinator(),
             delegate: delegate,
             itemId: id,

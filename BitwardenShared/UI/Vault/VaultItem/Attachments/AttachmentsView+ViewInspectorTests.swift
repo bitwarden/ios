@@ -3,6 +3,7 @@ import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
 import BitwardenSdk
+import ViewInspector
 import XCTest
 
 @testable import BitwardenShared
@@ -42,6 +43,29 @@ class AttachmentsViewTests: BitwardenTestCase {
     }
 
     // MARK: Tests
+
+    /// Tapping an attachment row dispatches the `.attachmentTapped` action when previews are available.
+    @MainActor
+    func test_attachmentRow_tap() throws {
+        processor.state.cipher = cipherWithAttachments
+        let details = try subject.inspect()
+            .find(text: "selfieWithACat.png")
+            .find(ViewType.HStack.self, relation: .parent)
+        try details.callOnTapGesture()
+        XCTAssertEqual(processor.dispatchedActions.last, .attachmentTapped(cipherWithAttachments.attachments![0]))
+    }
+
+    /// An attachment row isn't tappable when previews aren't available, such as in an app extension.
+    @MainActor
+    func test_attachmentRow_tap_previewUnavailable() throws {
+        processor.state.cipher = cipherWithAttachments
+        processor.state.isPreviewAvailable = false
+        let details = try subject.inspect()
+            .find(text: "selfieWithACat.png")
+            .find(ViewType.HStack.self, relation: .parent)
+        XCTAssertThrowsError(try details.callOnTapGesture())
+        XCTAssertTrue(processor.dispatchedActions.isEmpty)
+    }
 
     /// Tapping the cancel button dispatches the `.dismissPressed` action.
     @MainActor

@@ -11,6 +11,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
     // MARK: Properties
 
     var billingRepository: MockBillingRepository!
+    var attachmentPreviewHelper: MockAttachmentPreviewHelper!
     var coordinator: MockCoordinator<VaultItemRoute, VaultItemEvent>!
     var errorReporter: MockErrorReporter!
     var premiumUpgradeHelper: MockPremiumUpgradeHelper!
@@ -23,12 +24,15 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         super.setUp()
 
         billingRepository = MockBillingRepository()
+        attachmentPreviewHelper = MockAttachmentPreviewHelper()
+        attachmentPreviewHelper.isPreviewAvailable = true
         coordinator = MockCoordinator()
         errorReporter = MockErrorReporter()
         premiumUpgradeHelper = MockPremiumUpgradeHelper()
         vaultRepository = MockVaultRepository()
 
         subject = AttachmentsProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
             coordinator: coordinator.asAnyCoordinator(),
             services: ServiceContainer.withMocks(
                 billingRepository: billingRepository,
@@ -44,6 +48,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         super.tearDown()
 
         billingRepository = nil
+        attachmentPreviewHelper = nil
         coordinator = nil
         errorReporter = nil
         premiumUpgradeHelper = nil
@@ -60,6 +65,23 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         subject.fileSelectionCompleted(fileName: "exampleFile.txt", data: data)
         XCTAssertEqual(subject.state.fileName, "exampleFile.txt")
         XCTAssertEqual(subject.state.fileData, data)
+    }
+
+    /// `init` sets whether previews are available from the attachment preview helper, so that the
+    /// attachment rows aren't tappable in an app extension.
+    @MainActor
+    func test_init_isPreviewAvailable() {
+        XCTAssertTrue(subject.state.isPreviewAvailable)
+
+        attachmentPreviewHelper.isPreviewAvailable = false
+        subject = AttachmentsProcessor(
+            attachmentPreviewHelper: attachmentPreviewHelper,
+            coordinator: coordinator.asAnyCoordinator(),
+            services: ServiceContainer.withMocks(),
+            state: AttachmentsState(),
+        )
+
+        XCTAssertFalse(subject.state.isPreviewAvailable)
     }
 
     /// `perform(_:)` with `.loadPremiumStatus` shows the Premium upgrade alert if the user lacks Premium.
@@ -131,7 +153,7 @@ class AttachmentsProcessorTests: BitwardenTestCase {
         XCTAssertEqual(subject.state.cipher, .fixture())
         XCTAssertNil(subject.state.fileName)
         XCTAssertNil(subject.state.fileData)
-        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.attachementAdded))
+        XCTAssertEqual(subject.state.toast, Toast(title: Localizations.attachmentAdded))
     }
 
     /// `perform(_:)` with `.save` handles any errors.
@@ -191,6 +213,32 @@ class AttachmentsProcessorTests: BitwardenTestCase {
             coordinator.alertShown.last,
             .defaultAlert(title: Localizations.anErrorHasOccurred, message: Localizations.maxFileSize),
         )
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` delegates to the attachment preview helper
+    /// with the attachment and cipher.
+    @MainActor
+    func test_receive_attachmentTapped() {
+        subject.state.cipher = .fixture()
+
+        subject.receive(.attachmentTapped(.fixture()))
+
+        waitFor(attachmentPreviewHelper.showPreviewReceivedArguments != nil)
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.attachment, .fixture())
+        XCTAssertEqual(attachmentPreviewHelper.showPreviewReceivedArguments?.cipher, subject.state.cipher)
+    }
+
+    /// `.receive(_:)` with `.attachmentTapped(_)` doesn't show the preview when previews aren't
+    /// available, such as in an app extension.
+    @MainActor
+    func test_receive_attachmentTapped_previewUnavailable() {
+        attachmentPreviewHelper.isPreviewAvailable = false
+        subject.state.cipher = .fixture()
+
+        subject.receive(.attachmentTapped(.fixture()))
+
+        XCTAssertFalse(attachmentPreviewHelper.showPreviewCalled)
+        XCTAssertTrue(coordinator.routes.isEmpty)
     }
 
     /// `receive(_:)` with `.chooseFilePressed` navigates to the document browser.
