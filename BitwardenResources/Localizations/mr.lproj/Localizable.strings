@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "प्रमाणपत्र कालबाह्य झाले आहे.";
 "TheCertificateFileIsInvalidOrCorrupted" = "प्रमाणपत्र फाइल अवैध किंवा भ्रष्ट आहे.";
 "TheCertificatePasswordIsIncorrect" = "प्रमाणपत्र संकेतशब्द चुकीचा आहे.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "क्लायंट प्रमाणीकरणासाठी वापरलेले प्रमाणपत्र.";
 "ClientCertificateMtls" = "क्लायंट प्रमाणपत्र (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "उपनाम \"%1$@\" असलेले प्रमाणपत्र आधीपासून अस्तित्वात आहे. तुम्हाला ते बदलायचे आहे का?";

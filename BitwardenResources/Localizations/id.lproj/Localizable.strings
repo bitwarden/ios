@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Sertifikat telah kedaluwarsa.";
 "TheCertificateFileIsInvalidOrCorrupted" = "File sertifikat tidak valid atau rusak.";
 "TheCertificatePasswordIsIncorrect" = "Kata sandi sertifikat salah.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Sertifikat digunakan untuk autentikasi client.";
 "ClientCertificateMtls" = "Sertifikat client (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Sertifikat dengan alias \"%1$@\" sudah ada. Apakah Anda ingin menggantinya?";

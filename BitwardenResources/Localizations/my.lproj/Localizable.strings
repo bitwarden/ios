@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "လက်မှတ် သက်တမ်းကုန်ဆုံးသွားပါပြီ။";
 "TheCertificateFileIsInvalidOrCorrupted" = "လက်မှတ်ဖိုင် မမှန်ကန်ပါ သို့မဟုတ် ပျက်စီးနေပါသည်။";
 "TheCertificatePasswordIsIncorrect" = "လက်မှတ် စကားဝှက် မမှန်ကန်ပါ။";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "ဖောက်သည်အတည်ပြုခြင်းအတွက် သုံးသော လက်မှတ်။";
 "ClientCertificateMtls" = "ဖောက်သည်လက်မှတ် (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "နာမည်တု “%1$@” ပါသော လက်မှတ်တစ်ခု ရှိပြီးသားဖြစ်သည်။ ၎င်းကို အစားထိုးလိုပါသလား?";

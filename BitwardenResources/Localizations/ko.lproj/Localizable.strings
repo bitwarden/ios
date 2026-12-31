@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "인증서가 만료되었습니다.";
 "TheCertificateFileIsInvalidOrCorrupted" = "인증서 파일이 잘못되었거나 손상되었습니다.";
 "TheCertificatePasswordIsIncorrect" = "인증서 암호가 올바르지 않습니다.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "클라이언트 인증에 쓰이는 인증서입니다.";
 "ClientCertificateMtls" = "클라이언트 인증서 (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "별칭 \"%1$@\"이(가) 있는 인증서가 이미 존재합니다. 교체하시겠습니까?";

@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Mae'r dystysgrif wedi dod i ben.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Mae ffeil y dystysgrif yn annilys neu wedi'i llygru.";
 "TheCertificatePasswordIsIncorrect" = "Mae cyfrinair y dystysgrif yn anghywir.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Tystysgrif a ddefnyddir ar gyfer dilysu cleient.";
 "ClientCertificateMtls" = "Tystysgrif cleient (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Mae tystysgrif gyda'r alias \"%1$@\" eisoes yn bodoli. Ydych chi am ei disodli?";

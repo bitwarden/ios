@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Varmenteen voimassaolo on päättynyt.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Varmennetiedosto on virheellinen tai vioittunut.";
 "TheCertificatePasswordIsIncorrect" = "Varmenteen salasana on väärä.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Asiakkaan tunnistamiseen käytettävä varmenne.";
 "ClientCertificateMtls" = "Asiakasvarmenne (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Varmenne, jonka nimi \"%1$@\", on jo olemassa. Haluatko korvata sen?";

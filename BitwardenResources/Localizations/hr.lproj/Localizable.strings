@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Certifikat je istekao.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Datoteka certifikata nije ispravna ili je korumpirana.";
 "TheCertificatePasswordIsIncorrect" = "Lozinka certifikata nije ispravna.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certifikat koji se koristi za klijentsku autentifikaciju.";
 "ClientCertificateMtls" = "Klijentski certifikat (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Certifikat s pseudonimom \"%1$@\" već postoji. Želiš li ga zamijeniti?";

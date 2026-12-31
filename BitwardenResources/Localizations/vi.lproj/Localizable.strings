@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Chứng chỉ đã hết hạn.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Tệp chứng chỉ không hợp lệ hoặc bị hỏng.";
 "TheCertificatePasswordIsIncorrect" = "Mật khẩu chứng chỉ không chính xác.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Chứng chỉ được sử dụng để xác thực khách hàng.";
 "ClientCertificateMtls" = "Chứng chỉ khách hàng (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Chứng chỉ với tên định danh \"%1$@\" đã tồn tại. Bạn có muốn thay thế nó không?";

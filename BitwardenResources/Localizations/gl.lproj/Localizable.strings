@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "O certificado caducou.";
 "TheCertificateFileIsInvalidOrCorrupted" = "O ficheiro do certificado non é válido ou está corrupto.";
 "TheCertificatePasswordIsIncorrect" = "O contrasinal do certificado é incorrecto.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Certificado usado para autenticación de cliente.";
 "ClientCertificateMtls" = "Certificado de cliente (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Xa existe un certificado co alias \"%1$@\". Queres substituílo?";

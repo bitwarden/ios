@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Die sertifikaat het verval.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Die sertifikaatlêer is ongeldig of beskadig.";
 "TheCertificatePasswordIsIncorrect" = "Die sertifikaatwagwoord is verkeerd.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Sertifikaat word vir kliëntwaarmerking gebruik.";
 "ClientCertificateMtls" = "Kliëntsertifikaat (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "'n Sertifikaat met die alias \"%1$@\" bestaan reeds. Wil u dit vervang?";

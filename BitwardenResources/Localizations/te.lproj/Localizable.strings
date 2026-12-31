@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "సర్టిఫికేట్ గడువు ముగిసింది.";
 "TheCertificateFileIsInvalidOrCorrupted" = "సర్టిఫికేట్ ఫైల్ అమాన్యమైనది లేదా పాడైంది.";
 "TheCertificatePasswordIsIncorrect" = "సర్టిఫికేట్ పాస్వర్డ్ తప్పు.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "క్లయింట్ ధృవీకరణ కోసం ఉపయోగించే సర్టిఫికేట్.";
 "ClientCertificateMtls" = "క్లయింట్ సర్టిఫికేట్ (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" అనే మారుపేరుతో సర్టిఫికేట్ ఇప్పటికే ఉంది. మీరు దాన్ని భర్తీ చేయాలనుకుంటున్నారా?";

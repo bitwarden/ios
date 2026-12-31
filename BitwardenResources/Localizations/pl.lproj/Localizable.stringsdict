@@ -161,13 +161,13 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>%d day left</string>
+        <string>Pozostał %d dzień</string>
         <key>few</key>
-        <string>%d days left</string>
+        <string>Pozostały %d dni</string>
         <key>many</key>
-        <string>%d days left</string>
+        <string>Pozostało %d dni</string>
         <key>other</key>
-        <string>%d days left</string>
+        <string>Pozostało %d dnia</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -350,13 +350,13 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Your Premium trial ends in %d day</string>
+        <string>Okres próbny zakończy się za %d dzień</string>
         <key>few</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>Okres próbny zakończy się za %d dni</string>
         <key>many</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>Okres próbny zakończy się za %d dni</string>
         <key>other</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>Okres próbny zakończy się za %d dnia</string>
       </dict>
     </dict>
   </dict>

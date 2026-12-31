@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Sertifikanın süresi dolmuş.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Sertifika dosyası geçersiz ya da çökmüş.";
 "TheCertificatePasswordIsIncorrect" = "Sertifika parolası yanlış.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "İstemci kimlik doğrulaması için kullanılacak sertifika.";
 "ClientCertificateMtls" = "İstemci sertifikası (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" takma adına sahip bir sertifika zaten mevcut. Değiştirmek istiyor musun?";

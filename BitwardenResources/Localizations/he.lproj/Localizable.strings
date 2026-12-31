@@ -1109,6 +1109,8 @@
 "TheCertificateHasExpired" = "האישור פג תוקף.";
 "TheCertificateFileIsInvalidOrCorrupted" = "קובץ האישור אינו תקין או פגום.";
 "TheCertificatePasswordIsIncorrect" = "סיסמת האישור שגויה.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "אישור המשמש לאימות לקוח.";
 "ClientCertificateMtls" = "אישור לקוח (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "אישור עם השם הבדוי \"%1$@\" כבר קיים. האם ברצונך להחליף אותו?";

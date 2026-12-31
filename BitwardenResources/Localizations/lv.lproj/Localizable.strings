@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "Sertifikāta derīgums ir beidzies.";
 "TheCertificateFileIsInvalidOrCorrupted" = "Sertifikāta datne ir nederīga vai bojāta.";
 "TheCertificatePasswordIsIncorrect" = "Sertifikāta parole ir nepareiza.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "Sertifikāts tiek izmantots klientu autentificēšanai.";
 "ClientCertificateMtls" = "Klienta sertifikāts (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "Sertifikāts ar aizstājvārdu “%1$@” jau pastāv. Aizstāt to?";

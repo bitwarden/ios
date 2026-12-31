@@ -1109,6 +1109,8 @@
 "TheCertificateHasExpired" = "ಪ್ರಮಾಣಪತ್ರವು ಅವಧಿ ಮೀರಿದೆ.";
 "TheCertificateFileIsInvalidOrCorrupted" = "ಪ್ರಮಾಣಪತ್ರ ಫೈಲ್ ಅಮಾನ್ಯವಾಗಿದೆ ಅಥವಾ ಭ್ರಷ್ಟವಾಗಿದೆ.";
 "TheCertificatePasswordIsIncorrect" = "ಪ್ರಮಾಣಪತ್ರದ ಪಾಸ್ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "ಕ್ಲೈಂಟ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಬಳಸುವ ಪ್ರಮಾಣಪತ್ರ.";
 "ClientCertificateMtls" = "ಕ್ಲೈಂಟ್ ಪ್ರಮಾಣಪತ್ರ (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "“ %1$@” ಉಪನಾಮದೊಂದಿಗಿನ ಪ್ರಮಾಣಪತ್ರವು ಈಗಾಗಲೇ ಅಸ್ತಿತ್ವದಲ್ಲಿದೆ. ನೀವು ಅದನ್ನು ಬದಲಾಯಿಸಲು ಬಯಸುವಿರಾ?";

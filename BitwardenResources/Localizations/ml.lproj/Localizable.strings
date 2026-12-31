@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "സർട്ടിഫിക്കറ്റ് കാലഹരണപ്പെട്ടു.";
 "TheCertificateFileIsInvalidOrCorrupted" = "സർട്ടിഫിക്കറ്റ് ഫയൽ അസാധുവാണ് അല്ലെങ്കിൽ കേടായിരിക്കുന്നു.";
 "TheCertificatePasswordIsIncorrect" = "സർട്ടിഫിക്കറ്റ് പാസ്വേഡ് തെറ്റാണ്.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "ക്ലയന്റ് ആധികാരികതയ്ക്ക് ഉപയോഗിക്കുന്ന സർട്ടിഫിക്കറ്റ്.";
 "ClientCertificateMtls" = "ക്ലയന്റ് സർട്ടിഫിക്കറ്റ് (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "“%1$@” എന്ന അപരനാമത്തിൽ ഒരു സർട്ടിഫിക്കറ്റ് ഇതിനകം നിലവിലുണ്ട്. ഇത് മാറ്റിസ്ഥാപിക്കണോ?";

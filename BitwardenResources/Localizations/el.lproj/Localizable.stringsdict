@@ -48,9 +48,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Premium trial · %d day left</string>
+        <string>Δοκιμή Premium · απομένει %d ημέρα</string>
         <key>other</key>
-        <string>Premium trial · %d days left</string>
+        <string>Δοκιμή Premium · απομένουν %d ημέρες</string>
       </dict>
     </dict>
     <!-- A warning if we have determined that a password has been exposed in a data breach. -->
@@ -74,7 +74,7 @@
     <key>WeveUnlockedPremiumForYourFirstXDaysDescriptionLong</key>
     <dict>
       <key>NSStringLocalizedFormatKey</key>
-      <string>%#@WeveUnlockedPremiumForYourFirstDays@ No card needed. After that, you’ll switch to the Free plan and can upgrade anytime to keep using Premium features.</string>
+      <string>%#@WeveUnlockedPremiumForYourFirstDays@ Δεν απαιτείται κάρτα. Στη συνέχεια, θα μεταβείτε στο Δωρεάν πρόγραμμα και μπορείτε να αναβαθμίσετε οποτεδήποτε για να συνεχίσετε να χρησιμοποιείτε τις λειτουργίες Premium.</string>
       <key>WeveUnlockedPremiumForYourFirstDays</key>
       <dict>
         <key>NSStringFormatSpecTypeKey</key>
@@ -82,9 +82,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>We’ve unlocked Premium for your first %d day.</string>
+        <string>Ξεκλειδώσαμε το Premium για την πρώτη σας %d ημέρα.</string>
         <key>other</key>
-        <string>We’ve unlocked Premium for your first %d days.</string>
+        <string>Ξεκλειδώσαμε το Premium για τις πρώτες σας %d ημέρες.</string>
       </dict>
     </dict>
     <!-- A number of characters, as in letters/numbers/punctuation. For example, the minimum number of characters when creating a password. -->
@@ -133,9 +133,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>%d day left</string>
+        <string>Απομένει %d ημέρα</string>
         <key>other</key>
-        <string>%d days left</string>
+        <string>Απομένουν %d ημέρες</string>
       </dict>
     </dict>
     <!-- A number of hours, used in menu selections. For example, how long to log events in the flight recorder. -->
@@ -286,9 +286,9 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>one</key>
-        <string>Your Premium trial ends in %d day</string>
+        <string>Η δοκιμή Premium λήγει σε %d ημέρα</string>
         <key>other</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>Η δοκιμή Premium λήγει σε %d ημέρες</string>
       </dict>
     </dict>
   </dict>

@@ -1109,6 +1109,8 @@
 "TheCertificateHasExpired" = "憑證已過期。";
 "TheCertificateFileIsInvalidOrCorrupted" = "憑證檔案無效或已損毀。";
 "TheCertificatePasswordIsIncorrect" = "憑證密碼不正確。";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "用於用戶端驗證的憑證。";
 "ClientCertificateMtls" = "用戶端憑證（mTLS）";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "別名為「%1$@」的憑證已存在。是否要取代？";
@@ -1312,7 +1314,7 @@
 /* Primary button on the generator screen that opens the add login screen, prefilled with the generated value. */
 "CreateLogin" = "建立登入項目";
 /* Secondary button on the "Set up autofill" card on the vault screen. Tapping it permanently hides the card. */
-"DontRemindMeAgain" = "Don’t remind me again";
+"DontRemindMeAgain" = "不要再提醒我";
 /* Message on the set up unlock screen during account setup, when only biometric unlock is offered. */
 "SetUpBiometricsToQuicklyAccessDescriptionLong" = "Set up biometrics to quickly access your vault and autofill your logins. Go to Settings for additional unlock options.";
 /* Field name used in the validation alert shown when saving a Send without a name. */

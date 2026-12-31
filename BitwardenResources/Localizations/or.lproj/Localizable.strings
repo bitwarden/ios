@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "ପ୍ରମାଣପତ୍ରର ମୁଦତ ଶେଷ ହୋଇଛି।";
 "TheCertificateFileIsInvalidOrCorrupted" = "ପ୍ରମାଣପତ୍ର ଫାଇଲ୍ ଅବୈଧ କିମ୍ବା ଦୂଷିତ।";
 "TheCertificatePasswordIsIncorrect" = "ପ୍ରମାଣପତ୍ର ପାସୱାର୍ଡ ଭୁଲ୍।";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "କ୍ଲାଏଣ୍ଟ ପ୍ରାମାଣିକତା ପାଇଁ ବ୍ୟବହୃତ ପ୍ରମାଣପତ୍ର।";
 "ClientCertificateMtls" = "କ୍ଲାଏଣ୍ଟ ପ୍ରମାଣପତ୍ର (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" ଉପନାମ ସହ ଏକ ପ୍ରମାଣପତ୍ର ପୂର୍ବରୁ ଅଛି। ଆପଣ ଏହାକୁ ବଦଳାଇବାକୁ ଚାହୁଁଛନ୍ତି କି?";

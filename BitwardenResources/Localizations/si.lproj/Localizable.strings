@@ -1108,6 +1108,8 @@
 "TheCertificateHasExpired" = "සහතිකය කල් ඉකුත් වී ඇත.";
 "TheCertificateFileIsInvalidOrCorrupted" = "සහතික ගොනුව අවලංගු හෝ හානි වී ඇත.";
 "TheCertificatePasswordIsIncorrect" = "සහතික මුරපදය වැරදියි.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "සේවාලාභී සත්‍යාපනය සඳහා භාවිතා කරන සහතිකය.";
 "ClientCertificateMtls" = "සේවාලාභී සහතිකය (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" ව්‍යාජ නාමය සහිත සහතිකයක් දැනටමත් පවතී. ඔබට එය ප්‍රතිස්ථාපනය කිරීමට අවශ්‍යද?";

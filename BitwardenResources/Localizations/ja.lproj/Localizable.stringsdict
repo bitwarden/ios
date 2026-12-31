@@ -254,7 +254,7 @@
         <key>NSStringFormatValueTypeKey</key>
         <string>d</string>
         <key>other</key>
-        <string>Your Premium trial ends in %d days</string>
+        <string>プレミアムトライアル期間は後%d日で終了します</string>
       </dict>
     </dict>
   </dict>

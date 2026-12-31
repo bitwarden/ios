@@ -1109,6 +1109,8 @@
 "TheCertificateHasExpired" = "சான்றிதழ் காலாவதியானது.";
 "TheCertificateFileIsInvalidOrCorrupted" = "சான்றிதழ் கோப்பு செல்லாது அல்லது சிதைந்துவிட்டது.";
 "TheCertificatePasswordIsIncorrect" = "சான்றிதழ் கடவுச்சொல் தவறானது.";
+/* Alert message when saving self-hosted settings with a client certificate the app can’t present to the server, for example because its key type is unsupported. */
+"TheCertificateCantBeUsedForClientAuthentication" = "The certificate can’t be used for client authentication.";
 "CertificateUsedForClientAuthentication" = "வாடிக்கையாளர் அங்கீகாரத்திற்கு பயன்படுத்தப்படும் சான்றிதழ்.";
 "ClientCertificateMtls" = "வாடிக்கையாளர் சான்றிதழ் (mTLS)";
 "ACertificateWithTheAliasAlreadyExistsDescriptionLong" = "\"%1$@\" என்ற மாற்றுப்பெயருடன் ஒரு சான்றிதழ் ஏற்கனவே உள்ளது. அதை மாற்ற விரும்புகிறீர்களா?";
