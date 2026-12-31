@@ -23,6 +23,9 @@ private struct SearchableVaultListView: View {
     /// The `TimeProvider` used to calculate TOTP expiration.
     var timeProvider: any TimeProvider
 
+    /// The editable query owned by the search field.
+    @Binding var searchText: String
+
     var body: some View {
         // A ZStack with hidden children is used here so that opening and closing the
         // search interface does not reset the scroll position for the main vault
@@ -69,6 +72,9 @@ private struct SearchableVaultListView: View {
             store.send(.clearURL)
         }
         .onChange(of: isSearching) { newValue in
+            if !newValue {
+                searchText = ""
+            }
             store.send(.searchStateChanged(isSearching: newValue))
         }
         .animation(.default, value: isSearching)
@@ -428,21 +434,37 @@ struct VaultListView: View {
     /// the vault filter type changes.
     @SwiftUI.State private var vaultListTask: Task<Void, Never>?
 
+    /// Store updates arrive on the next run loop. Keep edits synchronous so an older
+    /// query cannot replace marked text while the keyboard is composing a word.
+    @SwiftUI.State private var searchText: String
+
+    init(
+        store: Store<VaultListState, VaultListAction, VaultListEffect>,
+        timeProvider: any TimeProvider,
+        windowScene: UIWindowScene? = nil,
+    ) {
+        self.store = store
+        self.timeProvider = timeProvider
+        self.windowScene = windowScene
+        _searchText = SwiftUI.State(initialValue: store.state.searchText)
+    }
+
     var body: some View {
         ZStack {
             SearchableVaultListView(
                 store: store,
                 timeProvider: timeProvider,
+                searchText: $searchText,
             )
             .searchable(
-                text: store.binding(
-                    get: \.searchText,
-                    send: VaultListAction.searchTextChanged,
-                ),
+                text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: Localizations.search,
             )
             .autocorrectionDisabled(true)
+            .onChange(of: searchText) { newValue in
+                store.send(.searchTextChanged(newValue))
+            }
             .searchDebouncedTask(id: store.state.searchText) {
                 await store.perform(.search(store.state.searchText))
             }
