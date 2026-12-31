@@ -35,6 +35,24 @@ class AttachmentPreviewViewTests: BitwardenTestCase {
 
     // MARK: Previews
 
+    /// The animated image content renders its first frame.
+    @MainActor
+    func disabletest_snapshot_attachmentPreview_animatedImage() {
+        processor.state = .fixture(
+            attachment: .fixture(fileName: "cat.gif"),
+            content: .animatedImage(UIImage(systemName: "photo")?.pngData() ?? Data()),
+            fileName: "cat.gif",
+        )
+        assertSnapshots(
+            of: subject.navStackWrapped,
+            as: [
+                .defaultPortrait,
+                .defaultPortraitDark,
+                .defaultPortraitAX5,
+            ],
+        )
+    }
+
     /// The file error content renders correctly.
     @MainActor
     func disabletest_snapshot_attachmentPreview_fileError() {
