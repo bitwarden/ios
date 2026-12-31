@@ -64,6 +64,10 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
 
     override func perform(_ effect: AttachmentsEffect) async {
         switch effect {
+        case .appeared:
+            state.isMobileAttachmentUpdatesEnabled = await services.configService.getFeatureFlag(
+                .mobileAttachmentUpdates,
+            )
         case .save:
             await save()
         }
@@ -90,7 +94,7 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
         case .dismissPressed:
             coordinator.navigate(to: .dismiss())
         case let .fileNameChanged(name):
-            guard state.fileNameWithoutExtension != nil else { return }
+            guard state.isMobileAttachmentUpdatesEnabled, state.fileNameWithoutExtension != nil else { return }
             state.fileNameWithoutExtension = name
         case let .toastShown(toast):
             state.toast = toast
@@ -218,10 +222,17 @@ class AttachmentsProcessor: StateProcessor<AttachmentsState, AttachmentsAction, 
 
 extension AttachmentsProcessor: FileSelectionDelegate {
     func fileSelectionCompleted(fileName: String, data: Data) {
+        state.fileData = data
+
+        guard state.isMobileAttachmentUpdatesEnabled else {
+            state.fileNameWithoutExtension = fileName
+            state.fileNameExtension = ""
+            return
+        }
+
         // The extension is lowercased so the saved name matches the lowercased extension shown to the user.
         let fileExtension = (fileName as NSString).pathExtension
         state.fileNameWithoutExtension = (fileName as NSString).deletingPathExtension
         state.fileNameExtension = fileExtension.isEmpty ? "" : ".\(fileExtension.lowercased())"
-        state.fileData = data
     }
 }
