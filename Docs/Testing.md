@@ -868,6 +868,13 @@ The AutoFill and passkey tests add four local requirements:
 - **Network access to webtests.dev and webauthn.io** from the simulator.
 - **A trusted root certificate if your network inspects TLS.** A new simulator doesn't trust the proxy's certificate and Safari shows "This Connection Is Not Private". Add it once per simulator: `xcrun simctl keychain <device> add-root-cert <certificate.pem>`.
 
+A physical iPhone adds these:
+
+- **Configuration.** A device can't read the Mac's file system, so a device build copies `.e2e.env` into the test bundle. Rebuild after editing the file. `TEST_RUNNER_BW_*` variables passed to `xcodebuild` still take precedence.
+- **Signing.** Build with `-allowProvisioningUpdates`. The phone has to be registered in the team, in Developer Mode, unlocked and awake.
+- **Safari.** In Safari's settings, turn off Require Face ID to Unlock Private Browsing.
+- **Push notifications.** The login request tests need the server under test to deliver to sandbox APNs for the build's bundle identifier.
+
 ### Running Tests from Xcode
 
 1. **Select Test Plan**: Product → Scheme → Edit Scheme → Test → Select Test Plan

@@ -325,6 +325,16 @@ targets:
       - path: BitwardenE2ETests
     dependencies:
       - target: Bitwarden
+    postCompileScripts:
+      - name: Bundle .e2e.env for devices
+        script: |
+          # A device can't read the Mac's file system, so its test bundle carries the file.
+          bundled="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/e2e.env"
+          rm -f "$bundled"
+          if [[ "$PLATFORM_NAME" == "iphoneos" && -f "${SRCROOT}/.e2e.env" ]]; then
+            cp "${SRCROOT}/.e2e.env" "$bundled"
+          fi
+        basedOnDependencyAnalysis: false
   BitwardenNotificationExtension:
     type: app-extension
     platform: iOS

@@ -10,6 +10,18 @@ extension XCUIElement {
         poll(within: timeout) { exists }
     }
 
+    /// Whether the element exists now or appears within the timeout. Returns `false` as soon as
+    /// `alternative` exists instead.
+    ///
+    func existsOrAppears(within timeout: TimeInterval, unless alternative: XCUIElement) -> Bool {
+        var found = false
+        _ = poll(within: timeout) {
+            found = exists
+            return found || alternative.exists
+        }
+        return found
+    }
+
     /// Whether the element is gone now or disappears within the timeout.
     ///
     func isGoneOrDisappears(within timeout: TimeInterval) -> Bool {

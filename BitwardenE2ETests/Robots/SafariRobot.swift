@@ -30,7 +30,9 @@ class SafariRobot: Robot {
     /// test class is enough.
     ///
     static func switchToPrivateBrowsing(sourceLocation: SourceLocation = #_sourceLocation) throws {
-        let safari = SystemApps.relaunchSafari()
+        // Not the tab Safari showed last: on a login form it can cover the Tabs button with its
+        // "Fill Password" panel.
+        let safari = try openSafari(at: URL(string: "https://webtests.dev")!, sourceLocation: sourceLocation)
         let tabs = safari.buttons["TabOverviewButton"]
         try #require(
             tabs.waitForExistence(timeout: E2ETimeouts.screen),
@@ -80,8 +82,15 @@ class SafariRobot: Robot {
     ///
     func focus(_ field: XCUIElement, sourceLocation: SourceLocation = #_sourceLocation) throws {
         try tap(field, sourceLocation: sourceLocation)
+        let key = app.keyboards.keys.firstMatch
+        // When the provider already offers a login for the page, Safari shows a "Fill Password"
+        // panel in place of the keyboard. Seen on a device, not on a simulator.
+        let closeFillPanel = app.otherElements["SFAutoFillInputView"].buttons["Close"]
+        if !key.existsOrAppears(within: E2ETimeouts.element, unless: closeFillPanel) {
+            try tap(closeFillPanel, sourceLocation: sourceLocation)
+        }
         try #require(
-            app.keyboards.keys.firstMatch.existsOrAppears(within: E2ETimeouts.element),
+            key.existsOrAppears(within: E2ETimeouts.element),
             "Safari: no software keyboard. Turn off I/O > Keyboard > Connect Hardware Keyboard in Simulator.",
             sourceLocation: sourceLocation,
         )

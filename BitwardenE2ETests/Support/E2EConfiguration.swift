@@ -32,8 +32,9 @@ enum E2EConfigurationError: LocalizedError, CustomStringConvertible, Equatable {
 // MARK: - E2EConfiguration
 
 /// The values a run of the end-to-end suite needs, read from the test runner's environment and,
-/// for any variable missing there, from the gitignored `.e2e.env` file. Its descriptions never
-/// include the server, the seeder or the credentials: test logs are public.
+/// for any variable missing there, from the gitignored `.e2e.env` file or a device build's copy of
+/// it. Its descriptions never include the server, the seeder or the credentials: test logs are
+/// public.
 ///
 struct E2EConfiguration {
     // MARK: Types
@@ -52,13 +53,20 @@ struct E2EConfiguration {
 
     // MARK: Type Properties
 
+    /// The copy of `.e2e.env` that a device build carries in the test bundle. A device can't read
+    /// the Mac's file system.
+    static let bundledEnvironmentFileURL = Bundle(for: E2ESession.self).url(forResource: "e2e", withExtension: "env")
+
     /// The path, relative to the host Mac's home directory, of the file the app reads its debug
     /// environment from. Matches `Constants.DebugLaunchArguments.preAuthEnvironmentFileRelativePath`.
     static let debugEnvironmentFileRelativePath = ".bitwarden/debug-environment.json"
 
+    /// The `.e2e.env` files, in order of precedence.
+    static let defaultEnvironmentFileURLs = [repositoryEnvironmentFileURL, bundledEnvironmentFileURL].compactMap(\.self)
+
     /// The `.e2e.env` file at the root of the repository this file was compiled from. The
     /// simulator shares the host's file system, so a run started from Xcode can read it.
-    static let defaultEnvironmentFileURL = URL(fileURLWithPath: #filePath)
+    static let repositoryEnvironmentFileURL: URL? = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
@@ -90,19 +98,20 @@ struct E2EConfiguration {
     ///
     /// - Parameters:
     ///   - environment: The environment variables of the test runner.
-    ///   - environmentFileURL: The file that supplies the variables the environment doesn't have.
+    ///   - environmentFileURLs: The files that supply the variables the environment doesn't have,
+    ///     in order of precedence.
     ///   - fileManager: The file manager used to look for the debug environment file.
     ///
     init(
         environment: [String: String] = ProcessInfo.processInfo.environment,
-        environmentFileURL: URL = E2EConfiguration.defaultEnvironmentFileURL,
+        environmentFileURLs: [URL] = E2EConfiguration.defaultEnvironmentFileURLs,
         fileManager: FileManager = .default,
     ) throws {
         // A variable exported with no value counts as unset.
         var environment = environment.filter { !$0.value.isEmpty }
-        // The file is only opened when the environment is incomplete: never in CI runs.
-        if Variable.allCases.contains(where: { environment[$0] == nil }) {
-            environment.merge(Self.variables(inFileAt: environmentFileURL)) { exported, _ in exported }
+        // The files are only opened when the environment is incomplete: never in CI runs.
+        for url in environmentFileURLs where Variable.allCases.contains(where: { environment[$0] == nil }) {
+            environment.merge(Self.variables(inFileAt: url)) { known, _ in known }
         }
 
         serverURL = try Self.url(for: Variable.serverURL, in: environment)
