@@ -29,8 +29,6 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     var ciphersAutofillSubject = CurrentValueSubject<VaultListData, Error>(VaultListData())
     var cipherDetailsSubject = CurrentValueSubject<CipherView?, Error>(.fixture())
 
-    var clearTemporaryDownloadsCalled = false
-
     // swiftlint:disable:next identifier_name
     var createAutofillListExcludedCredentialSectionResult: Result<VaultListSection, Error> = .failure(
         BitwardenTestError.example,
@@ -113,6 +111,7 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
     var refreshedTOTPKeyConfig: TOTPKeyModel?
 
     var removeAccountIds = [String?]()
+    var removeTemporaryDownloadUrls: [URL] = []
 
     var repromptRequiredForCipherResult: Result<Bool, Error> = .success(false)
 
@@ -196,10 +195,6 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
         ciphersAutofillPublisherUriCalled = uri
         ciphersAutofillPublisherCalledWithGroup = group
         return ciphersAutofillSubject.eraseToAnyPublisher().values
-    }
-
-    func clearTemporaryDownloads() {
-        clearTemporaryDownloadsCalled = true
     }
 
     func createAutofillListExcludedCredentialSection(from cipher: CipherView) async throws -> VaultListSection {
@@ -327,6 +322,10 @@ class MockVaultRepository: VaultRepository { // swiftlint:disable:this type_body
 
     func remove(userId: String?) async {
         removeAccountIds.append(userId)
+    }
+
+    func removeTemporaryDownload(at url: URL) {
+        removeTemporaryDownloadUrls.append(url)
     }
 
     func repromptRequiredForCipher(id: String) async throws -> Bool {

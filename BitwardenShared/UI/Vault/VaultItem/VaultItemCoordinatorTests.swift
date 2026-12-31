@@ -569,6 +569,42 @@ class VaultItemCoordinatorTests: BitwardenTestCase { // swiftlint:disable:this t
         XCTAssertTrue(action.view is MigrateToMyItemsView)
     }
 
+    /// `navigate(to:)` with `.saveFile` presents the save file picker, which is dismissed when the app is
+    /// backgrounded, without dismissing the view that presented it.
+    @MainActor
+    func test_navigateTo_saveFile_dismissedWhenBackgrounded() async throws {
+        let fileUrl = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).txt")
+        try Data("attachment".utf8).write(to: fileUrl)
+        defer { try? FileManager.default.removeItem(at: fileUrl) }
+
+        let notificationCenter = NotificationCenter()
+        let rootViewController = UIViewController()
+        let navigationController = UINavigationController()
+        setKeyWindowRoot(viewController: rootViewController)
+        rootViewController.present(navigationController, animated: false)
+        subject = VaultItemCoordinator(
+            appExtensionDelegate: appExtensionDelegate,
+            module: module,
+            services: ServiceContainer.withMocks(
+                notificationCenterService: DefaultNotificationCenterService(notificationCenter: notificationCenter),
+            ),
+            stackNavigator: navigationController,
+        )
+
+        subject.navigate(to: .saveFile(temporaryUrl: fileUrl))
+        try await waitForAsync {
+            navigationController.presentedViewController is UIDocumentPickerViewController
+        }
+
+        // Post until the picker is dismissed, since the coordinator subscribes asynchronously.
+        try await waitForAsync {
+            notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            return navigationController.presentedViewController == nil
+        }
+        XCTAssertNil(navigationController.presentedViewController)
+        XCTAssertIdentical(rootViewController.presentedViewController, navigationController)
+    }
+
     /// `start()` has no effect.
     @MainActor
     func test_start() {
