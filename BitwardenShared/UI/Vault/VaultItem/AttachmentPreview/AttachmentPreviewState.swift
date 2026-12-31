@@ -43,46 +43,4 @@ struct AttachmentPreviewState: Equatable, Hashable, Sendable {
     /// image is loaded into memory and is only written back to this url when the user downloads
     /// the attachment.
     var temporaryUrl: URL?
-
-    // MARK: Computed Properties
-
-    /// The file name, middle-truncated to fit the navigation bar title if necessary, always
-    /// preserving the trailing file extension.
-    var truncatedFileName: String {
-        Self.truncateMiddle(fileName, maxLength: Self.maxTruncatedFileNameLength)
-    }
-}
-
-// MARK: - Private
-
-private extension AttachmentPreviewState {
-    /// The maximum length, in characters, of the truncated file name shown in the navigation bar.
-    static let maxTruncatedFileNameLength = 40
-
-    /// Middle-truncates a string to `maxLength` characters, preserving the trailing file
-    /// extension (if any).
-    ///
-    /// - Parameters:
-    ///   - string: The string to truncate.
-    ///   - maxLength: The maximum length of the returned string.
-    /// - Returns: The truncated string, or the original string if it's already short enough.
-    static func truncateMiddle(_ string: String, maxLength: Int) -> String {
-        guard string.count > maxLength else { return string }
-
-        let ellipsis = "…"
-        let pathExtension = (string as NSString).pathExtension
-        let extensionSuffix = pathExtension.isEmpty ? "" : ".\(pathExtension)"
-        let name = extensionSuffix.isEmpty ? string : String(string.dropLast(extensionSuffix.count))
-
-        let availableLength = maxLength - ellipsis.count - extensionSuffix.count
-        guard availableLength > 0, name.count > availableLength else {
-            return String(string.prefix(max(maxLength - ellipsis.count, 0))) + ellipsis
-        }
-
-        let headLength = (availableLength + 1) / 2
-        let tailLength = availableLength / 2
-        let head = name.prefix(headLength)
-        let tail = name.suffix(tailLength)
-        return "\(head)\(ellipsis)\(tail)\(extensionSuffix)"
-    }
 }

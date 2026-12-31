@@ -7,6 +7,11 @@ import UIKit
 /// A view that displays image data with pinch-to-zoom and, once zoomed in, drag-to-pan gestures.
 ///
 struct ZoomableImageView: View {
+    // MARK: Properties
+
+    /// The label that describes the image to assistive technologies.
+    let accessibilityLabel: String
+
     // MARK: Private Properties
 
     /// The decoded image, created once so the image data isn't decoded again whenever the view
@@ -25,6 +30,7 @@ struct ZoomableImageView: View {
                     .resizable()
                     .scaledToFit()
             }
+            .accessibilityLabel(accessibilityLabel)
             .accessibilityIdentifier("AttachmentPreviewImage")
         }
     }
@@ -35,9 +41,11 @@ struct ZoomableImageView: View {
     ///
     /// - Parameters:
     ///   - data: The image data to display.
+    ///   - accessibilityLabel: The label that describes the image to assistive technologies.
     ///   - isZoomed: A binding that is updated with whether the image is currently zoomed in.
     ///
-    init(data: Data, isZoomed: Binding<Bool> = .constant(false)) {
+    init(data: Data, accessibilityLabel: String, isZoomed: Binding<Bool> = .constant(false)) {
+        self.accessibilityLabel = accessibilityLabel
         _imageBox = StateObject(wrappedValue: DecodedImageBox(data: data))
         _isZoomed = isZoomed
     }
@@ -228,6 +236,6 @@ private struct ContentSizeKey: PreferenceKey {
 
 #if DEBUG
 #Preview {
-    ZoomableImageView(data: UIImage(systemName: "photo")?.pngData() ?? Data())
+    ZoomableImageView(data: UIImage(systemName: "photo")?.pngData() ?? Data(), accessibilityLabel: "photo.png")
 }
 #endif

@@ -35,7 +35,7 @@ struct AttachmentPreviewView: View {
                 }
 
                 ToolbarItem(placement: .principal) {
-                    Text(store.state.truncatedFileName)
+                    Text(store.state.fileName)
                         .styleGuide(.headline)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -53,7 +53,11 @@ struct AttachmentPreviewView: View {
     @ViewBuilder private var content: some View {
         switch store.state.content {
         case let .image(data):
-            ZoomableImageView(data: data, isZoomed: $isZoomed)
+            ZoomableImageView(
+                data: data,
+                accessibilityLabel: store.state.fileName,
+                isZoomed: $isZoomed,
+            )
         case let .unsupportedFileType(fileExtension) where !fileExtension.isEmpty:
             emptyStateView(
                 message: Localizations.previewUnavailableForXFilesDescriptionLong(fileExtension.uppercased()),
