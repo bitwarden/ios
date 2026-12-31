@@ -58,6 +58,18 @@ struct BitwardenSdkToolsTests {
         }
     }
 
+    /// `Send(sendResponseModel:)` throws an `UnknownEnumValueError` for a `SendResponseModel` with
+    /// an unrecognized type.
+    @Test
+    func send_init_sendResponseModel_unknownType() {
+        var model = SendResponseModel.fixture(id: "1")
+        model.$type = .unknown(99)
+
+        #expect(throws: UnknownEnumValueError(enumName: "SendType", rawValue: "99", itemId: "1")) {
+            try Send(sendResponseModel: model)
+        }
+    }
+
     /// `SendDataModel(sendItem:)` carries over the item's sealed blob and encryption version.
     @Test
     func sendDataModel_init_sendItem() throws {

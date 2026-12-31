@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
 import TestHelpers
@@ -354,27 +355,30 @@ class SendServiceTests: BitwardenTestCase {
         XCTAssertEqual(sendDataStore.replaceSendsUserId, "1")
     }
 
-    /// `replaceSends(_:userId:)` drops any sends whose type isn't recognized by this version of
-    /// the app, rather than persisting them with an incorrect type, and reports a single
-    /// aggregated error regardless of how many sends were dropped.
-    func test_replaceSends_excludesUnknownType() async throws {
-        let sends: [SendResponseModel] = [
-            SendResponseModel.fixture(id: "1", name: "Send 1"),
-            SendResponseModel.fixture(id: "2", name: "Unknown Send", type: .unknown),
-            SendResponseModel.fixture(id: "3", name: "Another Unknown Send", type: .unknown),
-        ]
+    /// `replaceSends(_:userId:)` skips each send with a type the app doesn't recognize and reports
+    /// it, while still replacing the persisted sends with the other sends.
+    func test_replaceSends_unknownType() async throws {
+        let knownSend1 = SendResponseModel.fixture(id: "1", name: "Send 1")
+        var unknownSend1 = SendResponseModel.fixture(id: "2", name: "Send 2")
+        unknownSend1.$type = .unknown(99)
+        var unknownSend2 = SendResponseModel.fixture(id: "3", name: "Send 3")
+        unknownSend2.$type = .unknown(100)
+        let knownSend2 = SendResponseModel.fixture(id: "4", name: "Send 4", type: .file)
 
-        try await subject.replaceSends(sends, userId: "1")
+        try await subject.replaceSends([knownSend1, unknownSend1, unknownSend2, knownSend2], userId: "1")
 
-        XCTAssertEqual(sendDataStore.replaceSendsValue, try [Send(sendResponseModel: sends[0])])
+        XCTAssertEqual(
+            sendDataStore.replaceSendsValue,
+            try [Send(sendResponseModel: knownSend1), Send(sendResponseModel: knownSend2)],
+        )
         XCTAssertEqual(sendDataStore.replaceSendsUserId, "1")
-        XCTAssertEqual(errorReporter.errors.count, 1)
-        let generalError = try XCTUnwrap(errorReporter.errors.first as? NSError)
-        XCTAssertEqual(generalError.domain, "General Error: SendService: Dropped Sends During Sync")
-        let underlyingError = try XCTUnwrap(generalError.userInfo[NSUnderlyingErrorKey] as? Error)
-        guard case DataMappingError.invalidData = underlyingError else {
-            return XCTFail("Expected DataMappingError.invalidData, got \(underlyingError)")
-        }
+        XCTAssertEqual(
+            errorReporter.errors as? [UnknownEnumValueError],
+            [
+                UnknownEnumValueError(enumName: "SendType", rawValue: "99", itemId: "2"),
+                UnknownEnumValueError(enumName: "SendType", rawValue: "100", itemId: "3"),
+            ],
+        )
     }
 
     /// `sendPublisher()` throws an error if one occurs.

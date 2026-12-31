@@ -26,17 +26,14 @@ extension Send {
         text: SendTextModel? = nil,
         type: BitwardenShared.SendType = .text,
     ) -> Send {
-        guard let sdkType = SendType(type: type) else {
-            preconditionFailure("The SDK's `SendType` has no case for `.unknown`; can't build a fixture with it.")
-        }
-        return self.init(
+        self.init(
             id: id,
             accessId: accessId,
             name: name,
             notes: notes,
             key: key,
             password: password,
-            type: sdkType,
+            type: SendType(type: type),
             file: file.map(SendFile.init),
             text: text.map(SendText.init),
             data: data,

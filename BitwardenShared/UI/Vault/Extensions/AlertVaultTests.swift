@@ -783,13 +783,6 @@ class AlertVaultTests: BitwardenTestCase { // swiftlint:disable:this type_body_l
         XCTAssertEqual(subject.message, Localizations.dueToAnEnterprisePolicyYouCanOnlyCreateFileSends)
     }
 
-    /// `sendTypeRestrictedByPolicy(_:action:)` returns the generic policy message when the allowed type is unknown.
-    func test_sendTypeRestrictedByPolicy_unknown() {
-        let subject = Alert.sendTypeRestrictedByPolicy(.unknown) {}
-
-        XCTAssertEqual(subject.message, Localizations.sendOptionsPolicyInEffect)
-    }
-
     /// `specificPeopleUnavailable(isInAppUpgradeAvailable:action:)` returns an `Alert` notifying the user that the
     /// "Specific People" Send feature requires Premium.
     func test_specificPeopleUnavailable() async throws {
