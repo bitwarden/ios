@@ -8,7 +8,7 @@ import SwiftUI
 /// A view that plays animated image data (e.g. a GIF) with pinch-to-zoom and drag-to-pan gestures.
 /// Tapping the image toggles playback. The animation plays automatically unless Reduce Motion is
 /// enabled, in which case it starts paused on the first frame. Enabling Reduce Motion while the
-/// animation is playing, or moving the app out of the foreground, pauses it.
+/// animation is playing, or moving the app to the background, pauses it.
 ///
 struct AnimatedImageView: View {
     // MARK: Private Properties
@@ -59,8 +59,9 @@ struct AnimatedImageView: View {
                 player.pause()
             }
             .onChange(of: scenePhase) { newPhase in
-                // Pause when the app leaves the foreground. The user can tap to resume.
-                guard newPhase != .active else { return }
+                // Pause when the app moves to the background. Playback continues while the app is only
+                // inactive (e.g. Control Center is open), since it wouldn't resume by itself.
+                guard newPhase == .background else { return }
                 player.pause()
             }
         }
