@@ -144,6 +144,7 @@ class ChangeKdfServiceTests: BitwardenTestCase {
         XCTAssertEqual(
             stateService.masterPasswordUnlockByUserId["1"],
             MasterPasswordUnlockResponseModel(
+                containedKeyId: "0123456789abcdef0123456789abcdef",
                 kdf: KdfConfig(kdfType: .pbkdf2sha256, iterations: 600_000),
                 masterKeyEncryptedUserKey: "MASTER_KEY_WRAPPED_USER_KEY",
                 salt: "UNLOCK_SALT",

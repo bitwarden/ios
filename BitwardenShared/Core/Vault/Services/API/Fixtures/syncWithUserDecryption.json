@@ -8,6 +8,7 @@
   "sends": [],
   "userDecryption": {
     "masterPasswordUnlock": {
+      "containedKeyId": "0123456789abcdef0123456789abcdef",
       "kdf": {
         "kdfType": 0,
         "iterations": 600000,

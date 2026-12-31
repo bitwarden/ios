@@ -937,6 +937,7 @@ extension DefaultAuthRepository: AuthRepository {
         let account = try await stateService.getActiveAccount()
         let email = account.profile.email
         let kdf = account.kdf
+        let requestContainedKeyId: String?
         let requestUserKey: String
         let requestKeys: KeysRequestModel?
         let requestPasswordHash: String
@@ -944,7 +945,9 @@ extension DefaultAuthRepository: AuthRepository {
 
         // TDE user
         if account.profile.userDecryptionOptions?.trustedDeviceOption != nil {
-            let passwordResult = try await clientService.crypto().makeUpdatePassword(newPassword: password)
+            let crypto = try await clientService.crypto()
+            let passwordResult = try await crypto.makeUpdatePassword(newPassword: password)
+            requestContainedKeyId = try await crypto.getKeyIdForSymmetricKey(key: crypto.getUserEncryptionKey())
             requestPasswordHash = passwordResult.passwordHash
             requestUserKey = passwordResult.newKey
             requestKeys = nil
@@ -987,6 +990,8 @@ extension DefaultAuthRepository: AuthRepository {
                 kdfParams: kdf.sdkKdf,
                 purpose: .serverAuthorization,
             )
+            // A newly created V1 user key doesn't have an ID.
+            requestContainedKeyId = nil
             requestUserKey = keys.encryptedUserKey
             requestKeys = KeysRequestModel(
                 encryptedPrivateKey: keys.keys.private,
@@ -1004,6 +1009,7 @@ extension DefaultAuthRepository: AuthRepository {
             ),
             masterPasswordHint: masterPasswordHint,
             masterPasswordUnlock: MasterPasswordUnlockDataRequestModel(
+                containedKeyId: requestContainedKeyId,
                 kdf: kdf,
                 masterKeyWrappedUserKey: requestUserKey,
                 salt: email,
@@ -1014,6 +1020,7 @@ extension DefaultAuthRepository: AuthRepository {
         try await accountAPIService.setPassword(requestModel)
         try await stateService.setAccountMasterPasswordUnlock(
             MasterPasswordUnlockResponseModel(
+                containedKeyId: requestContainedKeyId,
                 kdf: kdf,
                 masterKeyEncryptedUserKey: requestUserKey,
                 salt: email,
@@ -1386,7 +1393,7 @@ extension DefaultAuthRepository: AuthRepository {
         }
     }
 
-    func updateMasterPassword(
+    func updateMasterPassword( // swiftlint:disable:this function_body_length
         currentPassword: String,
         newPassword: String,
         passwordHint: String,
@@ -1411,6 +1418,7 @@ extension DefaultAuthRepository: AuthRepository {
             salt: masterPasswordUnlock.salt,
         )
         let unlockData = MasterPasswordUnlockDataRequestModel(
+            containedKeyId: masterPasswordUnlock.containedKeyId,
             kdf: masterPasswordUnlock.kdf,
             masterKeyWrappedUserKey: updatePasswordResponse.newKey,
             salt: masterPasswordUnlock.salt,
@@ -1438,6 +1446,7 @@ extension DefaultAuthRepository: AuthRepository {
 
         try await stateService.setAccountMasterPasswordUnlock(
             MasterPasswordUnlockResponseModel(
+                containedKeyId: masterPasswordUnlock.containedKeyId,
                 kdf: masterPasswordUnlock.kdf,
                 masterKeyEncryptedUserKey: updatePasswordResponse.newKey,
                 salt: masterPasswordUnlock.salt,
