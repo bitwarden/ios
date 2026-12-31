@@ -15,8 +15,14 @@ enum E2ETimeouts {
     /// How long to hold a long press.
     static let longPress: TimeInterval = 1
 
+    /// How long to wait for the notification permission explanation after the vault appears.
+    static let permissionPrompt: TimeInterval = 3
+
     /// How long to wait between two checks of a condition that doesn't hold yet.
     static let pollInterval: TimeInterval = 0.2
+
+    /// How long to wait for a push notification to be delivered and shown.
+    static let pushNotification: TimeInterval = 30
 
     /// How long to wait for a screen to appear after a navigation.
     static let screen: TimeInterval = 15
