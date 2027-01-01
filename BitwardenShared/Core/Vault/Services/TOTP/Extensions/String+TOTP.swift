@@ -11,7 +11,7 @@ extension String {
 
     /// A Boolean value indicating whether the string represents the "otpauth" scheme.
     var isOtpAuthScheme: Bool {
-        self == "otpauth"
+        lowercased() == "otpauth"
     }
 
     /// `true` if prefixed with `steam://` and followed by a base 32 string.

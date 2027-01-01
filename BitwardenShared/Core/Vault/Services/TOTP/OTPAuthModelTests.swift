@@ -154,4 +154,22 @@ class OTPAuthModelTests: BitwardenTestCase {
             ),
         )
     }
+
+    /// Tests that an OTP Auth URI with an uppercase scheme creates the model.
+    func test_init_otpAuthKey_success_uppercaseScheme() {
+        let key = "OTPAUTH://TOTP/Example:user@bitwarden.com?secret=JBSWY3DPEHPK3PXP"
+        let subject = OTPAuthModel(otpAuthKey: key)
+        XCTAssertEqual(
+            subject,
+            OTPAuthModel(
+                accountName: "user@bitwarden.com",
+                algorithm: .sha1,
+                digits: 6,
+                issuer: "Example",
+                key: "JBSWY3DPEHPK3PXP",
+                period: 30,
+                uri: key,
+            ),
+        )
+    }
 }

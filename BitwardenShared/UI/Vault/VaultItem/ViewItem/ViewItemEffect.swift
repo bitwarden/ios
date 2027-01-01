@@ -11,6 +11,9 @@ enum ViewItemEffect: Equatable {
     /// The check password button was pressed.
     case checkPasswordPressed
 
+    /// A TOTP code for a custom field expired.
+    case customFieldTOTPCodeExpired(String)
+
     /// The delete option was pressed.
     case deletePressed
 

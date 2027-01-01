@@ -82,6 +82,8 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
                         .padding(.vertical, 8)
                         .background(SharedAsset.Colors.backgroundSecondary.swiftUIColor)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                    } else if let totpCode = store.state.customFieldTOTPStates[customField.id]?.codeModel {
+                        customFieldTOTPRow(customField, code: totpCode)
                     } else {
                         BitwardenField(title: customField.name) {
                             switch customField.type {
@@ -506,6 +508,45 @@ struct ViewItemDetailsView: View { // swiftlint:disable:this type_body_length
                 .foregroundStyle(SharedAsset.Colors.textPrimary.swiftUIColor)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// A row displaying a live TOTP code stored in a custom field.
+    ///
+    /// - Parameters:
+    ///   - customField: The custom field storing the TOTP key.
+    ///   - code: The generated TOTP code model.
+    ///
+    private func customFieldTOTPRow(_ customField: CustomFieldState, code: TOTPCodeModel) -> some View {
+        BitwardenField(
+            title: customField.name,
+            content: {
+                Text(code.displayCode)
+                    .styleGuide(.bodyMonospaced)
+                    .multilineTextAlignment(.leading)
+                    .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
+                    .accessibilityIdentifier("CustomFieldTotpEntry")
+            },
+            accessoryContent: {
+                TOTPCountdownTimerView(
+                    timeProvider: timeProvider,
+                    totpCode: code,
+                    onExpiration: {
+                        Task {
+                            await store.perform(.customFieldTOTPCodeExpired(customField.id))
+                        }
+                    },
+                )
+                Button {
+                    store.send(.copyPressed(value: code.code, field: .totp))
+                } label: {
+                    SharedAsset.Icons.copy24.swiftUIImage
+                        .imageStyle(.accessoryIcon24)
+                }
+                .accessibilityLabel(Localizations.copy)
+                .accessibilityIdentifier("CopyCustomFieldTotpValueButton")
+            },
+        )
+        .accessibilityElement(children: .contain)
     }
 
     /// A row to display a desktop app URI, which pairs the login with an app on the Bitwarden
