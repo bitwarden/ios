@@ -173,6 +173,9 @@ class DefaultSyncService: SyncService {
     /// The service for managing the collections for the user.
     private let collectionService: CollectionService
 
+    /// The service to get server-specified configuration.
+    private let configService: ConfigService
+
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
@@ -231,6 +234,7 @@ class DefaultSyncService: SyncService {
     ///   - cipherService: The service for managing the ciphers for the user.
     ///   - clientService: The service that handles common client functionality such as encryption and decryption.
     ///   - collectionService: The service for managing the collections for the user.
+    ///   - configService: The service to get server-specified configuration.
     ///   - errorReporter: The service used by the application to report non-fatal errors.
     ///   - flightRecorder: The service used by the application for recording temporary debug logs.
     ///   - folderService: The service for managing the folders for the user.
@@ -251,6 +255,7 @@ class DefaultSyncService: SyncService {
         cipherService: CipherService,
         clientService: ClientService,
         collectionService: CollectionService,
+        configService: ConfigService,
         errorReporter: ErrorReporter,
         fillAssistRepository: FillAssistRepository,
         flightRecorder: FlightRecorder,
@@ -271,6 +276,7 @@ class DefaultSyncService: SyncService {
         self.cipherService = cipherService
         self.clientService = clientService
         self.collectionService = collectionService
+        self.configService = configService
         self.errorReporter = errorReporter
         self.fillAssistRepository = fillAssistRepository
         self.flightRecorder = flightRecorder
@@ -465,11 +471,7 @@ extension DefaultSyncService {
         if let profile = response.profile {
             try await onProfileSynced(profile, userId: userId)
         }
-        if let masterPasswordUnlock = response.userDecryption?.masterPasswordUnlock {
-            await stateService.setAccountMasterPasswordUnlock(masterPasswordUnlock, userId: userId)
-        }
-        await stateService.setV2UpgradeToken(response.userDecryption?.v2UpgradeToken, userId: userId)
-        await reinitUserCryptoIfNeeded(userId: userId)
+        try await onUserCryptoSynced(response, userId: userId)
 
         try await cipherService.replaceCiphers(response.ciphers, userId: userId)
         try await collectionService.replaceCollections(response.collections, userId: userId)
@@ -655,10 +657,33 @@ extension DefaultSyncService {
     private func onProfileSynced(_ profile: ProfileResponseModel, userId: String) async throws {
         await stateService.updateProfile(from: profile, userId: userId)
         try await stateService.setUsesKeyConnector(profile.usesKeyConnector, userId: userId)
+    }
 
-        if let cryptographicState = WrappedAccountCryptographicState(responseModel: profile) {
+    /// Updates the user's cryptographic state and decryption options when a sync completes.
+    ///
+    /// When the `sdkCryptoSyncHandler` feature flag is enabled, this data is passed to the SDK's
+    /// crypto sync handler, which stores it and re-initializes the SDK's user crypto if needed.
+    /// Otherwise, it's stored directly and the user crypto is re-initialized here if needed.
+    ///
+    /// - Parameters:
+    ///   - response: The sync response.
+    ///   - userId: The user ID used for the sync.
+    ///
+    private func onUserCryptoSynced(_ response: SyncResponseModel, userId: String) async throws {
+        if await configService.getFeatureFlag(.sdkCryptoSyncHandler) {
+            try await clientService.cryptoSyncHandler(for: userId).onSync(data: CryptoSyncData(responseModel: response))
+            return
+        }
+
+        if let profile = response.profile,
+           let cryptographicState = WrappedAccountCryptographicState(responseModel: profile) {
             try await stateService.setAccountCryptographicState(cryptographicState, userId: userId)
         }
+        if let masterPasswordUnlock = response.userDecryption?.masterPasswordUnlock {
+            await stateService.setAccountMasterPasswordUnlock(masterPasswordUnlock, userId: userId)
+        }
+        await stateService.setV2UpgradeToken(response.userDecryption?.v2UpgradeToken, userId: userId)
+        await reinitUserCryptoIfNeeded(userId: userId)
     }
 
     /// Re-initializes the SDK's crypto with the newly synced cryptographic state if the user has a pending V2
