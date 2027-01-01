@@ -6,8 +6,7 @@ import Foundation
 // MARK: - PasskeyService
 
 /// A service that performs passkey registration and authentication directly through
-/// `BitwardenSdk`'s Fido2 client — the same way the main Bitwarden app and its AutoFill
-/// extension do — without going through the OS's passkey UI or a real vault.
+/// `BitwardenSdk`'s Fido2 client.
 ///
 public protocol PasskeyService: AnyObject { // sourcery: AutoMockable
     /// Asserts a passkey for `rpId` against previously registered credentials.
