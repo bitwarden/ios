@@ -5,7 +5,10 @@ import Networking
 import Security
 
 extension APIService: ConfigAPIService {
-    func getConfig() async throws -> ConfigResponseModel {
+    func getConfig(isPreAuth: Bool) async throws -> ConfigResponseModel {
+        guard !isPreAuth else {
+            return try await apiUnauthenticatedService.send(ConfigRequest())
+        }
         let isAuthenticated = try? await stateService.isAuthenticated()
         guard isAuthenticated == true else {
             return try await apiUnauthenticatedService.send(ConfigRequest())
