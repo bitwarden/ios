@@ -1728,6 +1728,24 @@ class AppProcessorTests: BitwardenTestCase { // swiftlint:disable:this type_body
         XCTAssertEqual(coordinator.events, [.didLogout(userId: nil, userInitiated: true)])
     }
 
+    /// `onRefreshTokenError(error:)` logs out the active account by its ID and notifies the
+    /// coordinator with that ID when error is `.invalidGrant`.
+    @MainActor
+    func test_onRefreshTokenError_logsOutActiveAccountById() async throws {
+        let account = Account.fixture()
+        stateService.activeAccount = account
+
+        try await subject.onRefreshTokenError(error: IdentityTokenRefreshRequestError.invalidGrant)
+
+        XCTAssertTrue(authRepository.logoutCalled)
+        XCTAssertEqual(authRepository.logoutUserId, account.profile.userId)
+        XCTAssertTrue(authRepository.logoutUserInitiated)
+        XCTAssertEqual(
+            coordinator.events,
+            [.didLogout(userId: account.profile.userId, userInitiated: true)],
+        )
+    }
+
     /// `onRefreshTokenError(error:)` doesn't perform log out when error is not `.invalidGrant`.
     @MainActor
     func test_onRefreshTokenError_notInvalidGrant() async throws {
