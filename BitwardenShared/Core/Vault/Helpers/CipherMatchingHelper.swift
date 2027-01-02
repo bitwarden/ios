@@ -104,7 +104,7 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
                     matchResult = .exact
                 }
             case .startsWith:
-                if uriToMatch.starts(with: uri) {
+                if doesURI(uriToMatch, startWith: uri) {
                     matchResult = .exact
                 }
             case .exact:
@@ -136,6 +136,27 @@ class DefaultCipherMatchingHelper: CipherMatchingHelper {
     }
 
     // MARK: Private
+
+    /// Determines if a URI starts with a login's URI. When the login's URI has no path, query or
+    /// fragment, its host must also be the complete host of the URI.
+    ///
+    /// - Parameters:
+    ///   - uriToMatch: The URI to check.
+    ///   - loginUri: The login's URI.
+    /// - Returns: Whether the URI starts with the login's URI.
+    ///
+    private func doesURI(_ uriToMatch: String, startWith loginUri: String) -> Bool {
+        guard uriToMatch.starts(with: loginUri) else { return false }
+
+        let isHostOnly = loginUri.range(
+            of: "^[a-z][a-z0-9+.-]*://[^/?#]+$",
+            options: [.caseInsensitive, .regularExpression],
+        ) != nil
+        guard isHostOnly, let nextCharacter = uriToMatch.dropFirst(loginUri.count).first else {
+            return true
+        }
+        return "/?#".contains(nextCharacter)
+    }
 
     /// Determines if a list of domains contains a match for a cipher's URI.
     ///
