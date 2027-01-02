@@ -318,7 +318,6 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
         subject.matchingDomains = ["example.com"]
         let loginUrisToSucceed = [
             "https://vault.bitwarden.com",
-            "https://vault.bit",
         ]
 
         for uri in loginUrisToSucceed {
@@ -340,6 +339,7 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
         subject.uriToMatch = "https://vault.bitwarden.com"
         subject.matchingDomains = ["example.com"]
         let loginUrisToFail = [
+            "https://vault.bit",
             "https://vault.bitwarden.net",
             "https://vault.somethingelse.com",
             "iosapp://example.com",
@@ -355,6 +355,97 @@ class CipherMatchingHelperTests: BitwardenTestCase { // swiftlint:disable:this t
                 ),
             )
             XCTAssertEqual(result, .none)
+        }
+    }
+
+    /// `doesCipherMatch(cipher:)` returns `.exact` when match type is `.startsWith`, the
+    /// login's URI has no path and the match URI has the same host.
+    func test_doesCipherMatch_startsWith_noPath_sameHost() async {
+        let urisToMatch = [
+            "https://example.com",
+            "https://example.com/",
+            "https://example.com/login",
+            "https://example.com?a=b",
+            "https://example.com#a",
+        ]
+
+        for uriToMatch in urisToMatch {
+            subject.uriToMatch = uriToMatch
+            let result = subject.doesCipherMatch(
+                cipher: .fixture(
+                    type: .login(.fixture(uris: [
+                        .fixture(uri: "https://example.com", match: .startsWith),
+                    ])),
+                ),
+            )
+            XCTAssertEqual(result, .exact, uriToMatch)
+        }
+    }
+
+    /// `doesCipherMatch(cipher:)` returns `.none` when match type is `.startsWith`, the
+    /// login's URI has no path and the match URI has a different host or port.
+    func test_doesCipherMatch_startsWith_noPath_differentHost() async {
+        let urisToMatch = [
+            "https://example.com.test",
+            "https://example.community",
+            "https://example.com:8080",
+            "https://example.com@example.test",
+        ]
+
+        for uriToMatch in urisToMatch {
+            subject.uriToMatch = uriToMatch
+            let result = subject.doesCipherMatch(
+                cipher: .fixture(
+                    type: .login(.fixture(uris: [
+                        .fixture(uri: "https://example.com", match: .startsWith),
+                    ])),
+                ),
+            )
+            XCTAssertEqual(result, .none, uriToMatch)
+        }
+    }
+
+    /// `doesCipherMatch(cipher:)` returns `.none` when match type is `.startsWith`, the
+    /// login's URI has no path and the match URI has a longer host, for any scheme.
+    func test_doesCipherMatch_startsWith_noPath_longerHost() async {
+        let uris = [
+            ("iosapp://com.example", "iosapp://com.example.app"),
+            ("HTTPS://example.com", "HTTPS://example.com.test"),
+        ]
+
+        for (loginUri, uriToMatch) in uris {
+            subject.uriToMatch = uriToMatch
+            let result = subject.doesCipherMatch(
+                cipher: .fixture(
+                    type: .login(.fixture(uris: [
+                        .fixture(uri: loginUri, match: .startsWith),
+                    ])),
+                ),
+            )
+            XCTAssertEqual(result, .none, uriToMatch)
+        }
+    }
+
+    /// `doesCipherMatch(cipher:)` returns `.exact` when match type is `.startsWith`, the
+    /// login's URI has a path, query, fragment or no scheme and the match URI starts with it.
+    func test_doesCipherMatch_startsWith_prefix() async {
+        let uris = [
+            ("https://example.com/log", "https://example.com/login"),
+            ("https://example.com?a", "https://example.com?ab"),
+            ("https://example.com#a", "https://example.com#ab"),
+            ("example.com", "example.com.test"),
+        ]
+
+        for (loginUri, uriToMatch) in uris {
+            subject.uriToMatch = uriToMatch
+            let result = subject.doesCipherMatch(
+                cipher: .fixture(
+                    type: .login(.fixture(uris: [
+                        .fixture(uri: loginUri, match: .startsWith),
+                    ])),
+                ),
+            )
+            XCTAssertEqual(result, .exact, uriToMatch)
         }
     }
 
